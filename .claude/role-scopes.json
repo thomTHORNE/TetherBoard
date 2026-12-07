@@ -22,7 +22,8 @@
         "index.html",
         "src/**",
         "scripts/**",
-        "tests/build/**"
+        "tests/build/**",
+        "tests/e2e/smoke.spec.ts"
       ],
       "deny": ["scripts/check-scope.mjs", "scripts/verify-reference.mjs", "src/types/claude.d.ts"]
     },
