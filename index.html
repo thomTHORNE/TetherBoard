@@ -1,0 +1,125 @@
+<meta charset="utf-8">
+<title>Tether Board</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%2314171c'/%3E%3Cpath d='M32 22.5c10 0 10 19 3 19' fill='none' stroke='%232783de' stroke-width='3.5' stroke-linecap='round'/%3E%3Crect x='12' y='14' width='24' height='17' rx='4' fill='%23171a1f' stroke='%232783de' stroke-width='3'/%3E%3Crect x='28' y='34' width='24' height='17' rx='4' fill='%23171a1f' stroke='%238a919c' stroke-width='3'/%3E%3C/svg%3E">
+
+
+<div class="app" id="app">
+  <div id="viewport" aria-label="Canvas">
+    <div id="marquee" hidden></div>
+    <div id="world">
+      <div id="frames"></div>
+      <svg id="links-back" class="links" aria-hidden="true"></svg>
+      <div id="link-labels"></div>
+      <div id="cards"></div>
+      <svg id="links-front" class="links" aria-hidden="true"></svg>
+      <div id="link-tools" role="toolbar" aria-label="Connection">
+        <button type="button" data-act="reverse" title="Reverse direction" aria-label="Reverse direction"><svg viewBox="0 0 14 14"><path d="M2 4.5h9M8.5 2l2.5 2.5L8.5 7M12 9.5H3M5.5 7L3 9.5l2.5 2.5"/></svg></button>
+        <button type="button" data-act="label" title="Label this path" aria-label="Label this connection"><svg viewBox="0 0 14 14"><path d="M3 3.5h8M7 3.5V11.5"/></svg></button>
+        <button type="button" data-act="style" title="Arrow style" aria-label="Change arrow style"><svg viewBox="0 0 14 14"><path id="lt-style-icon" d="M2 7h10M9 4l3 3-3 3"/></svg></button>
+        <button type="button" data-act="delete" class="danger" title="Delete connection" aria-label="Delete connection"><svg viewBox="0 0 14 14"><path d="M4 4l6 6M10 4l-6 6"/></svg></button>
+      </div>
+      <span class="end-handle" id="end-a" title="Drag to reattach this end" aria-hidden="true"></span>
+      <input type="text" class="link-label-input" id="link-label-input" maxlength="60" placeholder="Path label, e.g. Yes" autocomplete="off" hidden>
+      <span class="end-handle" id="end-b" title="Drag to reattach this end" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <header class="toolbar">
+    <div class="brand">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><rect class="mark-a" x="1.5" y="2.5" width="7" height="5" rx="1.5" fill="none" stroke-width="1.5"/><rect class="mark-b" x="9.5" y="10.5" width="7" height="5" rx="1.5" fill="none" stroke-width="1.5"/><path class="mark-a" d="M8.5 5h2.5a2 2 0 0 1 2 2v3.5" fill="none" stroke-width="1.5"/></svg>
+      Tether
+    </div>
+    <button class="btn" id="board-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="board-panel" title="Switch board">
+      <svg class="board-icon" viewBox="0 0 14 14"><rect x="1.5" y="2" width="11" height="10" rx="2"/><path d="M5.5 2v10"/></svg>
+      <span id="board-name">Boards</span>
+      <svg viewBox="0 0 14 14"><path d="M4 5.5l3 3 3-3"/></svg>
+    </button>
+    <button class="btn primary" id="new-card" type="button" disabled><svg viewBox="0 0 14 14"><path d="M7 2v10M2 7h10"/></svg>New card</button>
+    <button class="btn" id="tidy" type="button" disabled title="Arrange cards in columns so connections run as straight as possible"><svg viewBox="0 0 14 14"><rect x="1.5" y="2" width="4" height="3" rx="1"/><rect x="8.5" y="2" width="4" height="3" rx="1"/><rect x="8.5" y="9" width="4" height="3" rx="1"/><path d="M5.5 3.5h3M7 3.5v7h1.5"/></svg>Tidy</button>
+    <span class="hist">
+      <button class="btn icon" id="undo" type="button" disabled title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 14 14"><path d="M4.5 2.5L2 5l2.5 2.5"/><path d="M2 5h6.5a3.5 3.5 0 0 1 0 7H5"/></svg></button>
+      <button class="btn icon" id="redo" type="button" disabled title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 14 14"><path d="M9.5 2.5L12 5 9.5 7.5"/><path d="M12 5H5.5a3.5 3.5 0 0 0 0 7H9"/></svg></button>
+    </span>
+    <button class="btn" id="add-frame" type="button" disabled title="Group the selected cards in a frame (F)"><svg viewBox="0 0 14 14"><rect x="1.5" y="1.5" width="11" height="11" rx="2"/><path d="M1.5 4.5h11"/></svg>Frame</button>
+    <button class="btn" id="add-image" type="button" disabled title="Add an image (or paste it with Ctrl+V, or drop a file on the board)"><svg viewBox="0 0 14 14"><rect x="1.5" y="2.5" width="11" height="9" rx="1.5"/><circle cx="5" cy="6" r="1.1"/><path d="M12.5 9.5l-3-3-6 5"/></svg>Image</button>
+    <input type="file" id="image-file" accept="image/*" multiple hidden>
+    <div class="tag-filter" id="tag-filter" role="search">
+      <svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4"/><path d="M9 9l3 3"/></svg>
+      <div class="filter-chips" id="filter-chips"></div>
+      <input type="text" id="filter-input" placeholder="Filter by tag or #number" autocomplete="off" aria-label="Filter cards by tag, or go to a card number" aria-controls="filter-menu">
+      <span class="filter-count" id="filter-count"></span>
+      <div class="filter-menu" id="filter-menu" hidden></div>
+    </div>
+    <span class="status" id="status" data-kind="idle">Opening boards…</span>
+    <button class="btn" id="install-app" type="button" hidden><svg viewBox="0 0 14 14"><path d="M7 2v7M4 6.5L7 9.5l3-3M2.5 12h9"/></svg><span>Install app</span></button>
+  </header>
+
+  <div class="board-panel" id="board-panel" role="dialog" aria-label="Boards" hidden>
+    <header><h2>Boards</h2><span id="board-count"></span></header>
+    <ul class="board-list" id="board-list"></ul>
+    <form class="board-new" id="board-new">
+      <input type="text" id="board-new-name" maxlength="80" placeholder="New board, e.g. a story name" autocomplete="off" aria-label="New board name">
+      <button type="submit" class="mini ok">Create</button>
+    </form>
+    <div class="board-io">
+      <button type="button" class="mini" id="export-boards" title="Save every board to a .json file you can keep anywhere">Export all boards</button>
+      <label class="mini" id="import-label" title="Load boards from an exported .json file">Import file<input type="file" id="import-file" accept=".json,application/json" hidden></label>
+      <button type="button" class="mini" id="clean-images" title="Delete stored images that no board uses any more">Clean up images</button>
+      <span class="io-msg" id="io-msg" role="status"></span>
+    </div>
+  </div>
+
+  <div class="zoombar" role="group" aria-label="Zoom">
+    <button type="button" id="zoom-out" aria-label="Zoom out"><svg viewBox="0 0 14 14"><path d="M3 7h8"/></svg></button>
+    <button type="button" id="zoom-level" aria-label="Reset zoom to 100%">100%</button>
+    <button type="button" id="zoom-in" aria-label="Zoom in"><svg viewBox="0 0 14 14"><path d="M7 3v8M3 7h8"/></svg></button>
+    <button type="button" id="zoom-fit" aria-label="Fit all cards" title="Fit all cards"><svg viewBox="0 0 14 14"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9"/></svg></button>
+  </div>
+
+  <div class="hint" aria-hidden="true">
+    <span>Double-click canvas to add a card</span>
+    <span>Drag a card's edge dot onto another card to connect</span>
+    <span>Drag a card's corner to resize</span>
+    <span>Click a connection to change its arrow or ends</span>
+    <span><kbd>Shift</kbd> + click or drag to select several cards</span>
+    <span>Label a path from its connection toolbar</span>
+    <span>Drop a card into a frame to group it; hold <kbd>Alt</kbd> while dropping to take it out</span>
+    <span><kbd>Ctrl</kbd> + <kbd>V</kbd> pastes an image; double-click it to mark it up</span>
+    <span><kbd>Ctrl</kbd> + scroll to zoom</span>
+  </div>
+  <div id="drag-tip" hidden></div>
+
+  <div class="empty" id="empty" hidden>
+    <svg class="empty-art" viewBox="0 0 120 56" aria-hidden="true">
+      <rect class="ea-card" x="2" y="6" width="44" height="28" rx="5"/>
+      <rect class="ea-card" x="74" y="22" width="44" height="28" rx="5"/>
+      <path class="ea-line" d="M46 20 C 60 20, 60 36, 74 36" fill="none" stroke-width="1.6" stroke-dasharray="4 4"/>
+      <circle class="ea-dot" cx="46" cy="20" r="3.5" stroke-width="1.6"/>
+      <circle class="ea-end" cx="74" cy="36" r="3"/>
+    </svg>
+    <h2 id="empty-title">Start your map</h2>
+    <p>Add a card for each idea, then drag the dot on a card's edge onto another card to link them.</p>
+    <button class="btn primary" type="button" id="empty-new"><svg viewBox="0 0 14 14"><path d="M7 2v10M2 7h10"/></svg>Add first card</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" class="mini" id="toast-undo">Undo</button></div>
+
+  <div class="tag-pop" id="tag-pop" role="dialog" aria-label="Edit tag" hidden>
+    <div class="seg" id="tag-prop" role="radiogroup" aria-label="Property">
+      <button type="button" role="radio" data-prop="type">Type</button>
+      <button type="button" role="radio" data-prop="custom">Custom</button>
+    </div>
+    <div class="type-list" id="type-list" role="radiogroup" aria-label="Card type"></div>
+    <div class="custom-fields" id="custom-fields">
+      <input type="text" id="tag-label" maxlength="40" placeholder="Tag name" autocomplete="off">
+      <div class="swatches" id="tag-swatches" role="radiogroup" aria-label="Tag color"></div>
+    </div>
+    <div class="pop-actions">
+      <button type="button" class="mini danger" id="tag-remove">Remove tag</button>
+      <button type="button" class="mini ok" id="tag-done">Done</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.ts"></script>

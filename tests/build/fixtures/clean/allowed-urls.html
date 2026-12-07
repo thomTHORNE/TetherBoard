@@ -1,0 +1,20 @@
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E">
+<style>
+.a { background: url(data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E); }
+.b { background-image: url("data:image/png;base64,AAAA"), image-set("a.png" 1x, "b.png" 2x); }
+</style>
+<p>Plain text that mentions https://example.test/ is not a request.</p>
+<a href="#top">top</a> <a href="./other.html">relative</a> <img src="blob:abc" srcset="a.png 1x, b.png 2x">
+<svg xmlns="http://www.w3.org/2000/svg"><use href="#icon"></use></svg>
+<script type="module">
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.createElementNS(NS, 'svg');
+svg.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#icon');
+el.innerHTML = "<img src=\"data:image/png;base64,AAAA\" alt=\"\">";
+img.src = '/_blob/' + id;
+fetch('/_blob/' + id);
+const u = new URL(location.href);
+const link = URL.createObjectURL(new Blob(['x']));
+// Prose such as "import file" or "fetch the board" must not count.
+</script>

@@ -1,0 +1,32 @@
+{
+  "name": "tetherboard",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Infinite-canvas thinking board shipped as one HTML file and run as a Claude artifact.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "verify-reference": "node scripts/verify-reference.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test:unit": "vitest run",
+    "build": "vite build",
+    "check:dist": "node tests/build/self-test.mjs && node tests/build/check-dist.mjs",
+    "test:e2e": "playwright test",
+    "check": "npm run verify-reference && npm run typecheck && npm run lint && npm run test:unit && npm run build && npm run check:dist && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "eslint": "10.16.0",
+    "happy-dom": "21.0.4",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.1",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.2"
+  }
+}

@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 1, scaffolder and cartographer running; harness-builder starts after the scaffold merges
+**Current phase:** 1, scaffold merged; cartographer and harness-builder running
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -23,6 +23,26 @@ Maintained by the orchestrator. Newest entries at the bottom.
 
 - Committed `reference/v1.html` (176,357 bytes, SHA-256 `5b6b2b18…20de`) with checksum.
 - Added `CLAUDE.md`, `docs/refactor-plan.md`, `docs/runtime/` (runtime contract 0.2.103), `.claude/role-scopes.json`, `.claude/agents/*`, `scripts/check-scope.mjs`, `scripts/verify-reference.mjs`.
+
+### 2026-12-07: Phase 1 scaffold merged
+
+- Scaffolder: Vite 8 + `vite-plugin-singlefile`, TypeScript 6.0.3 (typescript-eslint doesn't support 7 yet), Vitest 5, Playwright 1.63.0, ESLint 10, Prettier 3, CI workflow, `npm run check`.
+- v1 moved as-is: `index.html` + `src/styles/app.css` + `src/legacy/app.js` reassemble to `reference/v1.html` byte for byte. Rolldown DCE/minify are off, so dist's script has the same AST as v1's. `dist/index.html` is 176,133 bytes.
+- `check:dist` scans for external URLs (28 failing fixtures + clean fixtures as a self-test).
+- Review: 2 rounds. Round 1 requested changes (escaped-quote URLs slipped through `check:dist`; the build was optimizing v1's code). Round 2 approved.
+- The scaffolder's scope didn't allow its required smoke spec; fixed in `.claude/role-scopes.json`.
+- Strict mode: v1's script now runs as a module. The reviewer's audit found nothing that behaves differently; Phase 2 scenarios confirm it at runtime with frozen db data.
+
+## Follow-ups
+
+| From | Item | Owner |
+|---|---|---|
+| scaffold review | Runtime guard: fail any e2e spec where the page requests anything outside its own origin (`page.on('request')`). Closes the gaps a text scan can't (URLs in variables, WebSocket, Worker, sendBeacon, ...). | scenario-writer, Phase 2 |
+| scaffold review | `external-urls.mjs`: catch `img['src'] =`, `{ src: '…' }` attribute maps, `data`/`ping` attributes; don't flag `new URL(rel, 'http://localhost')`. | scaffolder, when next touched |
+| scaffold | Remove `passWithNoTests` from `vitest.config.ts` once the first unit test lands. | orchestrator |
+| scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
+| scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
+| scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |
 
 ## Open questions
 

@@ -1,0 +1,20 @@
+dist/
+coverage/
+test-results/
+playwright-report/
+package-lock.json
+# Frozen oracle; never edited.
+reference/
+# v1's script and stylesheet, moved as-is; not reformatted during the refactor.
+src/legacy/
+src/styles/app.css
+# v1's markup, moved as-is.
+index.html
+# Written before the toolchain existed; formatting them is a separate task.
+*.md
+docs/
+.claude/
+scripts/check-scope.mjs
+scripts/verify-reference.mjs
+# Inputs for the check:dist self-test; their exact bytes matter.
+tests/build/fixtures/
