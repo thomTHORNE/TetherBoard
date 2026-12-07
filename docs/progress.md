@@ -44,6 +44,12 @@ Maintained by the orchestrator. Newest entries at the bottom.
   - Bug 9 (`{"boards": null}` crashes boot) stays preserved like every other quirk unless the user decides otherwise.
 - Not reviewed by the reviewer (docs only, per the plan); the user reviews it at the Phase 1 checkpoint.
 
+### 2026-12-07: Phase 1 harness in review
+
+- Harness-builder delivered `src/types/claude.d.ts`, the fake Claude runtime (Vitest + Playwright) and the v1 oracle loader; 62 unit self-tests + 10 Playwright self-checks.
+- Review round 1: CHANGES REQUESTED. Blocking: the fake's store reset on every page load (the platform's survives reloads). Nine minor: unreachable mode still committed writes, `use()` order fixed, unmarked assumptions, commit failure chosen too early, a missing test (9/10 mutations caught), loose error-code types, `settle()` hanging under the oracle, `uid` fallback unreachable / unseeded `Math.random`, `Date()` not callable. Orchestrator added: a layout-stub option for the oracle.
+- Decisions: `confirmOrder` default stays `resolve-first`; Phase 2 runs the sync scenarios under both orders and requires v1/dist parity under each (v1's undo history differs between them). Which order the real platform uses is an open question.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -57,4 +63,7 @@ Maintained by the orchestrator. Newest entries at the bottom.
 
 ## Open questions
 
-- None yet.
+- User: approve the module map, extraction order and the bug plan (preserve all 18 during the refactor; fix #7, #3, #8, #12 first afterwards).
+- User: approve `@types/node` (pinned 26.6.11, already installed transitively) as a direct dev dependency.
+- Unknown: does the real platform resolve `set()` before or after delivering the confirmed snapshot? Covered by testing both orders until known.
+- After the harness merges (orchestrator): add `test:harness` to `npm run check`; remove `passWithNoTests`; consider a separate tsconfig for tests so Node globals don't typecheck in `src/`.
