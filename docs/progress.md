@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 1, scaffold merged; cartographer and harness-builder running
+**Current phase:** 1, scaffold and map merged; harness-builder running; waiting for the user to approve the module map and extraction order
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -32,6 +32,17 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Review: 2 rounds. Round 1 requested changes (escaped-quote URLs slipped through `check:dist`; the build was optimizing v1's code). Round 2 approved.
 - The scaffolder's scope didn't allow its required smoke spec; fixed in `.claude/role-scopes.json`.
 - Strict mode: v1's script now runs as a module. The reviewer's audit found nothing that behaves differently; Phase 2 scenarios confirm it at runtime with frozen db data.
+
+### 2026-12-07: Phase 1 map merged
+
+- Cartographer: `docs/architecture/v1-map.md` (297 top-level bindings, 175 functions, each with state read/written, calls, DOM, storage and capability use; listeners; boot; `clean()` output shape; timing table) and `docs/architecture/modules.md` (layout, shared types, module APIs, extraction order, risks, 18 suspected v1 bugs, function → module table).
+- Proposed Phase 3 order: `schema → geometry → graph → filter → history → tidy → sync`. Proposed Phase 4 order: `store → shell → filter UI → desktop → canvas → tags → selection → history UI → images → io → tidy → links → frames → pins → cards → boards → persistence → global + main.ts`.
+- Orchestrator answers to the cartographer's open questions:
+  - `doc(id).delete()` was missing from `docs/runtime/README.md`; added, and the harness-builder was told to fake it.
+  - Legacy bridge: `src/legacy/app.js` is already an ES module, so in Phase 3 it imports pure modules directly. `legacy/bridge.ts` is only needed in Phase 4, for extracted features calling back into legacy; its exact shape is decided with the `store` extraction.
+  - `features/global` is the folder name for window/document listeners.
+  - Bug 9 (`{"boards": null}` crashes boot) stays preserved like every other quirk unless the user decides otherwise.
+- Not reviewed by the reviewer (docs only, per the plan); the user reviews it at the Phase 1 checkpoint.
 
 ## Follow-ups
 

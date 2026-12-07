@@ -14,7 +14,7 @@ Source: the artifact platform's own capability descriptions, **runtime contract 
 
 | Capability | Calls in v1 | Notes |
 |---|---|---|
-| `db` | `db.collection('boards')`, `.doc(id).set(body)`, `.onSnapshot(next, error)` with `snap.docs`, `d.id`, `d.data()`, `snap.metadata.fromCache`, `snap.metadata.hasPendingWrites` | Full types in `claude-db.d.ts`. Documents ≤ 256 KiB. Writes are whole-document, last-writer-wins, one at a time per document. Error codes v1 branches on: `invalid_argument`, `revoked`, `not_granted` (go read-only), `quota_exceeded` (board too large); anything else is retried. |
+| `db` | `db.collection('boards')`, `.doc(id).set(body)`, `.doc(id).delete()` (deleting a board), `.onSnapshot(next, error)` with `snap.docs`, `d.id`, `d.data()`, `snap.metadata.fromCache`, `snap.metadata.hasPendingWrites` | Full types in `claude-db.d.ts`. Documents ≤ 256 KiB. Writes are whole-document, last-writer-wins, one at a time per document. Error codes v1 branches on: `invalid_argument`, `revoked`, `not_granted` (go read-only), `quota_exceeded` (board too large); anything else is retried. |
 | `assets` | `upload(blob)` → `{id, url, sizeBytes, contentType}`, `list()` → `{assets, usage}`, `delete(id)` | Only Editors and up get it; others get `null`. A stored id serves at `"/_blob/" + id`. 20 MiB cap per file. |
 | `downloads` | `save({filename, data})` | The viewer may decline; a save is never guaranteed. |
 | `desktop` | `install.state()`, `install.request()`, `install.open()`, `app.dock.setIcon(...)` | Outside the desktop app at most `install` exists. |
