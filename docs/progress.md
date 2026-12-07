@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 1, scaffold and map merged; harness-builder running; waiting for the user to approve the module map and extraction order
+**Current phase:** 1 complete (scaffold, map, harness merged); waiting for the user to approve the module map, extraction order and bug plan before Phase 2
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -50,13 +50,26 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Review round 1: CHANGES REQUESTED. Blocking: the fake's store reset on every page load (the platform's survives reloads). Nine minor: unreachable mode still committed writes, `use()` order fixed, unmarked assumptions, commit failure chosen too early, a missing test (9/10 mutations caught), loose error-code types, `settle()` hanging under the oracle, `uid` fallback unreachable / unseeded `Math.random`, `Date()` not callable. Orchestrator added: a layout-stub option for the oracle.
 - Decisions: `confirmOrder` default stays `resolve-first`; Phase 2 runs the sync scenarios under both orders and requires v1/dist parity under each (v1's undo history differs between them). Which order the real platform uses is an open question.
 
+### 2026-12-07: Phase 1 harness merged (Phase 1 complete)
+
+- Review round 2: APPROVE. All 10 findings fixed with tests; 12/12 author mutations and 18/18 reviewer mutations caught. Fake keeps store and assets across reloads (sessionStorage; no interference with v1, which never uses sessionStorage).
+- 84 Vitest self-tests; 22 Playwright self-checks, now part of `npm run check` as `test:harness`. `passWithNoTests` removed.
+
+## Next session: start here
+
+1. Ask the user for the pending approvals below (module map, extraction order and bug plan; `@types/node`). Nothing proceeds without the first.
+2. Then Phase 2: start the `scenario-writer` (Phase 2 in the plan). Include in its task: run the sync scenarios (remote-while-editing, undo/redo, save errors, board switch) under both `confirmOrder` values; the runtime request guard (follow-up below); frozen db data under dist (strict mode).
+3. Agent roles in `.claude/agents/` are registered natively in a new session; use them as `subagent_type`.
+
 ## Follow-ups
 
 | From | Item | Owner |
 |---|---|---|
 | scaffold review | Runtime guard: fail any e2e spec where the page requests anything outside its own origin (`page.on('request')`). Closes the gaps a text scan can't (URLs in variables, WebSocket, Worker, sendBeacon, ...). | scenario-writer, Phase 2 |
 | scaffold review | `external-urls.mjs`: catch `img['src'] =`, `{ src: '…' }` attribute maps, `data`/`ping` attributes; don't flag `new URL(rel, 'http://localhost')`. | scaffolder, when next touched |
-| scaffold | Remove `passWithNoTests` from `vitest.config.ts` once the first unit test lands. | orchestrator |
+| harness review | `init-script.ts:25` silently drops a failed save of the fake's state (sessionStorage quota with many images); report it via `reportError`. | harness-builder |
+| harness review | README calls "unconfirmed writes are lost on unload" platform fact; mark it an assumption. | harness-builder |
+| harness | Fake has no control for going offline mid-session. Add if a Phase 2 scenario needs it. | harness-builder |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
 | scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |
@@ -66,4 +79,4 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - User: approve the module map, extraction order and the bug plan (preserve all 18 during the refactor; fix #7, #3, #8, #12 first afterwards).
 - User: approve `@types/node` (pinned 26.6.11, already installed transitively) as a direct dev dependency.
 - Unknown: does the real platform resolve `set()` before or after delivering the confirmed snapshot? Covered by testing both orders until known.
-- After the harness merges (orchestrator): add `test:harness` to `npm run check`; remove `passWithNoTests`; consider a separate tsconfig for tests so Node globals don't typecheck in `src/`.
+- Orchestrator: consider a separate tsconfig for tests so Node globals don't typecheck in `src/` (with `@types/node`, if approved).
