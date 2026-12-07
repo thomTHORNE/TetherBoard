@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 0, waiting for the user to approve the rules and roles
+**Current phase:** 1, scaffolder and cartographer running; harness-builder starts after the scaffold merges
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -13,6 +13,9 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | 2026-12-07 | TypeScript strict, introduced incrementally (`allowJs` until Phase 5). | user |
 | 2026-12-07 | Vite + `vite-plugin-singlefile` build; Vitest; Playwright. | user |
 | 2026-12-07 | Agents don't commit; the orchestrator commits after checks and scope checks. | orchestrator |
+| 2026-12-07 | Rules and roles approved; Phase 1 started. | user |
+| 2026-12-07 | Harness-builder runs after the scaffold merges instead of in parallel, so it can run its self-tests against the real toolchain. | orchestrator |
+| 2026-12-07 | `.claude/agents/` roles aren't registered in the session that created them; until a new session, each role runs as a general agent that loads its role file, with the role's model and effort set explicitly. | orchestrator |
 
 ## Log
 
