@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 3 (pure logic): `schema` merged; next `geometry` (paused for the session limit, nothing in flight)
+**Current phase:** 3 (pure logic): `schema`, `geometry` merged; next `graph`
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -104,6 +104,15 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Follow-ups: legacy still uses the `'boards'` literal at three db call sites (switch to `BOARDS_COLLECTION` with persistence/boards); geometry tests must compare errors through `outcome()`.
 - Next: `geometry` test-writer, then extractor, then reviewer.
 
+### 2026-12-08: Phase 3 `geometry` merged
+
+- Test-writer (Sonnet): 175 differential and property tests in `tests/unit/geometry/`; proven both with a same-realm shim and a cross-realm typed port; 3/3 mutants killed. No fix round needed (the schema lessons were in the prompt).
+- Extractor: `src/geometry/{measure,sides,curve,links,frames,view}.ts`. `toWorld`/`zoomAt`/`fitAll` stay in legacy as thin wrappers: `zoomAt` assigns in place (persisted key order), `fitAll` replaces `view`. dist 177,511 → 180,103 bytes.
+- Review: APPROVE, line-by-line parity, `frameRect`'s `startRect` rewrite confirmed equivalent in every case; 3/3 reviewer mutants killed. `npm run check` green: 914 unit, 490 e2e, 22 harness.
+- New v1 quirks (preserved): a link to a missing card throws in `ensureSides`/`linkGeom`; a NaN zoom factor gives `k = NaN`; `fitAll` on one zero-size card in a 180 px viewport gives a NaN zoom.
+- **Size budget risk:** 180,103 of 185,175 bytes (5,072 left) after two of seven Phase 3 modules. Minification is off, so the new modules' comments and type-driven line wrapping all ship. Needs a user decision before it runs out (see Open questions).
+- Next: `graph`.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -112,6 +121,9 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | harness review | `init-script.ts:25` silently drops a failed save of the fake's state (sessionStorage quota with many images); report it via `reportError`. | harness-builder |
 | harness review | README calls "unconfirmed writes are lost on unload" platform fact; mark it an assumption. | harness-builder |
 | harness | Fake has no control for going offline mid-session. Add if a Phase 2 scenario needs it. | harness-builder |
+| geometry review | No test runs the real `zoomAt` wrapper (no e2e zoom). Add an e2e: boot with a saved `tether-view-v2-<id>` in `x,y,k` order, zoom with `#zoom-in`, compare the stored string v1 vs dist. Needed before the Phase 4 canvas extraction. | scenario-writer |
+| geometry review | `src/schema/clean.ts` has its own `SIDES`; import geometry's instead. | extractor, when next touched |
+| geometry | `id => !!cardById(id)` adapter at 4 legacy call sites; `FRAME_W`/`FRAME_H` still in legacy. Move with store / frames. | extractor (Phase 4) |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
 | scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |
@@ -120,3 +132,4 @@ Maintained by the orchestrator. Newest entries at the bottom.
 
 - Unknown: does the real platform resolve `set()` before or after delivering the confirmed snapshot? Covered by testing both orders until known.
 - Orchestrator: consider a separate tsconfig for tests so Node globals don't typecheck in `src/` (with `@types/node`, if approved).
+- **Size budget (user decision):** dist is 180,103 of 185,175 bytes with 5 Phase 3 modules and all of Phase 4 to go; at the current rate the budget runs out around `history`. Options: (a) strip comments from the build output only (source keeps them; small, low-risk build change); (b) re-enable minification now instead of after the refactor (largest saving, but dist's code would no longer be v1's code line for line); (c) raise the budget.

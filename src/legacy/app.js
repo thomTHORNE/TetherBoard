@@ -3,6 +3,11 @@ import { IMG_KEY, LAST_KEY, LOCAL_KEY, OLD_LOCAL_KEY, VIEW_KEY } from '../schema
 import { cardType, tagKey, typeOf } from '../schema/tags';
 import { clean } from '../schema/clean';
 import { bodyOf, nameOf, remoteBody } from '../schema/body';
+import { facing, nearestSide, pinAnchor, sidePoint } from '../geometry/sides';
+import { curve } from '../geometry/curve';
+import { ensureSides, linkGeom } from '../geometry/links';
+import { frameAt, frameRect } from '../geometry/frames';
+import { fitViewToRects, screenToWorld, zoomViewAt } from '../geometry/view';
 
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -136,23 +141,18 @@ import { bodyOf, nameOf, remoteBody } from '../schema/body';
     clearTimeout(applyView.t);
     if (currentId) { const id = currentId; applyView.t = setTimeout(() => lsSet(VIEW_KEY + id, JSON.stringify(view)), 300); }
   }
-  function toWorld(cx, cy) { const r = viewport.getBoundingClientRect(); return { x: (cx - r.left - view.x) / view.k, y: (cy - r.top - view.y) / view.k }; }
+  function toWorld(cx, cy) { const r = viewport.getBoundingClientRect(); return screenToWorld(view, { x: r.left, y: r.top }, cx, cy); }
   function zoomAt(cx, cy, factor) {
     const r = viewport.getBoundingClientRect();
-    const k = Math.min(2.5, Math.max(0.2, view.k * factor));
-    const px = cx - r.left, py = cy - r.top;
-    view.x = px - (px - view.x) * (k / view.k);
-    view.y = py - (py - view.y) * (k / view.k);
-    view.k = k;
+    const next = zoomViewAt(view, { x: r.left, y: r.top }, cx, cy, factor);
+    // Assigned in place, not replaced: the persisted view keeps the live object's key order (x,y,k or k,x,y).
+    view.x = next.x; view.y = next.y; view.k = next.k;
     applyView();
   }
   function fitAll(maxK = 1.1) {
     if (!state.cards.length) { view = { x: viewport.clientWidth / 2 - CARD_W / 2, y: viewport.clientHeight / 2 - 60, k: 1 }; applyView(); return; }
-    let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
-    state.cards.forEach(c => { const r = rectOf(c.id); x1 = Math.min(x1, r.x); y1 = Math.min(y1, r.y); x2 = Math.max(x2, r.x + r.w); y2 = Math.max(y2, r.y + r.h); });
-    const W = viewport.clientWidth, H = viewport.clientHeight, pad = 90;
-    const k = Math.max(0.2, Math.min(maxK, (W - pad * 2) / (x2 - x1), (H - pad * 2 - 40) / (y2 - y1)));
-    view = { k, x: (W - (x2 - x1) * k) / 2 - x1 * k, y: (H - (y2 - y1) * k) / 2 - y1 * k + 20 };
+    // Replaced, not assigned: the persisted view's key order becomes k,x,y, as in v1.
+    view = fitViewToRects(state.cards.map(c => rectOf(c.id)), viewport.clientWidth, viewport.clientHeight, maxK);
     applyView();
   }
   function restoreView() {
@@ -630,38 +630,6 @@ import { bodyOf, nameOf, remoteBody } from '../schema/body';
     const c = cardById(id), el = cardEls.get(id);
     return { x: c.x, y: c.y, w: el ? el.offsetWidth : (c.w || CARD_W), h: el ? el.offsetHeight : 90 };
   }
-  function facing(r, tx, ty) {
-    const dx = tx - (r.x + r.w / 2), dy = ty - (r.y + r.h / 2);
-    if (Math.abs(dx) / (r.w / 2 + 40) > Math.abs(dy) / (r.h / 2 + 40)) return dx > 0 ? 'right' : 'left';
-    return dy > 0 ? 'bottom' : 'top';
-  }
-  function sidePoint(r, side) {
-    if (side === 'left') return { x: r.x, y: r.y + r.h / 2, nx: -1, ny: 0 };
-    if (side === 'right') return { x: r.x + r.w, y: r.y + r.h / 2, nx: 1, ny: 0 };
-    if (side === 'top') return { x: r.x + r.w / 2, y: r.y, nx: 0, ny: -1 };
-    return { x: r.x + r.w / 2, y: r.y + r.h, nx: 0, ny: 1 };
-  }
-  function curve(pa, pb, nb) {
-    const dist = Math.hypot(pb.x - pa.x, pb.y - pa.y);
-    const off = Math.max(28, Math.min(140, dist * 0.42));
-    const c1 = { x: pa.x + pa.nx * off, y: pa.y + pa.ny * off };
-    const c2 = nb ? { x: pb.x + nb.nx * off, y: pb.y + nb.ny * off } : { x: pb.x - (pb.x - c1.x) * 0.3, y: pb.y - (pb.y - c1.y) * 0.3 };
-    const d = `M ${pa.x} ${pa.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${pb.x} ${pb.y}`;
-    const mid = { x: (pa.x + 3 * c1.x + 3 * c2.x + pb.x) / 8, y: (pa.y + 3 * c1.y + 3 * c2.y + pb.y) / 8 };
-    return { d, mid };
-  }
-  const SIDES = ['top', 'right', 'bottom', 'left'];
-  function nearestSide(r, px, py) {
-    let best = 'right', bd = Infinity;
-    SIDES.forEach(s => { const p = sidePoint(r, s); const d = Math.hypot(p.x - px, p.y - py); if (d < bd) { bd = d; best = s; } });
-    return best;
-  }
-  function ensureSides(l) {
-    if (l.as && l.bs) return;
-    const ra = rectOf(l.a), rb = rectOf(l.b);
-    if (!l.as) l.as = facing(ra, rb.x + rb.w / 2, rb.y + rb.h / 2);
-    if (!l.bs) l.bs = facing(rb, ra.x + ra.w / 2, ra.y + ra.h / 2);
-  }
   function pinRect(cardId, pinId) {
     const c = cardById(cardId), el = cardEls.get(cardId), m = pinOf(cardId, pinId);
     if (!c || !el || !m) return null;
@@ -669,44 +637,16 @@ import { bodyOf, nameOf, remoteBody } from '../schema/body';
     const bx = c.x + box.offsetLeft, by = c.y + box.offsetTop, bw = box.offsetWidth, bh = box.offsetHeight;
     return m.w ? { x: bx + m.x * bw, y: by + m.y * bh, w: m.w * bw, h: m.h * bh, box: true } : { x: bx + m.x * bw, y: by + m.y * bh, w: 0, h: 0, box: false };
   }
-  function pinAnchor(r, tx, ty) {
-    if (r.box) return sidePoint(r, facing(r, tx, ty));
-    const dx = tx - r.x, dy = ty - r.y, d = Math.hypot(dx, dy) || 1;
-    return { x: r.x + dx / d * 12, y: r.y + dy / d * 12, nx: dx / d, ny: dy / d };
-  }
-  function linkGeom(l) {
-    ensureSides(l);
-    const ra = l.am ? pinRect(l.a, l.am) : null, rb = l.bm ? pinRect(l.b, l.bm) : null;
-    const toward = rb ? { x: rb.x + rb.w / 2, y: rb.y + rb.h / 2 } : sidePoint(rectOf(l.b), l.bs);
-    const pa = ra ? pinAnchor(ra, toward.x, toward.y) : sidePoint(rectOf(l.a), l.as);
-    const pb = rb ? pinAnchor(rb, pa.x, pa.y) : sidePoint(rectOf(l.b), l.bs);
-    return { pa, pb, ...curve(pa, pb, pb) };
-  }
 
   /* ---------- frames ---------- */
   const framesLayer = $('#frames'), frameEls = new Map();
-  const FRAME_PAD = 20, FRAME_TOP = 20, FRAME_W = 320, FRAME_H = 180;
+  const FRAME_W = 320, FRAME_H = 180;
   let frameDragId = null, dropExclude = null, dropStart = null, dropTarget = null, dropPoint = null;
   let dropHomes = null, dropAlt = false, dropClient = null;
   const ALT_KEY = /Mac|iPhone|iPad/.test(navigator.platform || '') ? 'Option' : 'Alt';
   const dragTip = $('#drag-tip');
   const frameById = (id) => state.frames.find(fr => fr.id === id);
   const frameOfCard = (cid) => state.frames.find(fr => fr.cards.includes(cid));
-  function frameRect(fr, exclude) {
-    const ids = fr.cards.filter(id => !(exclude && exclude.has(id)) && cardById(id));
-    if (!ids.length) return (exclude && dropStart && dropStart.get(fr.id)) || { x: fr.x, y: fr.y, w: fr.w, h: fr.h };
-    let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
-    ids.forEach(id => { const r = rectOf(id); x1 = Math.min(x1, r.x); y1 = Math.min(y1, r.y); x2 = Math.max(x2, r.x + r.w); y2 = Math.max(y2, r.y + r.h); });
-    return { x: Math.round(x1 - FRAME_PAD), y: Math.round(y1 - FRAME_TOP), w: Math.round(x2 - x1 + 2 * FRAME_PAD), h: Math.round(y2 - y1 + FRAME_TOP + FRAME_PAD) };
-  }
-  function frameAt(px, py, exclude) {
-    let best = null, area = Infinity;
-    state.frames.forEach(fr => {
-      const r = frameRect(fr, exclude);
-      if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h && r.w * r.h < area) { best = fr; area = r.w * r.h; }
-    });
-    return best;
-  }
   function createFrameEl(fr) {
     const el = document.createElement('div');
     el.className = 'frame'; el.dataset.id = fr.id;
@@ -723,7 +663,7 @@ import { bodyOf, nameOf, remoteBody } from '../schema/body';
     frameEls.forEach((el, id) => { if (!ids.has(id)) { el.remove(); frameEls.delete(id); } });
     state.frames.forEach(fr => {
       const el = frameEls.get(fr.id) || createFrameEl(fr);
-      const r = frameRect(fr, dropExclude && (dropAlt || !dropHomes.has(fr.id)) ? dropExclude : null);
+      const r = frameRect(fr, rectOf, id => !!cardById(id), dropExclude && (dropAlt || !dropHomes.has(fr.id)) ? dropExclude : null, dropStart && dropStart.get(fr.id));
       if (!dropExclude && !frameDragId) Object.assign(fr, r);
       el.style.transform = `translate(${r.x}px, ${r.y}px)`;
       el.style.width = r.w + 'px'; el.style.height = r.h + 'px';
@@ -738,12 +678,12 @@ import { bodyOf, nameOf, remoteBody } from '../schema/body';
   }
   function beginFrameDrop(ids) {
     dropExclude = new Set(ids);
-    dropStart = new Map(state.frames.map(fr => [fr.id, frameRect(fr)]));
+    dropStart = new Map(state.frames.map(fr => [fr.id, frameRect(fr, rectOf, id => !!cardById(id))]));
     dropHomes = new Set(state.frames.filter(fr => fr.cards.some(id => dropExclude.has(id))).map(fr => fr.id));
     dropTarget = null; dropAlt = false;
   }
   function dropDestination() {
-    const fr = dropPoint ? frameAt(dropPoint.x, dropPoint.y, dropExclude) : null;
+    const fr = dropPoint ? frameAt(state.frames, dropPoint.x, dropPoint.y, f => frameRect(f, rectOf, id => !!cardById(id), dropExclude, dropStart && dropStart.get(f.id))) : null;
     return fr && !dropHomes.has(fr.id) ? fr : null;
   }
   function tipLine(...parts) {
@@ -804,7 +744,7 @@ import { bodyOf, nameOf, remoteBody } from '../schema/body';
     if (!groups.size) return;
     const target = new Map(state.cards.map(c => [c.id, { x: c.x, y: c.y }]));
     groups.forEach((gids, fr) => {
-      const r = frameRect(fr);
+      const r = frameRect(fr, rectOf, id => !!cardById(id));
       const rects = gids.map(id => ({ id, ...rectOf(id) }));
       const overlaps = rects.some(c => c.x < r.x + r.w && c.x + c.w > r.x && c.y < r.y + r.h && c.y + c.h > r.y);
       if (!overlaps) return;
@@ -947,7 +887,7 @@ import { bodyOf, nameOf, remoteBody } from '../schema/body';
         g.hit.addEventListener('pointerleave', () => { linkTools._t = setTimeout(() => { if (hoverLink === l.id) { hoverLink = null; refreshHighlights(); } }, 260); });
         linkEls.set(l.id, g);
       }
-      const geo = linkGeom(l);
+      const geo = linkGeom(l, rectOf, pinRect);
       g.geo = geo;
       [g.base, g.hit, g.top].forEach(p => p.setAttribute('d', geo.d));
       g.lab.hidden = !l.label;
@@ -1048,7 +988,7 @@ import { bodyOf, nameOf, remoteBody } from '../schema/body';
     if (btn.dataset.act === 'delete') { deleteLink(l.id); return; }
     if (btn.dataset.act === 'label') { editLinkLabel(l.id); return; }
     if (btn.dataset.act === 'reverse') {
-      ensureSides(l);
+      ensureSides(l, rectOf);
       [l.a, l.b] = [l.b, l.a]; [l.as, l.bs] = [l.bs, l.as];
       if (l.dir === 'none') l.dir = 'forward';
     }
@@ -1097,7 +1037,7 @@ import { bodyOf, nameOf, remoteBody } from '../schema/body';
   [endA, endB].forEach(h => h.addEventListener('pointerdown', (e) => {
     if (readOnly || e.button !== 0 || !selected || selected.type !== 'link') return;
     const l = state.links.find(x => x.id === selected.id); if (!l) return;
-    ensureSides(l);
+    ensureSides(l, rectOf);
     const moveA = h === endA;
     const fixedId = moveA ? l.b : l.a, fixedSide = moveA ? l.bs : l.as, fixedPin = moveA ? l.bm : l.am;
     dragLine(e, h, fixedId, fixedSide, (target, side, tpin) => {
