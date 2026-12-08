@@ -5,8 +5,10 @@ import { defineConfig, devices } from '@playwright/test';
 // each by the same static server (scripts/serve-static.mjs). Specs open the app with `page.goto('')`
 // (or a hash such as `page.goto('#x')`), which resolves against the project's
 // baseURL, so the same spec works unchanged in both projects.
-const DIST_PORT = 4173;
-const V1_PORT = 4174;
+// Override with PW_DIST_PORT / PW_V1_PORT so several runs can share a machine
+// (parallel agents, mutation runs in scratch copies).
+const DIST_PORT = Number(process.env.PW_DIST_PORT ?? 4173);
+const V1_PORT = Number(process.env.PW_V1_PORT ?? 4174);
 
 export default defineConfig({
   testDir: 'tests/e2e',
