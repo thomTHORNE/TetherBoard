@@ -249,6 +249,11 @@ export const GX = 110, GY = 40, GC = 120;
 export interface TidyResult { target: Map<string, Point>; sides: Map<string, { as: Side; bs: Side }> }
 export function layoutBoard(cards: readonly Pick<Card, 'id' | 'x' | 'y'>[], links: readonly Pick<Link, 'id' | 'a' | 'b'>[],
   dims: ReadonlyMap<string, Size>): TidyResult;
+// Added at extraction (2026-12-08): clean() keeps duplicate link ids, and v1 sets sides on each link
+// object from its own ends, so production uses the link-ordered result; `sides` above is kept for tests.
+export interface TidyLayout { target: Map<string, Point>; linkSides: ({ as: Side; bs: Side } | null)[] } // aligned with `links`; null = not touched
+export function layoutLinks(cards: readonly Pick<Card, 'id' | 'x' | 'y'>[], links: readonly Pick<Link, 'id' | 'a' | 'b'>[],
+  dims: ReadonlyMap<string, Size>): TidyLayout;
 export interface TidySnapshot { pos: { id: string; x: number; y: number }[]; links: Link[] }
 export function tidySnapshot(cards: readonly Card[], links: readonly Link[]): TidySnapshot;     // shallow link copies
 export function restoreTidy(snap: TidySnapshot, links: readonly Link[], hasCard: (id: string) => boolean):
