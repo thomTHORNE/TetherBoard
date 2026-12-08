@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 2, wave 1 merged; wave 2 running (three scenario-writers in parallel)
+**Current phase:** 3 (pure logic), starting with `schema`; Phase 2 complete
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -86,6 +86,12 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Image cards, pins, export/import, image cleanup, desktop: 67 tests per project; screenshots must match v1 pixel for pixel; 14/14 planted mistakes caught. Reviewed in 2 rounds (approved). e2e suite now 324 tests.
 - New v1 quirks (preserved, for the post-refactor bug list): double-click on an image never enters annotate mode in Chromium (pointer capture retargets it); "Clean up images" within ~500 ms of deleting an image card deletes an asset Undo still needs; SVG upload failure toast shows the browser's numeric error code; the Image button stays enabled without asset access.
 - Next: resume 2a (editing), the last part of Phase 2.
+
+### 2026-12-08: Phase 2 wave 2a merged (Phase 2 complete)
+
+- Editing scenarios: cards, links, frames, tags, filter, tidy, undo/redo; 83 tests per project. Review round 1: CHANGES REQUESTED (blocking: undo within the 500 ms checkpoint window untested; minor: automatic link sides untested, a single tidy layout, the resize pin depended on the number of pointer moves, a dead step, a wrong count). Round 2: the orchestrator checked the fixes; all 3 author mutants caught, including both reviewer survivors (`undo()` without `histCheckpoint()`, `facing()` margins). e2e suite now 490 tests.
+- New v1 quirks (preserved, for the post-refactor bug list): a double-click on a link label lands on the link toolbar's "Arrow style" button, so it changes the arrow instead of editing the label; a card resize's final height depends on the number of pointer moves (one move: 168 px, 12 moves: 155 px); redo looks enabled for 500 ms after a new edit, until the checkpoint clears it.
+- Next: Phase 3 `schema`: test-writer (first Sonnet trial), then extractor, then reviewer.
 
 ## Follow-ups
 

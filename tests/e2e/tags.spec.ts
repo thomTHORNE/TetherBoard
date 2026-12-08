@@ -1,0 +1,255 @@
+// Tags: type tags (fixed colours, one per card), custom tags with colours,
+// editing a label, removing, the blank-tag cleanup, and how clean() treats
+// seeded type-like tags (v1-map §2.12, §6.1; modules.md §5.10, §8 bugs 6, 7).
+// Also checks that the shared document builders (helpers/docs.ts) are fixed
+// points of v1's clean().
+import { test as base } from '@playwright/test';
+import { loadV1Oracle } from '../support/v1-oracle';
+import { boardDoc, cardDoc, expect, test, type Tether } from './fixtures';
+import { customTag, frameDoc, linkDoc, PALETTE, TYPE_COLORS, typeTag } from './helpers/docs';
+import { addTag, BOARD, bootBoard, clickCanvas, tagChip } from './helpers/editing';
+
+base('docs builders are fixed points of v1 clean() and bodyOf()', async () => {
+  const v1 = await loadV1Oracle();
+  try {
+    const doc = boardDoc(
+      'Board',
+      5,
+      [
+        cardDoc('a', 1, 0, 0, 'A', {
+          tags: [
+            typeTag('t1', 'Open question'),
+            customTag('t2', 'x', '#ABCDEF'),
+            customTag('t3', ''),
+          ],
+        }),
+        cardDoc('b', 2, 300, 0, 'B', { tags: [customTag('t4', 'Risk', PALETTE[3])] }),
+        cardDoc('c', 3, 0, 300, 'C', {
+          image: { asset: 'asset-1', w: 10, h: 10 },
+          marks: [{ id: 'p1', n: 1, x: 0.5, y: 0.5, note: '' }],
+        }),
+      ],
+      {
+        frames: [frameDoc('f1', 'F', 1, 2, 320, 180, ['a']), frameDoc('f2', '', 0, 0, 160, 100)],
+        links: [
+          linkDoc('l1', 'a', 'b'),
+          linkDoc('l2', 'b', 'a', 'both', { as: 'top', bs: 'left', label: 'Yes' }),
+          linkDoc('l3', 'a', 'c', 'none', { as: 'right', bs: 'bottom', label: 'p', bm: 'p1' }),
+          linkDoc('l4', 'c', 'b', 'forward', { am: 'p1' }),
+        ],
+      },
+    );
+    expect(v1.fn.bodyOf(doc.name, doc.createdAt, doc)).toBe(JSON.stringify(doc));
+    for (const [name, color] of Object.entries(TYPE_COLORS)) {
+      expect(v1.fn.typeOf(name)).toEqual({ name, color });
+    }
+    expect(v1.get('PALETTE')).toEqual([...PALETTE]);
+  } finally {
+    v1.close();
+  }
+});
+
+const plain = cardDoc('t1', 1, 100, 200, 'Plain');
+const k1 = typeTag('k1', 'Risk');
+const k2 = customTag('k2', 'ux', '#387dc9');
+const typed = (tags = [k1, k2]) => cardDoc('t2', 2, 500, 200, 'Typed', { tags });
+const board = (t1 = plain, t2 = typed()) => boardDoc('Tags', 1, [t1, t2]);
+
+const pop = (tb: Tether) => tb.page.locator('#tag-pop');
+const seg = (tb: Tether, prop: 'type' | 'custom') =>
+  tb.page.locator(`#tag-prop button[data-prop="${prop}"]`);
+
+test.describe('type tags', () => {
+  test('+ Tag on an untyped card opens the type list; pick a type', async ({ tb, page }) => {
+    await bootBoard(tb, board());
+    await addTag(tb, 't1');
+    const id = tb.ids[0];
+    await expect(seg(tb, 'type')).toHaveAttribute('aria-checked', 'true');
+    await expect(seg(tb, 'custom')).toHaveAttribute('aria-checked', 'false');
+    await expect(page.locator('#type-list')).toBeVisible();
+    await expect(page.locator('#custom-fields')).toBeHidden();
+    await expect(page.locator('#type-list button[aria-checked="true"]')).toHaveCount(0);
+    await expect(tagChip(tb, 't1', id)).toHaveText('Untitled');
+
+    await page.locator('#type-list button[data-type="Goal"]').click();
+    await expect(pop(tb)).toBeHidden();
+    const chip = tagChip(tb, 't1', id);
+    await expect(chip).toHaveClass('tag type-tag');
+    await expect(chip).toHaveText('Goal');
+    await expect(chip).toHaveAttribute('title', 'Type: Goal');
+    await expect(tb.card('t1').locator('.type-row .tag')).toHaveCount(1);
+    await expect(tb.card('t1')).toHaveClass(/\btyped\b/);
+    await tb.expectSaved(
+      BOARD,
+      board(cardDoc('t1', 1, 100, 200, 'Plain', { tags: [typeTag(id, 'Goal')] })),
+    );
+  });
+
+  test('a Branch type tag marks the card with a dot and the branch style', async ({ tb, page }) => {
+    await bootBoard(tb, board());
+    await addTag(tb, 't1');
+    await page.locator('#type-list button[data-type="Branch"]').click();
+    await expect(tb.card('t1')).toHaveClass(/\bbranch\b/);
+    await expect(tagChip(tb, 't1', tb.ids[0]).locator('.tag-dot')).toHaveCount(1);
+    await tb.expectSaved(
+      BOARD,
+      board(cardDoc('t1', 1, 100, 200, 'Plain', { tags: [typeTag(tb.ids[0], 'Branch')] })),
+    );
+  });
+
+  test('a card has one type: picking a type for another tag replaces it', async ({ tb, page }) => {
+    await bootBoard(tb, board());
+    await tagChip(tb, 't2', 'k2').click();
+    await expect(seg(tb, 'custom')).toHaveAttribute('aria-checked', 'true');
+    await seg(tb, 'type').click();
+    await expect(page.locator('#type-list')).toBeVisible();
+    await page.locator('#type-list button[data-type="Goal"]').click();
+    await expect(tb.card('t2').locator('.tag')).toHaveCount(1);
+    await tb.expectSaved(BOARD, board(plain, typed([typeTag('k2', 'Goal')])));
+  });
+
+  test('switching a type tag to Custom keeps its label and colour', async ({ tb, page }) => {
+    await bootBoard(tb, board());
+    await tagChip(tb, 't2', 'k1').click();
+    await expect(page.locator('#type-list button[aria-checked="true"]')).toHaveAttribute(
+      'data-type',
+      'Risk',
+    );
+    await seg(tb, 'custom').click();
+    await expect(page.locator('#tag-label')).toBeFocused();
+    await expect(page.locator('#tag-label')).toHaveValue('Risk');
+    await expect(tb.card('t2')).not.toHaveClass(/\btyped\b/);
+    await page.keyboard.press('Enter');
+    await expect(pop(tb)).toBeHidden();
+    await tb.expectSaved(
+      BOARD,
+      board(plain, typed([customTag('k1', 'Risk', TYPE_COLORS.Risk), k2])),
+    );
+  });
+
+  test('a seeded card keeps only its first type-like tag (bug #7)', async ({ tb }) => {
+    // v1-quirk (modules.md §8 bug 7): clean() drops every type-like tag after
+    // the first, whether it says prop 'type' or has no prop and a type name.
+    const raw = {
+      id: 't1',
+      x: 100,
+      y: 200,
+      title: 'Plain',
+      num: 1,
+      tags: [
+        { id: 'a', label: 'risk', color: '#000000' },
+        { id: 'b', prop: 'type', label: 'Goal' },
+        { id: 'c', label: 'Decision' },
+        { id: 'd', prop: 'custom', label: 'Goal', color: '#50946e' },
+        { id: 'e', prop: 'type', label: 'Nope', color: 'red' },
+      ],
+    };
+    await bootBoard(tb, boardDoc('Tags', 1, [raw as never, typed()]));
+    await expect(tb.card('t1').locator('.type-row .tag')).toHaveText(['Risk']);
+    await expect(tb.card('t1').locator('.tags .tag')).toHaveText(['Goal', 'Nope']);
+    await tb.typeTitle('t1', '!');
+    await tb.expectSaved(
+      BOARD,
+      board(
+        cardDoc('t1', 1, 100, 200, 'Plain!', {
+          tags: [typeTag('a', 'Risk'), customTag('d', 'Goal', '#50946e'), customTag('e', 'Nope')],
+        }),
+      ),
+    );
+  });
+});
+
+test.describe('custom tags', () => {
+  test('+ Tag on a typed card: a custom tag with the next palette colour', async ({ tb, page }) => {
+    await bootBoard(tb, board());
+    await addTag(tb, 't2');
+    const id = tb.ids[0];
+    await expect(seg(tb, 'custom')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('#custom-fields')).toBeVisible();
+    await expect(page.locator('#type-list')).toBeHidden();
+    const label = page.locator('#tag-label');
+    await expect(label).toBeFocused();
+    // Two tags already: PALETTE[2].
+    await expect(page.locator(`#tag-swatches .swatch[data-color="${PALETTE[2]}"]`)).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await page.keyboard.type('Urgent');
+    await expect(tagChip(tb, 't2', id)).toHaveText('Urgent');
+    await page.locator(`#tag-swatches .swatch[data-color="${PALETTE[8]}"]`).click();
+    await expect(page.locator('#tag-swatches .swatch[aria-checked="true"]')).toHaveAttribute(
+      'data-color',
+      PALETTE[8],
+    );
+    await expect(page.locator('#tag-color-custom')).toHaveValue(PALETTE[8]);
+    await label.press('Enter');
+    await expect(pop(tb)).toBeHidden();
+    await expect(tagChip(tb, 't2', id)).toHaveAttribute('title', 'Custom: Urgent');
+    await tb.expectSaved(BOARD, board(plain, typed([k1, k2, customTag(id, 'Urgent', PALETTE[8])])));
+  });
+
+  test('pick any colour with the colour input', async ({ tb, page }) => {
+    await bootBoard(tb, board());
+    await tagChip(tb, 't2', 'k2').click();
+    await expect(page.locator('#tag-color-custom')).toHaveValue('#387dc9');
+    await page.locator('#tag-color-custom').fill('#123456');
+    await expect(page.locator('#tag-swatches .swatch[aria-checked="true"]')).toHaveCount(0);
+    await page.locator('#tag-done').click();
+    await tb.expectSaved(BOARD, board(plain, typed([k1, customTag('k2', 'ux', '#123456')])));
+  });
+
+  test('edit a label; Done closes', async ({ tb, page }) => {
+    await bootBoard(tb, board());
+    await tagChip(tb, 't2', 'k2').click();
+    const label = page.locator('#tag-label');
+    await expect(label).toHaveValue('ux');
+    await expect(label).toBeFocused();
+    await page.keyboard.type('design'); // the label is selected: typing replaces it
+    await page.locator('#tag-done').click();
+    await expect(pop(tb)).toBeHidden();
+    await expect(tagChip(tb, 't2', 'k2')).toHaveText('design');
+    await tb.expectSaved(BOARD, board(plain, typed([k1, customTag('k2', 'design', '#387dc9')])));
+  });
+
+  test('Remove tag', async ({ tb, page }) => {
+    await bootBoard(tb, board());
+    await tagChip(tb, 't2', 'k2').click();
+    await page.locator('#tag-remove').click();
+    await expect(pop(tb)).toBeHidden();
+    await expect(tagChip(tb, 't2', 'k2')).toHaveCount(0);
+    await tb.expectSaved(BOARD, board(plain, typed([k1])));
+  });
+});
+
+test.describe('blank tags', () => {
+  for (const how of ['Escape', 'Done', 'a click on the canvas'] as const) {
+    test(`a new tag left blank is removed (${how}) and nothing is written`, async ({
+      tb,
+      page,
+    }) => {
+      await bootBoard(tb, board());
+      await addTag(tb, 't2');
+      await expect(tb.card('t2').locator('.tags .tag')).toHaveCount(2);
+      if (how === 'Escape') await page.keyboard.press('Escape');
+      else if (how === 'Done') await page.locator('#tag-done').click();
+      else await clickCanvas(tb, { x: 900, y: 600 });
+      await expect(pop(tb)).toBeHidden();
+      await expect(tb.card('t2').locator('.tags .tag')).toHaveCount(1);
+      await tb.waitForSaved();
+      expect(await tb.fake.writes()).toEqual([]);
+    });
+  }
+
+  test('a blank tag survives when another chip is clicked (bug #6)', async ({ tb, page }) => {
+    await bootBoard(tb, board());
+    await addTag(tb, 't2');
+    const blank = tb.ids[0];
+    // v1-quirk (modules.md §8 bug 6): clicking another tag chip opens it
+    // without closing the blank one, so the cleanup never runs.
+    await tagChip(tb, 't2', 'k2').click();
+    await expect(page.locator('#tag-label')).toHaveValue('ux');
+    await page.locator('#tag-done').click();
+    await expect(tagChip(tb, 't2', blank)).toHaveText('Untitled');
+    await tb.expectSaved(BOARD, board(plain, typed([k1, k2, customTag(blank, '', PALETTE[2])])));
+  });
+});

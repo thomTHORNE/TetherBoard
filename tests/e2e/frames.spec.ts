@@ -1,0 +1,271 @@
+// Frames: add (F with a selection, the toolbar button), title, growing with
+// their cards, dragging a frame with its cards, dropping cards in and taking
+// them out (Alt-drop, the "take out" button and its toast), delete
+// (v1-map §2.7; modules.md §5.7, §8 bug 16).
+//
+// Boards are seeded with the view at the origin (helpers/editing.ts): card
+// coordinates are client coordinates. Cards are 264 × 105 px; a frame with
+// cards is their bounding box padded by 20 px (v1 FRAME_PAD, FRAME_TOP), and
+// v1 writes that box into the frame on every render.
+import { boardDoc, cardDoc, expect, test } from './fixtures';
+import { frameDoc } from './helpers/docs';
+import {
+  BOARD,
+  bootBoard,
+  dragFrom,
+  frameEl,
+  frameTitle,
+  shiftClickCard,
+  toast,
+} from './helpers/editing';
+
+const c1 = cardDoc('c1', 1, 100, 200, 'One');
+const c2 = cardDoc('c2', 2, 450, 260, 'Two');
+const c3 = cardDoc('c3', 3, 850, 450, 'Three');
+const free = boardDoc('Frames', 1, [c1, c2, c3]);
+// c1 and c2: x 100-714, y 200-365, padded by 20.
+const group = frameDoc('f1', 'Group', 80, 180, 654, 205, ['c1', 'c2']);
+const framed = boardDoc('Frames', 1, [c1, c2, c3], { frames: [group] });
+
+test.describe('add', () => {
+  test('F frames the selected cards; type its title', async ({ tb, page }) => {
+    await bootBoard(tb, free);
+    await tb.selectCard('c1');
+    await shiftClickCard(tb, 'c2');
+    await page.keyboard.press('f');
+    const id = tb.ids[0];
+    const frame = frameEl(tb, id);
+    await expect(frame).toHaveClass(/\bselected\b/);
+    await expect(frame).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 80, 180)');
+    await expect(frame).toHaveCSS('width', '654px');
+    await expect(frame).toHaveCSS('height', '205px');
+    await expect(tb.card('c1')).toHaveClass(/\bin-frame\b/);
+    await expect(tb.card('c3')).not.toHaveClass(/\bin-frame\b/);
+    await expect(page.locator('#cards .card.multi')).toHaveCount(0);
+    const title = frameTitle(tb, id);
+    await expect(title).toBeFocused();
+    await expect(title).toHaveAttribute('placeholder', 'Frame');
+    await expect(title).toHaveJSProperty('size', 6);
+    await page.keyboard.type('A longer group title');
+    await expect(title).toHaveJSProperty('size', 21);
+    await page.keyboard.press('Enter');
+    await expect(title).not.toBeFocused();
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Frames', 1, [c1, c2, c3], {
+        frames: [frameDoc(id, 'A longer group title', 80, 180, 654, 205, ['c1', 'c2'])],
+      }),
+    );
+  });
+
+  test('the Frame button with nothing selected adds an empty frame at the centre', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, free);
+    await page.locator('#add-frame').click();
+    const id = tb.ids[0];
+    // Centred on the viewport centre (640, 360): 320 × 180.
+    await expect(frameEl(tb, id)).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 480, 270)');
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Frames', 1, [c1, c2, c3], { frames: [frameDoc(id, '', 480, 270, 320, 180)] }),
+    );
+    await tb.waitForSaved();
+
+    // An empty frame keeps its own geometry when dragged.
+    await page.keyboard.press('Escape'); // leave the title
+    await dragFrom(tb, { x: 700, y: 400 }, -30, 20);
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Frames', 1, [c1, c2, c3], { frames: [frameDoc(id, '', 450, 290, 320, 180)] }),
+    );
+  });
+
+  test('a card in another frame moves to the new frame', async ({ tb, page }) => {
+    await bootBoard(tb, framed);
+    await tb.selectCard('c2');
+    await page.locator('#add-frame').click();
+    const id = tb.ids[0];
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Frames', 1, [c1, c2, c3], {
+        frames: [
+          frameDoc('f1', 'Group', 80, 180, 304, 145, ['c1']),
+          frameDoc(id, '', 430, 240, 304, 145, ['c2']),
+        ],
+      }),
+    );
+  });
+});
+
+test.describe('frames follow their cards', () => {
+  test('dragging a member card out of the box grows the frame', async ({ tb, page }) => {
+    await bootBoard(tb, framed);
+    await expect(frameTitle(tb, 'f1')).toHaveValue('Group');
+    const g = await tb.startCardDrag('c2');
+    await g.moveBy(200, 100);
+    const tip = page.locator('#drag-tip');
+    await expect(tip).toBeVisible();
+    await expect(tip).toHaveText('Frame grows to fit · hold Alt to take it out');
+    await expect(tip.locator('kbd')).toHaveText('Alt');
+    await g.drop();
+    await expect(tip).toBeHidden();
+    const moved = cardDoc('c2', 2, 650, 360, 'Two');
+    await expect(frameEl(tb, 'f1')).toHaveCSS('width', '854px');
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Frames', 1, [c1, moved, c3], {
+        frames: [frameDoc('f1', 'Group', 80, 180, 854, 305, ['c1', 'c2'])],
+      }),
+    );
+    await page.keyboard.press('Escape');
+    await page.mouse.move(1270, 700);
+    await expect(page).toHaveScreenshot('frame-grown.png', { maxDiffPixels: 0 });
+  });
+
+  test('drag a frame: its cards move with it', async ({ tb }) => {
+    await bootBoard(tb, framed);
+    await dragFrom(tb, { x: 400, y: 350 }, 50, 40); // inside the frame, between the cards
+    await expect(frameEl(tb, 'f1')).toHaveClass(/\bselected\b/);
+    await tb.expectSaved(
+      BOARD,
+      boardDoc(
+        'Frames',
+        1,
+        [cardDoc('c1', 1, 150, 240, 'One'), cardDoc('c2', 2, 500, 300, 'Two'), c3],
+        { frames: [frameDoc('f1', 'Group', 130, 220, 654, 205, ['c1', 'c2'])] },
+      ),
+    );
+  });
+
+  test('double-click inside a frame adds a card to it', async ({ tb, page }) => {
+    await bootBoard(tb, framed);
+    await page.mouse.dblclick(400, 350);
+    const id = tb.ids[0];
+    await expect(tb.card(id)).toHaveClass(/\bin-frame\b/);
+    // The card at (400 - 132, 350 - 24); the frame grows down to it.
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Frames', 1, [c1, c2, c3, cardDoc(id, 4, 268, 326)], {
+        frames: [frameDoc('f1', 'Group', 80, 180, 654, 271, ['c1', 'c2', id])],
+      }),
+    );
+  });
+});
+
+test.describe('drop in and take out', () => {
+  test('drop a card into a frame', async ({ tb, page }) => {
+    await bootBoard(tb, framed);
+    const g = await tb.startCardDrag('c3');
+    await g.moveBy(-560, -130);
+    await expect(frameEl(tb, 'f1')).toHaveClass(/\bdrop\b/);
+    const tip = page.locator('#drag-tip');
+    await expect(tip).toBeVisible();
+    await expect(tip).toHaveText('Move into “Group”');
+    await g.drop();
+    await expect(frameEl(tb, 'f1')).not.toHaveClass(/\bdrop\b/);
+    await expect(tb.card('c3')).toHaveClass(/\bin-frame\b/);
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Frames', 1, [c1, c2, cardDoc('c3', 3, 290, 320, 'Three')], {
+        frames: [frameDoc('f1', 'Group', 80, 180, 654, 265, ['c1', 'c2', 'c3'])],
+      }),
+    );
+  });
+
+  test('hold Alt while dropping to take a card out', async ({ tb, page }) => {
+    await bootBoard(tb, framed);
+    const g = await tb.startCardDrag('c2');
+    await g.moveBy(300, 200);
+    await page.keyboard.down('Alt');
+    await g.moveBy(10, 0);
+    const tip = page.locator('#drag-tip');
+    await expect(tip).toHaveText('Release to take out of the frame');
+    await expect(tb.card('c2')).toHaveClass(/\bleaving\b/);
+    await g.drop();
+    await page.keyboard.up('Alt');
+    await expect(tb.card('c2')).not.toHaveClass(/\bleaving\b/);
+    await expect(tb.card('c2')).not.toHaveClass(/\bin-frame\b/);
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Frames', 1, [c1, cardDoc('c2', 2, 760, 460, 'Two'), c3], {
+        frames: [frameDoc('f1', 'Group', 80, 180, 304, 145, ['c1'])],
+      }),
+    );
+  });
+
+  test('the take-out button: a toast, and the card moves clear of the frame', async ({
+    tb,
+    page,
+  }) => {
+    // c5 overlaps the frame that c1 alone leaves behind (x 80-384, y 180-325).
+    const c5 = cardDoc('c5', 5, 150, 320, 'Five');
+    await bootBoard(
+      tb,
+      boardDoc('Frames', 1, [c1, c5], {
+        frames: [frameDoc('f1', 'Pair', 80, 180, 324, 265, ['c1', 'c5'])],
+      }),
+    );
+    await tb.card('c5').hover();
+    await tb.card('c5').locator('.card-out').click();
+    await expect(toast(tb)).toBeVisible();
+    await expect(page.locator('#toast-text')).toHaveText('Took #5 out of the frame');
+    await expect(page.locator('#toast-undo')).toBeHidden();
+    // Placed 40 px right of the frame (animated).
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Frames', 1, [c1, cardDoc('c5', 5, 424, 320, 'Five')], {
+        seq: 5,
+        frames: [frameDoc('f1', 'Pair', 80, 180, 304, 145, ['c1'])],
+      }),
+    );
+    await expect(tb.card('c5')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 424, 320)');
+  });
+
+  test('take out with a multi-selection counts every selected card (bug #16)', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, framed);
+    await tb.selectCard('c2');
+    await shiftClickCard(tb, 'c3');
+    await expect(page.locator('#cards .card.multi')).toHaveCount(2);
+    // From the keyboard (focus the button, press Enter) the button acts on
+    // the whole multi-selection.
+    await tb.card('c2').locator('.card-out').focus();
+    await page.keyboard.press('Enter');
+    // v1-quirk (modules.md §8 bug 16): c3 was in no frame, yet the toast
+    // counts it.
+    await expect(page.locator('#toast-text')).toHaveText('Took 2 cards out of their frames');
+    await expect(page.locator('#cards .card.multi')).toHaveCount(2);
+    // c2 does not overlap the frame c1 leaves behind, so it stays put.
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Frames', 1, [c1, c2, c3], {
+        frames: [frameDoc('f1', 'Group', 80, 180, 304, 145, ['c1'])],
+      }),
+    );
+  });
+});
+
+test.describe('delete', () => {
+  test('Delete removes the selected frame and keeps its cards', async ({ tb, page }) => {
+    await bootBoard(tb, framed);
+    await page.mouse.click(400, 350);
+    await expect(frameEl(tb, 'f1')).toHaveClass(/\bselected\b/);
+    await page.keyboard.press('Delete');
+    await expect(frameEl(tb, 'f1')).toHaveCount(0);
+    await expect(tb.cards).toHaveCount(3);
+    await expect(page.locator('#cards .card.in-frame')).toHaveCount(0);
+    await tb.expectSaved(BOARD, free);
+  });
+
+  test('the frame delete button', async ({ tb }) => {
+    await bootBoard(tb, framed);
+    await frameEl(tb, 'f1').hover({ position: { x: 320, y: 170 } });
+    await frameEl(tb, 'f1').locator('.frame-del').click();
+    await expect(frameEl(tb, 'f1')).toHaveCount(0);
+    await tb.expectSaved(BOARD, free);
+  });
+});

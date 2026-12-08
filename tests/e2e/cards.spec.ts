@@ -1,0 +1,479 @@
+// Cards: create, title, description, done, resize, delete, selection (Shift,
+// marquee, Ctrl+A), group drag, z-order and card numbers (v1-map §2.4, §2.10,
+// §4.3, §4.4; modules.md §5.4, §5.5).
+//
+// Boards are seeded with the view at the origin (helpers/editing.ts), so card
+// coordinates in the documents are client coordinates. A plain card is
+// 264 × 105 px in both projects (measured in v1).
+import { boardDoc, cardDoc, expect, KEYS, test } from './fixtures';
+import { frameDoc, linkDoc } from './helpers/docs';
+import {
+  BOARD,
+  bootBoard,
+  cardSize,
+  clickCanvas,
+  frameEl,
+  marquee,
+  resizeCard,
+  shiftClickCard,
+} from './helpers/editing';
+
+const three = boardDoc('Edit', 1, [
+  cardDoc('c1', 1, 100, 200, 'One'),
+  cardDoc('c2', 2, 500, 200, 'Two'),
+  cardDoc('c3', 3, 100, 450, 'Three'),
+]);
+
+test.describe('create', () => {
+  test('double-click the canvas: a numbered, selected card with its title focused', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, boardDoc('Edit', 1));
+    await expect(page.locator('#empty')).toBeVisible();
+    await expect(page.locator('#empty-title')).toHaveText('Start “Edit”');
+
+    const card = await tb.createCardAt(600, 300);
+    expect(card.id).toBe(tb.ids[0]);
+    // The point minus (132, 24): the card's top centre lands under the pointer.
+    await expect(card.el).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 468, 276)');
+    await expect(card.el).toHaveClass(/\bselected\b/);
+    await expect(tb.title(card.id)).toBeFocused();
+    await expect(card.el.locator('.card-num')).toHaveText('#1');
+    await expect(card.el.locator('.card-num')).toHaveAttribute('aria-label', 'Copy reference #1');
+    await expect(page.locator('#empty')).toBeHidden();
+    await tb.expectSaved(BOARD, boardDoc('Edit', 1, [cardDoc(card.id, 1, 468, 276)]));
+    await tb.waitForSaved();
+
+    // Double-clicking a card (not the canvas) creates nothing.
+    await tb.title(card.id).dblclick();
+    await expect(tb.cards).toHaveCount(1);
+  });
+
+  test('N adds a card at the centre, offset by 18 px per card already there', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, three);
+    await page.keyboard.press('n');
+    const id = tb.ids[0];
+    // Viewport centre (640, 360) minus (132, 50), plus 3 % 6 × 18.
+    await tb.expectSaved(BOARD, boardDoc('Edit', 1, [...cardsOf(three), cardDoc(id, 4, 562, 364)]));
+    await expect(tb.title(id)).toBeFocused();
+    // While typing, N types instead of adding a card.
+    await page.keyboard.type('n');
+    await expect(tb.cards).toHaveCount(4);
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Edit', 1, [...cardsOf(three), cardDoc(id, 4, 562, 364, 'n')]),
+    );
+  });
+
+  test('numbers continue from seq and are never reused', async ({ tb, page }) => {
+    const doc = boardDoc('Edit', 1, [cardDoc('c1', 1, 100, 200), cardDoc('c3', 3, 500, 200)], {
+      seq: 7,
+    });
+    await bootBoard(tb, doc);
+    await page.locator('#new-card').click();
+    const a = tb.ids[0];
+    await expect(tb.card(a).locator('.card-num')).toHaveText('#8');
+    // 2 cards: offset 36 px from the centre point.
+    const withA = boardDoc('Edit', 1, [...cardsOf(doc), cardDoc(a, 8, 544, 346)]);
+    await tb.expectSaved(BOARD, withA);
+
+    // Delete #8, then add again: #9, not #8.
+    await tb.leaveField();
+    await tb.selectCard(a);
+    await page.keyboard.press('Delete');
+    await expect(tb.card(a)).toHaveCount(0);
+    await tb.expectSaved(BOARD, boardDoc('Edit', 1, cardsOf(doc), { seq: 8 }));
+    await page.locator('#new-card').click();
+    const b = tb.ids[1];
+    await expect(tb.card(b).locator('.card-num')).toHaveText('#9');
+    await tb.expectSaved(BOARD, boardDoc('Edit', 1, [...cardsOf(doc), cardDoc(b, 9, 544, 346)]));
+  });
+});
+
+test.describe('title and description', () => {
+  test('type a title, Enter moves to the description, Escape leaves and deselects', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, three);
+    await tb.typeTitle('c1', ' more');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#desc-c1')).toBeFocused();
+    await expect(tb.title('c1')).toHaveValue('One more');
+    await page.keyboard.type('First line');
+    await page.keyboard.press('Enter'); // a newline in the description
+    await page.keyboard.type('Second line');
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Edit', 1, [
+        cardDoc('c1', 1, 100, 200, 'One more', { desc: 'First line\nSecond line' }),
+        ...cardsOf(three).slice(1),
+      ]),
+    );
+    await expect(tb.card('c1')).toHaveClass(/\bselected\b/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#desc-c1')).not.toBeFocused();
+    // The window's Escape handler then sees no field focused (v1-map T17).
+    await expect(tb.card('c1')).not.toHaveClass(/\bselected\b/);
+  });
+
+  test('a newline pasted into a title is saved as a space', async ({ tb, page }) => {
+    await bootBoard(tb, three);
+    await tb.title('c2').click();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.insertText('Line\nbreak');
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Edit', 1, [
+        cardOf(three, 0),
+        cardDoc('c2', 2, 500, 200, 'Line break'),
+        cardOf(three, 2),
+      ]),
+    );
+  });
+
+  test('Delete and Backspace while typing edit the text, not the board', async ({ tb, page }) => {
+    await bootBoard(tb, three);
+    await tb.typeTitle('c1', '');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Home');
+    await page.keyboard.press('Delete');
+    await expect(tb.cards).toHaveCount(3);
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Edit', 1, [cardDoc('c1', 1, 100, 200, 'n'), ...cardsOf(three).slice(1)]),
+    );
+  });
+
+  test('a long description is clamped to three lines; Show more / Show less', async ({
+    tb,
+    page,
+  }) => {
+    const doc = boardDoc('Edit', 1, [
+      cardDoc('c1', 1, 100, 200, 'Long', { desc: 'a\nb\nc\nd\ne' }),
+    ]);
+    await bootBoard(tb, doc);
+    const card = tb.card('c1');
+    const more = card.locator('.desc-more');
+    await expect(card).toHaveClass(/\bclamped\b/);
+    await expect(more).toBeVisible();
+    await expect(more).toHaveText('Show more');
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    expect(await cardSize(tb, 'c1')).toEqual({ w: 264, h: 168 });
+
+    await more.click();
+    await expect(card).toHaveClass(/\bdesc-open\b/);
+    await expect(more).toHaveText('Show less');
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    expect(await cardSize(tb, 'c1')).toEqual({ w: 264, h: 208 });
+
+    await more.click();
+    await expect(card).not.toHaveClass(/\bdesc-open\b/);
+    await expect(more).toHaveText('Show more');
+    expect(await cardSize(tb, 'c1')).toEqual({ w: 264, h: 168 });
+    // Showing more or less is a view change: nothing is written.
+    await tb.waitForSaved();
+    expect(await tb.fake.writes()).toEqual([]);
+    await expect(page.locator('#undo')).toBeDisabled();
+  });
+
+  test('the description grows as lines are typed, then clamps when left', async ({ tb, page }) => {
+    await bootBoard(tb, three);
+    const desc = page.locator('#desc-c2');
+    await desc.click();
+    expect(await cardSize(tb, 'c2')).toEqual({ w: 264, h: 105 });
+    await page.keyboard.type('l1');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('l2');
+    expect(await cardSize(tb, 'c2')).toEqual({ w: 264, h: 126 });
+    await expect(tb.card('c2')).not.toHaveClass(/\bclamped\b/);
+    for (const l of ['l3', 'l4']) {
+      await page.keyboard.press('Enter');
+      await page.keyboard.type(l);
+    }
+    expect(await cardSize(tb, 'c2')).toEqual({ w: 264, h: 166 });
+    await expect(tb.card('c2')).toHaveClass(/\bclamped\b/);
+    await expect(tb.card('c2').locator('.desc-more')).toBeHidden(); // hidden while focused
+    await tb.leaveField();
+    await expect(tb.card('c2').locator('.desc-more')).toBeVisible();
+    expect(await cardSize(tb, 'c2')).toEqual({ w: 264, h: 168 });
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Edit', 1, [
+        cardOf(three, 0),
+        cardDoc('c2', 2, 500, 200, 'Two', { desc: 'l1\nl2\nl3\nl4' }),
+        cardOf(three, 2),
+      ]),
+    );
+  });
+});
+
+test('the done checkbox toggles and is saved', async ({ tb }) => {
+  await bootBoard(tb, three);
+  const check = tb.card('c3').locator('.check');
+  await check.click();
+  await expect(tb.card('c3')).toHaveClass(/\bdone\b/);
+  await expect(check).toHaveAttribute('aria-checked', 'true');
+  const done = boardDoc('Edit', 1, [
+    ...cardsOf(three).slice(0, 2),
+    cardDoc('c3', 3, 100, 450, 'Three', { done: true }),
+  ]);
+  await tb.expectSaved(BOARD, done);
+  await tb.waitForSaved();
+  await check.click();
+  await expect(tb.card('c3')).not.toHaveClass(/\bdone\b/);
+  await expect(check).toHaveAttribute('aria-checked', 'false');
+  await tb.expectSaved(BOARD, three);
+});
+
+test.describe('resize', () => {
+  test('drag the corner: width and height are saved; double-click resets', async ({ tb }) => {
+    await bootBoard(tb, three);
+    await resizeCard(tb, 'c1', 100, 50);
+    // v1-quirk: the height v1 ends with depends on the number of pointer
+    // moves. Every move sets min-height and autosizes the description; with
+    // one move to 105 + 50 = 155 px the empty description grows to 60.75 px
+    // and, on release, v1 raises `h` to the offsetHeight: 168 px, saved so.
+    // The stepped variant below pins the other outcome.
+    expect(await cardSize(tb, 'c1')).toEqual({ w: 364, h: 168 });
+    await expect(tb.page.locator('#desc-c1')).toHaveCSS('height', '60.75px');
+    const sized = boardDoc('Edit', 1, [
+      cardDoc('c1', 1, 100, 200, 'One', { w: 364, h: 168 }),
+      ...cardsOf(three).slice(1),
+    ]);
+    await tb.expectSaved(BOARD, sized);
+    await tb.waitForSaved();
+
+    await tb.card('c1').locator('.resize').dblclick();
+    expect(await cardSize(tb, 'c1')).toEqual({ w: 264, h: 105 });
+    await tb.expectSaved(BOARD, three);
+  });
+
+  test('the same drag in 12 pointer moves ends at the dragged height', async ({ tb }) => {
+    await bootBoard(tb, three);
+    await resizeCard(tb, 'c1', 100, 50, 12);
+    // v1-quirk: see above. In small steps the description ends at 70 px,
+    // filling the card, and the card keeps the dragged 155 px.
+    expect(await cardSize(tb, 'c1')).toEqual({ w: 364, h: 155 });
+    await expect(tb.page.locator('#desc-c1')).toHaveCSS('height', '70px');
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Edit', 1, [
+        cardDoc('c1', 1, 100, 200, 'One', { w: 364, h: 155 }),
+        ...cardsOf(three).slice(1),
+      ]),
+    );
+  });
+
+  test('width is clamped to 200-720 px; height never cuts the content', async ({ tb }) => {
+    await bootBoard(tb, three);
+    await resizeCard(tb, 'c1', -150, -80);
+    // Height: 60 px at least while dragging, then raised to the content (105).
+    expect(await cardSize(tb, 'c1')).toEqual({ w: 200, h: 105 });
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Edit', 1, [
+        cardDoc('c1', 1, 100, 200, 'One', { w: 200, h: 105 }),
+        ...cardsOf(three).slice(1),
+      ]),
+    );
+    await tb.waitForSaved();
+    await resizeCard(tb, 'c1', 600, 0);
+    expect(await cardSize(tb, 'c1')).toEqual({ w: 720, h: 105 });
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Edit', 1, [
+        cardDoc('c1', 1, 100, 200, 'One', { w: 720, h: 105 }),
+        ...cardsOf(three).slice(1),
+      ]),
+    );
+  });
+});
+
+test.describe('delete', () => {
+  const linked = boardDoc(
+    'Edit',
+    1,
+    [cardDoc('c1', 1, 100, 200, 'One'), cardDoc('c2', 2, 500, 200, 'Two')],
+    {
+      links: [linkDoc('l1', 'c1', 'c2', 'forward', { as: 'right', bs: 'left' })],
+      frames: [frameDoc('f1', 'F', 480, 180, 304, 145, ['c2'])],
+    },
+  );
+
+  test('the delete button removes the card, its links and its frame membership', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, linked);
+    await tb.card('c2').hover();
+    await tb.card('c2').locator('.card-del').click();
+    await expect(tb.card('c2')).toHaveCount(0);
+    await expect(page.locator('#links-back .link-hit')).toHaveCount(0);
+    // The emptied frame keeps its last geometry.
+    await expect(frameEl(tb, 'f1')).toBeVisible();
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Edit', 1, [cardDoc('c1', 1, 100, 200, 'One')], {
+        seq: 2,
+        frames: [frameDoc('f1', 'F', 480, 180, 304, 145, [])],
+      }),
+    );
+  });
+
+  test('Delete or Backspace deletes the selected card', async ({ tb, page }) => {
+    await bootBoard(tb, three);
+    await tb.selectCard('c1');
+    await page.keyboard.press('Delete');
+    await expect(tb.card('c1')).toHaveCount(0);
+    await tb.selectCard('c3');
+    await page.keyboard.press('Backspace');
+    await expect(tb.card('c3')).toHaveCount(0);
+    await tb.expectSaved(BOARD, boardDoc('Edit', 1, [cardOf(three, 1)], { seq: 3 }));
+  });
+});
+
+test.describe('selection', () => {
+  test('Shift-click adds and removes cards; one left collapses to a single selection', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, three);
+    await tb.selectCard('c1');
+    await shiftClickCard(tb, 'c2');
+    await expect(tb.card('c1')).toHaveClass(/\bmulti\b/);
+    await expect(tb.card('c2')).toHaveClass(/\bmulti\b/);
+    await expect(page.locator('#cards .card.selected')).toHaveCount(0);
+    await shiftClickCard(tb, 'c3');
+    await expect(page.locator('#cards .card.multi')).toHaveCount(3);
+    await shiftClickCard(tb, 'c1');
+    await expect(page.locator('#cards .card.multi')).toHaveCount(2);
+    await shiftClickCard(tb, 'c2');
+    await expect(page.locator('#cards .card.multi')).toHaveCount(0);
+    await expect(tb.card('c3')).toHaveClass(/\bselected\b/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#cards .card.selected')).toHaveCount(0);
+  });
+
+  test('a Shift-drag marquee selects the cards it touches; Delete deletes them', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, three);
+    await marquee(tb, { x: 60, y: 160 }, { x: 520, y: 260 });
+    await expect(page.locator('#marquee')).toBeHidden();
+    await expect(tb.card('c1')).toHaveClass(/\bmulti\b/);
+    await expect(tb.card('c2')).toHaveClass(/\bmulti\b/);
+    await expect(tb.card('c3')).not.toHaveClass(/\bmulti\b/);
+    await page.keyboard.press('Delete');
+    await expect(tb.cards).toHaveCount(1);
+    await tb.expectSaved(BOARD, boardDoc('Edit', 1, [cardOf(three, 2)], { seq: 3 }));
+  });
+
+  test('a marquee over one card selects just that card', async ({ tb, page }) => {
+    await bootBoard(tb, three);
+    await marquee(tb, { x: 60, y: 420 }, { x: 150, y: 480 });
+    await expect(tb.card('c3')).toHaveClass(/\bselected\b/);
+    await expect(page.locator('#cards .card.multi')).toHaveCount(0);
+  });
+
+  test('Ctrl+A selects every card; a click on the canvas clears it', async ({ tb, page }) => {
+    await bootBoard(tb, three);
+    await page.keyboard.press('ControlOrMeta+a');
+    await expect(page.locator('#cards .card.multi')).toHaveCount(3);
+    await clickCanvas(tb, { x: 900, y: 600 });
+    await expect(page.locator('#cards .card.multi')).toHaveCount(0);
+    await expect(page.locator('#cards .card.selected')).toHaveCount(0);
+  });
+
+  test('group drag moves every selected card; a click without moving collapses', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, three);
+    await marquee(tb, { x: 60, y: 160 }, { x: 520, y: 260 });
+    await tb.dragCard('c1', 30, 40);
+    const moved = boardDoc('Edit', 1, [
+      cardDoc('c1', 1, 130, 240, 'One'),
+      cardDoc('c2', 2, 530, 240, 'Two'),
+      cardOf(three, 2),
+    ]);
+    await tb.expectSaved(BOARD, moved);
+    await expect(page.locator('#cards .card.multi')).toHaveCount(2);
+    await tb.selectCard('c2');
+    await expect(page.locator('#cards .card.multi')).toHaveCount(0);
+    await expect(tb.card('c2')).toHaveClass(/\bselected\b/);
+    await tb.waitForSaved();
+    expect((await tb.fake.writes()).length).toBe(1);
+  });
+
+  test('a single card drags alone', async ({ tb }) => {
+    await bootBoard(tb, three);
+    await tb.dragCard('c3', -40, 25);
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Edit', 1, [...cardsOf(three).slice(0, 2), cardDoc('c3', 3, 60, 475, 'Three')]),
+    );
+  });
+});
+
+test('z-order: the card last pressed comes to the front', async ({ tb }) => {
+  await bootBoard(tb, three);
+  const z = (id: string) => tb.card(id).evaluate((el) => (el as HTMLElement).style.zIndex);
+  expect([await z('c1'), await z('c2'), await z('c3')]).toEqual(['', '', '']);
+  await tb.selectCard('c1');
+  await tb.selectCard('c2');
+  await tb.selectCard('c1');
+  expect([await z('c1'), await z('c2'), await z('c3')]).toEqual(['4', '3', '']);
+
+  // Drag c3 over c2: it is drawn on top. Pressing c2 brings c2 back up.
+  await tb.dragCard('c3', 400, -230);
+  await tb.expectSaved(
+    BOARD,
+    boardDoc('Edit', 1, [...cardsOf(three).slice(0, 2), cardDoc('c3', 3, 500, 220, 'Three')]),
+  );
+  expect(await z('c3')).toBe('5');
+  const front = () =>
+    tb.page.evaluate(
+      () =>
+        (document.elementFromPoint(700, 280)?.closest('.card') as HTMLElement | null)?.dataset.id,
+    );
+  expect(await front()).toBe('c3');
+  // Press c2's still-visible top-left corner (its grip lies under c3's top
+  // edge dot, which would start a connection instead).
+  await tb.page.mouse.click(506, 205);
+  await expect(tb.card('c2')).toHaveClass(/\bselected\b/);
+  expect(await z('c2')).toBe('6');
+  expect(await front()).toBe('c2');
+});
+
+test('local mode: edits are saved to localStorage the same way', async ({ tb, page }) => {
+  await bootBoard(tb, three, { mode: 'local' });
+  await tb.card('c2').locator('.check').click();
+  await tb.dragCard('c3', 20, -10);
+  const edited = boardDoc('Edit', 1, [
+    cardOf(three, 0),
+    cardDoc('c2', 2, 500, 200, 'Two', { done: true }),
+    cardDoc('c3', 3, 120, 440, 'Three'),
+  ]);
+  await tb.expectSaved(BOARD, edited);
+  await expect(tb.status).toHaveText(tb.savedText);
+  expect(await tb.localItem(KEYS.boards)).toBe(JSON.stringify({ boards: { [BOARD]: edited } }));
+  await expect(page.locator('#undo')).toBeEnabled();
+});
+
+// ---------------------------------------------------------------- helpers
+
+type Doc = ReturnType<typeof boardDoc>;
+function cardsOf(doc: Doc): ReturnType<typeof cardDoc>[] {
+  return doc.cards as unknown as ReturnType<typeof cardDoc>[];
+}
+function cardOf(doc: Doc, i: number): ReturnType<typeof cardDoc> {
+  const c = cardsOf(doc)[i];
+  if (!c) throw new Error('no card ' + i);
+  return c;
+}
