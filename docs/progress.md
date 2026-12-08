@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 3 (pure logic): `schema`, `geometry`, `graph`, `filter` merged; next `history`
+**Current phase:** 3 (pure logic): `schema`, `geometry`, `graph`, `filter`, `history` merged; next `tidy`
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -136,6 +136,15 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - New v1 quirks (preserved): `#7.0` looks up pin 0 and returns null without it; `matchesFilter` matches a blank-label tag that `boardTags` hides; `boardTags`' comparator is inconsistent for two non-`type` props (engine-defined order); non-string labels throw.
 - Next: `history` (the first module with timers; gets a full reviewer).
 
+### 2026-12-08: Phase 3 `history` merged
+
+- Test-writer (Sonnet): 139 tests in `tests/unit/history/`. A rig drives v1's real `histReset`/`histCheckpoint`/`histRemote`/`undo`/`redo` through the oracle and replays each step on a `HistoryState`; 300 seeded sequences compared step by step; T9 (snap recomputed after render) and the `keep = redoStack` restore pinned. Both proofs; 3/3 mutants killed.
+- Extractor: `src/history/history.ts` (`HIST_MAX`, `HistoryState`, `snapState`, `resetHistory`, `histPush`, `commit`, `undoStep`, `redoStep`). Legacy's `undoStack`/`redoStack`/`histSnap` became one `let hist`; timers, buttons, `histTouch` and `histApply` stay in legacy. dist 176,615 → 176,782 bytes.
+- Review: APPROVE; legacy parity confirmed (captures, writes during `histApply`, the deleted legacy `histPush`, `cleanImages`). Two minor fixes applied by the orchestrator: a `v1-quirk` comment corrected (the armed-timer difference in `histRemote` is invisible, because `applyRemote` checkpoints first), and two dead lines removed from `histReset`. `npm run check` green.
+- Gap: a legacy `histApply` reusing the popped string (T9) survives e2e; the unit T9 tests only cover the rig. Follow-up for the scenario-writer.
+- New v1 quirks (preserved): `histPush` shifts once (`if`, not `while`); `''` is a real snapshot; `redo()` after an unsaved edit does nothing (its checkpoint clears redo); `redo()` pushes onto undo without the cap (unreachable).
+- Next: `tidy`.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -149,6 +158,8 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | geometry | `id => !!cardById(id)` adapter at 4 legacy call sites; `FRAME_W`/`FRAME_H` still in legacy. Move with store / frames. | extractor (Phase 4) |
 | orchestrator | ESLint fails in the main checkout while an agent worktree sits under `.claude/worktrees/` (multiple tsconfig roots). Workaround: move worktrees to `/home/user/tb-worktrees/` before `npm run check`. Real fix: set `tsconfigRootDir` in `eslint.config.js`. | scaffolder, when next touched |
 | graph, filter | `modules.md` §1 proposes `lineage.ts`/`ends.ts` and `filter/tags.ts`/`number.ts`; §3.3 and the code use one `graph.ts`. Make §1 match. | cartographer |
+| history review | No e2e catches legacy `histApply` reusing the popped string (T9). Scenario: frame around a card, type text that makes the card taller, tick past the checkpoint, undo, undo/redo again; compare button states and board v1 vs dist. Check first on v1 that the stored frame box goes stale. Before the Phase 4 history-UI extraction. | scenario-writer |
+| history | `hist` in legacy is untyped JS; type it when the store or `features/history` takes it over. | extractor (Phase 4) |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
 | scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |

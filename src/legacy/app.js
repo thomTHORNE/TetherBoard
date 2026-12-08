@@ -10,6 +10,7 @@ import { frameAt, frameRect } from '../geometry/frames';
 import { fitViewToRects, screenToWorld, zoomViewAt } from '../geometry/view';
 import { lineageLinks, sameEnds } from '../graph/graph';
 import { boardTags, filterOptions, matchesFilter, numQuery } from '../filter/filter';
+import { commit, redoStep, resetHistory, snapState, undoStep } from '../history/history';
 
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -515,7 +516,7 @@ import { boardTags, filterOptions, matchesFilter, numQuery } from '../filter/fil
     const scan = (str) => { (String(str).match(/"asset":"([^"]+)"/g) || []).forEach(x => used.add(x.slice(9, -1))); };
     boards.forEach(b => scan(JSON.stringify(b.data || {})));
     scan(currentBody());
-    undoStack.concat(redoStack).forEach(scan);
+    hist.undo.concat(hist.redo).forEach(scan);
     let unused = [];
     if (mode === 'db') {
       if (!assetsCap) { ioNote('Cleaning up images needs edit access.', 'error'); return; }
@@ -1573,29 +1574,22 @@ import { boardTags, filterOptions, matchesFilter, numQuery } from '../filter/fil
   }, true);
 
   /* ---------- history ---------- */
-  const HIST_MAX = 100;
   const undoBtn = $('#undo'), redoBtn = $('#redo');
-  let undoStack = [], redoStack = [], histSnap = null, histTimer = null, histMuted = false;
-  const snapState = () => JSON.stringify(clean(state));
+  // v1's undoStack, redoStack and histSnap. histReset replaces the whole object,
+  // as v1 replaced all three bindings; always read it through `hist`.
+  let hist = { undo: [], redo: [], snap: null }, histTimer = null, histMuted = false;
   function syncHistUI() {
-    undoBtn.disabled = readOnly || !loaded || !(undoStack.length || histTimer);
-    redoBtn.disabled = readOnly || !loaded || !redoStack.length;
+    undoBtn.disabled = readOnly || !loaded || !(hist.undo.length || histTimer);
+    redoBtn.disabled = readOnly || !loaded || !hist.redo.length;
   }
   function histReset() {
     clearTimeout(histTimer); histTimer = null;
-    undoStack = []; redoStack = []; histSnap = snapState();
+    hist = resetHistory(snapState(state));
     syncHistUI();
-  }
-  function histPush(prev) {
-    undoStack.push(prev);
-    if (undoStack.length > HIST_MAX) undoStack.shift();
-    redoStack = [];
   }
   function histCheckpoint() {
     clearTimeout(histTimer); histTimer = null;
-    const cur = snapState();
-    if (histSnap !== null && cur !== histSnap) histPush(histSnap);
-    histSnap = cur;
+    commit(hist, snapState(state));
     syncHistUI();
   }
   function histTouch() {
@@ -1604,10 +1598,11 @@ import { boardTags, filterOptions, matchesFilter, numQuery } from '../filter/fil
     histTimer = setTimeout(histCheckpoint, 500);
     syncHistUI();
   }
+  // v1-quirk: unlike histCheckpoint, doesn't clear a pending checkpoint timer.
+  // Invisible today: the only caller, applyRemote, runs histCheckpoint first,
+  // which clears it. It matters only if another caller is added.
   function histRemote() {
-    const cur = snapState();
-    if (histSnap !== null && cur !== histSnap) histPush(histSnap);
-    histSnap = cur;
+    commit(hist, snapState(state));
     syncHistUI();
   }
   function histApply(json) {
@@ -1618,7 +1613,10 @@ import { boardTags, filterOptions, matchesFilter, numQuery } from '../filter/fil
     selected = null; multi.clear(); hoverCard = null; hoverLink = null;
     tidyUndo = null; hideToast();
     syncAll();
-    histSnap = snapState();
+    // v1-quirk: recomputed after syncAll, never the applied string: rendering
+    // can change the board (T9), and a stale snap would make the next
+    // checkpoint push a non-change and wipe redo.
+    hist.snap = snapState(state);
     histMuted = true; scheduleSave(); histMuted = false;
     syncHistUI();
   }
@@ -1626,22 +1624,23 @@ import { boardTags, filterOptions, matchesFilter, numQuery } from '../filter/fil
   function undo() {
     if (readOnly || !loaded || histBusy()) return;
     histCheckpoint();
-    if (!undoStack.length) return;
-    redoStack.push(histSnap);
-    const prev = undoStack.pop();
-    const keep = redoStack;
+    const prev = undoStep(hist);
+    if (prev === null) return;
+    // v1-quirk: a histPush inside histApply replaces the redo array; putting
+    // the old one back keeps the redo entries. Relies on histPush replacing,
+    // not emptying, the array.
+    const keep = hist.redo;
     histApply(prev);
-    redoStack = keep; syncHistUI();
+    hist.redo = keep; syncHistUI();
   }
   function redo() {
     if (readOnly || !loaded || histBusy()) return;
     histCheckpoint();
-    if (!redoStack.length) return;
-    const next = redoStack.pop();
-    undoStack.push(histSnap);
-    const keep = redoStack;
+    const next = redoStep(hist);
+    if (next === null) return;
+    const keep = hist.redo;
     histApply(next);
-    redoStack = keep; syncHistUI();
+    hist.redo = keep; syncHistUI();
   }
   undoBtn.addEventListener('click', undo);
   redoBtn.addEventListener('click', redo);
