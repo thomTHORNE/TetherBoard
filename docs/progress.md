@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 1 complete (scaffold, map, harness merged); waiting for the user to approve the module map, extraction order and bug plan before Phase 2
+**Current phase:** 2, scenario-writer wave 1 running (fixtures, request guard, boot/persistence/sync/boards)
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -15,6 +15,10 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | 2026-12-07 | Agents don't commit; the orchestrator commits after checks and scope checks. | orchestrator |
 | 2026-12-07 | Rules and roles approved; Phase 1 started. | user |
 | 2026-12-07 | Harness-builder runs after the scaffold merges instead of in parallel, so it can run its self-tests against the real toolchain. | orchestrator |
+| 2026-12-08 | Module map and extraction order approved (`docs/architecture/modules.md` §6). | user |
+| 2026-12-08 | Bug plan approved: preserve all 18 suspected v1 bugs during the refactor; afterwards fix #7, #3, #8, #12 first. | user |
+| 2026-12-08 | `@types/node` 26.6.11 approved as a dev dependency. | user |
+| 2026-12-08 | Phase 2 runs in two waves: wave 1 (one scenario-writer) builds the shared fixtures and request guard plus boot/persistence/sync/boards; wave 2 (two scenario-writers in parallel, separate spec files) covers editing features and images/pins/io. | orchestrator |
 | 2026-12-07 | `.claude/agents/` roles aren't registered in the session that created them; until a new session, each role runs as a general agent that loads its role file, with the role's model and effort set explicitly. | orchestrator |
 
 ## Log
@@ -55,12 +59,6 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Review round 2: APPROVE. All 10 findings fixed with tests; 12/12 author mutations and 18/18 reviewer mutations caught. Fake keeps store and assets across reloads (sessionStorage; no interference with v1, which never uses sessionStorage).
 - 84 Vitest self-tests; 22 Playwright self-checks, now part of `npm run check` as `test:harness`. `passWithNoTests` removed.
 
-## Next session: start here
-
-1. Ask the user for the pending approvals below (module map, extraction order and bug plan; `@types/node`). Nothing proceeds without the first.
-2. Then Phase 2: start the `scenario-writer` (Phase 2 in the plan). Include in its task: run the sync scenarios (remote-while-editing, undo/redo, save errors, board switch) under both `confirmOrder` values; the runtime request guard (follow-up below); frozen db data under dist (strict mode).
-3. Agent roles in `.claude/agents/` are registered natively in a new session; use them as `subagent_type`.
-
 ## Follow-ups
 
 | From | Item | Owner |
@@ -76,7 +74,5 @@ Maintained by the orchestrator. Newest entries at the bottom.
 
 ## Open questions
 
-- User: approve the module map, extraction order and the bug plan (preserve all 18 during the refactor; fix #7, #3, #8, #12 first afterwards).
-- User: approve `@types/node` (pinned 26.6.11, already installed transitively) as a direct dev dependency.
 - Unknown: does the real platform resolve `set()` before or after delivering the confirmed snapshot? Covered by testing both orders until known.
 - Orchestrator: consider a separate tsconfig for tests so Node globals don't typecheck in `src/` (with `@types/node`, if approved).
