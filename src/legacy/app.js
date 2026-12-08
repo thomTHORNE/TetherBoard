@@ -11,6 +11,7 @@ import { fitViewToRects, screenToWorld, zoomViewAt } from '../geometry/view';
 import { lineageLinks, sameEnds } from '../graph/graph';
 import { boardTags, filterOptions, matchesFilter, numQuery } from '../filter/filter';
 import { commit, redoStep, resetHistory, snapState, undoStep } from '../history/history';
+import { easeOutCubic, layoutLinks, restoreTidy, tidySnapshot } from '../tidy/tidy';
 
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -1036,97 +1037,13 @@ import { commit, redoStep, resetHistory, snapState, undoStep } from '../history/
   function tidyBoard() {
     if (readOnly || !loaded || state.cards.length < 2) return;
     closeTagPop(true);
-    const before = { pos: state.cards.map(c => ({ id: c.id, x: c.x, y: c.y })), links: state.links.map(l => ({ ...l })) };
+    const before = tidySnapshot(state.cards, state.links);
     const ids = state.cards.map(c => c.id);
     const dims = new Map(ids.map(id => { const r = rectOf(id); return [id, { w: r.w, h: r.h }]; }));
-    const out = new Map(ids.map(i => [i, []])), inn = new Map(ids.map(i => [i, []]));
-    state.links.forEach(l => { out.get(l.a).push(l.b); inn.get(l.b).push(l.a); });
-
-    const byPos = [...ids].sort((p, q) => (cardById(p).x - cardById(q).x) || (cardById(p).y - cardById(q).y));
-    const mark = new Map(), dagOut = new Map(ids.map(i => [i, []])), dagIn = new Map(ids.map(i => [i, []])), post = [];
-    const dfs = (n) => {
-      mark.set(n, 1);
-      out.get(n).forEach(m => { if (mark.get(m) === 1) return; dagOut.get(n).push(m); dagIn.get(m).push(n); if (!mark.get(m)) dfs(m); });
-      mark.set(n, 2); post.push(n);
-    };
-    byPos.filter(id => !inn.get(id).length).concat(byPos).forEach(n => { if (!mark.get(n)) dfs(n); });
-    const layer = new Map();
-    post.slice().reverse().forEach(n => layer.set(n, Math.max(0, ...dagIn.get(n).map(p => (layer.get(p) || 0) + 1))));
-
-    const comp = new Map(), comps = [];
-    byPos.forEach(id => {
-      if (comp.has(id)) return;
-      const list = [], st = [id]; comp.set(id, comps.length);
-      while (st.length) { const n = st.pop(); list.push(n); out.get(n).concat(inn.get(n)).forEach(m => { if (!comp.has(m)) { comp.set(m, comps.length); st.push(m); } }); }
-      comps.push(list);
-    });
-    const GX = 110, GY = 40, GC = 120;
-    const target = new Map(), colOf = new Map(), centerY = new Map();
-    const originX = Math.min(...state.cards.map(c => c.x)), originY = Math.min(...state.cards.map(c => c.y));
-    let cursorY = originY;
-    const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
-
-    comps.filter(c => c.length > 1).forEach(list => {
-      const minL = Math.min(...list.map(id => layer.get(id)));
-      const maxL = Math.max(...list.map(id => layer.get(id)));
-      const cols = Array.from({ length: maxL - minL + 1 }, () => []);
-      list.forEach(id => cols[layer.get(id) - minL].push(id));
-      cols.forEach(col => col.sort((p, q) => cardById(p).y - cardById(q).y));
-      const idx = new Map();
-      cols.forEach(col => col.forEach((id, i) => idx.set(id, i)));
-      const bary = (id, nbrs) => { const v = nbrs.map(n => idx.get(n)).filter(x => x !== undefined); return v.length ? mean(v) : idx.get(id); };
-      for (let it = 0; it < 4; it++) {
-        for (let c = 1; c < cols.length; c++) { cols[c].sort((p, q) => bary(p, dagIn.get(p)) - bary(q, dagIn.get(q))); cols[c].forEach((id, i) => idx.set(id, i)); }
-        for (let c = cols.length - 2; c >= 0; c--) { cols[c].sort((p, q) => bary(p, dagOut.get(p)) - bary(q, dagOut.get(q))); cols[c].forEach((id, i) => idx.set(id, i)); }
-      }
-      const cy = new Map();
-      cols.forEach(col => { let y = 0; col.forEach(id => { const h = dims.get(id).h; cy.set(id, y + h / 2); y += h + GY; }); });
-      const place = (col, desired) => {
-        let bottom = -Infinity;
-        col.forEach(id => {
-          const h = dims.get(id).h;
-          let c = desired.has(id) ? desired.get(id) : cy.get(id);
-          if (c - h / 2 < bottom + GY) c = bottom + GY + h / 2;
-          cy.set(id, c); bottom = c + h / 2;
-        });
-      };
-      const down = () => { for (let c = 1; c < cols.length; c++) { const d = new Map(); cols[c].forEach(id => { const ps = dagIn.get(id).filter(p => cy.has(p)); if (ps.length) d.set(id, mean(ps.map(p => cy.get(p)))); }); place(cols[c], d); } };
-      const up = () => { for (let c = cols.length - 2; c >= 0; c--) { const d = new Map(); cols[c].forEach(id => { const ss = dagOut.get(id).filter(s => cy.has(s)); if (ss.length) d.set(id, mean(ss.map(s => cy.get(s)))); }); place(cols[c], d); } };
-      for (let it = 0; it < 6; it++) { down(); up(); }
-      down();
-      let top = Infinity, bottom = -Infinity;
-      list.forEach(id => { top = Math.min(top, cy.get(id) - dims.get(id).h / 2); bottom = Math.max(bottom, cy.get(id) + dims.get(id).h / 2); });
-      let x = originX;
-      cols.forEach((col, ci) => {
-        const w = Math.max(...col.map(id => dims.get(id).w));
-        col.forEach(id => {
-          target.set(id, { x: Math.round(x), y: Math.round(cursorY + cy.get(id) - dims.get(id).h / 2 - top) });
-          colOf.set(id, ci); centerY.set(id, cy.get(id));
-        });
-        x += w + GX;
-      });
-      cursorY += (bottom - top) + GC;
-    });
-
-    const loose = comps.filter(c => c.length === 1).map(c => c[0]);
-    if (loose.length) {
-      const perRow = Math.max(1, Math.min(5, Math.ceil(Math.sqrt(loose.length))));
-      for (let r = 0; r * perRow < loose.length; r++) {
-        const row = loose.slice(r * perRow, r * perRow + perRow);
-        let x = originX;
-        row.forEach(id => { target.set(id, { x: Math.round(x), y: Math.round(cursorY) }); x += dims.get(id).w + GX; });
-        cursorY += Math.max(...row.map(id => dims.get(id).h)) + GY;
-      }
-    }
-
-    state.links.forEach(l => {
-      if (!colOf.has(l.a) || !colOf.has(l.b) || comp.get(l.a) !== comp.get(l.b)) return;
-      const ca = colOf.get(l.a), cb = colOf.get(l.b);
-      if (ca < cb) { l.as = 'right'; l.bs = 'left'; }
-      else if (ca > cb) { l.as = 'left'; l.bs = 'right'; }
-      else if (centerY.get(l.a) <= centerY.get(l.b)) { l.as = 'bottom'; l.bs = 'top'; }
-      else { l.as = 'top'; l.bs = 'bottom'; }
-    });
+    // Throws on a link to a missing card, before anything below changes the board.
+    const { target, linkSides } = layoutLinks(state.cards, state.links, dims);
+    // Per link object, not by id: v1 re-sided each link on its own ends, even when two links share an id.
+    state.links.forEach((l, i) => { const s = linkSides[i]; if (s) { l.as = s.as; l.bs = s.bs; } });
 
     tidyUndo = before;
     animateCards(target, () => {
@@ -1142,7 +1059,7 @@ import { commit, redoStep, resetHistory, snapState, undoStep } from '../history/
     animateCards.running = true;
     const step = (now) => {
       const t = dur ? Math.min(1, (now - t0) / dur) : 1;
-      const e = 1 - Math.pow(1 - t, 3);
+      const e = easeOutCubic(t);
       state.cards.forEach(c => {
         const a = from.get(c.id), b = target.get(c.id); if (!a || !b) return;
         c.x = Math.round(a.x + (b.x - a.x) * e); c.y = Math.round(a.y + (b.y - a.y) * e);
@@ -1158,9 +1075,9 @@ import { commit, redoStep, resetHistory, snapState, undoStep } from '../history/
   function undoTidy() {
     if (!tidyUndo || readOnly) return;
     const snap = tidyUndo; tidyUndo = null;
-    const target = new Map(snap.pos.map(p => [p.id, { x: p.x, y: p.y }]));
-    const keep = new Set(state.links.map(l => l.id));
-    state.links = snap.links.filter(l => keep.has(l.id) && cardById(l.a) && cardById(l.b));
+    const restored = restoreTidy(snap, state.links, id => !!cardById(id));
+    const target = restored.target;
+    state.links = restored.links;
     hideToast();
     animateCards(target, () => { renderLinks(); scheduleSave(); });
   }

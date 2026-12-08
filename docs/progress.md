@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 3 (pure logic): `schema`, `geometry`, `graph`, `filter`, `history` merged; next `tidy`
+**Current phase:** 3 (pure logic): `schema`, `geometry`, `graph`, `filter`, `history`, `tidy` merged; next `sync` (the last Phase 3 module)
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -145,6 +145,15 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - New v1 quirks (preserved): `histPush` shifts once (`if`, not `while`); `''` is a real snapshot; `redo()` after an unsaved edit does nothing (its checkpoint clears redo); `redo()` pushes onto undo without the cap (unreachable).
 - Next: `tidy`.
 
+### 2026-12-08: Phase 3 `tidy` merged
+
+- Test-writer (Sonnet): 150 tests in `tests/unit/tidy/` driving v1's real `tidyBoard`/`undoTidy`/`animateCards` through the oracle (≈600 seeded boards; v1's own `target` Map captured to check insertion order and `-0`). Both proofs; 3/3 mutants killed.
+- Extractor: `src/tidy/tidy.ts`. It found that `clean()` keeps duplicate link ids and v1 sides each link object from its own ends, which the id-keyed `sides` Map in the planned API can't represent, so it added `layoutLinks` (sides per link, in link order); `layoutBoard` wraps it. Recorded in `modules.md` §3.6. Guards, measurement, animation and the toast stay in legacy. dist 176,782 → 177,600 bytes.
+- Review: CHANGES REQUESTED on one test gap: legacy applying `sides.get(l.id)` survived every test. Closed by a test-writer (8 `layoutLinks` differential tests with duplicate ids; the mutant fails 6) and a scenario-writer (an e2e tidy on a board with shared link ids; the mutant fails it). The code itself was approved line by line. `npm run check` green: 492 e2e.
+- New v1 quirks (preserved): a link to a missing card throws before tidy changes anything; with duplicate card ids only the first card's position is read; undo after tidy drops links made since (bug 2, already listed).
+- Process: moving an agent's worktree out of the repo breaks resuming that agent. Move worktrees only once their agent is done; start a fresh agent on the moved worktree otherwise.
+- Next: `sync`.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -160,6 +169,7 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | graph, filter | `modules.md` §1 proposes `lineage.ts`/`ends.ts` and `filter/tags.ts`/`number.ts`; §3.3 and the code use one `graph.ts`. Make §1 match. | cartographer |
 | history review | No e2e catches legacy `histApply` reusing the popped string (T9). Scenario: frame around a card, type text that makes the card taller, tick past the checkpoint, undo, undo/redo again; compare button states and board v1 vs dist. Check first on v1 that the stored frame box goes stale. Before the Phase 4 history-UI extraction. | scenario-writer |
 | history | `hist` in legacy is untyped JS; type it when the store or `features/history` takes it over. | extractor (Phase 4) |
+| tidy review | `layoutBoard` is now used only by tests; production uses `layoutLinks`. Consider one export (link-ordered sides) and drop `layoutBoard`. API change, needs approval. | orchestrator |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
 | scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |

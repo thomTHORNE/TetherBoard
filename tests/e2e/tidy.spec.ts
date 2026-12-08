@@ -213,3 +213,56 @@ test('tidy: a cycle, two linked groups, a barycentre reorder and wrapped loose c
     ),
   );
 });
+
+test('tidy re-sides each link from its own ends, even when two links share an id', async ({
+  tb,
+}) => {
+  // clean() keeps links that share an id. v1 writes the sides onto each link
+  // object from that link's own ends, so L a→b gets right/left and L b→a gets
+  // left/right; looking the sides up by id would give both the same pair.
+  // A self-link (a === b) is dropped by clean() on load and addLink refuses
+  // one, so "a copy v1 never touches" cannot exist on a loaded board.
+  const c = (id: string, n: number, x: number, y: number) => cardDoc(id, n, x, y, id);
+  const stale = { as: 'top', bs: 'bottom' } as const;
+  const before = boardDoc(
+    'Tidy 3',
+    1,
+    [
+      c('a', 1, 100, 100),
+      c('b', 2, 500, 100),
+      c('c', 3, 100, 400),
+      c('d', 4, 500, 400),
+      c('z', 5, 300, 700),
+    ],
+    {
+      links: [
+        linkDoc('L', 'a', 'b', 'forward', stale),
+        linkDoc('L', 'b', 'a', 'forward', stale),
+        linkDoc('M', 'c', 'd', 'forward', stale),
+      ],
+    },
+  );
+  await bootBoard(tb, before);
+  await tidy(tb);
+  await tb.expectSaved(
+    BOARD,
+    boardDoc(
+      'Tidy 3',
+      1,
+      [
+        c('a', 1, 100, 100),
+        c('b', 2, 474, 100),
+        c('c', 3, 100, 325),
+        c('d', 4, 474, 325),
+        c('z', 5, 100, 550),
+      ],
+      {
+        links: [
+          linkDoc('L', 'a', 'b', 'forward', { as: 'right', bs: 'left' }),
+          linkDoc('L', 'b', 'a', 'forward', { as: 'left', bs: 'right' }),
+          linkDoc('M', 'c', 'd', 'forward', { as: 'right', bs: 'left' }),
+        ],
+      },
+    ),
+  );
+});
