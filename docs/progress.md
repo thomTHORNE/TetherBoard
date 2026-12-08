@@ -81,6 +81,12 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Closed the wave-1 review gaps: N3 (unsaved new board renamed by a snapshot), N4 (parked remote body applied after a board switch), N6 (switch doesn't wait for an in-flight write), each caught by a new test; guard self-tests can now fail only for their own guard (`guardSelfTest` fixture). Reviewed in 2 rounds (approved).
 - Next: resume 2b, then 2a.
 
+### 2026-12-08: Phase 2 wave 2b merged
+
+- Image cards, pins, export/import, image cleanup, desktop: 67 tests per project; screenshots must match v1 pixel for pixel; 14/14 planted mistakes caught. Reviewed in 2 rounds (approved). e2e suite now 324 tests.
+- New v1 quirks (preserved, for the post-refactor bug list): double-click on an image never enters annotate mode in Chromium (pointer capture retargets it); "Clean up images" within ~500 ms of deleting an image card deletes an asset Undo still needs; SVG upload failure toast shows the browser's numeric error code; the Image button stays enabled without asset access.
+- Next: resume 2a (editing), the last part of Phase 2.
+
 ## Follow-ups
 
 | From | Item | Owner |
