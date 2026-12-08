@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 3 (pure logic): `schema`, `geometry`, `graph` merged; next `filter`
+**Current phase:** 3 (pure logic): `schema`, `geometry`, `graph`, `filter` merged; next `history`
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -128,6 +128,14 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - New v1 quirks (preserved): `lineageLinks` treats only `null` as "no next card" (a missing end is followed as `undefined`, a `null` end never); any `dir` but `both`/`none` is one-way; `sameEnds` folds every falsy pin id to "no pin".
 - Next: `filter`.
 
+### 2026-12-08: Phase 3 `filter` merged
+
+- Test-writer (Sonnet): 110 differential tests in `tests/unit/filter/` (300 messy boards per function; both proofs; 3/3 mutants killed). Its file tool turned some `\u` escapes into invisible literals; it fixed them, and the orchestrator confirmed none remain.
+- Extractor: `src/filter/filter.ts` (`matchesFilter`, `boardTags`, `filterOptions`, `numQuery`); 8 legacy call sites pass `filterKeys`, `state.cards`, `filterInput.value` at call time. One non-literal line (`boardTags` map update, equivalent: map values are always objects). dist 176,453 → 176,615 bytes.
+- Review: done by the orchestrator (four small functions; call sites and the one rewrite checked against v1). `npm run check` green.
+- New v1 quirks (preserved): `#7.0` looks up pin 0 and returns null without it; `matchesFilter` matches a blank-label tag that `boardTags` hides; `boardTags`' comparator is inconsistent for two non-`type` props (engine-defined order); non-string labels throw.
+- Next: `history` (the first module with timers; gets a full reviewer).
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -140,7 +148,7 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | geometry review | `src/schema/clean.ts` has its own `SIDES`; import geometry's instead. | extractor, when next touched |
 | geometry | `id => !!cardById(id)` adapter at 4 legacy call sites; `FRAME_W`/`FRAME_H` still in legacy. Move with store / frames. | extractor (Phase 4) |
 | orchestrator | ESLint fails in the main checkout while an agent worktree sits under `.claude/worktrees/` (multiple tsconfig roots). Workaround: move worktrees to `/home/user/tb-worktrees/` before `npm run check`. Real fix: set `tsconfigRootDir` in `eslint.config.js`. | scaffolder, when next touched |
-| graph | `modules.md` §1 proposes `lineage.ts`/`ends.ts`; §3.3 and the code use one `graph.ts`. Make §1 match. | cartographer |
+| graph, filter | `modules.md` §1 proposes `lineage.ts`/`ends.ts` and `filter/tags.ts`/`number.ts`; §3.3 and the code use one `graph.ts`. Make §1 match. | cartographer |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
 | scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |

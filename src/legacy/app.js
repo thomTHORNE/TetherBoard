@@ -1,6 +1,6 @@
 import { CARD_W, IMG_MAX_W, IMG_W, MAX_W, MIN_W, PALETTE, TYPES } from '../schema/constants';
 import { IMG_KEY, LAST_KEY, LOCAL_KEY, OLD_LOCAL_KEY, VIEW_KEY } from '../schema/keys';
-import { cardType, tagKey, typeOf } from '../schema/tags';
+import { cardType, typeOf } from '../schema/tags';
 import { clean } from '../schema/clean';
 import { bodyOf, nameOf, remoteBody } from '../schema/body';
 import { facing, nearestSide, pinAnchor, sidePoint } from '../geometry/sides';
@@ -9,6 +9,7 @@ import { ensureSides, linkGeom } from '../geometry/links';
 import { frameAt, frameRect } from '../geometry/frames';
 import { fitViewToRects, screenToWorld, zoomViewAt } from '../geometry/view';
 import { lineageLinks, sameEnds } from '../graph/graph';
+import { boardTags, filterOptions, matchesFilter, numQuery } from '../filter/filter';
 
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -21,7 +22,6 @@ import { lineageLinks, sameEnds } from '../graph/graph';
   const NS = 'http://www.w3.org/2000/svg';
   const ICON_FRAME_DEL = '<svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg>';
   let filterTags = [], filterKeys = new Set();
-  const matchesFilter = (card) => filterKeys.size > 0 && card.tags.some(t => filterKeys.has(tagKey(t)));
 
   let boards = new Map();          // id -> {id, name, createdAt, data, unsaved}
   let currentId = null;
@@ -556,7 +556,7 @@ import { lineageLinks, sameEnds } from '../graph/graph';
     el.classList.toggle('multi', multi.has(card.id));
     renderTags(el, card);
     renderImage(el, card);
-    el.classList.toggle('match', matchesFilter(card));
+    el.classList.toggle('match', matchesFilter(card, filterKeys));
     return el;
   }
   function clearCanvas() {
@@ -1649,16 +1649,6 @@ import { lineageLinks, sameEnds } from '../graph/graph';
   /* ---------- tag filter ---------- */
   const filterBox = $('#tag-filter'), filterInput = $('#filter-input'), filterMenu = $('#filter-menu'), filterChips = $('#filter-chips'), filterCount = $('#filter-count');
   let filterActive = 0;
-  function boardTags() {
-    const m = new Map();
-    state.cards.forEach(c => c.tags.forEach(t => {
-      if (!t.label.trim()) return;
-      const k = tagKey(t);
-      if (!m.has(k)) m.set(k, { key: k, prop: t.prop, label: t.label.trim(), color: t.color, count: 0 });
-      m.get(k).count++;
-    }));
-    return [...m.values()].sort((a, b) => (a.prop === b.prop ? 0 : a.prop === 'type' ? -1 : 1) || a.label.localeCompare(b.label));
-  }
   function renderFilter() {
     filterKeys = new Set(filterTags.map(t => t.key));
     filterChips.textContent = '';
@@ -1674,28 +1664,17 @@ import { lineageLinks, sameEnds } from '../graph/graph';
       filterChips.appendChild(chip);
     });
     let n = 0;
-    cardEls.forEach((el, id) => { const c = cardById(id); const on = !!c && matchesFilter(c); if (on) n++; el.classList.toggle('match', on); });
+    cardEls.forEach((el, id) => { const c = cardById(id); const on = !!c && matchesFilter(c, filterKeys); if (on) n++; el.classList.toggle('match', on); });
     filterCount.textContent = filterKeys.size ? plural(n, 'card', 'cards') : '';
     filterBox.classList.toggle('active', filterKeys.size > 0);
     filterInput.placeholder = filterKeys.size ? 'Add tag' : 'Filter by tag or #number';
     if (!filterMenu.hidden) renderFilterMenu();
   }
-  function filterOptions() {
-    const q = filterInput.value.trim().toLowerCase();
-    return boardTags().filter(t => !filterKeys.has(t.key) && (!q || t.label.toLowerCase().includes(q)));
-  }
-  const numQuery = () => {
-    const m = filterInput.value.trim().match(/^#?(\d+)(?:\.(\d+))?$/); if (!m) return null;
-    const card = state.cards.find(c => c.num === +m[1]); if (!card) return null;
-    if (!m[2]) return { card, pin: null };
-    const pin = (card.marks || []).find(p => p.n === +m[2]);
-    return pin ? { card, pin } : null;
-  };
   function renderFilterMenu() {
-    const opts = filterOptions();
+    const opts = filterOptions(state.cards, filterKeys, filterInput.value);
     filterActive = Math.min(filterActive, Math.max(0, opts.length - 1));
     filterMenu.textContent = '';
-    const target = numQuery();
+    const target = numQuery(filterInput.value, state.cards);
     if (target) {
       const g = document.createElement('div'); g.className = 'filter-goto';
       const b = document.createElement('b');
@@ -1705,7 +1684,7 @@ import { lineageLinks, sameEnds } from '../graph/graph';
     }
     if (!opts.length) {
       const p = document.createElement('div'); p.className = 'filter-empty';
-      p.textContent = boardTags().length ? 'No other tags match' : 'No tags on this board yet';
+      p.textContent = boardTags(state.cards).length ? 'No other tags match' : 'No tags on this board yet';
       filterMenu.appendChild(p); return;
     }
     let lastProp = null;
@@ -1723,7 +1702,7 @@ import { lineageLinks, sameEnds } from '../graph/graph';
   function openFilterMenu() { filterActive = 0; filterMenu.hidden = false; renderFilterMenu(); }
   function closeFilterMenu() { filterMenu.hidden = true; }
   function addFilter(key) {
-    const t = boardTags().find(x => x.key === key); if (!t || filterKeys.has(key)) return;
+    const t = boardTags(state.cards).find(x => x.key === key); if (!t || filterKeys.has(key)) return;
     filterTags.push({ key: t.key, prop: t.prop, label: t.label, color: t.color });
     filterInput.value = ''; filterActive = 0;
     renderFilter();
@@ -1733,12 +1712,12 @@ import { lineageLinks, sameEnds } from '../graph/graph';
   filterInput.addEventListener('focus', openFilterMenu);
   filterInput.addEventListener('input', () => { filterActive = 0; filterMenu.hidden = false; renderFilterMenu(); });
   filterInput.addEventListener('keydown', (e) => {
-    const opts = filterOptions();
+    const opts = filterOptions(state.cards, filterKeys, filterInput.value);
     if (e.key === 'ArrowDown') { e.preventDefault(); filterActive = Math.min(opts.length - 1, filterActive + 1); renderFilterMenu(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); filterActive = Math.max(0, filterActive - 1); renderFilterMenu(); }
     else if (e.key === 'Enter') {
       e.preventDefault();
-      const target = numQuery();
+      const target = numQuery(filterInput.value, state.cards);
       if (target) { filterInput.value = ''; closeFilterMenu(); filterInput.blur(); goToCard(target.card); if (target.pin) flashPin(target.card, target.pin); }
       else if (opts[filterActive]) addFilter(opts[filterActive].key);
     }
