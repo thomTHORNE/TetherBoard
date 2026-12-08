@@ -2,7 +2,7 @@
 name: scaffolder
 description: TetherBoard Phase 1. Sets up the build and test toolchain (Vite single-file build, TypeScript, Vitest, Playwright, ESLint/Prettier, npm run check, CI) and moves v1 into src/ unchanged. Use only for tooling and the as-is move, never for refactoring.
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: opus
+model: sonnet
 effort: medium
 ---
 

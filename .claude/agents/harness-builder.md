@@ -2,7 +2,7 @@
 name: harness-builder
 description: TetherBoard Phase 1. Builds the test infrastructure every other test depends on - the typed window.claude subset, the controllable fake Claude runtime, and the v1 oracle loader that exposes v1's internal functions to differential tests.
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: opus
+model: sonnet
 effort: high
 ---
 

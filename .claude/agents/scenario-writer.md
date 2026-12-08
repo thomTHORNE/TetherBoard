@@ -2,7 +2,7 @@
 name: scenario-writer
 description: TetherBoard Phase 2. Writes Playwright end-to-end parity scenarios that run identically against reference/v1.html and dist/index.html with the fake Claude runtime. Use to add or extend e2e coverage; never edits app code.
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: opus
+model: sonnet
 effort: medium
 ---
 

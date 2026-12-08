@@ -2,7 +2,7 @@
 name: test-writer
 description: TetherBoard Phases 3-4. Writes the unit and differential tests for ONE module before it is extracted, using v1 as the oracle. Tests must fail only because the module doesn't exist yet. Never writes app code.
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: opus
+model: sonnet
 effort: high
 ---
 

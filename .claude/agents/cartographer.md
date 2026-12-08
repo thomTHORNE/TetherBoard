@@ -2,7 +2,7 @@
 name: cartographer
 description: TetherBoard Phase 1. Read-only analysis of reference/v1.html that produces the dependency map and the proposed module boundaries and extraction order in docs/architecture/. Use whenever an agent needs to know what a v1 function touches.
 tools: Read, Grep, Glob, Write, Edit, Bash
-model: opus
+model: sonnet
 effort: high
 ---
 

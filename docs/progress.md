@@ -21,6 +21,7 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | 2026-12-08 | Phase 2 runs in two waves: wave 1 (one scenario-writer) builds the shared fixtures and request guard plus boot/persistence/sync/boards; wave 2 (two scenario-writers in parallel, separate spec files) covers editing features and images/pins/io. | orchestrator |
 | 2026-12-08 | Test budget to save usage quota: targeted spec runs on dist while iterating, one full check per task, repeat runs only on changed specs, at most 3 mutants per task, lighter reviews (`CLAUDE.md` → Test budget). | user |
 | 2026-12-08 | Agents run one at a time instead of in parallel, to spread usage. Wave 2 order: 2c (review fix) → 2b (images, pins, io; paused at `9135090`) → 2a (editing; paused at `c114ed7`), each reviewed and merged before the next resumes. | user |
+| 2026-12-08 | Models: reviewer and extractor stay on Opus; scenario-writer, test-writer, doc-writer, scaffolder, cartographer and harness-builder move to Sonnet. Revert a role to Opus if two of its tasks need both review rounds and still have blocking findings, or if a reviewer finds rule violations in its work. Agents already running keep the model they started with. First Sonnet trial: the Phase 3 `schema` test-writer. | user |
 | 2026-12-07 | `.claude/agents/` roles aren't registered in the session that created them; until a new session, each role runs as a general agent that loads its role file, with the role's model and effort set explicitly. | orchestrator |
 
 ## Log

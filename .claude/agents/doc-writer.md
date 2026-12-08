@@ -2,7 +2,7 @@
 name: doc-writer
 description: TetherBoard Phase 5 (and later, on request). Writes user- and Claude-facing documentation from the code - above all docs/board-format.md, which tells Claude how to read and write board documents safely, plus a JSON Schema generated from the types.
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: opus
+model: sonnet
 effort: medium
 ---
 
