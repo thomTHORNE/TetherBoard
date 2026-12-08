@@ -8,6 +8,7 @@ import { curve } from '../geometry/curve';
 import { ensureSides, linkGeom } from '../geometry/links';
 import { frameAt, frameRect } from '../geometry/frames';
 import { fitViewToRects, screenToWorld, zoomViewAt } from '../geometry/view';
+import { lineageLinks, sameEnds } from '../graph/graph';
 
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -910,29 +911,9 @@ import { fitViewToRects, screenToWorld, zoomViewAt } from '../geometry/view';
     if (hoverLink || hoverPin || multi.size || connecting || dragCardId || resizingId) return null;
     return hoverCard || (selected && selected.type === 'card' ? selected.id : null);
   }
-  function lineageLinks(start) {
-    const found = new Set();
-    const walk = (forward) => {
-      const seen = new Set([start]), queue = [start];
-      while (queue.length) {
-        const cur = queue.shift();
-        state.links.forEach(l => {
-          const loose = l.dir === 'both' || l.dir === 'none';
-          let next = null;
-          if ((forward || loose) && l.a === cur) next = l.b;
-          else if ((!forward || loose) && l.b === cur) next = l.a;
-          if (next === null) return;
-          found.add(l.id);
-          if (!seen.has(next)) { seen.add(next); queue.push(next); }
-        });
-      }
-    };
-    walk(true); walk(false);
-    return found;
-  }
   function refreshHighlights() {
     const focus = chainFocus();
-    const lineage = focus ? lineageLinks(focus) : null;
+    const lineage = focus ? lineageLinks(state.links, focus) : null;
     state.links.forEach(l => {
       const g = linkEls.get(l.id); if (!g) return;
       const on = linkHighlighted(l);
@@ -958,8 +939,6 @@ import { fitViewToRects, screenToWorld, zoomViewAt } from '../geometry/view';
       endA.classList.add('show'); endB.classList.add('show');
     } else { endA.classList.remove('show'); endB.classList.remove('show'); }
   }
-  const sameEnds = (l, a, b, am, bm) => (l.a === a && l.b === b && (l.am || null) === (am || null) && (l.bm || null) === (bm || null))
-    || (l.a === b && l.b === a && (l.am || null) === (bm || null) && (l.bm || null) === (am || null));
   function addLink(a, b, as, bs, am, bm) {
     if (a === b || state.links.some(l => sameEnds(l, a, b, am, bm))) return;
     const link = { id: uid(), a, b, dir: 'forward' };
