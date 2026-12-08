@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 3 (pure logic): `schema`, `geometry` merged; next `graph`
+**Current phase:** 3 (pure logic): `schema`, `geometry` merged; `graph` tests written, extraction next
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -114,6 +114,12 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - **Size budget risk:** 180,103 of 185,175 bytes (5,072 left) after two of seven Phase 3 modules. Minification is off, so the new modules' comments and type-driven line wrapping all ship. User decision: strip comments from the build output.
 - Next: `graph`.
 
+### 2026-12-08: Build strips comments from the output
+
+- Scaffolder: `vite.config.ts` removes JS and CSS comments from the built file only (Rolldown `output.comments: false` plus a build-only plugin taking comment ranges from the TypeScript scanner, so nothing inside strings, templates, regexes or `url()` is touched). No minification, renaming or DCE. dist 180,103 → 176,454 bytes (8,721 under budget).
+- `tests/build/strip-comments-check.mjs` (part of `check:dist`): builds with and without comments in memory and requires identical script tokens, stylesheet and markup, and requires `dist/index.html` to be byte-identical to the stripped build. The comment-keeping switch is refused outside that check.
+- Review: round 1 CHANGES REQUESTED (the switch could leak into dist unnoticed; imports of undeclared transitive packages `rolldown/utils` and `lightningcss`; unquoted `url()`). Round 2 checked by the orchestrator: only declared packages imported, leak refused, check green.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -125,6 +131,7 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | geometry review | No test runs the real `zoomAt` wrapper (no e2e zoom). Add an e2e: boot with a saved `tether-view-v2-<id>` in `x,y,k` order, zoom with `#zoom-in`, compare the stored string v1 vs dist. Needed before the Phase 4 canvas extraction. | scenario-writer |
 | geometry review | `src/schema/clean.ts` has its own `SIDES`; import geometry's instead. | extractor, when next touched |
 | geometry | `id => !!cardById(id)` adapter at 4 legacy call sites; `FRAME_W`/`FRAME_H` still in legacy. Move with store / frames. | extractor (Phase 4) |
+| orchestrator | ESLint fails in the main checkout while an agent worktree sits under `.claude/worktrees/` (multiple tsconfig roots). Workaround: move worktrees to `/home/user/tb-worktrees/` before `npm run check`. Real fix: set `tsconfigRootDir` in `eslint.config.js`. | scaffolder, when next touched |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
 | scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |
