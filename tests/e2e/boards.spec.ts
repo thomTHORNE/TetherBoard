@@ -231,6 +231,56 @@ test.describe('the board panel', () => {
       ['boards/alpha', 'confirmed'],
     ]);
   });
+
+  // v1-map T4: flushNow polls `writing` every 40 ms, so the switch waits for
+  // the write in flight and for the follow-up write `again` starts after it.
+  test('switching boards waits for the write in flight and its follow-up', async ({ tb }) => {
+    const fake = await tb.boot({
+      clock: 'manual',
+      claude: { db: { docs: twoBoards, writes: 'hold' } },
+    });
+    await tb.tick(50);
+    await tb.waitForLoad();
+    const statuses = async () => (await fake.writes()).map((w) => w.status);
+    await tb.typeTitle('a1', ' x');
+    await tb.tick(460);
+    expect(await statuses()).toEqual(['held']);
+
+    // Edit again while write 1 is held, then switch within the debounce:
+    // flushNow's flush only marks `again`.
+    await tb.page.keyboard.type('y');
+    await tb.switchBoard('Beta');
+    await tb.tick(200);
+    await expect(tb.boardName).toHaveText('Alpha');
+    await expect(tb.title('a1')).toHaveValue('First xy');
+    expect(await statuses()).toEqual(['held']);
+
+    // Write 1 ends; the follow-up writes Alpha again, and the switch still
+    // waits for it.
+    expect(await fake.releaseWrites()).toBe(1);
+    await expect.poll(statuses).toEqual(['confirmed', 'held']);
+    await tb.tick(200);
+    await expect(tb.boardName).toHaveText('Alpha');
+
+    expect(await fake.releaseWrites()).toBe(1);
+    await tb.tick(100);
+    await expect(tb.boardName).toHaveText('Beta');
+    await expect(tb.title('b1')).toHaveValue('Second');
+    expect(await tb.localItem(KEYS.last)).toBe('beta');
+    const xy = boardDoc('Alpha', 1, [cardDoc('a1', 1, 0, 0, 'First xy')]);
+    tb.expectDoc(
+      (await fake.writes()).map((w) => [w.path, w.status, w.body]),
+      [
+        ['boards/alpha', 'confirmed', boardDoc('Alpha', 1, [cardDoc('a1', 1, 0, 0, 'First x')])],
+        ['boards/alpha', 'confirmed', xy],
+      ],
+    );
+    tb.expectDoc(await fake.serverDoc('boards/alpha'), xy);
+    tb.expectDoc(await fake.serverDoc('boards/beta'), beta);
+    await tb.tick(1_000);
+    expect(await fake.writes()).toHaveLength(2);
+    await expect(tb.status).toHaveText(STATUS.saved);
+  });
 });
 
 test.describe('hash navigation', () => {

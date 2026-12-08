@@ -76,6 +76,11 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Orchestrator: pinned viewport 1280x720 and deviceScaleFactor 1; one screenshot baseline shared by both projects (`snapshotPathTemplate` without the project name), created from v1 only.
 - Wave 2 runs three scenario-writers in parallel on disjoint files: 2a editing (cards, links, frames, tags, filters, tidy, undo/redo), 2b images, pins, export/import, desktop; 2c the gaps above in the wave-1 specs.
 
+### 2026-12-08: Phase 2 wave 2c merged
+
+- Closed the wave-1 review gaps: N3 (unsaved new board renamed by a snapshot), N4 (parked remote body applied after a board switch), N6 (switch doesn't wait for an in-flight write), each caught by a new test; guard self-tests can now fail only for their own guard (`guardSelfTest` fixture). Reviewed in 2 rounds (approved).
+- Next: resume 2b, then 2a.
+
 ## Follow-ups
 
 | From | Item | Owner |

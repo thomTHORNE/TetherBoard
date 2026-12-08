@@ -10,7 +10,7 @@
 // The store's snapshot bodies are deep-frozen (the fake's default), so these
 // scenarios also check that dist (strict mode) never writes to remote data:
 // any such write throws, and the error guard fails the test.
-import { boardDoc, cardDoc, expect, KEYS, STATUS, test, type Tether } from './fixtures';
+import { boardDoc, cardDoc, expect, FIXED_NOW, KEYS, STATUS, test, type Tether } from './fixtures';
 
 const shared = boardDoc('Shared', 1, [
   cardDoc('c1', 1, 0, 0, 'One'),
@@ -281,6 +281,96 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       );
       await expect(page.locator('#redo')).toBeDisabled();
       await expect(page.locator('#undo')).toBeEnabled();
+    });
+
+    // v1-map T7: a snapshot is ignored for the open board while it is
+    // `unsaved`. "My first board" is created quietly at boot and stays unsaved
+    // until its first edit; its body has no name, so applying it would rename
+    // the board "Untitled board" with createdAt 0.
+    test('a remote write to another board leaves the new, unsaved open board alone', async ({
+      tb,
+    }) => {
+      const fake = await tb.boot({ clock: 'manual' });
+      await tb.tick(50);
+      await tb.waitForLoad();
+      await expect(tb.boardName).toHaveText('My first board');
+      const mine = tb.ids[0];
+
+      await fake.remoteSet('boards/other', other);
+      await tb.tick(10);
+      await expect(tb.boardName).toHaveText('My first board');
+      await expect(tb.cards).toHaveCount(0);
+      await tb.openBoardPanel();
+      // Ordered by createdAt: Other (2) before the new board (FIXED_NOW + 1).
+      expect(await tb.boardNames()).toEqual(['Other', 'My first board']);
+      await expect(tb.boardRow('My first board')).toHaveClass(/\bcurrent\b/);
+      await tb.closeBoardPanel();
+      expect(await fake.writes()).toEqual([]);
+
+      // The first edit saves the board under its own name and creation time.
+      const card = await tb.createCardAt(400, 400);
+      await tb.typeTitle(card.id, 'Hi');
+      await tb.leaveField();
+      await tb.tick(460);
+      await tb.tick(50);
+      const doc = boardDoc('My first board', FIXED_NOW + 1, [cardDoc(card.id, 1, -240, 76, 'Hi')]);
+      tb.expectDoc(
+        (await fake.writes()).map((w) => [w.path, w.status, w.body]),
+        [['boards/' + mine, 'confirmed', doc]],
+      );
+      tb.expectDoc(await fake.serverDoc('boards/' + mine), doc);
+      tb.expectDoc(await fake.serverDoc('boards/other'), other);
+      await expect(tb.boardName).toHaveText('My first board');
+      await expect(tb.status).toHaveText(STATUS.saved);
+    });
+
+    // A body parked for board A (focus in a card, nothing typed) belongs to
+    // A: opening B by hash drops it (openBoard resets pendingRemote), so the
+    // focusout's deferred maybeApplyPending finds nothing to apply to B.
+    test('a remote body parked for one board is not applied to the board opened next', async ({
+      tb,
+      page,
+    }) => {
+      const fake = await bootShared(tb, { 'boards/other': other });
+      await tb.title('c1').click();
+      await expect(tb.title('c1')).toBeFocused();
+      const remote = sharedWith('One', 'Two (remote)');
+      await fake.remoteSet('boards/shared', remote);
+      expect(await titles(tb)).toEqual(['One', 'Two']); // parked: focus is in #cards
+
+      // The hash change keeps focus in c1 until openBoard blurs it.
+      await tb.navigateHash('b-other');
+      await tb.tick(1);
+      await tb.tick(10);
+      await expect(tb.boardName).toHaveText('Other');
+      await expect(tb.cards).toHaveCount(1);
+      await expect(tb.title('o1')).toHaveValue('Elsewhere');
+      await expect(tb.card('c1')).toHaveCount(0);
+      expect(await page.evaluate(() => location.hash)).toBe('#b-other');
+      await tb.tick(1_000);
+      expect(await fake.writes()).toEqual([]);
+
+      // B's next edit saves B's own document under B's id.
+      await tb.typeTitle('o1', ' x');
+      await tb.leaveField();
+      await tb.tick(460);
+      await tb.tick(50);
+      const otherEdited = boardDoc('Other', 2, [cardDoc('o1', 1, 0, 0, 'Elsewhere x')]);
+      tb.expectDoc(
+        (await fake.writes()).map((w) => [w.path, w.status, w.body]),
+        [['boards/other', 'confirmed', otherEdited]],
+      );
+      tb.expectDoc(await fake.serverDoc('boards/other'), otherEdited);
+      tb.expectDoc(await fake.serverDoc('boards/shared'), remote);
+      await expect(tb.boardName).toHaveText('Other');
+
+      // A still holds the remote write when it is opened again.
+      await tb.navigateHash('b-shared');
+      await tb.tick(10);
+      await expect(tb.boardName).toHaveText('Shared');
+      expect(await titles(tb)).toEqual(['One', 'Two (remote)']);
+      await tb.tick(1_000);
+      expect(await fake.writes()).toHaveLength(1);
     });
 
     test('undo after a remote write lost to unsaved typing', async ({ tb, page }) => {

@@ -1,9 +1,20 @@
 // Smoke: the app loads in both modes with the shared fixture, and the guards
 // record what they must. The guards' verdict logic itself is unit-tested in
-// fixtures.spec.ts; here each test checks that a real page event reaches the
-// guard, then settles it so the test can pass. If a guard stopped recording,
-// these tests fail on their own assertions (no test.fail, which can't tell
-// one failure from another).
+// fixtures.spec.ts.
+//
+// 'the guards' checks that a real page event reaches each guard, then settles
+// it so the test can pass: if a guard stopped recording, those tests fail on
+// their own assertions.
+//
+// 'the guards fail the test' checks the end-of-test assertions themselves
+// (requests, unexpected errors, announced errors that never happen). They are
+// test.fail tests. test.fail alone accepts any failure, so each is annotated
+// `guard-self-test` with its guard's label, and the fixture's guardSelfTest
+// check turns any other outcome into a real failure: a body assertion that
+// fails, a second error, or an error without that label. A guard that no
+// longer fails the test shows as "expected to fail, but passed". Each runs on
+// the blank page the fixture starts with (no app, no fake runtime) and
+// creates exactly one guard violation.
 import { expect, STATUS, test } from './fixtures';
 
 test('the page loads and shows the canvas (db mode)', async ({ tb, page }) => {
@@ -74,4 +85,66 @@ test.describe('the guards', () => {
     expect(errors.unexpected()).toEqual([expect.stringMatching(/^pageerror: .*unexpected two/)]);
     errors.expect(/unexpected two/);
   });
+});
+
+test.describe('the guards fail the test', () => {
+  const OUTSIDE = 'https://example.invalid/beacon';
+  // The label is the guard's assertion message in fixtures.ts.
+  const guard = (label: string) => ({
+    annotation: { type: 'guard-self-test', description: label },
+  });
+
+  test.fail(
+    'a request outside the page origin',
+    guard('requests outside the page origin'),
+    async ({ page, requests, errors }) => {
+      // Answered locally, as an opaque no-cors response: no network error and
+      // no CORS message reaches the console.
+      await page.route(OUTSIDE, (r) => r.fulfill({ status: 204 }));
+      expect(page.url()).toBe('about:blank');
+      const type = await page.evaluate(
+        async (u) => (await fetch(u, { mode: 'no-cors' })).type,
+        OUTSIDE,
+      );
+      expect(type).toBe('opaque');
+      expect(requests.outside()).toEqual([OUTSIDE]);
+      expect(errors.unexpected()).toEqual([]);
+    },
+  );
+
+  test.fail(
+    'an unannounced console.error',
+    guard('unexpected page errors'),
+    async ({ page, requests, errors }) => {
+      const logged = page.waitForEvent('console', (m) => m.type() === 'error');
+      await page.evaluate(() => console.error('unannounced'));
+      await logged;
+      expect(errors.unexpected()).toEqual(['console.error: unannounced']);
+      expect(requests.outside()).toEqual([]);
+    },
+  );
+
+  test.fail(
+    'an unannounced page error',
+    guard('unexpected page errors'),
+    async ({ page, requests, errors }) => {
+      const reported = page.waitForEvent('pageerror');
+      await page.evaluate(() => window.reportError(new Error('unannounced')));
+      await reported;
+      expect(errors.unexpected()).toEqual([expect.stringMatching(/^pageerror: .*unannounced/)]);
+      expect(requests.outside()).toEqual([]);
+    },
+  );
+
+  test.fail(
+    'an announced error that never happens',
+    guard('announced page errors that did not happen'),
+    async ({ page, requests, errors }) => {
+      errors.expect(/^console\.error: never logged$/);
+      // A round trip to the page, so an error it might have logged has arrived.
+      expect(await page.evaluate(() => document.readyState)).toBe('complete');
+      expect(errors.unexpected()).toEqual([]);
+      expect(requests.outside()).toEqual([]);
+    },
+  );
 });

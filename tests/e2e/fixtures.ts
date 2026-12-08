@@ -238,6 +238,7 @@ type Options = {
 };
 
 type Fixtures = {
+  guardSelfTest: void;
   errors: ErrorGuard;
   requests: RequestGuard;
   tb: Tether;
@@ -687,9 +688,31 @@ const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 export const test = base.extend<Options & Fixtures>({
   confirmOrder: [undefined, { option: true }],
 
+  // Guard self-tests (smoke.spec) are test.fail tests that must fail only
+  // through one guard's teardown assertion. test.fail accepts any failure,
+  // so this fixture, which `requests` and `errors` depend on and which
+  // therefore tears down after them, checks the reason: a test annotated
+  // `{ type: 'guard-self-test', description: <guard label> }` that failed
+  // other than with exactly one error naming that label is turned into a
+  // real failure. With no error at all, test.fail already reports "expected
+  // to fail, but passed".
+  guardSelfTest: [
+    async ({}, use, testInfo) => {
+      await use();
+      const label = testInfo.annotations.find((a) => a.type === 'guard-self-test')?.description;
+      if (label === undefined || testInfo.errors.length === 0) return;
+      const [only] = testInfo.errors;
+      if (testInfo.errors.length !== 1 || !(only?.message ?? '').includes(label)) {
+        testInfo.expectedStatus = 'passed';
+      }
+    },
+    { auto: true },
+  ],
+
   // Fails the test on any request outside the page's own origin.
   requests: [
-    async ({ context, baseURL }, use) => {
+    async ({ context, baseURL, guardSelfTest }, use) => {
+      void guardSelfTest; // a dependency only: tear down before guardSelfTest
       const origin = new URL(baseURL ?? 'http://127.0.0.1/').origin;
       let outside: string[] = [];
       const check = (url: string): void => {
@@ -711,7 +734,8 @@ export const test = base.extend<Options & Fixtures>({
 
   // Fails the test on any pageerror / console.error it did not announce.
   errors: [
-    async ({ page }, use) => {
+    async ({ page, guardSelfTest }, use) => {
+      void guardSelfTest; // a dependency only: tear down before guardSelfTest
       const seen: string[] = [];
       const expected: RegExp[] = [];
       page.on('pageerror', (e) => seen.push('pageerror: ' + (e.stack || e.message)));
