@@ -22,6 +22,7 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | 2026-12-08 | Test budget to save usage quota: targeted spec runs on dist while iterating, one full check per task, repeat runs only on changed specs, at most 3 mutants per task, lighter reviews (`CLAUDE.md` → Test budget). | user |
 | 2026-12-08 | Agents run one at a time instead of in parallel, to spread usage. Wave 2 order: 2c (review fix) → 2b (images, pins, io; paused at `9135090`) → 2a (editing; paused at `c114ed7`), each reviewed and merged before the next resumes. | user |
 | 2026-12-08 | Models: reviewer and extractor stay on Opus; scenario-writer, test-writer, doc-writer, scaffolder, cartographer and harness-builder move to Sonnet. Revert a role to Opus if two of its tasks need both review rounds and still have blocking findings, or if a reviewer finds rule violations in its work. Agents already running keep the model they started with. First Sonnet trial: the Phase 3 `schema` test-writer. | user |
+| 2026-12-08 | Size budget: strip comments from the build output only (source keeps them; no minification, the budget stays at 185,175 bytes). Scaffolder task, after the `graph` tests and before the `graph` extraction. | user |
 | 2026-12-07 | `.claude/agents/` roles aren't registered in the session that created them; until a new session, each role runs as a general agent that loads its role file, with the role's model and effort set explicitly. | orchestrator |
 
 ## Log
@@ -110,7 +111,7 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Extractor: `src/geometry/{measure,sides,curve,links,frames,view}.ts`. `toWorld`/`zoomAt`/`fitAll` stay in legacy as thin wrappers: `zoomAt` assigns in place (persisted key order), `fitAll` replaces `view`. dist 177,511 → 180,103 bytes.
 - Review: APPROVE, line-by-line parity, `frameRect`'s `startRect` rewrite confirmed equivalent in every case; 3/3 reviewer mutants killed. `npm run check` green: 914 unit, 490 e2e, 22 harness.
 - New v1 quirks (preserved): a link to a missing card throws in `ensureSides`/`linkGeom`; a NaN zoom factor gives `k = NaN`; `fitAll` on one zero-size card in a 180 px viewport gives a NaN zoom.
-- **Size budget risk:** 180,103 of 185,175 bytes (5,072 left) after two of seven Phase 3 modules. Minification is off, so the new modules' comments and type-driven line wrapping all ship. Needs a user decision before it runs out (see Open questions).
+- **Size budget risk:** 180,103 of 185,175 bytes (5,072 left) after two of seven Phase 3 modules. Minification is off, so the new modules' comments and type-driven line wrapping all ship. User decision: strip comments from the build output.
 - Next: `graph`.
 
 ## Follow-ups
@@ -132,4 +133,3 @@ Maintained by the orchestrator. Newest entries at the bottom.
 
 - Unknown: does the real platform resolve `set()` before or after delivering the confirmed snapshot? Covered by testing both orders until known.
 - Orchestrator: consider a separate tsconfig for tests so Node globals don't typecheck in `src/` (with `@types/node`, if approved).
-- **Size budget (user decision):** dist is 180,103 of 185,175 bytes with 5 Phase 3 modules and all of Phase 4 to go; at the current rate the budget runs out around `history`. Options: (a) strip comments from the build output only (source keeps them; small, low-risk build change); (b) re-enable minification now instead of after the refactor (largest saving, but dist's code would no longer be v1's code line for line); (c) raise the budget.
