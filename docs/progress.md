@@ -59,14 +59,21 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Review round 2: APPROVE. All 10 findings fixed with tests; 12/12 author mutations and 18/18 reviewer mutations caught. Fake keeps store and assets across reloads (sessionStorage; no interference with v1, which never uses sessionStorage).
 - 84 Vitest self-tests; 22 Playwright self-checks, now part of `npm run check` as `test:harness`. `passWithNoTests` removed.
 
+### 2026-12-08: Phase 2 wave 1 in review
+
+- Scenario-writer wave 1: shared fixture (request + error guards, fixed ids and time, `tb` helpers) and boot, persistence, sync, boards specs; 148 tests (74 per project), sync under both `confirmOrder` values; 444/444 over 3 repeats; v1 and dist agree everywhere.
+- Review round 1: CHANGES REQUESTED. 23/29 planted refactor mistakes caught. Blocking: request-guard self-test proved nothing; two silent edit-loss regressions not caught (remote write applied over an unsaved edit; follow-up write after an in-flight write never retried). Minor: unseeded `Math.random`, missing name/hash seeds, key order ignored in 3 places, status log too narrow, unused helpers.
+- Suspected v1 bug #19 (new, preserved): if the first save of a never-saved board is rejected at commit, the board and its edits are discarded and an empty "Untitled board" opens, while the status keeps saying "Not saved, retrying". Likely production trigger: `revoked`/`not_granted`/`invalid_argument` at commit. Depends on the fake's rollback assumption. Needs a user decision with the other bugs after the refactor.
+- Wave 2 will put helpers in per-area files (`tests/e2e/helpers/<area>.ts`) so two writers don't collide in `fixtures.ts`.
+
 ## Follow-ups
 
 | From | Item | Owner |
 |---|---|---|
-| scaffold review | Runtime guard: fail any e2e spec where the page requests anything outside its own origin (`page.on('request')`). Closes the gaps a text scan can't (URLs in variables, WebSocket, Worker, sendBeacon, ...). | scenario-writer, Phase 2 |
 | scaffold review | `external-urls.mjs`: catch `img['src'] =`, `{ src: '…' }` attribute maps, `data`/`ping` attributes; don't flag `new URL(rel, 'http://localhost')`. | scaffolder, when next touched |
 | harness review | `init-script.ts:25` silently drops a failed save of the fake's state (sessionStorage quota with many images); report it via `reportError`. | harness-builder |
 | harness review | README calls "unconfirmed writes are lost on unload" platform fact; mark it an assumption. | harness-builder |
+| wave 1 | Pin `viewport: 1280x720` and `deviceScaleFactor: 1` in `playwright.config.ts`. | orchestrator, after wave 1 merges |
 | harness | Fake has no control for going offline mid-session. Add if a Phase 2 scenario needs it. | harness-builder |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
