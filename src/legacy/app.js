@@ -1,3 +1,8 @@
+import { CARD_W, IMG_MAX_W, IMG_W, MAX_W, MIN_W, PALETTE, TYPES } from '../schema/constants';
+import { IMG_KEY, LAST_KEY, LOCAL_KEY, OLD_LOCAL_KEY, VIEW_KEY } from '../schema/keys';
+import { cardType, tagKey, typeOf } from '../schema/tags';
+import { clean } from '../schema/clean';
+import { bodyOf, nameOf, remoteBody } from '../schema/body';
 
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -8,14 +13,7 @@
   const pop = $('#tag-pop'), popLabel = $('#tag-label'), popSwatches = $('#tag-swatches');
   const boardBtn = $('#board-btn'), boardPanel = $('#board-panel'), boardList = $('#board-list');
   const NS = 'http://www.w3.org/2000/svg';
-  const LOCAL_KEY = 'tether-boards-v2', OLD_LOCAL_KEY = 'tether-board-v1', VIEW_KEY = 'tether-view-v2-', LAST_KEY = 'tether-last-board';
-  const PALETTE = ['#7d7a75', '#9f765a', '#d27b2d', '#cb9434', '#50946e', '#387dc9', '#9a6bb4', '#c14c8a', '#cf5148'];
-  const CARD_W = 264, MIN_W = 200, MAX_W = 720, IMG_MAX_W = 1400, IMG_W = 480, IMG_KEY = 'tether-img-';
   const ICON_FRAME_DEL = '<svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg>';
-  const TYPES = [['Goal', '#387dc9'], ['Action', '#50946e'], ['Open question', '#cf5148'], ['Decision', '#9a6bb4'], ['Assumption', '#cb9434'], ['Risk', '#d27b2d'], ['Context', '#7d7a75'], ['Branch', '#c14c8a']];
-  const typeOf = (label) => { const k = String(label || '').trim().toLowerCase(); const t = TYPES.find(([n]) => n.toLowerCase() === k); return t ? { name: t[0], color: t[1] } : null; };
-  const cardType = (card) => card.tags.find(t => t.prop === 'type');
-  const tagKey = (t) => t.prop + ':' + t.label.trim().toLowerCase();
   let filterTags = [], filterKeys = new Set();
   const matchesFilter = (card) => filterKeys.size > 0 && card.tags.some(t => filterKeys.has(tagKey(t)));
 
@@ -40,77 +38,9 @@
   const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-  const nameOf = (d) => (String((d && d.name) || '').trim() || 'Untitled board').slice(0, 80);
 
   /* ---------- state shape ---------- */
-  function clean(src) {
-    const cards = Array.isArray(src && src.cards) ? src.cards : [];
-    const links = Array.isArray(src && src.links) ? src.links : [];
-    const out = {
-      cards: cards.filter(c => c && typeof c.id === 'string').map(c => {
-        const card = {
-          id: c.id, x: Math.round(+c.x || 0), y: Math.round(+c.y || 0),
-          title: String(c.title || ''), desc: String(c.desc || ''), done: !!c.done,
-          tags: []
-        };
-        let typed = false;
-        (Array.isArray(c.tags) ? c.tags : []).filter(t => t && typeof t.id === 'string').forEach(t => {
-          const label = String(t.label || ''), known = typeOf(label);
-          const color = /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : PALETTE[0];
-          const wantsType = t.prop === 'type' || (t.prop !== 'custom' && !!known);
-          if (wantsType && known && !typed) { typed = true; card.tags.push({ id: t.id, prop: 'type', label: known.name, color: known.color }); }
-          else if (!(wantsType && known)) card.tags.push({ id: t.id, prop: 'custom', label, color });
-        });
-        if (+c.w > 0) card.w = Math.round(Math.min(c.image ? IMG_MAX_W : MAX_W, Math.max(MIN_W, +c.w)));
-        if (+c.h > 0) card.h = Math.round(+c.h);
-        if (+c.num > 0) card.num = Math.floor(+c.num);
-        if (c.image && typeof c.image.asset === 'string' && c.image.asset) {
-          card.image = { asset: c.image.asset.slice(0, 200), w: Math.max(0, Math.round(+c.image.w || 0)), h: Math.max(0, Math.round(+c.image.h || 0)) };
-          const cl = (v) => Math.min(1, Math.max(0, +v || 0));
-          const seen = new Set();
-          let ms = Math.max(0, Math.floor(+c.mseq || 0));
-          card.marks = (Array.isArray(c.marks) ? c.marks : []).filter(m => m && typeof m.id === 'string').map(m => {
-            const o = { id: m.id, n: Math.floor(+m.n || 0), x: cl(m.x), y: cl(m.y), note: String(m.note || '').slice(0, 500) };
-            if (+m.w > 0 && +m.h > 0) { o.w = Math.max(0.01, Math.min(cl(m.w), 1 - o.x)); o.h = Math.max(0.01, Math.min(cl(m.h), 1 - o.y)); }
-            return o;
-          });
-          card.marks.forEach(m => { if (m.n > 0 && !seen.has(m.n)) { seen.add(m.n); ms = Math.max(ms, m.n); } else m.n = 0; });
-          card.marks.forEach(m => { if (!m.n) m.n = ++ms; });
-          card.mseq = ms;
-        }
-        return card;
-      })
-    };
-    const ids = new Set(out.cards.map(c => c.id));
-    const cardMap = new Map(out.cards.map(c => [c.id, c]));
-    const hasPin = (cid, pid) => { const c = cardMap.get(cid); return typeof pid === 'string' && !!c && !!c.marks && c.marks.some(m => m.id === pid); };
-    const seenNums = new Set();
-    let seq = Math.max(0, Math.floor(+(src && src.seq) || 0));
-    out.cards.forEach(c => { if (c.num && !seenNums.has(c.num)) { seenNums.add(c.num); seq = Math.max(seq, c.num); } else delete c.num; });
-    out.cards.forEach(c => { if (!c.num) c.num = ++seq; });
-    out.seq = seq;
-    const used = new Set();
-    out.frames = (Array.isArray(src && src.frames) ? src.frames : []).filter(fr => fr && typeof fr.id === 'string').map(fr => ({
-      id: fr.id, title: String(fr.title || '').slice(0, 80),
-      x: Math.round(+fr.x || 0), y: Math.round(+fr.y || 0),
-      w: Math.max(160, Math.round(+fr.w || 320)), h: Math.max(100, Math.round(+fr.h || 180)),
-      cards: (Array.isArray(fr.cards) ? fr.cards : []).filter(id => ids.has(id) && !used.has(id) && !!used.add(id))
-    }));
-    out.links = links.filter(l => l && typeof l.id === 'string' && ids.has(l.a) && ids.has(l.b) && l.a !== l.b)
-      .map(l => {
-        const o = { id: l.id, a: l.a, b: l.b, dir: ['forward', 'both', 'none'].includes(l.dir) ? l.dir : 'none' };
-        if (['top', 'right', 'bottom', 'left'].includes(l.as)) o.as = l.as;
-        if (['top', 'right', 'bottom', 'left'].includes(l.bs)) o.bs = l.bs;
-        if (typeof l.label === 'string' && l.label.trim()) o.label = l.label.trim().slice(0, 60);
-        if (hasPin(l.a, l.am)) o.am = l.am;
-        if (hasPin(l.b, l.bm)) o.bm = l.bm;
-        return o;
-      });
-    return out;
-  }
-  const bodyOf = (name, createdAt, s) => JSON.stringify({ name, createdAt: +createdAt || 0, ...clean(s) });
   const currentBody = () => bodyOf(meta.name, meta.createdAt, state);
-  const remoteBody = (d) => bodyOf(nameOf(d), d && d.createdAt, d);
   const sortedBoards = () => [...boards.values()].sort((a, b) => (a.createdAt - b.createdAt) || a.name.localeCompare(b.name));
 
   /* ---------- status + save ---------- */

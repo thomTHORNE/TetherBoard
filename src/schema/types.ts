@@ -1,0 +1,173 @@
+// Shared types for the board document and the app around it
+// (docs/architecture/modules.md §2). Field order in the interfaces is the key
+// order clean() produces (v1-map §6.1), which is persisted behaviour.
+
+export type Side = 'top' | 'right' | 'bottom' | 'left';
+export type LinkDir = 'forward' | 'both' | 'none';
+export type TagProp = 'type' | 'custom';
+
+export interface Tag {
+  id: string;
+  prop: TagProp;
+  label: string;
+  color: string;
+}
+
+/** Image annotation ("marks" in the document, "pins" in the UI). Coordinates are fractions of the image box. */
+export interface Pin {
+  id: string;
+  n: number;
+  x: number;
+  y: number;
+  note: string;
+  w?: number;
+  h?: number;
+}
+
+export interface CardImage {
+  asset: string;
+  w: number;
+  h: number;
+}
+
+export interface Card {
+  id: string;
+  x: number;
+  y: number;
+  title: string;
+  desc: string;
+  done: boolean;
+  tags: Tag[];
+  w?: number;
+  h?: number;
+  /** Always present after clean(); its key position varies (v1-map §6.1). */
+  num: number;
+  image?: CardImage;
+  marks?: Pin[];
+  mseq?: number;
+}
+
+export interface Link {
+  id: string;
+  a: string;
+  b: string;
+  dir: LinkDir;
+  as?: Side;
+  bs?: Side;
+  label?: string;
+  /** Pin ids on card a / card b. */
+  am?: string;
+  bm?: string;
+}
+
+export interface Frame {
+  id: string;
+  title: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  cards: string[];
+}
+
+/** clean() output and the live `state`. */
+export interface Board {
+  cards: Card[];
+  seq: number;
+  frames: Frame[];
+  links: Link[];
+}
+
+/** Persisted document body: bodyOf() = { name, createdAt, ...clean(s) }. */
+export interface BoardDoc extends Board {
+  name: string;
+  createdAt: number;
+}
+
+export interface BoardMeta {
+  name: string;
+  createdAt: number;
+}
+
+/** One entry of the board list. `data` is the raw body (frozen when it comes from db). */
+export interface BoardEntry {
+  id: string;
+  name: string;
+  createdAt: number;
+  data: unknown;
+  unsaved: boolean;
+}
+
+export interface View {
+  x: number;
+  y: number;
+  k: number;
+}
+
+export type Selection = { type: 'card' | 'frame' | 'link'; id: string } | null;
+export interface PinRef {
+  card: string;
+  pin: string;
+}
+
+export interface TypeDef {
+  name: string;
+  color: string;
+}
+export interface FilterTag {
+  key: string;
+  prop: TagProp;
+  label: string;
+  color: string;
+}
+export interface BoardTag extends FilterTag {
+  count: number;
+}
+
+export interface Point {
+  x: number;
+  y: number;
+}
+export interface Size {
+  w: number;
+  h: number;
+}
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+export interface PinRect extends Rect {
+  box: boolean;
+}
+export interface Anchor extends Point {
+  nx: number;
+  ny: number;
+}
+export interface Curve {
+  d: string;
+  mid: Point;
+}
+export interface LinkGeometry extends Curve {
+  pa: Anchor;
+  pb: Anchor;
+}
+
+/** localStorage 'tether-boards-v2'. Values are raw bodies. */
+export interface LocalStore {
+  boards: Record<string, unknown>;
+}
+
+/** Key order id, name, createdAt, cards, seq, frames, links. */
+export interface ExportedBoard extends BoardDoc {
+  id: string;
+}
+export interface ExportFile {
+  app: 'tether-board';
+  format: 1;
+  exportedAt: string;
+  boards: ExportedBoard[];
+  /** Asset id → data URL. */
+  images?: Record<string, string>;
+}

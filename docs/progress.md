@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 3 (pure logic), starting with `schema`; Phase 2 complete
+**Current phase:** 3 (pure logic): `schema` merged; next `geometry` (paused for the session limit, nothing in flight)
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -92,6 +92,17 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Editing scenarios: cards, links, frames, tags, filter, tidy, undo/redo; 83 tests per project. Review round 1: CHANGES REQUESTED (blocking: undo within the 500 ms checkpoint window untested; minor: automatic link sides untested, a single tidy layout, the resize pin depended on the number of pointer moves, a dead step, a wrong count). Round 2: the orchestrator checked the fixes; all 3 author mutants caught, including both reviewer survivors (`undo()` without `histCheckpoint()`, `facing()` margins). e2e suite now 490 tests.
 - New v1 quirks (preserved, for the post-refactor bug list): a double-click on a link label lands on the link toolbar's "Arrow style" button, so it changes the arrow instead of editing the label; a card resize's final height depends on the number of pointer moves (one move: 168 px, 12 moves: 155 px); redo looks enabled for 500 ms after a new edit, until the checkpoint clears it.
 - Next: Phase 3 `schema`: test-writer (first Sonnet trial), then extractor, then reviewer.
+
+### 2026-12-08: Phase 3 `schema` merged
+
+- Test-writer (first Sonnet task): 655 differential and property tests in `tests/unit/schema/` (hand-picked cases, 600 seeded messy boards, branch-hit corpus). `clean()` is not idempotent as text in v1 (`num` key order, raw-image width cap, `h` in (0, 0.5), numbers beyond 2^53); the property is stated in its true form, with those exceptions.
+- Extractor: `src/schema/{types,constants,keys,tags,clean,body}.ts`, strict, imported by `src/legacy/app.js`; old definitions deleted. dist 176,133 → 177,511 bytes.
+- The extraction exposed a test-helper bug: `instanceof Error` fails across the oracle's vm realm. Fixed with a name-based check plus a cross-realm test.
+- Review: APPROVE, line-by-line parity confirmed. 1 of 3 reviewer mutants killed; the 2 survivors (function-valued items with an id, top-level `0n`) are now covered, along with an implicit `any` in a test. `npm run check` green: 739 unit, 490 e2e, 22 harness.
+- New v1 quirks (preserved): `clean(0n)` throws; a tag colour given as an array passes the check and is stored as the array; a tiny card `h` is kept as 0 and dropped on the next pass; duplicate card ids kept.
+- Lesson: Sonnet's test work was good but needed one fix round (the realm bug) and three minor fixes, so the Sonnet decision stays. Worktrees inside the repo confuse ESLint's tsconfig root: remove the worktree before running `npm run check` in the main checkout.
+- Follow-ups: legacy still uses the `'boards'` literal at three db call sites (switch to `BOARDS_COLLECTION` with persistence/boards); geometry tests must compare errors through `outcome()`.
+- Next: `geometry` test-writer, then extractor, then reviewer.
 
 ## Follow-ups
 
