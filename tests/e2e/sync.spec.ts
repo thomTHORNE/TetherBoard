@@ -1,0 +1,321 @@
+// Live sync: another viewer's writes, deferral while the user types or drags
+// (v1-map T5-T10), a remote deletion of the open board, and how remote
+// changes enter undo/redo (T8, T11).
+//
+// Every scenario runs under both commit orders of the fake
+// (`confirmOrder`): whether the page's own `set()` resolves before or after
+// the confirmed snapshot is not documented, and v1's undo history depends on
+// it. v1 and dist must agree under each order.
+//
+// The store's snapshot bodies are deep-frozen (the fake's default), so these
+// scenarios also check that dist (strict mode) never writes to remote data:
+// any such write throws, and the error guard fails the test.
+import { boardDoc, cardDoc, expect, KEYS, STATUS, test, type Tether } from './fixtures';
+
+const shared = boardDoc('Shared', 1, [
+  cardDoc('c1', 1, 0, 0, 'One'),
+  cardDoc('c2', 2, 400, 0, 'Two'),
+]);
+const other = boardDoc('Other', 2, [cardDoc('o1', 1, 0, 0, 'Elsewhere')]);
+
+/** `shared` with card c1 and/or c2 retitled. */
+const sharedWith = (t1 = 'One', t2 = 'Two', x1 = 0): ReturnType<typeof boardDoc> =>
+  boardDoc('Shared', 1, [cardDoc('c1', 1, x1, 0, t1), cardDoc('c2', 2, 400, 0, t2)]);
+
+/** Boots on board `shared` with a paused clock and lets the boot settle. */
+async function bootShared(tb: Tether, docs: Record<string, ReturnType<typeof boardDoc>> = {}) {
+  const fake = await tb.boot({
+    clock: 'manual',
+    claude: { db: { docs: { 'boards/shared': shared, ...docs } } },
+    localStorage: { [KEYS.last]: 'shared' },
+  });
+  await tb.tick(50);
+  await tb.waitForLoad();
+  await expect(tb.boardName).toHaveText('Shared');
+  return fake;
+}
+
+const titles = async (tb: Tether) => [
+  await tb.title('c1').inputValue(),
+  await tb.title('c2').inputValue(),
+];
+
+for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
+  test.describe(`confirmOrder: ${confirmOrder}`, () => {
+    test.use({ confirmOrder });
+
+    test('a remote write from another viewer appears, and nothing is written back', async ({
+      tb,
+      page,
+    }) => {
+      const fake = await bootShared(tb);
+      const remote = boardDoc('Shared (renamed)', 1, [
+        cardDoc('c1', 1, 0, 0, 'One'),
+        cardDoc('c2', 2, 400, 0, 'Two (remote)'),
+        cardDoc('c3', 3, 0, 200, 'Three'),
+      ]);
+      await fake.remoteSet('boards/shared', remote);
+      await expect(tb.boardName).toHaveText('Shared (renamed)');
+      expect(await titles(tb)).toEqual(['One', 'Two (remote)']);
+      await expect(tb.title('c3')).toHaveValue('Three');
+      await expect(tb.cards).toHaveCount(3);
+      await expect(tb.card('c3').locator('.card-num')).toHaveText('#3');
+      // A remote change is undoable (histRemote).
+      await expect(page.locator('#undo')).toBeEnabled();
+
+      await tb.tick(1_000);
+      expect(await fake.writes()).toEqual([]);
+      tb.expectDoc(await fake.serverDoc('boards/shared'), remote);
+      await expect(tb.status).toHaveText(STATUS.saved);
+    });
+
+    test('a remote write while typing is deferred until focus leaves, then applied', async ({
+      tb,
+    }) => {
+      const fake = await bootShared(tb);
+      await tb.typeTitle('c1', ' edited');
+      await tb.tick(460);
+      await tb.tick(10);
+      const mine = sharedWith('One edited');
+      tb.expectDoc(
+        (await fake.writes()).map((w) => [w.status, w.body]),
+        [['confirmed', mine]],
+      );
+
+      // Still focused in c1's title: another viewer, who saw the saved edit,
+      // retitles c2.
+      const remote = sharedWith('One edited', 'Two (remote)');
+      await fake.remoteSet('boards/shared', remote);
+      expect(await titles(tb)).toEqual(['One edited', 'Two']);
+      await tb.tick(1_000);
+      expect(await titles(tb)).toEqual(['One edited', 'Two']);
+
+      await tb.leaveField(); // focusout → setTimeout(maybeApplyPending, 0)
+      await tb.tick(1);
+      expect(await titles(tb)).toEqual(['One edited', 'Two (remote)']);
+      await expect(tb.title('c1')).not.toBeFocused();
+
+      await tb.tick(1_000);
+      expect(await fake.writes()).toHaveLength(1);
+      tb.expectDoc(await fake.serverDoc('boards/shared'), remote);
+    });
+
+    test('a remote write while unsaved typing is overwritten by the local save', async ({ tb }) => {
+      const fake = await bootShared(tb);
+      await tb.typeTitle('c1', ' edited');
+      await fake.remoteSet('boards/shared', sharedWith('One', 'Two (remote)'));
+      expect(await titles(tb)).toEqual(['One edited', 'Two']);
+      await tb.leaveField();
+      await tb.tick(1);
+      // Still dirty: the remote body stays parked.
+      expect(await titles(tb)).toEqual(['One edited', 'Two']);
+
+      // v1-map T10: the local save wins (last writer wins). With
+      // resolve-first the parked remote body is applied after the write and
+      // then replaced by the page's own confirmed write; either way the
+      // remote change is gone.
+      await tb.tick(460);
+      await tb.tick(50);
+      const mine = sharedWith('One edited');
+      expect(await titles(tb)).toEqual(['One edited', 'Two']);
+      tb.expectDoc(
+        (await fake.writes()).map((w) => [w.status, w.body]),
+        [['confirmed', mine]],
+      );
+      tb.expectDoc(await fake.serverDoc('boards/shared'), mine);
+    });
+
+    test('a remote write while the board is dirty, with nobody interacting, is parked', async ({
+      tb,
+    }) => {
+      const fake = await bootShared(tb);
+      await tb.dragCard('c1', 60, 0); // dropped: unsaved, nothing in progress
+      await expect(tb.card('c1')).not.toHaveClass(/\bdragging\b/);
+      await expect(tb.status).toHaveText(STATUS.saving);
+      await fake.remoteSet('boards/shared', sharedWith('One', 'Two (remote)'));
+      // Parked because the board is dirty: the moved card stays put.
+      expect(await titles(tb)).toEqual(['One', 'Two']);
+      await expect(tb.card('c1')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 60, 0)');
+
+      await tb.tick(460);
+      await tb.tick(50);
+      const mine = sharedWith('One', 'Two', 60);
+      await expect(tb.card('c1')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 60, 0)');
+      expect(await titles(tb)).toEqual(['One', 'Two']);
+      tb.expectDoc(
+        (await fake.writes()).map((w) => [w.status, w.body]),
+        [['confirmed', mine]],
+      );
+      tb.expectDoc(await fake.serverDoc('boards/shared'), mine);
+    });
+
+    test('a parked remote body is applied when the write in flight ends', async ({ tb }) => {
+      const fake = await bootShared(tb);
+      await fake.holdWrites(true);
+      await tb.typeTitle('c1', ' edited');
+      await fake.remoteSet('boards/shared', sharedWith('One', 'Two (remote)'));
+      await tb.leaveField();
+      await tb.tick(460);
+      expect((await fake.writes()).map((w) => w.status)).toEqual(['held']);
+      expect(await titles(tb)).toEqual(['One edited', 'Two']);
+
+      // The write ends. resolve-first: flush's `finally` applies the parked
+      // remote body at once (the confirmed snapshot comes a task later).
+      // snapshot-first: the confirmed own write replaced the parked body
+      // first, so the page shows its own write.
+      expect(await fake.releaseWrites()).toBe(1);
+      await expect
+        .poll(() => titles(tb))
+        .toEqual(
+          confirmOrder === 'resolve-first' ? ['One', 'Two (remote)'] : ['One edited', 'Two'],
+        );
+
+      // Then the page's own confirmed write is the latest body either way.
+      await tb.tick(50);
+      expect(await titles(tb)).toEqual(['One edited', 'Two']);
+      const mine = sharedWith('One edited');
+      tb.expectDoc(
+        (await fake.writes()).map((w) => [w.status, w.body]),
+        [['confirmed', mine]],
+      );
+      tb.expectDoc(await fake.serverDoc('boards/shared'), mine);
+    });
+
+    test('a remote write during a drag is deferred until the drop', async ({ tb }) => {
+      const fake = await bootShared(tb);
+      const drag = await tb.startCardDrag('c1');
+      await drag.moveBy(60, 0);
+      await expect(tb.card('c1')).toHaveClass(/\bdragging\b/);
+      const remote = sharedWith('One', 'Two (remote)');
+      await fake.remoteSet('boards/shared', remote);
+      expect(await titles(tb)).toEqual(['One', 'Two']);
+
+      // Back to where it started, then drop: nothing to save, so the parked
+      // remote body is applied as soon as the save finds nothing changed.
+      await drag.moveBy(-60, 0);
+      await drag.drop();
+      expect(await titles(tb)).toEqual(['One', 'Two']);
+      await tb.tick(460);
+      expect(await titles(tb)).toEqual(['One', 'Two (remote)']);
+      await tb.tick(1_000);
+      expect(await fake.writes()).toEqual([]);
+      tb.expectDoc(await fake.serverDoc('boards/shared'), remote);
+      await expect(tb.status).toHaveText(STATUS.saved);
+    });
+
+    test('a remote write during a drag that moves the card loses to the drop', async ({ tb }) => {
+      const fake = await bootShared(tb);
+      const drag = await tb.startCardDrag('c1');
+      await drag.moveBy(60, 0);
+      await fake.remoteSet('boards/shared', sharedWith('One', 'Two (remote)'));
+      await drag.drop();
+      expect(await titles(tb)).toEqual(['One', 'Two']);
+      await tb.tick(460);
+      await tb.tick(50);
+      // v1-map T10: last writer wins.
+      const mine = sharedWith('One', 'Two', 60);
+      await expect(tb.card('c1')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 60, 0)');
+      expect(await titles(tb)).toEqual(['One', 'Two']);
+      tb.expectDoc(
+        (await fake.writes()).map((w) => [w.status, w.body]),
+        [['confirmed', mine]],
+      );
+      tb.expectDoc(await fake.serverDoc('boards/shared'), mine);
+    });
+
+    test('a remote deletion of the open board opens the next board', async ({ tb, page }) => {
+      const fake = await bootShared(tb, { 'boards/other': other });
+      await fake.remoteDelete('boards/shared');
+      await expect(tb.boardName).toHaveText('Other');
+      await expect(tb.title('o1')).toHaveValue('Elsewhere');
+      await expect(tb.cards).toHaveCount(1);
+      expect(await page.evaluate(() => location.hash)).toBe('#b-other');
+      expect(await tb.localItem(KEYS.last)).toBe('other');
+      await tb.tick(1_000);
+      expect(await fake.writes()).toEqual([]);
+      tb.expectDoc(await fake.serverDocs('boards'), { other });
+    });
+
+    test('a remote deletion of the only board opens a new, unsaved "Untitled board"', async ({
+      tb,
+      page,
+    }) => {
+      const fake = await bootShared(tb);
+      await fake.remoteDelete('boards/shared');
+      await expect(tb.boardName).toHaveText('Untitled board');
+      await expect(tb.cards).toHaveCount(0);
+      expect(await page.evaluate(() => location.hash)).toBe('#b-' + tb.ids[0]);
+      await tb.tick(1_000);
+      expect(await fake.writes()).toEqual([]);
+      expect(await fake.serverDocs('boards')).toEqual({});
+      await tb.openBoardPanel();
+      expect(await tb.boardNames()).toEqual(['Untitled board']);
+    });
+
+    test('undo reverts a remote change, redo restores it; both are saved', async ({ tb, page }) => {
+      const fake = await bootShared(tb);
+      const remote = sharedWith('One', 'Two (remote)');
+      await fake.remoteSet('boards/shared', remote);
+      expect(await titles(tb)).toEqual(['One', 'Two (remote)']);
+      await expect(page.locator('#redo')).toBeDisabled();
+
+      await tb.undo();
+      expect(await titles(tb)).toEqual(['One', 'Two']);
+      await expect(page.locator('#redo')).toBeEnabled();
+      await tb.tick(460);
+      await tb.tick(50);
+      tb.expectDoc(await fake.serverDoc('boards/shared'), shared);
+      await expect(page.locator('#redo')).toBeEnabled();
+
+      await tb.redo();
+      expect(await titles(tb)).toEqual(['One', 'Two (remote)']);
+      await tb.tick(460);
+      await tb.tick(50);
+      tb.expectDoc(await fake.serverDoc('boards/shared'), remote);
+      tb.expectDoc(
+        (await fake.writes()).map((w) => [w.status, w.body]),
+        [
+          ['confirmed', shared],
+          ['confirmed', remote],
+        ],
+      );
+      await expect(page.locator('#redo')).toBeDisabled();
+      await expect(page.locator('#undo')).toBeEnabled();
+    });
+
+    test('undo after a remote write lost to unsaved typing', async ({ tb, page }) => {
+      const fake = await bootShared(tb);
+      await tb.typeTitle('c1', ' edited');
+      await fake.remoteSet('boards/shared', sharedWith('One', 'Two (remote)'));
+      await tb.leaveField();
+      await tb.tick(460);
+      await tb.tick(50);
+      expect(await titles(tb)).toEqual(['One edited', 'Two']);
+
+      // Undo steps differ by commit order. With resolve-first the parked
+      // remote body was applied for a moment after the write (T10), and that
+      // state became an undo step of its own; with snapshot-first the page's
+      // own confirmed write replaced the parked body before it was applied.
+      const steps =
+        confirmOrder === 'resolve-first'
+          ? [
+              ['One', 'Two (remote)'],
+              ['One edited', 'Two'],
+              ['One', 'Two'],
+            ]
+          : [['One', 'Two']];
+      for (const step of steps) {
+        await page.keyboard.press('Control+z');
+        expect(await titles(tb)).toEqual(step);
+        await tb.tick(460);
+        await tb.tick(50);
+        tb.expectDoc(
+          await fake.serverDoc('boards/shared'),
+          sharedWith(...(step as [string, string])),
+        );
+      }
+      await expect(page.locator('#undo')).toBeDisabled();
+      expect(await fake.writes()).toHaveLength(1 + steps.length);
+    });
+  });
+}

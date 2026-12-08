@@ -13,8 +13,15 @@ export default defineConfig({
   fullyParallel: true,
   retries: 0,
   reporter: 'list',
+  // One screenshot baseline shared by both projects, so dist is compared with
+  // v1 rather than with itself. Create or update baselines from v1 only:
+  //   npx playwright test --project=v1 --update-snapshots
+  snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
   use: {
     ...devices['Desktop Chrome'],
+    // Pinned explicitly: expected coordinates and views in the specs depend on them.
+    viewport: { width: 1280, height: 720 },
+    deviceScaleFactor: 1,
     trace: 'off',
   },
   projects: [

@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 2, scenario-writer wave 1 running (fixtures, request guard, boot/persistence/sync/boards)
+**Current phase:** 2, wave 1 merged; wave 2 running (three scenario-writers in parallel)
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -66,6 +66,13 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Suspected v1 bug #19 (new, preserved): if the first save of a never-saved board is rejected at commit, the board and its edits are discarded and an empty "Untitled board" opens, while the status keeps saying "Not saved, retrying". Likely production trigger: `revoked`/`not_granted`/`invalid_argument` at commit. Depends on the fake's rollback assumption. Needs a user decision with the other bugs after the refactor.
 - Wave 2 will put helpers in per-area files (`tests/e2e/helpers/<area>.ts`) so two writers don't collide in `fixtures.ts`.
 
+### 2026-12-08: Phase 2 wave 1 merged
+
+- Review round 2: APPROVE. 172 e2e tests (86 per project), 516/516 over 3 repeats; 29/32 planted mistakes caught on the reviewer's first list (3 survivors equivalent). Guards rebuilt with pure, unit-tested rules.
+- Reviewer's new mutants found 3 more gaps (N3: snapshot renames an unsaved new board; N4: board switch keeps a parked remote body; N6: switch doesn't wait for an in-flight write) and an untested end-of-test guard check. Assigned to wave 2c.
+- Orchestrator: pinned viewport 1280x720 and deviceScaleFactor 1; one screenshot baseline shared by both projects (`snapshotPathTemplate` without the project name), created from v1 only.
+- Wave 2 runs three scenario-writers in parallel on disjoint files: 2a editing (cards, links, frames, tags, filters, tidy, undo/redo), 2b images, pins, export/import, desktop; 2c the gaps above in the wave-1 specs.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -73,7 +80,6 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | scaffold review | `external-urls.mjs`: catch `img['src'] =`, `{ src: '…' }` attribute maps, `data`/`ping` attributes; don't flag `new URL(rel, 'http://localhost')`. | scaffolder, when next touched |
 | harness review | `init-script.ts:25` silently drops a failed save of the fake's state (sessionStorage quota with many images); report it via `reportError`. | harness-builder |
 | harness review | README calls "unconfirmed writes are lost on unload" platform fact; mark it an assumption. | harness-builder |
-| wave 1 | Pin `viewport: 1280x720` and `deviceScaleFactor: 1` in `playwright.config.ts`. | orchestrator, after wave 1 merges |
 | harness | Fake has no control for going offline mid-session. Add if a Phase 2 scenario needs it. | harness-builder |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |

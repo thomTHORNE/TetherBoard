@@ -1,0 +1,276 @@
+// Multiple boards: create, rename, delete and switch through the board panel,
+// #b-<id> hash navigation, and the last board remembered across reloads
+// (v1-map §2.15, §5).
+import { boardDoc, cardDoc, expect, FIXED_NOW, KEYS, STATUS, test } from './fixtures';
+
+const alpha = boardDoc('Alpha', 1, [cardDoc('a1', 1, 0, 0, 'First')]);
+const beta = boardDoc('Beta', 2, [cardDoc('b1', 1, 40, 40, 'Second'), cardDoc('b2', 2, 400, 40)]);
+const twoBoards = { 'boards/alpha': alpha, 'boards/beta': beta };
+const hash = (page: import('@playwright/test').Page) => page.evaluate(() => location.hash);
+
+test.describe('the board panel', () => {
+  test('lists the boards, oldest first, with card counts', async ({ tb, page }) => {
+    await tb.boot({ claude: { db: { docs: twoBoards } } });
+    await tb.openBoardPanel();
+    await expect(page.locator('#board-btn')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#board-count')).toHaveText('2 boards');
+    expect(await tb.boardNames()).toEqual(['Alpha', 'Beta']);
+    await expect(tb.boardRow('Alpha')).toHaveClass(/\bcurrent\b/);
+    await expect(tb.boardRow('Alpha').locator('small')).toHaveText('1 card · open');
+    await expect(tb.boardRow('Beta')).not.toHaveClass(/\bcurrent\b/);
+    await expect(tb.boardRow('Beta').locator('small')).toHaveText('2 cards');
+
+    await page.keyboard.press('Escape');
+    await expect(tb.boardPanel).toBeHidden();
+    await expect(page.locator('#board-btn')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('boards created at the same time are ordered by name, and the first opens', async ({
+    tb,
+  }) => {
+    // The store hands documents out by id, so 'a-zed' comes first: only the
+    // name tiebreak puts "Amy" ahead.
+    await tb.boot({
+      claude: {
+        db: { docs: { 'boards/a-zed': boardDoc('Zed', 5), 'boards/b-amy': boardDoc('Amy', 5) } },
+      },
+    });
+    await expect(tb.boardName).toHaveText('Amy');
+    expect(await tb.localItem(KEYS.last)).toBe('b-amy');
+    await tb.openBoardPanel();
+    expect(await tb.boardNames()).toEqual(['Amy', 'Zed']);
+  });
+
+  test('db: create a board', async ({ tb, page }) => {
+    const fake = await tb.boot();
+    await tb.createBoard('Second');
+    const id = tb.ids[1];
+    await expect(tb.boardName).toHaveText('Second');
+    await expect(page.locator('#empty-title')).toHaveText('Start “Second”');
+    expect(await hash(page)).toBe('#b-' + id);
+    // Not quiet: the new board is saved at once (empty).
+    await tb.expectSaved(id, boardDoc('Second', FIXED_NOW));
+    await tb.waitForSaved();
+    // "My first board" was never edited, so it was never written.
+    expect(Object.keys(await fake.serverDocs('boards'))).toEqual([id]);
+    expect((await fake.writes()).map((w) => [w.op, w.path])).toEqual([['set', 'boards/' + id]]);
+    expect(await tb.localItem(KEYS.last)).toBe(id);
+
+    await tb.openBoardPanel();
+    // Same createdAt (fixed clock): ordered by name.
+    expect(await tb.boardNames()).toEqual(['My first board', 'Second']);
+    await expect(tb.boardRow('Second')).toHaveClass(/\bcurrent\b/);
+    await expect(page.locator('#board-new-name')).toHaveValue('');
+  });
+
+  test('local: create a board', async ({ tb, page }) => {
+    await tb.boot({ claude: { absent: true } });
+    await tb.createBoard('Second');
+    const id = tb.ids[1];
+    await expect(tb.boardName).toHaveText('Second');
+    expect(await hash(page)).toBe('#b-' + id);
+    await tb.expectSaved(id, boardDoc('Second', FIXED_NOW));
+    expect(Object.keys(await tb.savedBoards())).toEqual([id]);
+  });
+
+  test('a blank name creates nothing', async ({ tb, page }) => {
+    const fake = await tb.boot();
+    await tb.openBoardPanel();
+    await page.locator('#board-new-name').fill('   ');
+    await page.locator('#board-new-name').press('Enter');
+    await expect(tb.boardPanel).toBeVisible();
+    expect(await tb.boardNames()).toEqual(['My first board']);
+    expect(await fake.writes()).toEqual([]);
+  });
+
+  test('rename the open board', async ({ tb, page }) => {
+    const fake = await tb.boot({ claude: { db: { docs: twoBoards } } });
+    await tb.renameBoard('Alpha', '  Alpha renamed  ');
+    await expect(tb.boardName).toHaveText('Alpha renamed');
+    await expect(page.locator('#board-btn')).toHaveAttribute(
+      'title',
+      'Board: Alpha renamed (switch board)',
+    );
+    expect(await tb.boardNames()).toEqual(['Alpha renamed', 'Beta']);
+    await tb.expectSaved('alpha', boardDoc('Alpha renamed', 1, [cardDoc('a1', 1, 0, 0, 'First')]));
+    expect((await fake.writes()).map((w) => w.path)).toEqual(['boards/alpha']);
+    tb.expectDoc(await fake.serverDoc('boards/beta'), beta);
+  });
+
+  test('rename another board writes it directly', async ({ tb }) => {
+    const fake = await tb.boot({ claude: { db: { docs: twoBoards } } });
+    await tb.renameBoard('Beta', 'Beta 2');
+    await expect(tb.boardName).toHaveText('Alpha');
+    expect(await tb.boardNames()).toEqual(['Alpha', 'Beta 2']);
+    const renamed = boardDoc('Beta 2', 2, [
+      cardDoc('b1', 1, 40, 40, 'Second'),
+      cardDoc('b2', 2, 400, 40),
+    ]);
+    await tb.expectSaved('beta', renamed);
+    expect((await fake.writes()).map((w) => w.path)).toEqual(['boards/beta']);
+    tb.expectDoc(await fake.serverDoc('boards/alpha'), alpha);
+    await expect(tb.status).toHaveText(STATUS.saved);
+  });
+
+  test('rename to a blank name gives "Untitled board"; Escape cancels', async ({ tb, page }) => {
+    await tb.boot({ claude: { db: { docs: twoBoards } } });
+    await tb.renameBoard('Beta', '   ');
+    expect(await tb.boardNames()).toEqual(['Alpha', 'Untitled board']);
+    await tb.expectSaved(
+      'beta',
+      boardDoc('Untitled board', 2, [
+        cardDoc('b1', 1, 40, 40, 'Second'),
+        cardDoc('b2', 2, 400, 40),
+      ]),
+    );
+
+    await tb.boardRow('Alpha').locator('.row-btn:not(.del)').click();
+    const input = page.locator('#rename-alpha');
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue('Alpha');
+    await input.fill('Nope');
+    await input.press('Escape');
+    await expect(input).toHaveCount(0);
+    await expect(tb.boardPanel).toBeVisible();
+    expect(await tb.boardNames()).toEqual(['Alpha', 'Untitled board']);
+    await expect(tb.boardName).toHaveText('Alpha');
+  });
+
+  test('delete the open board: it is removed and the next one opens', async ({ tb, page }) => {
+    const fake = await tb.boot({ claude: { db: { docs: twoBoards } } });
+    await expect.poll(() => tb.localItem(KEYS.viewPrefix + 'alpha')).not.toBeNull();
+    const confirm = await tb.askDeleteBoard('Alpha');
+    await expect(confirm.locator('p')).toHaveText(
+      'Delete “Alpha” and its 1 card? This can’t be undone.',
+    );
+    await confirm.locator('button.danger').click();
+
+    await expect(tb.boardName).toHaveText('Beta');
+    await expect(tb.title('b1')).toHaveValue('Second');
+    expect(await hash(page)).toBe('#b-beta');
+    await expect
+      .poll(async () => (await fake.writes()).map((w) => [w.op, w.path, w.status]))
+      .toEqual([['delete', 'boards/alpha', 'confirmed']]);
+    tb.expectDoc(await fake.serverDocs('boards'), { beta });
+    expect(await tb.localItem(KEYS.viewPrefix + 'alpha')).toBeNull();
+    expect(await tb.localItem(KEYS.last)).toBe('beta');
+    await expect(tb.status).toHaveText(STATUS.saved);
+    expect(await tb.boardNames()).toEqual(['Beta']);
+  });
+
+  test('delete another board; cancel keeps it', async ({ tb }) => {
+    const fake = await tb.boot({ claude: { db: { docs: twoBoards } } });
+    const confirm = await tb.askDeleteBoard('Beta');
+    await expect(confirm.locator('p')).toHaveText(
+      'Delete “Beta” and its 2 cards? This can’t be undone.',
+    );
+    await confirm.locator('button:not(.danger)').click();
+    await expect(confirm).toHaveCount(0);
+    expect(await tb.boardNames()).toEqual(['Alpha', 'Beta']);
+
+    await tb.deleteBoard('Beta');
+    await expect.poll(() => tb.boardNames()).toEqual(['Alpha']);
+    await expect(tb.boardName).toHaveText('Alpha');
+    await expect
+      .poll(async () => (await fake.writes()).map((w) => [w.op, w.path, w.status]))
+      .toEqual([['delete', 'boards/beta', 'confirmed']]);
+    tb.expectDoc(await fake.serverDocs('boards'), { alpha });
+  });
+
+  test('delete the only board: a new, unsaved "Untitled board" opens', async ({ tb, page }) => {
+    const fake = await tb.boot({ claude: { db: { docs: { 'boards/alpha': alpha } } } });
+    await tb.deleteBoard('Alpha');
+    await expect(tb.boardName).toHaveText('Untitled board');
+    await expect(tb.cards).toHaveCount(0);
+    expect(await hash(page)).toBe('#b-' + tb.ids[0]);
+    await expect
+      .poll(async () => (await fake.writes()).map((w) => [w.op, w.path, w.status]))
+      .toEqual([['delete', 'boards/alpha', 'confirmed']]);
+    expect(await fake.serverDocs('boards')).toEqual({});
+    expect(await tb.boardNames()).toEqual(['Untitled board']);
+  });
+
+  test('local: delete a board rewrites the store', async ({ tb }) => {
+    await tb.boot({
+      claude: { absent: true },
+      localStorage: { [KEYS.boards]: JSON.stringify({ boards: { alpha, beta } }) },
+    });
+    await tb.deleteBoard('Alpha');
+    await expect(tb.boardName).toHaveText('Beta');
+    expect(await tb.localItem(KEYS.boards)).toBe(JSON.stringify({ boards: { beta } }));
+  });
+
+  test('switch boards from the panel', async ({ tb, page }) => {
+    const fake = await tb.boot({ claude: { db: { docs: twoBoards } } });
+    await tb.switchBoard('Beta');
+    await expect(tb.boardName).toHaveText('Beta');
+    await expect(tb.cards).toHaveCount(2);
+    await expect(tb.title('b1')).toHaveValue('Second');
+    await expect(tb.card('a1')).toHaveCount(0);
+    expect(await hash(page)).toBe('#b-beta');
+    expect(await tb.localItem(KEYS.last)).toBe('beta');
+    await expect(page.locator('#undo')).toBeDisabled();
+    expect(await fake.writes()).toEqual([]);
+  });
+
+  test('switching boards first saves a pending edit', async ({ tb }) => {
+    const fake = await tb.boot({ clock: 'manual', claude: { db: { docs: twoBoards } } });
+    await tb.tick(50);
+    await tb.waitForLoad();
+    await tb.typeTitle('a1', ' x');
+    await tb.leaveField();
+    await tb.switchBoard('Beta'); // well within the 450 ms debounce
+    expect(await fake.writes()).toHaveLength(1);
+    await tb.tick(100);
+    await expect(tb.boardName).toHaveText('Beta');
+    tb.expectDoc(
+      await fake.serverDoc('boards/alpha'),
+      boardDoc('Alpha', 1, [cardDoc('a1', 1, 0, 0, 'First x')]),
+    );
+    expect((await fake.writes()).map((w) => [w.path, w.status])).toEqual([
+      ['boards/alpha', 'confirmed'],
+    ]);
+  });
+});
+
+test.describe('hash navigation', () => {
+  test('#b-<id> opens that board; unknown ids are ignored', async ({ tb, page }) => {
+    const fake = await tb.boot({ claude: { db: { docs: twoBoards } } });
+    await expect(tb.boardName).toHaveText('Alpha');
+    await tb.navigateHash('b-beta');
+    await expect(tb.boardName).toHaveText('Beta');
+    await expect(tb.title('b1')).toHaveValue('Second');
+    expect(await tb.localItem(KEYS.last)).toBe('beta');
+
+    await tb.navigateHash('b-nope');
+    expect(await hash(page)).toBe('#b-nope'); // left as typed; nothing reopens
+    await expect(tb.boardName).toHaveText('Beta');
+    await expect(tb.title('b1')).toHaveValue('Second');
+    await tb.navigateHash('b-alpha');
+    await expect(tb.boardName).toHaveText('Alpha');
+    expect(await fake.writes()).toEqual([]);
+  });
+});
+
+test.describe('the last board is remembered across reloads', () => {
+  test('db', async ({ tb }) => {
+    await tb.boot({ claude: { db: { docs: twoBoards } } });
+    await tb.switchBoard('Beta');
+    await expect(tb.boardName).toHaveText('Beta');
+    await tb.goto(); // no hash: only tether-last-board says which board
+    await expect(tb.boardName).toHaveText('Beta');
+    await expect(tb.title('b1')).toHaveValue('Second');
+  });
+
+  test('local', async ({ tb }) => {
+    await tb.boot({
+      claude: { absent: true },
+      localStorage: { [KEYS.boards]: JSON.stringify({ boards: { alpha, beta } }) },
+    });
+    await tb.switchBoard('Beta');
+    await expect(tb.boardName).toHaveText('Beta');
+    await tb.goto();
+    await expect(tb.boardName).toHaveText('Beta');
+    expect(await tb.localItem(KEYS.last)).toBe('beta');
+  });
+});
