@@ -72,6 +72,16 @@ Every task must pass the checks before handoff. Once the scaffold exists, `npm r
 
 Before the scaffold exists, the only check is `node scripts/verify-reference.mjs`.
 
+### Test budget (usage quota is limited)
+
+- While iterating, run only the spec or test file you are working on, on the `dist` project only, with a quiet reporter, and keep only the tail of the output: `npx playwright test tests/e2e/<spec> --project=dist --reporter=line 2>&1 | tail -20`, `npx vitest run <file> 2>&1 | tail -20`. Never read full test listings into context.
+- Run both projects once a spec is finished. Run `npm run check` once, at the end of the task, with `2>&1 | tail -15`.
+- Repeat runs: `--repeat-each=2`, once, on the new or changed specs only. Never on the whole suite.
+- Mutation evidence: at most 3 mutants per task, each run only against the spec it targets, on `dist`.
+- Reviewers: don't re-run the whole suite if the orchestrator's handoff shows it green; re-run only the changed specs, plus at most 3 mutants of your own.
+- Parallel agents: give each its own ports with `PW_DIST_PORT` / `PW_V1_PORT`.
+- Handoffs are short: one line per spec (count, result), a mutant table, the checks. No per-test listings.
+
 ## Agent workflow
 
 - Roles are defined in `.claude/agents/`. A role may change only the paths that `.claude/role-scopes.json` allows it. `node scripts/check-scope.mjs <role> <base-ref>` enforces this.
