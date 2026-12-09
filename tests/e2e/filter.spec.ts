@@ -100,6 +100,34 @@ test('the menu lists the board tags; arrows move, Enter adds, Backspace removes'
   await expectNothingSaved(tb);
 });
 
+// The filter input handles Escape itself and stops it, so the global handler
+// (which clears the card selection) never sees it.
+for (const typed of [false, true]) {
+  test(`Escape in the filter input${typed ? ' clears the text and' : ''} leaves the card selection alone`, async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, board);
+    await tb.selectCard('f1');
+    await expect(tb.card('f1')).toHaveClass(/\bselected\b/);
+    await input(tb).click();
+    await expect(menu(tb)).toBeVisible();
+    if (typed) {
+      await page.keyboard.type('zz');
+      await expect(input(tb)).toHaveValue('zz');
+    }
+    await page.keyboard.press('Escape');
+    if (typed) {
+      await expect(input(tb)).toHaveValue('');
+      await expect(menu(tb)).toBeVisible(); // first Escape clears the text only
+    } else {
+      await expect(menu(tb)).toBeHidden();
+    }
+    await expect(tb.card('f1')).toHaveClass(/\bselected\b/);
+    await expectNothingSaved(tb);
+  });
+}
+
 test('click options to filter; the chips’ × buttons clear', async ({ tb, page }) => {
   await bootBoard(tb, board);
   await input(tb).click();

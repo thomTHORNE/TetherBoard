@@ -374,6 +374,48 @@ test.describe('selection', () => {
     await tb.expectSaved(BOARD, boardDoc('Edit', 1, [cardOf(three, 2)], { seq: 3 }));
   });
 
+  // The marquee is rebuilt on every move from the selection captured when it
+  // started, so pulling it back drops the cards it no longer touches.
+  for (const withBase of [false, true]) {
+    test(`pulling a marquee back deselects the cards it left${withBase ? '; the starting selection stays' : ''}`, async ({
+      tb,
+      page,
+    }) => {
+      await bootBoard(tb, three);
+      if (withBase) await tb.selectCard('c3');
+      const multi = page.locator('#cards .card.multi');
+      const m = page.mouse;
+      await m.move(800, 160);
+      await page.keyboard.down('Shift');
+      await m.down();
+      await m.move(300, 260, { steps: 6 }); // touches c2 and c1
+      await expect(page.locator('#marquee')).toBeVisible();
+      await expect(tb.card('c1')).toHaveClass(/\bmulti\b/);
+      await expect(tb.card('c2')).toHaveClass(/\bmulti\b/);
+      await expect(multi).toHaveCount(withBase ? 3 : 2);
+      await m.move(450, 260, { steps: 6 }); // pulled back: c2 only
+      await expect(tb.card('c1')).not.toHaveClass(/\bmulti\b/);
+      await expect(tb.card('c2')).toHaveClass(/\bmulti\b/);
+      await m.up();
+      await page.keyboard.up('Shift');
+      await expect(page.locator('#marquee')).toBeHidden();
+      await expect(tb.card('c1')).not.toHaveClass(/\bmulti\b/);
+      if (withBase) {
+        await expect(tb.card('c2')).toHaveClass(/\bmulti\b/);
+        await expect(tb.card('c3')).toHaveClass(/\bmulti\b/);
+        await expect(multi).toHaveCount(2);
+        await expect(page.locator('#cards .card.selected')).toHaveCount(0);
+      } else {
+        // One card left collapses to a plain selection.
+        await expect(tb.card('c2')).toHaveClass(/\bselected\b/);
+        await expect(multi).toHaveCount(0);
+      }
+      await expect(tb.card('c3')).not.toHaveClass(/\bselected\b/);
+      await tb.waitForSaved();
+      expect(await tb.fake.writes()).toEqual([]); // selection is never saved
+    });
+  }
+
   test('a marquee over one card selects just that card', async ({ tb, page }) => {
     await bootBoard(tb, three);
     await marquee(tb, { x: 60, y: 420 }, { x: 150, y: 480 });

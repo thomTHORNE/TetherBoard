@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop` merged; next the marquee and filter-Escape e2e (before `canvas`), then `canvas`
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop` merged; next `canvas`
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -197,6 +197,10 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Review: done by the orchestrator (compared line by line with v1). `npm run check` green.
 - Next: the marquee (store review) and filter-Escape (filter UI review) e2e scenarios, needed before `canvas`/`selection`; then `canvas`.
 
+### 2026-12-09: Marquee and filter-Escape e2e merged
+
+- Scenario-writer: marquee shrink (built from the captured `base`, with a variant where a card is already multi-selected) in `cards.spec.ts`; filter Escape not reaching the global handler (plain and after typing) in `filter.spec.ts`. Both mutants killed. Merged by the orchestrator without a separate review (tests only, mutant evidence). Closes the store and filter UI review follow-ups.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -211,10 +215,8 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | graph, filter | `modules.md` §1 proposes `lineage.ts`/`ends.ts` and `filter/tags.ts`/`number.ts`; §3.3 and the code use one `graph.ts`. Make §1 match. | cartographer |
 | tidy review | `layoutBoard` is now used only by tests; production uses `layoutLinks`. Consider one export (link-ordered sides) and drop `layoutBoard`. API change, needs approval. | orchestrator |
 | sync | `entriesFromLocal` is used only by tests (legacy keeps v1's entry-by-entry fill for partial-list parity). Decide in the store extraction. | extractor (Phase 4) |
-| store review | No e2e guards the marquee's captured `base`. Scenario: Shift-drag over c1 and c2, pull back to cover only c2, release: c1 must not be `.multi`; variant with c3 already multi-selected. Before the canvas/selection extraction. | scenario-writer |
 | store | `modules.md` §1 lists `store/selectors.ts` (selectors are in `store.ts`); §4 type names differ from `claude.d.ts` (`DB`/`Assets`/`Downloads`); §4 says the `drop*` variables are always set together (not true for point/client). | cartographer |
 | shell | `startDb` still reads `statusEl.dataset.kind` from the DOM; decide on a `statusKind()` getter when persistence is extracted. | extractor (Phase 4) |
-| filter UI review | No e2e covers Escape's `stopPropagation` in the filter input. Scenario: select c1, focus `#filter-input`, Escape: menu hidden, c1 still `.selected`; variant typing "zz" first: value cleared, c1 still selected. | scenario-writer |
 | filter UI review | ESLint and Prettier ignore all of `src/legacy/`, so `bridge.ts` isn't linted. Narrow both ignores to `src/legacy/app.js`. | scaffolder |
 | filter UI | `shell.ts` has a private copy of `query`; import `src/util/dom.ts` instead. `modules.md` §5.18 says `$<T>(selector)`; the code has `query(selector, type)`. | extractor (when shell is next touched); cartographer |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
