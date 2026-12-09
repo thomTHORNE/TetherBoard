@@ -9,18 +9,18 @@ import { ensureSides, linkGeom } from '../geometry/links';
 import { frameAt, frameRect } from '../geometry/frames';
 import { lineageLinks, sameEnds } from '../graph/graph';
 import { matchesFilter } from '../filter/filter';
-import { easeOutCubic, layoutLinks, restoreTidy, tidySnapshot } from '../tidy/tidy';
 import { classifyWriteError, entryFromDoc, mergeSnapshot, parseLocalStore, pickInitialBoard as pickBoard, remoteAction, retryDelay, skipSnapshot } from '../sync/sync';
 import { cardById, cardCount, currentBody, frameById, frameOfCard, pinOf, sortedBoards, store } from '../store/store';
-import { hideToast, savedStatus, setStatus, showToast } from '../features/shell/shell';
+import { savedStatus, setStatus, showToast } from '../features/shell/shell';
 import { initFilter, renderFilter } from '../features/filter/filter-ui';
 import { setupDesktop } from '../features/desktop/desktop';
-import { applyView, clearCanvas, fitAll, initCanvas, initZoomControls, rectOf, restoreView, syncAll, toWorld } from '../features/canvas/canvas';
+import { applyView, clearCanvas, initCanvas, initZoomControls, rectOf, restoreView, syncAll, toWorld } from '../features/canvas/canvas';
 import { closeTagPop, closeTagPopOnOutsidePress, initTags, openTagPop, placePop } from '../features/tags/tags';
 import { paintMulti, setMulti, setSelected, startMarquee } from '../features/selection/selection';
 import { histCheckpoint, histRemote, histReset, histTouch, initHistory, redo, syncHistUI, undo } from '../features/history/history-ui';
 import { assetUrl, initCleanImages, initImages } from '../features/images/images';
 import { initIo } from '../features/io/io';
+import { animateCards, initTidy } from '../features/tidy/tidy-ui';
 import { bindLegacy } from './bridge';
 import { plural } from '../util/text';
 import { lsGet, lsSet } from '../util/storage';
@@ -806,55 +806,7 @@ import { uid } from '../util/id';
   }));
 
   /* ---------- tidy (auto-arrange) ---------- */
-  function tidyBoard() {
-    if (store.readOnly || !store.loaded || store.state.cards.length < 2) return;
-    closeTagPop(true);
-    const before = tidySnapshot(store.state.cards, store.state.links);
-    const ids = store.state.cards.map(c => c.id);
-    const dims = new Map(ids.map(id => { const r = rectOf(id); return [id, { w: r.w, h: r.h }]; }));
-    // Throws on a link to a missing card, before anything below changes the board.
-    const { target, linkSides } = layoutLinks(store.state.cards, store.state.links, dims);
-    // Per link object, not by id: v1 re-sided each link on its own ends, even when two links share an id.
-    store.state.links.forEach((l, i) => { const s = linkSides[i]; if (s) { l.as = s.as; l.bs = s.bs; } });
-
-    store.tidyUndo = before;
-    animateCards(target, () => {
-      scheduleSave();
-      fitAll(1);
-      showToast('Arranged ' + plural(store.state.cards.length, 'card', 'cards') + '.', true);
-    });
-  }
-  function animateCards(target, done) {
-    const from = new Map(store.state.cards.map(c => [c.id, { x: c.x, y: c.y }]));
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const dur = reduce ? 0 : 380, t0 = performance.now();
-    animateCards.running = true;
-    const step = (now) => {
-      const t = dur ? Math.min(1, (now - t0) / dur) : 1;
-      const e = easeOutCubic(t);
-      store.state.cards.forEach(c => {
-        const a = from.get(c.id), b = target.get(c.id); if (!a || !b) return;
-        c.x = Math.round(a.x + (b.x - a.x) * e); c.y = Math.round(a.y + (b.y - a.y) * e);
-        const el = store.cardEls.get(c.id); if (!el) return;
-        const pos = `translate(${c.x}px, ${c.y}px)`;
-        el.style.transform = pos; el.style.setProperty('--pos', pos);
-      });
-      renderLinks();
-      if (t < 1) requestAnimationFrame(step); else { animateCards.running = false; done(); }
-    };
-    requestAnimationFrame(step);
-  }
-  function undoTidy() {
-    if (!store.tidyUndo || store.readOnly) return;
-    const snap = store.tidyUndo; store.tidyUndo = null;
-    const restored = restoreTidy(snap, store.state.links, id => !!cardById(id));
-    const target = restored.target;
-    store.state.links = restored.links;
-    hideToast();
-    animateCards(target, () => { renderLinks(); scheduleSave(); });
-  }
-  $('#toast-undo').addEventListener('click', undoTidy);
-  $('#tidy').addEventListener('click', tidyBoard);
+  initTidy();
 
   /* ---------- card drag + resize ---------- */
   function startCardDrag(e, id, el) {
