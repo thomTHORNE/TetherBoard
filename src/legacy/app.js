@@ -9,12 +9,15 @@ import { ensureSides, linkGeom } from '../geometry/links';
 import { frameAt, frameRect } from '../geometry/frames';
 import { fitViewToRects, screenToWorld, zoomViewAt } from '../geometry/view';
 import { lineageLinks, sameEnds } from '../graph/graph';
-import { boardTags, filterOptions, matchesFilter, numQuery } from '../filter/filter';
+import { matchesFilter } from '../filter/filter';
 import { commit, redoStep, resetHistory, snapState, undoStep } from '../history/history';
 import { easeOutCubic, layoutLinks, restoreTidy, tidySnapshot } from '../tidy/tidy';
 import { classifyWriteError, entryFromDoc, mergeSnapshot, parseLocalStore, pickInitialBoard as pickBoard, remoteAction, retryDelay, skipSnapshot } from '../sync/sync';
 import { cardById, cardCount, currentBody, frameById, frameOfCard, pinOf, sortedBoards, store } from '../store/store';
 import { hideToast, savedStatus, setStatus, showToast } from '../features/shell/shell';
+import { initFilter, renderFilter } from '../features/filter/filter-ui';
+import { bindLegacy } from './bridge';
+import { plural } from '../util/text';
 
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -1528,92 +1531,14 @@ import { hideToast, savedStatus, setStatus, showToast } from '../features/shell/
   redoBtn.addEventListener('click', redo);
 
   /* ---------- tag filter ---------- */
-  const filterBox = $('#tag-filter'), filterInput = $('#filter-input'), filterMenu = $('#filter-menu'), filterChips = $('#filter-chips'), filterCount = $('#filter-count');
-  let filterActive = 0;
-  function renderFilter() {
-    store.filterKeys = new Set(store.filterTags.map(t => t.key));
-    filterChips.textContent = '';
-    store.filterTags.forEach(t => {
-      const chip = document.createElement('span');
-      chip.className = 'tag'; chip.style.setProperty('--tc', t.color);
-      chip.title = (t.prop === 'type' ? 'Type: ' : 'Custom: ') + t.label;
-      const lab = document.createElement('span'); lab.className = 'tag-label'; lab.textContent = t.label;
-      const x = document.createElement('button'); x.type = 'button'; x.className = 'chip-x'; x.dataset.key = t.key;
-      x.setAttribute('aria-label', 'Remove filter ' + t.label);
-      x.innerHTML = '<svg viewBox="0 0 9 9"><path d="M2 2l5 5M7 2L2 7"/></svg>';
-      chip.append(lab, x);
-      filterChips.appendChild(chip);
-    });
-    let n = 0;
-    store.cardEls.forEach((el, id) => { const c = cardById(id); const on = !!c && matchesFilter(c, store.filterKeys); if (on) n++; el.classList.toggle('match', on); });
-    filterCount.textContent = store.filterKeys.size ? plural(n, 'card', 'cards') : '';
-    filterBox.classList.toggle('active', store.filterKeys.size > 0);
-    filterInput.placeholder = store.filterKeys.size ? 'Add tag' : 'Filter by tag or #number';
-    if (!filterMenu.hidden) renderFilterMenu();
-  }
-  function renderFilterMenu() {
-    const opts = filterOptions(store.state.cards, store.filterKeys, filterInput.value);
-    filterActive = Math.min(filterActive, Math.max(0, opts.length - 1));
-    filterMenu.textContent = '';
-    const target = numQuery(filterInput.value, store.state.cards);
-    if (target) {
-      const g = document.createElement('div'); g.className = 'filter-goto';
-      const b = document.createElement('b');
-      b.textContent = target.pin ? '#' + target.card.num + '.' + target.pin.n + ' ' + (target.pin.note || 'Marker ' + target.pin.n) : '#' + target.card.num + ' ' + (target.card.title || 'Untitled card');
-      g.append('Enter: go to ', b);
-      filterMenu.appendChild(g);
-    }
-    if (!opts.length) {
-      const p = document.createElement('div'); p.className = 'filter-empty';
-      p.textContent = boardTags(store.state.cards).length ? 'No other tags match' : 'No tags on this board yet';
-      filterMenu.appendChild(p); return;
-    }
-    let lastProp = null;
-    opts.forEach((t, i) => {
-      if (t.prop !== lastProp) { lastProp = t.prop; const h = document.createElement('h3'); h.textContent = t.prop === 'type' ? 'Type' : 'Custom'; filterMenu.appendChild(h); }
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'filter-opt' + (i === filterActive ? ' on' : ''); b.dataset.key = t.key;
-      const chip = document.createElement('span'); chip.className = 'tag'; chip.style.setProperty('--tc', t.color);
-      const lab = document.createElement('span'); lab.className = 'tag-label'; lab.textContent = t.label; chip.appendChild(lab);
-      const cnt = document.createElement('small'); cnt.textContent = t.count;
-      b.append(chip, cnt);
-      filterMenu.appendChild(b);
-    });
-  }
-  function openFilterMenu() { filterActive = 0; filterMenu.hidden = false; renderFilterMenu(); }
-  function closeFilterMenu() { filterMenu.hidden = true; }
-  function addFilter(key) {
-    const t = boardTags(store.state.cards).find(x => x.key === key); if (!t || store.filterKeys.has(key)) return;
-    store.filterTags.push({ key: t.key, prop: t.prop, label: t.label, color: t.color });
-    filterInput.value = ''; filterActive = 0;
-    renderFilter();
-  }
-  function removeFilter(key) { store.filterTags = store.filterTags.filter(t => t.key !== key); renderFilter(); }
-  filterBox.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) { e.preventDefault(); filterInput.focus(); } });
-  filterInput.addEventListener('focus', openFilterMenu);
-  filterInput.addEventListener('input', () => { filterActive = 0; filterMenu.hidden = false; renderFilterMenu(); });
-  filterInput.addEventListener('keydown', (e) => {
-    const opts = filterOptions(store.state.cards, store.filterKeys, filterInput.value);
-    if (e.key === 'ArrowDown') { e.preventDefault(); filterActive = Math.min(opts.length - 1, filterActive + 1); renderFilterMenu(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); filterActive = Math.max(0, filterActive - 1); renderFilterMenu(); }
-    else if (e.key === 'Enter') {
-      e.preventDefault();
-      const target = numQuery(filterInput.value, store.state.cards);
-      if (target) { filterInput.value = ''; closeFilterMenu(); filterInput.blur(); goToCard(target.card); if (target.pin) flashPin(target.card, target.pin); }
-      else if (opts[filterActive]) addFilter(opts[filterActive].key);
-    }
-    else if (e.key === 'Backspace' && !filterInput.value && store.filterTags.length) { removeFilter(store.filterTags[store.filterTags.length - 1].key); }
-    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (filterInput.value) { filterInput.value = ''; renderFilterMenu(); } else { closeFilterMenu(); filterInput.blur(); } }
-  });
-  filterInput.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== filterInput) closeFilterMenu(); }, 0));
-  filterMenu.addEventListener('pointerdown', (e) => e.preventDefault());
-  filterMenu.addEventListener('click', (e) => { const b = e.target.closest('.filter-opt'); if (b) { addFilter(b.dataset.key); filterInput.focus(); } });
-  filterChips.addEventListener('click', (e) => { const x = e.target.closest('.chip-x'); if (x) removeFilter(x.dataset.key); });
+  // goToCard and flashPin are function declarations (hoisted), so they can be
+  // bound here, before initFilter registers the listeners that call them.
+  bindLegacy({ goToCard, flashPin });
+  initFilter();
 
   /* ---------- boards ---------- */
   const ICON_EDIT = '<svg viewBox="0 0 14 14"><path d="M9.5 2.5l2 2L5 11l-2.5.5L3 9z"/></svg>';
   const ICON_DEL = '<svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg>';
-  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
   function renderBoardUI() {
     $('#board-name').textContent = store.currentId ? store.meta.name : 'Boards';

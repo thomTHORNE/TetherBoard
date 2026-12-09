@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell` merged; next `filter` UI
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI merged; next `desktop`
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -183,6 +183,14 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Review: done by the orchestrator (four small functions, compared line by line with v1). `npm run check` green.
 - Next: `features/filter` (UI).
 
+### 2026-12-09: Phase 4 `features/filter` (filter bar UI) merged
+
+- Extractor: `src/features/filter/filter-ui.ts` (`initFilter`, `renderFilter`, `addFilter`, `removeFilter` and private helpers). Legacy calls `initFilter()` where v1 registered the 8 filter listeners, so element lookups and listener order are unchanged. New shared pieces: `src/legacy/bridge.ts` (first entries `goToCard`, `flashPin`), `src/util/dom.ts` (`query(selector, Type)`), `src/util/text.ts` (`plural`, moved from a legacy `const`). dist 183,871 → 184,709 bytes.
+- **Bridge, as built:** `bindLegacy({...})` is called once, just before `initFilter()`, which is the earliest point an extracted module can call back. Later extractions add their entries to this one call (move it earlier if an earlier `initX` needs it; pass `const` arrows as thunks). `bindLegacy` throws at boot if an entry is missing (added by the orchestrator after review, because `app.js` isn't type-checked).
+- Review: APPROVE, line-by-line parity, listener order confirmed. Mutants: `initFilter` delayed, killed; `flashPin` unbound, killed (pins.spec); Escape without `stopPropagation` **survived** (follow-up). `npm run check` green.
+- New v1 quirk (preserved): ArrowDown in an empty filter menu leaves `filterActive` at -1, so no row is highlighted and Enter adds nothing if options then appear.
+- Next: `features/desktop`.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -199,7 +207,10 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | sync | `entriesFromLocal` is used only by tests (legacy keeps v1's entry-by-entry fill for partial-list parity). Decide in the store extraction. | extractor (Phase 4) |
 | store review | No e2e guards the marquee's captured `base`. Scenario: Shift-drag over c1 and c2, pull back to cover only c2, release: c1 must not be `.multi`; variant with c3 already multi-selected. Before the canvas/selection extraction. | scenario-writer |
 | store | `modules.md` §1 lists `store/selectors.ts` (selectors are in `store.ts`); §4 type names differ from `claude.d.ts` (`DB`/`Assets`/`Downloads`); §4 says the `drop*` variables are always set together (not true for point/client). | cartographer |
-| shell | `startDb` still reads `statusEl.dataset.kind` from the DOM; decide on a `statusKind()` getter when persistence is extracted. A typed `$` in `src/util/dom.ts` would replace shell's private `query`. | extractor (Phase 4) |
+| shell | `startDb` still reads `statusEl.dataset.kind` from the DOM; decide on a `statusKind()` getter when persistence is extracted. | extractor (Phase 4) |
+| filter UI review | No e2e covers Escape's `stopPropagation` in the filter input. Scenario: select c1, focus `#filter-input`, Escape: menu hidden, c1 still `.selected`; variant typing "zz" first: value cleared, c1 still selected. | scenario-writer |
+| filter UI review | ESLint and Prettier ignore all of `src/legacy/`, so `bridge.ts` isn't linted. Narrow both ignores to `src/legacy/app.js`. | scaffolder |
+| filter UI | `shell.ts` has a private copy of `query`; import `src/util/dom.ts` instead. `modules.md` §5.18 says `$<T>(selector)`; the code has `query(selector, type)`. | extractor (when shell is next touched); cartographer |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
 | scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |
