@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store` merged; next `shell`
+**Current phase:** 4 (features): `store`, `shell` merged; next `filter` UI
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -177,6 +177,12 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Bridge decision (for the first feature extraction that calls back into legacy): `src/legacy/bridge.ts` exports a `legacy` object filled by `bindLegacy({...})`. Bind just before `setupDesktop()` (the first load-time call that can reach an extracted module) or pass thunks for `const` arrows, because `const` arrows are in TDZ at the top of the IIFE.
 - Next: `shell`.
 
+### 2026-12-09: Phase 4 `features/shell` merged
+
+- Extractor: `src/features/shell/shell.ts` (`setStatus`, `savedStatus`, `showToast`, `hideToast`). `#status` and `#toast` are looked up once on first use; the toast timer moved from `toast._t` to private module state. The toast's Undo listener stays in legacy at v1's position (its handler, `undoTidy`, is still legacy), so no bridge yet. dist 183,511 → 183,871 bytes.
+- Review: done by the orchestrator (four small functions, compared line by line with v1). `npm run check` green.
+- Next: `features/filter` (UI).
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -193,6 +199,7 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | sync | `entriesFromLocal` is used only by tests (legacy keeps v1's entry-by-entry fill for partial-list parity). Decide in the store extraction. | extractor (Phase 4) |
 | store review | No e2e guards the marquee's captured `base`. Scenario: Shift-drag over c1 and c2, pull back to cover only c2, release: c1 must not be `.multi`; variant with c3 already multi-selected. Before the canvas/selection extraction. | scenario-writer |
 | store | `modules.md` §1 lists `store/selectors.ts` (selectors are in `store.ts`); §4 type names differ from `claude.d.ts` (`DB`/`Assets`/`Downloads`); §4 says the `drop*` variables are always set together (not true for point/client). | cartographer |
+| shell | `startDb` still reads `statusEl.dataset.kind` from the DOM; decide on a `statusKind()` getter when persistence is extracted. A typed `$` in `src/util/dom.ts` would replace shell's private `query`. | extractor (Phase 4) |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
 | scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |

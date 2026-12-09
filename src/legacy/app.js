@@ -14,6 +14,7 @@ import { commit, redoStep, resetHistory, snapState, undoStep } from '../history/
 import { easeOutCubic, layoutLinks, restoreTidy, tidySnapshot } from '../tidy/tidy';
 import { classifyWriteError, entryFromDoc, mergeSnapshot, parseLocalStore, pickInitialBoard as pickBoard, remoteAction, retryDelay, skipSnapshot } from '../sync/sync';
 import { cardById, cardCount, currentBody, frameById, frameOfCard, pinOf, sortedBoards, store } from '../store/store';
+import { hideToast, savedStatus, setStatus, showToast } from '../features/shell/shell';
 
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -31,12 +32,6 @@ import { cardById, cardCount, currentBody, frameById, frameOfCard, pinOf, sorted
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
   /* ---------- status + save ---------- */
-  function setStatus(kind, text) { statusEl.dataset.kind = kind; statusEl.textContent = text; }
-  function savedStatus() {
-    if (store.readOnly) return setStatus('warn', 'View only');
-    if (store.sync.mode === 'db') setStatus('saved', 'Saved');
-    else if (store.sync.mode === 'local') setStatus('saved', 'Saved in this browser');
-  }
   function scheduleSave() {
     if (store.readOnly || !store.currentId) return;
     histTouch();
@@ -1063,15 +1058,6 @@ import { cardById, cardCount, currentBody, frameById, frameOfCard, pinOf, sorted
     hideToast();
     animateCards(target, () => { renderLinks(); scheduleSave(); });
   }
-  const toast = $('#toast');
-  function showToast(text, withUndo) {
-    $('#toast-text').textContent = text;
-    $('#toast-undo').hidden = !withUndo;
-    toast.hidden = false;
-    clearTimeout(toast._t);
-    toast._t = setTimeout(hideToast, 9000);
-  }
-  function hideToast() { toast.hidden = true; clearTimeout(toast._t); }
   $('#toast-undo').addEventListener('click', undoTidy);
   $('#tidy').addEventListener('click', tidyBoard);
 
