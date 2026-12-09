@@ -195,6 +195,76 @@ test.describe('drop in and take out', () => {
     );
   });
 
+  test('a card dragged inside its own frame never targets it', async ({ tb, page }) => {
+    // v1 dropDestination skips the frames the dragged cards came from, so the
+    // home frame gets no `.drop` and no "Move into" tip.
+    await bootBoard(tb, framed);
+    const g = await tb.startCardDrag('c2');
+    await g.moveBy(-300, -30);
+    const tip = page.locator('#drag-tip');
+    await expect(tip).toBeHidden();
+    await expect(frameEl(tb, 'f1')).not.toHaveClass(/\bdrop\b/);
+    await g.drop();
+    await expect(frameEl(tb, 'f1')).not.toHaveClass(/\bdrop\b/);
+    await expect(tb.card('c2')).toHaveClass(/\bin-frame\b/);
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Frames', 1, [c1, cardDoc('c2', 2, 150, 230, 'Two'), c3], {
+        frames: [frameDoc('f1', 'Group', 80, 180, 354, 175, ['c1', 'c2'])],
+      }),
+    );
+  });
+
+  test('Alt pressed and released with the pointer still switches the tip', async ({ tb, page }) => {
+    await bootBoard(tb, framed);
+    const g = await tb.startCardDrag('c2');
+    await g.moveBy(300, 200);
+    const tip = page.locator('#drag-tip');
+    const grows = 'Frame grows to fit \u00b7 hold Alt to take it out';
+    await expect(tip).toHaveText(grows);
+    await expect(tb.card('c2')).not.toHaveClass(/\bleaving\b/);
+    await page.keyboard.down('Alt');
+    await expect(tip).toHaveText('Release to take out of the frame');
+    await expect(tb.card('c2')).toHaveClass(/\bleaving\b/);
+    await page.keyboard.up('Alt');
+    await expect(tip).toHaveText(grows);
+    await expect(tb.card('c2')).not.toHaveClass(/\bleaving\b/);
+    await g.drop();
+    await expect(tip).toBeHidden();
+    await expect(tb.card('c2')).toHaveClass(/\bin-frame\b/);
+    await tb.expectSaved(
+      BOARD,
+      boardDoc('Frames', 1, [c1, cardDoc('c2', 2, 750, 460, 'Two'), c3], {
+        frames: [frameDoc('f1', 'Group', 80, 180, 954, 405, ['c1', 'c2'])],
+      }),
+    );
+  });
+
+  test('dragging a multi-selection over a frame drops both cards into it', async ({ tb, page }) => {
+    const target = frameDoc('f1', 'Group', 830, 430, 304, 145, ['c3']);
+    await bootBoard(tb, boardDoc('Frames', 1, [c1, c2, c3], { frames: [target] }));
+    await tb.selectCard('c1');
+    await shiftClickCard(tb, 'c2');
+    await expect(page.locator('#cards .card.multi')).toHaveCount(2);
+    const g = await tb.startCardDrag('c1');
+    await g.moveBy(800, 300);
+    await expect(frameEl(tb, 'f1')).toHaveClass(/\bdrop\b/);
+    await expect(page.locator('#drag-tip')).toHaveText('Move into \u201cGroup\u201d');
+    await g.drop();
+    await expect(frameEl(tb, 'f1')).not.toHaveClass(/\bdrop\b/);
+    await expect(tb.card('c1')).toHaveClass(/\bin-frame\b/);
+    await expect(tb.card('c2')).toHaveClass(/\bin-frame\b/);
+    await tb.expectSaved(
+      BOARD,
+      boardDoc(
+        'Frames',
+        1,
+        [cardDoc('c1', 1, 900, 500, 'One'), cardDoc('c2', 2, 1250, 560, 'Two'), c3],
+        { frames: [frameDoc('f1', 'Group', 830, 430, 704, 255, ['c3', 'c1', 'c2'])] },
+      ),
+    );
+  });
+
   test('the take-out button: a toast, and the card moves clear of the frame', async ({
     tb,
     page,
