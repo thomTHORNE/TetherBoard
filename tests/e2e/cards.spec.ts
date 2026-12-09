@@ -5,6 +5,7 @@
 // Boards are seeded with the view at the origin (helpers/editing.ts), so card
 // coordinates in the documents are client coordinates. A plain card is
 // 264 × 105 px in both projects (measured in v1).
+import type { Page } from '@playwright/test';
 import { boardDoc, cardDoc, expect, KEYS, test, type Tether } from './fixtures';
 import { frameDoc, linkDoc } from './helpers/docs';
 import {
@@ -14,6 +15,7 @@ import {
   clickCanvas,
   frameEl,
   marquee,
+  type Point,
   resizeCard,
   shiftClickCard,
   touchDown,
@@ -24,6 +26,112 @@ const three = boardDoc('Edit', 1, [
   cardDoc('c2', 2, 500, 200, 'Two'),
   cardDoc('c3', 3, 100, 450, 'Three'),
 ]);
+
+// World coordinates are exact here: view {0, 0, 1}, a card at (100, 200) is
+// 264 × 105, so it spans x 100-364 and y 200-305. v1 hits a card only when the
+// marquee overlaps it by more than zero (strict < and >).
+test.describe('marquee boundaries and view', () => {
+  const one = boardDoc('Edit', 1, [cardDoc('c1', 1, 100, 200, 'One')]);
+  // name, a drag that only touches the edge, a drag one pixel inside
+  const edges: [string, Point, Point, Point, Point][] = [
+    ['right', { x: 700, y: 250 }, { x: 364, y: 260 }, { x: 700, y: 250 }, { x: 363, y: 260 }],
+    ['left', { x: 30, y: 250 }, { x: 100, y: 260 }, { x: 30, y: 250 }, { x: 101, y: 260 }],
+    ['bottom', { x: 200, y: 600 }, { x: 300, y: 305 }, { x: 200, y: 600 }, { x: 300, y: 304 }],
+    ['top', { x: 200, y: 50 }, { x: 300, y: 200 }, { x: 200, y: 50 }, { x: 300, y: 201 }],
+  ];
+
+  test('an edge that only touches a card does not select it; one pixel further does', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, one);
+    expect(await cardSize(tb, 'c1')).toEqual({ w: 264, h: 105 });
+    for (const [, a, b, a2, b2] of edges) {
+      await marquee(tb, a, b);
+      await expect(page.locator('#marquee')).toBeHidden();
+      await expect(page.locator('#cards .card.selected, #cards .card.multi')).toHaveCount(0);
+      await marquee(tb, a2, b2);
+      await expect(tb.card('c1')).toHaveClass(/\bselected\b/); // one card: plain selection
+      await clickCanvas(tb, { x: 900, y: 600 });
+      await expect(page.locator('#cards .card.selected')).toHaveCount(0);
+    }
+    await tb.waitForSaved();
+    expect(await tb.fake.writes()).toEqual([]);
+  });
+
+  test('on a panned and zoomed view the marquee works in world coordinates', async ({
+    tb,
+    page,
+  }) => {
+    // client = world * 2 + (-200, -100). The cards' world rects:
+    // a (150,100)-(414,205), b (500,100)-(764,205), c (150,300)-(414,405),
+    // d (150,215)-(414,320), e (700,420)-(964,525).
+    const doc = boardDoc('Edit', 1, [
+      cardDoc('a', 1, 150, 100, 'A'),
+      cardDoc('b', 2, 500, 100, 'B'),
+      cardDoc('c', 3, 150, 300, 'C'),
+      cardDoc('d', 4, 150, 215, 'D'),
+      cardDoc('e', 5, 700, 420, 'E'),
+    ]);
+    await tb.boot({
+      claude: { db: { docs: { ['boards/' + BOARD]: doc } } },
+      localStorage: {
+        [KEYS.viewPrefix + BOARD]: JSON.stringify({ x: -200, y: -100, k: 2 }),
+        [KEYS.last]: BOARD,
+      },
+    });
+    // World rect (125, 175)-(300, 310): touches a (to y 205), c (from y 300)
+    // and d, not b or e. Read as client pixels it would touch none of them.
+    await marquee(tb, { x: 50, y: 250 }, { x: 400, y: 520 });
+    await expect(page.locator('#marquee')).toBeHidden();
+    await expect(page.locator('#cards .card.multi')).toHaveCount(3);
+    for (const id of ['a', 'c', 'd']) await expect(tb.card(id)).toHaveClass(/\bmulti\b/);
+    for (const id of ['b', 'e']) await expect(tb.card(id)).not.toHaveClass(/\bmulti\b/);
+    await tb.waitForSaved();
+    expect(await tb.fake.writes()).toEqual([]);
+  });
+});
+
+test.describe('marquee pointercancel', () => {
+  const cancel = (page: Page) =>
+    page
+      .locator('#viewport')
+      .evaluate((el) => el.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1 })));
+
+  for (const covered of [2, 1]) {
+    test(`cancelled over ${covered} card${covered > 1 ? 's' : ''}: hides the marquee, ${covered > 1 ? 'keeps the multi-selection' : 'collapses to a single selection'}`, async ({
+      tb,
+      page,
+    }) => {
+      await bootBoard(tb, three);
+      const m = page.mouse;
+      await m.move(800, 160);
+      await page.keyboard.down('Shift');
+      await m.down();
+      await m.move(covered > 1 ? 300 : 450, 260, { steps: 6 }); // c2 (and c1)
+      await expect(page.locator('#marquee')).toBeVisible();
+      await cancel(page);
+      await expect(page.locator('#marquee')).toBeHidden();
+      if (covered > 1) {
+        await expect(page.locator('#cards .card.multi')).toHaveCount(2);
+        await expect(tb.card('c1')).toHaveClass(/\bmulti\b/);
+        await expect(tb.card('c2')).toHaveClass(/\bmulti\b/);
+        await expect(page.locator('#cards .card.selected')).toHaveCount(0);
+      } else {
+        await expect(tb.card('c2')).toHaveClass(/\bselected\b/);
+        await expect(page.locator('#cards .card.multi')).toHaveCount(0);
+      }
+      // The gesture is over: further moves do not change the selection.
+      await m.move(100, 460, { steps: 4 });
+      await expect(page.locator('#marquee')).toBeHidden();
+      await expect(tb.card('c3')).not.toHaveClass(/\b(multi|selected)\b/);
+      await m.up();
+      await page.keyboard.up('Shift');
+      await tb.waitForSaved();
+      expect(await tb.fake.writes()).toEqual([]);
+    });
+  }
+});
 
 test.describe('create', () => {
   test('double-click the canvas: a numbered, selected card with its title focused', async ({

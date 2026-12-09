@@ -249,6 +249,37 @@ test.describe('drop in and take out', () => {
   });
 });
 
+test.describe('Shift-drag on a frame', () => {
+  // v1: the frame's pointerdown hands a Shift press to the marquee before it
+  // would select or drag the frame, so the frame stays unselected and unmoved.
+  test('starts a marquee over the cards; the frame is not selected or moved', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, framed);
+    const m = page.mouse;
+    // (90, 300) is inside the frame's left padding, clear of every card.
+    await m.move(90, 300);
+    await page.keyboard.down('Shift');
+    await m.down();
+    await m.move(500, 300, { steps: 6 });
+    await expect(page.locator('#marquee')).toBeVisible();
+    await expect(tb.card('c1')).toHaveClass(/\bmulti\b/);
+    await expect(tb.card('c2')).toHaveClass(/\bmulti\b/);
+    await expect(tb.card('c3')).not.toHaveClass(/\bmulti\b/);
+    await expect(frameEl(tb, 'f1')).not.toHaveClass(/\bselected\b/);
+    await expect(frameEl(tb, 'f1')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 80, 180)');
+    await m.up();
+    await page.keyboard.up('Shift');
+    await expect(page.locator('#marquee')).toBeHidden();
+    await expect(page.locator('#cards .card.multi')).toHaveCount(2);
+    await expect(page.locator('#frames .frame.selected')).toHaveCount(0);
+    await expect(page.locator('#cards .card.selected')).toHaveCount(0);
+    await tb.waitForSaved();
+    expect(await tb.fake.writes()).toEqual([]);
+  });
+});
+
 test.describe('delete', () => {
   test('Delete removes the selected frame and keeps its cards', async ({ tb, page }) => {
     await bootBoard(tb, framed);

@@ -246,6 +246,79 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       tb.expectDoc(await fake.serverDoc('boards/shared'), mine);
     });
 
+    // A Shift-drag on the empty canvas (view pinned at the origin, so client =
+    // world; the cards sit at y 200, clear of the toolbar): from (700, 500) to
+    // (200, 150) it touches c1 and c2.
+    const low = (t1 = 'One', t2 = 'Two') =>
+      boardDoc('Shared', 1, [cardDoc('c1', 1, 0, 200, t1), cardDoc('c2', 2, 400, 200, t2)]);
+    const pinnedShared = async (tb: Tether) => {
+      const fake = await tb.boot({
+        clock: 'manual',
+        claude: { db: { docs: { 'boards/shared': low() } } },
+        localStorage: {
+          [KEYS.last]: 'shared',
+          [KEYS.viewPrefix + 'shared']: JSON.stringify({ x: 0, y: 0, k: 1 }),
+        },
+      });
+      await tb.tick(50);
+      await tb.waitForLoad();
+      await expect(tb.boardName).toHaveText('Shared');
+      return fake;
+    };
+
+    // v1-quirk: unlike the card, frame and pin drags, the marquee's pointerup
+    // never calls maybeApplyPending. What applies the parked body is the
+    // focusout timer queued when the pointerdown blurred the card's title.
+    test('a body parked before a marquee stays parked through pointerup', async ({ tb, page }) => {
+      const fake = await pinnedShared(tb);
+      await tb.title('c1').click();
+      await expect(tb.title('c1')).toBeFocused();
+      const remote = low('One', 'Two (remote)');
+      await fake.remoteSet('boards/shared', remote);
+      expect(await titles(tb)).toEqual(['One', 'Two']); // parked: focus is in #cards
+
+      const m = page.mouse;
+      await m.move(700, 500);
+      await page.keyboard.down('Shift');
+      await m.down(); // blurs the title; its focusout timer is queued, not run
+      await m.move(200, 150, { steps: 6 });
+      await expect(page.locator('#marquee')).toBeVisible();
+      expect(await titles(tb)).toEqual(['One', 'Two']);
+      await m.up();
+      await page.keyboard.up('Shift');
+      await expect(page.locator('#marquee')).toBeHidden();
+      await expect(page.locator('#cards .card.multi')).toHaveCount(2);
+      await expect(tb.title('c1')).not.toBeFocused();
+      expect(await titles(tb)).toEqual(['One', 'Two']); // still parked after the drop
+
+      await tb.tick(1); // the queued focusout timer finds nothing to wait for
+      expect(await titles(tb)).toEqual(['One', 'Two (remote)']);
+      await expect(page.locator('#cards .card.multi')).toHaveCount(2);
+      await tb.tick(1_000);
+      expect(await fake.writes()).toEqual([]);
+      tb.expectDoc(await fake.serverDoc('boards/shared'), remote);
+    });
+
+    // Nothing parks it mid-drag: the marquee is not an "interacting" state, so
+    // a body that arrives while it is on screen applies at once.
+    test('a remote write that arrives mid-marquee applies at once', async ({ tb, page }) => {
+      const fake = await pinnedShared(tb);
+      const m = page.mouse;
+      await m.move(700, 500);
+      await page.keyboard.down('Shift');
+      await m.down();
+      await m.move(200, 150, { steps: 6 });
+      await expect(page.locator('#marquee')).toBeVisible();
+      await fake.remoteSet('boards/shared', low('One', 'Two (remote)'));
+      expect(await titles(tb)).toEqual(['One', 'Two (remote)']);
+      await m.up();
+      await page.keyboard.up('Shift');
+      await expect(page.locator('#marquee')).toBeHidden();
+      await tb.tick(1_000);
+      expect(await fake.writes()).toEqual([]);
+      await expect(page.locator('#cards .card.multi')).toHaveCount(2);
+    });
+
     test('a remote deletion of the open board opens the next board', async ({ tb, page }) => {
       const fake = await bootShared(tb, { 'boards/other': other });
       await fake.remoteDelete('boards/shared');
