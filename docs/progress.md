@@ -2,18 +2,18 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images` merged; next `io`
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io` merged; next `tidy`
 **Development branch:** `claude/relaxed-goodall-85ynsf` (from 2026-12-09, second session; `claude/cool-darwin-pgo7s4` holds the history up to `e961b36`)
 
 ## How to continue (handoff, 2026-12-09)
 
 A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
-**State (updated after `images`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 642 e2e and 22 harness tests; dist 188,271 of 202,810 bytes.
+**State (updated after `io`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 662 e2e and 22 harness tests; dist 188,845 of 202,810 bytes.
 
-**Next step:** extract `features/io` (export/import, §5.15). Its listeners call legacy `writeBoard`, `handleWriteError`, `openBoard`, `renderBoardUI` through the bridge (§6.2); `ioNote` (already a bridge entry) moves with io, so that entry goes. Escape the literal `’`/`…` characters still in legacy's export/import strings. The brief names where each listener group sits and requires init calls there. Afterwards: review, a scenario-writer round for surviving mutants (started from the extraction commit), then merge. In briefs, capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "passed|failed" log | tail -6`.
+**Next step:** extract `features/tidy` (the tidy UI and animation around the pure `src/tidy/`, §5.13). Bridged legacy calls per §6.2: `renderLinks`, `scheduleSave` (both already bridge entries). The brief names where the tidy listeners (including the toast's Undo listener, still in legacy since the shell extraction) sit and requires init calls there, and lists the §5.13 risks. Afterwards: review, a scenario-writer round for surviving mutants (started from the extraction commit), then merge. In briefs, capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "Tests  |passed|failed|index.html OK" log`.
 
-Then continue the Phase 4 order in `modules.md` §6: tidy → links → frames → pins → cards → boards → persistence → global + `main.ts`.
+Then continue the Phase 4 order in `modules.md` §6: links → frames → pins → cards → boards → persistence → global + `main.ts`.
 
 Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a scenario-writer round for the reviewer's surviving mutants before the merge. Run the new specs against both the extraction branch and v1, then merge tests and extraction together.
 
@@ -276,6 +276,13 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Scenario-writer, started from the extraction commit: 11 tests in `images.spec.ts` (exact size limits in both modes for PNG and JPEG with padded files built in the test; paste with no or an outside `lastClient`; dragleave target). The boundary, local-threshold and paste inside-viewport mutants killed.
 - New v1 quirk (preserved): moving the pointer from the canvas onto the toolbar keeps the last canvas position as `lastClient` (the viewport covers the window), so a later paste lands there.
 
+### 2026-12-09: Phase 4 `features/io` merged
+
+- Extractor: `src/features/io/io.ts` (`initIo`, `ioNote`, `snapshotAll`). `initIo()` registers the export and import listeners before `initCleanImages()` (three different elements, so order unobservable). `ioNote` left the bridge (images imports it; images and io import each other, with no load-time use); `writeBoard`, `handleWriteError`, `openBoard`, `renderBoardUI` added. Literal typographic characters in the moved strings are now escapes. dist 188,271 → 188,845 bytes.
+- Review: APPROVE, no findings; the import type guards accept and reject exactly what v1's truthiness tests did for every `JSON.parse` value. All three reviewer mutants **survived**: bridge `renderBoardUI` no-op, name cap `slice(0, 79)`, import without the readOnly guard.
+- Scenario-writer, started from the extraction commit: 10 tests in `io.spec.ts`. The list render after an import is observable only through a MutationObserver render recorder (db snapshots re-render the list anyway), so the failure-path test pins the exact render sequence; it depends on the fake's snapshot timing. Also: name collisions at 69/75/80 characters, read-only import via `setInputFiles`, non-record board entries, odd image values, the 96 MiB limit (stubbed size), `images: {}`, the same file twice. All three survivors killed.
+- New v1 quirks (preserved): a taken name cut to 80 can end in a broken suffix (`' (imp'`) or equal the taken name again; non-record entries become "Untitled board" then "Untitled board (imported)" boards; odd card `image` values are dropped by `clean()`; an import write failure calls `handleWriteError` with a no-op retry, so the status says "retrying" while nothing retries.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -309,6 +316,7 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | history UI | No test for undo clearing a link-hover highlight (the toolbar under the pointer re-fires `pointerenter`; timing-dependent). `histBusy` ignores `pinDrag`, as in v1; untested. | scenario-writer, optional |
 | history UI | `modules.md` §5.12 could name the file `history-ui.ts`. | cartographer |
 | images | `modules.md` §5.9 doesn't list `initCleanImages()`; §5.18 doesn't mention `src/util/id.ts`. | cartographer |
+| io | `modules.md` §5.15/§6.2: images and io import each other. The io failure-path render-sequence test depends on the fake's snapshot timing; revisit if the fake changes. | cartographer; scenario-writer |
 
 ## Open questions
 
