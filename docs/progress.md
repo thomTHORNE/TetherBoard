@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 3 (pure logic): `schema`, `geometry`, `graph`, `filter`, `history`, `tidy` merged; next `sync` (the last Phase 3 module)
+**Current phase:** 3 complete; Phase 4 (features) waits on the user's UI-framework decision (revisit after Phase 3, per the 2026-12-07 decision)
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -154,6 +154,14 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Process: moving an agent's worktree out of the repo breaks resuming that agent. Move worktrees only once their agent is done; start a fresh agent on the moved worktree otherwise.
 - Next: `sync`.
 
+### 2026-12-09: Phase 3 `sync` merged (Phase 3 complete)
+
+- Test-writer (Sonnet): 298 tests in `tests/unit/sync/`. The rig boots v1 against the fake with the db answer held, then calls v1's own `startDb` with a stub db so any snapshot combination can be pushed; local mode boots on seeded `localStorage`; `handleWriteError` observed through `#status`, `readOnly` and the captured retry timer. Ten scenarios also run through the real fake. Both proofs; 3/3 mutants killed. Interrupted once by the usage limit and resumed.
+- Extractor: `src/sync/sync.ts` (§3.7 API). Every effect stays in legacy in v1's order. Judgement calls, all verified by the reviewer: `_prev` dropped (dead); `busy` computed slightly earlier (only effect-free code between); some reads now unconditional (all go through `lsGet` or frozen snapshot data); `startLocal` keeps v1's entry-by-entry fill, so `entriesFromLocal` is used only by tests. dist 177,600 → 178,962 bytes.
+- Review: APPROVE; 3/3 reviewer mutants killed (2 in the legacy wiring, caught by e2e). One comment corrected by the orchestrator. `npm run check` green: 1,600 unit, 492 e2e, 22 harness.
+- **Phase 3 total:** 7 modules (`schema`, `geometry`, `graph`, `filter`, `history`, `tidy`, `sync`), ≈1,600 unit tests, all extracted with no behaviour change. dist 176,133 → 178,962 bytes (comments stripped since `graph`).
+- Before Phase 4: the user revisits the UI-framework decision (2026-12-07). Open e2e follow-ups that must land before their Phase 4 module: zoom wrapper (before canvas), T9 `histApply` (before history UI), and the `currentId = null` before a remote-deletion reopen (before persistence/boards).
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -170,6 +178,8 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | history review | No e2e catches legacy `histApply` reusing the popped string (T9). Scenario: frame around a card, type text that makes the card taller, tick past the checkpoint, undo, undo/redo again; compare button states and board v1 vs dist. Check first on v1 that the stored frame box goes stale. Before the Phase 4 history-UI extraction. | scenario-writer |
 | history | `hist` in legacy is untyped JS; type it when the store or `features/history` takes it over. | extractor (Phase 4) |
 | tidy review | `layoutBoard` is now used only by tests; production uses `layoutLinks`. Consider one export (link-ordered sides) and drop `layoutBoard`. API change, needs approval. | orchestrator |
+| sync review | No e2e asserts `currentId = null` before a remote-deletion reopen (without it `openBoard`'s `flushNow` could write to the deleted board). Before the persistence/boards extraction. | scenario-writer |
+| sync | `entriesFromLocal` is used only by tests (legacy keeps v1's entry-by-entry fill for partial-list parity). Decide in the store extraction. | extractor (Phase 4) |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
 | scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |

@@ -2,7 +2,7 @@ import { CARD_W, IMG_MAX_W, IMG_W, MAX_W, MIN_W, PALETTE, TYPES } from '../schem
 import { IMG_KEY, LAST_KEY, LOCAL_KEY, OLD_LOCAL_KEY, VIEW_KEY } from '../schema/keys';
 import { cardType, typeOf } from '../schema/tags';
 import { clean } from '../schema/clean';
-import { bodyOf, nameOf, remoteBody } from '../schema/body';
+import { bodyOf, nameOf } from '../schema/body';
 import { facing, nearestSide, pinAnchor, sidePoint } from '../geometry/sides';
 import { curve } from '../geometry/curve';
 import { ensureSides, linkGeom } from '../geometry/links';
@@ -12,6 +12,7 @@ import { lineageLinks, sameEnds } from '../graph/graph';
 import { boardTags, filterOptions, matchesFilter, numQuery } from '../filter/filter';
 import { commit, redoStep, resetHistory, snapState, undoStep } from '../history/history';
 import { easeOutCubic, layoutLinks, restoreTidy, tidySnapshot } from '../tidy/tidy';
+import { classifyWriteError, compareBoards, entryFromDoc, mergeSnapshot, parseLocalStore, pickInitialBoard as pickBoard, remoteAction, retryDelay, skipSnapshot } from '../sync/sync';
 
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -49,7 +50,7 @@ import { easeOutCubic, layoutLinks, restoreTidy, tidySnapshot } from '../tidy/ti
 
   /* ---------- state shape ---------- */
   const currentBody = () => bodyOf(meta.name, meta.createdAt, state);
-  const sortedBoards = () => [...boards.values()].sort((a, b) => (a.createdAt - b.createdAt) || a.name.localeCompare(b.name));
+  const sortedBoards = () => [...boards.values()].sort(compareBoards);
 
   /* ---------- status + save ---------- */
   function setStatus(kind, text) { statusEl.dataset.kind = kind; statusEl.textContent = text; }
@@ -91,10 +92,10 @@ import { easeOutCubic, layoutLinks, restoreTidy, tidySnapshot } from '../tidy/ti
     }
   }
   function handleWriteError(err, retry) {
-    const code = err && err.code;
-    if (code === 'invalid_argument' || code === 'revoked' || code === 'not_granted') setReadOnly(true);
-    else if (code === 'quota_exceeded') setStatus('error', 'Board is too large to save');
-    else { setStatus('error', 'Not saved, retrying'); setTimeout(retry, 1500 + Math.random() * 1500); }
+    const action = classifyWriteError(err);
+    if (action === 'read-only') setReadOnly(true);
+    else if (action === 'too-large') setStatus('error', 'Board is too large to save');
+    else { setStatus('error', 'Not saved, retrying'); setTimeout(retry, retryDelay(Math.random())); }
   }
   async function flushNow() {
     clearTimeout(saveTimer);
@@ -2015,14 +2016,8 @@ import { easeOutCubic, layoutLinks, restoreTidy, tidySnapshot } from '../tidy/ti
   setupDesktop();
 
   /* ---------- boot ---------- */
-  function pickInitialBoard() {
-    const m = location.hash.match(/^#b-([A-Za-z0-9_-]+)$/);
-    if (m && boards.has(m[1])) return m[1];
-    const last = lsGet(LAST_KEY);
-    if (last && boards.has(last)) return last;
-    const first = sortedBoards()[0];
-    return first ? first.id : null;
-  }
+  // Reads tether-last-board even when the hash decides; the read has no effect.
+  function pickInitialBoard() { return pickBoard(location.hash, lsGet(LAST_KEY), boards); }
   async function finishLoad() {
     loaded = true;
     $('#new-card').disabled = readOnly;
@@ -2036,20 +2031,13 @@ import { easeOutCubic, layoutLinks, restoreTidy, tidySnapshot } from '../tidy/ti
   }
   function startLocal() {
     mode = 'local';
-    let store = null;
-    try { store = JSON.parse(lsGet(LOCAL_KEY) || 'null'); } catch (e) {}
-    if (!store || typeof store.boards !== 'object') {
-      store = { boards: {} };
-      try {
-        const old = JSON.parse(lsGet(OLD_LOCAL_KEY) || 'null');
-        if (old && Array.isArray(old.cards) && old.cards.length) store.boards.main = { name: 'My board', createdAt: 0, ...clean(old) };
-      } catch (e) {}
-    }
+    const store = parseLocalStore(lsGet(LOCAL_KEY), lsGet(OLD_LOCAL_KEY));
     localStore = store;
-    Object.keys(store.boards).forEach(id => {
-      const d = store.boards[id] || {};
-      boards.set(id, { id, name: nameOf(d), createdAt: +d.createdAt || 0, data: d, unsaved: false });
-    });
+    // v1-quirk: `{"boards": null}` passes parseLocalStore and throws here, after
+    // `mode` and `localStore` are set and before finishLoad (bug 9). The list is
+    // filled one entry at a time (not from entriesFromLocal) so that a body whose
+    // name or createdAt throws leaves the entries before it listed, as in v1.
+    Object.keys(store.boards).forEach(id => { boards.set(id, entryFromDoc(id, store.boards[id])); });
     finishLoad();
   }
   function startDb(database) {
@@ -2062,33 +2050,24 @@ import { easeOutCubic, layoutLinks, restoreTidy, tidySnapshot } from '../tidy/ti
     try { col = db.collection('boards'); } catch (e) { startLocal(); return; }
     col.onSnapshot((snap) => {
       if (!snap.metadata.fromCache && !reached) { reached = true; clearTimeout(timer); }
-      if (!loaded && snap.metadata.fromCache && snap.empty) return;
-      const next = new Map();
-      snap.docs.forEach(d => {
-        const data = d.data() || {};
-        const prev = boards.get(d.id);
-        next.set(d.id, { id: d.id, name: nameOf(data), createdAt: +data.createdAt || 0, data, unsaved: false, _prev: prev });
-      });
-      boards.forEach((b, id) => { if (b.unsaved && !next.has(id)) next.set(id, b); });
-      next.forEach(b => delete b._prev);
-      const hadCurrent = currentId && boards.has(currentId);
+      if (skipSnapshot(loaded, snap.metadata.fromCache, snap.empty)) return;
+      // A throw while building the list (a createdAt unary plus rejects) leaves `boards` as it was.
+      const next = mergeSnapshot(boards, snap.docs.map(d => ({ id: d.id, data: d.data() })));
+      const hadCurrent = !!(currentId && boards.has(currentId));
       boards = next;
       if (!loaded) { finishLoad(); return; }
       if (reached && statusEl.dataset.kind === 'warn' && !readOnly) savedStatus();
-      if (currentId && !boards.has(currentId) && hadCurrent) {
+      // `busy` is read before remoteAction compares bodies, where v1 read it after;
+      // only pure code runs in between, so the value is the same.
+      const action = remoteAction({ currentId, hadCurrent, boards, hasPendingWrites: snap.metadata.hasPendingWrites, lastSavedJson, busy: !!(dirty || writing || interacting()) });
+      if (action.kind === 'reopen') {
         currentId = null;
         const first = sortedBoards()[0];
         if (first) openBoard(first.id); else createBoard('Untitled board', true);
         return;
       }
-      const cur = currentId && boards.get(currentId);
-      if (cur && !cur.unsaved && !snap.metadata.hasPendingWrites) {
-        const json = remoteBody(cur.data);
-        if (json !== lastSavedJson) {
-          if (dirty || writing || interacting()) pendingRemote = cur.data;
-          else applyRemote(cur.data);
-        }
-      }
+      if (action.kind === 'defer') pendingRemote = action.data;
+      else if (action.kind === 'apply') applyRemote(action.data);
       renderBoardUI();
     }, (err) => {
       clearTimeout(timer);
