@@ -5,6 +5,49 @@ Maintained by the orchestrator. Newest entries at the bottom.
 **Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop` merged; next `canvas`
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
+## How to continue (handoff, 2026-12-09)
+
+A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
+
+**State at handoff:** nothing in flight. No agents running, no worktrees, no uncommitted changes. Everything is merged and pushed at `dd42d64` or later. `npm run check` is green: about 1,680 unit, 510 e2e and 22 harness tests; dist 184,788 of 202,810 bytes.
+
+**Next step:** extract `features/canvas` (§5.3). It was started and stopped before it changed anything, so start it fresh. The brief must cover:
+- `initCanvas` is called where v1 registered the canvas listeners (2788–2833, 2862–2865). If those are two separate places, use two calls or leave one group in legacy, and never reorder.
+- `syncAll` reaches render code still in legacy through the existing single `bindLegacy({...})` call. Move that call earlier, with thunks for `const` arrows, if canvas code can run before it.
+- Keep the `view` key order: `zoomAt` assigns in place; `fitAll` and `restoreView` replace the object.
+- The 300 ms view-save timer captures the board id but serialises `store.view` when it fires.
+- The wheel listener stays `{ passive: false }`.
+- `syncAll` drops stale card elements without the leave animation.
+- The curly quotes in the empty-state title are written as escapes.
+- Iterate on `view`, `cards` and `boot` specs on dist.
+
+Full review afterwards. Then continue the Phase 4 order in `modules.md` §6: tags → selection → history UI → images → io → tidy → links → frames → pins → cards → boards → persistence → global + `main.ts`.
+
+**The task loop as practised:**
+1. Spawn the agent with the role's `subagent_type` and `isolation: "worktree"`. Pass a prompt in the plan's template: role/phase/task, base commit, inputs, deliverable, behaviour that must not change, done-when, test budget, out of scope, "don't commit, end with the handoff headings".
+   - Tell agents to symlink `/home/user/TetherBoard/node_modules` into the worktree and never copy it.
+   - Give each agent its own ports (`PW_DIST_PORT`/`PW_V1_PORT`, for example 6273/6274; reviewers 6473/6474).
+2. Run agents one at a time (user decision).
+3. When an agent finishes, the orchestrator commits its work locally on the worktree branch ("(under review)"). This protects it against usage-limit interruptions; never push it.
+4. Review:
+   - a `reviewer` agent for anything with timing, listeners, wiring or new logic;
+   - for very small 1:1 moves, the orchestrator compares the code with v1 itself and records that in the log entry.
+   - Reviewers work read-only, plant at most 3 mutants in a scratch copy, and must include at least one legacy-wiring mutant run against e2e, since unit tests run v1's code, not the wiring.
+   - A surviving realistic mutant becomes a scenario-writer follow-up, landed before the matching extraction.
+5. Fix round: send the findings back to the author. If the author can't be resumed, start a fresh agent of the same role on the same worktree, without isolation, giving the worktree path explicitly. Trivial fixes (a comment, a one-line narrowing) the orchestrator may make itself; note them in the log.
+6. Merge:
+   - Remove the worktree first (`git worktree remove`). An agent worktree under `.claude/worktrees/` makes ESLint fail in the main checkout ("multiple candidate TSConfigRootDirs"). If the worktree must be kept, `git worktree move` it to `/home/user/tb-worktrees/`. Only do that once its agent is finished: moving it breaks resuming the agent.
+   - `git merge --squash <branch>`, then `npm run check` once.
+   - Add a Log entry here, and update Follow-ups.
+   - Commit with the conventional message and `Agent-Role` trailer(s), push, and delete the branch.
+7. Every v1 quirk found goes into the log entry. None are fixed during the refactor.
+
+**Gotchas:**
+- Agents' file tools sometimes turn `\u` escapes into invisible literal characters. Ask agents to write special characters as escapes, and scan new files for non-ASCII.
+- Moving an agent's worktree out of the repo makes it impossible to resume that agent.
+- `npm run check` prints only the last step; read `dist` size and e2e counts from the log file.
+- Hooks ask to commit and push whenever there are uncommitted or untracked files. An agent's `node_modules` symlink in its worktree triggers this too; it is never committed.
+
 ## Decisions
 
 | Date | Decision | By |
