@@ -9,7 +9,6 @@ import { ensureSides, linkGeom } from '../geometry/links';
 import { frameAt, frameRect } from '../geometry/frames';
 import { lineageLinks, sameEnds } from '../graph/graph';
 import { matchesFilter } from '../filter/filter';
-import { commit, redoStep, resetHistory, snapState, undoStep } from '../history/history';
 import { easeOutCubic, layoutLinks, restoreTidy, tidySnapshot } from '../tidy/tidy';
 import { classifyWriteError, entryFromDoc, mergeSnapshot, parseLocalStore, pickInitialBoard as pickBoard, remoteAction, retryDelay, skipSnapshot } from '../sync/sync';
 import { cardById, cardCount, currentBody, frameById, frameOfCard, pinOf, sortedBoards, store } from '../store/store';
@@ -19,6 +18,7 @@ import { setupDesktop } from '../features/desktop/desktop';
 import { applyView, clearCanvas, fitAll, initCanvas, initZoomControls, rectOf, restoreView, syncAll, toWorld } from '../features/canvas/canvas';
 import { closeTagPop, closeTagPopOnOutsidePress, initTags, openTagPop, placePop } from '../features/tags/tags';
 import { paintMulti, setMulti, setSelected, startMarquee } from '../features/selection/selection';
+import { histCheckpoint, histRemote, histReset, histTouch, initHistory, redo, syncHistUI, undo } from '../features/history/history-ui';
 import { bindLegacy } from './bridge';
 import { plural } from '../util/text';
 import { lsGet, lsSet } from '../util/storage';
@@ -1266,78 +1266,12 @@ import { lsGet, lsSet } from '../util/storage';
   }, true);
 
   /* ---------- history ---------- */
-  const undoBtn = $('#undo'), redoBtn = $('#redo');
-  function syncHistUI() {
-    undoBtn.disabled = store.readOnly || !store.loaded || !(store.history.undo.length || store.histTimer);
-    redoBtn.disabled = store.readOnly || !store.loaded || !store.history.redo.length;
-  }
-  function histReset() {
-    clearTimeout(store.histTimer); store.histTimer = null;
-    store.history = resetHistory(snapState(store.state));
-    syncHistUI();
-  }
-  function histCheckpoint() {
-    clearTimeout(store.histTimer); store.histTimer = null;
-    commit(store.history, snapState(store.state));
-    syncHistUI();
-  }
-  function histTouch() {
-    if (store.histMuted) return;
-    clearTimeout(store.histTimer);
-    store.histTimer = setTimeout(histCheckpoint, 500);
-    syncHistUI();
-  }
-  // v1-quirk: unlike histCheckpoint, doesn't clear a pending checkpoint timer.
-  // Invisible today: the only caller, applyRemote, runs histCheckpoint first,
-  // which clears it. It matters only if another caller is added.
-  function histRemote() {
-    commit(store.history, snapState(store.state));
-    syncHistUI();
-  }
-  function histApply(json) {
-    if (store.editingTag) closeTagPop(true);
-    if (store.labelEdit) endLabelEdit(false);
-    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
-    store.state = clean(JSON.parse(json));
-    store.selected = null; store.multi.clear(); store.hoverCard = null; store.hoverLink = null;
-    store.tidyUndo = null; hideToast();
-    syncAll();
-    // v1-quirk: recomputed after syncAll, never the applied string: rendering
-    // can change the board (T9), and a stale snap would make the next
-    // checkpoint push a non-change and wipe redo.
-    store.history.snap = snapState(store.state);
-    store.histMuted = true; scheduleSave(); store.histMuted = false;
-    syncHistUI();
-  }
-  const histBusy = () => !!(store.dragCardId || store.frameDragId || store.resizingId || store.connecting);
-  function undo() {
-    if (store.readOnly || !store.loaded || histBusy()) return;
-    histCheckpoint();
-    const prev = undoStep(store.history);
-    if (prev === null) return;
-    // v1-quirk: a histPush inside histApply replaces the redo array; putting
-    // the old one back keeps the redo entries. Relies on histPush replacing,
-    // not emptying, the array.
-    const keep = store.history.redo;
-    histApply(prev);
-    store.history.redo = keep; syncHistUI();
-  }
-  function redo() {
-    if (store.readOnly || !store.loaded || histBusy()) return;
-    histCheckpoint();
-    const next = redoStep(store.history);
-    if (next === null) return;
-    const keep = store.history.redo;
-    histApply(next);
-    store.history.redo = keep; syncHistUI();
-  }
-  undoBtn.addEventListener('click', undo);
-  redoBtn.addEventListener('click', redo);
+  initHistory();
 
   /* ---------- tag filter ---------- */
   // goToCard and flashPin are function declarations (hoisted), so they can be
   // bound here, before initFilter registers the listeners that call them.
-  bindLegacy({ goToCard, flashPin, updateCardEl, renderLinks, addCard, scheduleSave, maybeApplyPending, refreshHighlights, setAnnotating });
+  bindLegacy({ goToCard, flashPin, updateCardEl, renderLinks, addCard, scheduleSave, maybeApplyPending, refreshHighlights, setAnnotating, endLabelEdit });
   initFilter();
 
   /* ---------- boards ---------- */

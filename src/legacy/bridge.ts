@@ -24,6 +24,8 @@ export interface LegacyBridge {
   refreshHighlights(): void;
   /** Enters annotate mode on this card (null: leaves it) and selects the card if it is not already selected. */
   setAnnotating(id: string | null): void;
+  /** Hides the link label input (with `commit`, saves its text as the label and the board), then applies a parked remote update; no-op when no label is being edited. */
+  endLabelEdit(commit: boolean): void;
 }
 
 function unbound(): never {
@@ -40,6 +42,7 @@ export const legacy: LegacyBridge = {
   maybeApplyPending: unbound,
   refreshHighlights: unbound,
   setAnnotating: unbound,
+  endLabelEdit: unbound,
 };
 
 export function bindLegacy(fns: LegacyBridge): void {
