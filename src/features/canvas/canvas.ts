@@ -2,7 +2,7 @@
 // rendered cards with the board, and the viewport's pointer, wheel and
 // double-click handling (docs/architecture/modules.md section 5.3). The view math is
 // in src/geometry/view.ts.
-import type { Point, Rect, View } from '../../schema/types';
+import type { Card, Point, Rect, View } from '../../schema/types';
 import { CARD_W } from '../../schema/constants';
 import { VIEW_KEY } from '../../schema/keys';
 import { fitViewToRects, screenToWorld, zoomViewAt } from '../../geometry/view';
@@ -202,11 +202,11 @@ export function syncAll(): void {
  * it is rendered, its stored width (or the default) and a height of 90.
  */
 export function rectOf(id: string): Rect {
-  const c = cardById(id),
+  // v1-quirk: an unknown id is not checked. Reading `c.x` of undefined throws
+  // the engine's own TypeError, exactly as v1 did; links.spec pins its message
+  // (a link to a card deleted mid-drag reaches here).
+  const c = cardById(id) as Card,
     el = store.cardEls.get(id);
-  // v1-quirk: v1 read c.x of undefined, so an unknown id throws; callers only
-  // pass ids of cards on the board.
-  if (!c) throw new TypeError('rectOf: no card ' + id);
   return {
     x: c.x,
     y: c.y,
