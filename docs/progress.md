@@ -2,26 +2,20 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop` merged; next `canvas`
-**Development branch:** `claude/cool-darwin-pgo7s4`
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas` merged; next `tags`
+**Development branch:** `claude/relaxed-goodall-85ynsf` (from 2026-12-09, second session; `claude/cool-darwin-pgo7s4` holds the history up to `e961b36`)
 
 ## How to continue (handoff, 2026-12-09)
 
 A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
-**State at handoff:** nothing in flight. No agents running, no worktrees, no uncommitted changes. Everything is merged and pushed at `dd42d64` or later. `npm run check` is green: about 1,680 unit, 510 e2e and 22 harness tests; dist 184,788 of 202,810 bytes.
+**State (updated after `canvas`):** nothing in flight. No agents running, no worktrees. `npm run check`: 1,684 unit, 536 e2e and 22 harness tests; dist 186,129 of 202,810 bytes. One full-check e2e run had a 1 px flake in `images.spec.ts` (see the `canvas` Log entry).
 
-**Next step:** extract `features/canvas` (§5.3). It was started and stopped before it changed anything, so start it fresh. The brief must cover:
-- `initCanvas` is called where v1 registered the canvas listeners (2788–2833, 2862–2865). If those are two separate places, use two calls or leave one group in legacy, and never reorder.
-- `syncAll` reaches render code still in legacy through the existing single `bindLegacy({...})` call. Move that call earlier, with thunks for `const` arrows, if canvas code can run before it.
-- Keep the `view` key order: `zoomAt` assigns in place; `fitAll` and `restoreView` replace the object.
-- The 300 ms view-save timer captures the board id but serialises `store.view` when it fires.
-- The wheel listener stays `{ passive: false }`.
-- `syncAll` drops stale card elements without the leave animation.
-- The curly quotes in the empty-state title are written as escapes.
-- Iterate on `view`, `cards` and `boot` specs on dist.
+**Next step:** extract `features/tags` (§5.10). Bridged legacy calls per §6.2: `updateCardEl`, `renderLinks`, `scheduleSave`, `maybeApplyPending` (the first two are already bridge entries). As for canvas, the brief must name where each listener group sits in legacy and require init calls at those positions, and list the timing and key-order risks from §5.10.
 
-Full review afterwards. Then continue the Phase 4 order in `modules.md` §6: tags → selection → history UI → images → io → tidy → links → frames → pins → cards → boards → persistence → global + `main.ts`.
+Then continue the Phase 4 order in `modules.md` §6: selection → history UI → images → io → tidy → links → frames → pins → cards → boards → persistence → global + `main.ts`.
+
+Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a scenario-writer round for the reviewer's surviving mutants before the merge. Run the new specs against both the extraction branch and v1, then merge tests and extraction together.
 
 **The task loop as practised:**
 1. Spawn the agent with the role's `subagent_type` and `isolation: "worktree"`. Pass a prompt in the plan's template: role/phase/task, base commit, inputs, deliverable, behaviour that must not change, done-when, test budget, out of scope, "don't commit, end with the handoff headings".
@@ -46,6 +40,8 @@ Full review afterwards. Then continue the Phase 4 order in `modules.md` §6: tag
 - Agents' file tools sometimes turn `\u` escapes into invisible literal characters. Ask agents to write special characters as escapes, and scan new files for non-ASCII.
 - Moving an agent's worktree out of the repo makes it impossible to resume that agent.
 - `npm run check` prints only the last step; read `dist` size and e2e counts from the log file.
+- A worktree agent branches from the HEAD of the orchestrator's current directory. Spawned while the shell sat in an agent's worktree, the canvas scenario-writer started from the unmerged extraction commit instead of the base. `cd /home/user/TetherBoard` before spawning.
+- A fresh container may have no `node_modules` in the main checkout; run `npm ci` there before the first agent (it installs only the locked packages).
 - Hooks ask to commit and push whenever there are uncommitted or untracked files. An agent's `node_modules` symlink in its worktree triggers this too; it is never committed.
 
 ## Decisions
@@ -244,6 +240,14 @@ Full review afterwards. Then continue the Phase 4 order in `modules.md` §6: tag
 
 - Scenario-writer: marquee shrink (built from the captured `base`, with a variant where a card is already multi-selected) in `cards.spec.ts`; filter Escape not reaching the global handler (plain and after typing) in `filter.spec.ts`. Both mutants killed. Merged by the orchestrator without a separate review (tests only, mutant evidence). Closes the store and filter UI review follow-ups.
 
+### 2026-12-09: Phase 4 `features/canvas` merged
+
+- Extractor: `src/features/canvas/canvas.ts` (§5.3 API plus `initCanvas()` and `initZoomControls()`, called at v1's two listener positions, so the `lastClient` pointermove still registers after canvas's). Six legacy callees (`updateCardEl`, `renderLinks`, `setSelected`, `startMarquee`, `addCard`, `placePop`) are bridge entries in the one `bindLegacy` call; all are hoisted declarations, so no thunks. `lsGet`/`lsSet` moved to `src/util/storage.ts`. Legacy `world`/`emptyEl` consts removed (canvas looks them up lazily). `isBackground` now returns a boolean (only truthiness callers). dist 184,788 → 186,129 bytes.
+- Review: APPROVE, no findings; handlers compared token by token with v1, narrowings checked against every reachable target. Mutants: bridge `renderLinks` no-op killed (links); pointerdown blur removed **survived**; pan direction flipped **survived**; author's syncAll leave-animation mutant **survived**.
+- Scenario-writer, before merge: 12 tests (wheel pan/ctrl/meta zoom, textarea wheel, tag popover on wheel, drag pan, CDP touch pinch in `view.spec.ts`; mouse and touch background blur in `cards`/`links`; immediate stale card removal under both confirm orders in `sync.spec.ts`). All three survivors killed. `--repeat-each=2` clean (328).
+- `npm run check`: unit, build, dist checks green; e2e 535 passed, 1 failed: `images.spec.ts:129` (paste while typing) saved y -144 instead of -145. It passed 10/10 alone on both projects. The paste position is the middle of the clicked title, whose height can differ by a pixel; the paste listener and `lastClient` are untouched legacy code. Treated as a pre-existing flaky test (follow-up), not weakened.
+- New v1 quirks (preserved): `restoreView` accepts saved values that are only number-coercible (`"10"`, `null`, `true`, `[5]`) and keeps extra keys; with a string `x`/`y`, panning concatenates. After a pinch, the remaining finger doesn't pan, and `.panning` stays until the last pointer lifts.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -265,6 +269,10 @@ Full review afterwards. Then continue the Phase 4 order in `modules.md` §6: tag
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
 | scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |
+| canvas | `images.spec.ts:129` flaked once under full-suite load (1 px): click the title at an explicit offset instead of its middle, so the paste position doesn't depend on the title's height. | scenario-writer |
+| canvas review | `modules.md` §5.3 doesn't list `initZoomControls()`. | cartographer |
+| canvas | `.gitignore` `node_modules/` doesn't match the agents' `node_modules` symlink, so `check-scope` reports it; use `node_modules`. | scaffolder |
+| canvas | `deleteBoard` removes the saved view with a raw `localStorage.removeItem`; add `lsRemove` to `util/storage.ts` with boards. Legacy's `geometry` header now covers only `pinRect`. | extractor (boards) |
 
 ## Open questions
 
