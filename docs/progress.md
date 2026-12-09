@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 3 complete; Phase 4 (features) waits on the user's UI-framework decision (revisit after Phase 3, per the 2026-12-07 decision)
+**Current phase:** 4 (features), starting with the three e2e follow-ups that must land first (zoom wrapper, T9 `histApply`, remote-deletion reopen), then `store`
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -23,6 +23,7 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | 2026-12-08 | Agents run one at a time instead of in parallel, to spread usage. Wave 2 order: 2c (review fix) → 2b (images, pins, io; paused at `9135090`) → 2a (editing; paused at `c114ed7`), each reviewed and merged before the next resumes. | user |
 | 2026-12-08 | Models: reviewer and extractor stay on Opus; scenario-writer, test-writer, doc-writer, scaffolder, cartographer and harness-builder move to Sonnet. Revert a role to Opus if two of its tasks need both review rounds and still have blocking findings, or if a reviewer finds rule violations in its work. Agents already running keep the model they started with. First Sonnet trial: the Phase 3 `schema` test-writer. | user |
 | 2026-12-08 | Size budget: strip comments from the build output only (source keeps them; no minification, the budget stays at 185,175 bytes). Scaffolder task, after the `graph` tests and before the `graph` extraction. | user |
+| 2026-12-09 | UI framework revisited after Phase 3: none. Phase 4 moves the interface out of v1 in plain TypeScript, one feature at a time; reconsider a framework after the refactor. | user |
 | 2026-12-07 | `.claude/agents/` roles aren't registered in the session that created them; until a new session, each role runs as a general agent that loads its role file, with the role's model and effort set explicitly. | orchestrator |
 
 ## Log
