@@ -2,18 +2,18 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags` merged; next `selection`
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection` merged; next `history` UI
 **Development branch:** `claude/relaxed-goodall-85ynsf` (from 2026-12-09, second session; `claude/cool-darwin-pgo7s4` holds the history up to `e961b36`)
 
 ## How to continue (handoff, 2026-12-09)
 
 A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
-**State (updated after `tags`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 560 e2e and 22 harness tests; dist 187,381 of 202,810 bytes.
+**State (updated after `selection`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 578 e2e and 22 harness tests; dist 187,526 of 202,810 bytes.
 
-**Next step:** extract `features/selection` (§5.5). Bridged legacy calls per §6.2: `refreshHighlights`, `setAnnotating`. As for canvas and tags, the brief names where each listener group and load-time step sits in legacy and requires init calls at those positions, and lists the §5.5 risks. Afterwards: review, then a scenario-writer round for surviving mutants (started from the extraction commit), then merge.
+**Next step:** extract `features/history` (the history UI, §5.12; the pure part is already `src/history/`). Bridged legacy calls per §6.2: `endLabelEdit`, `scheduleSave`. The brief names where the undo/redo listeners, timers and `syncHistUI` sit in legacy and requires init calls at those positions, and lists the §5.12 risks (T9 `histApply`, the 500 ms checkpoint). Afterwards: review, a scenario-writer round for surviving mutants (started from the extraction commit), then merge.
 
-Then continue the Phase 4 order in `modules.md` §6: history UI → images → io → tidy → links → frames → pins → cards → boards → persistence → global + `main.ts`.
+Then continue the Phase 4 order in `modules.md` §6: images → io → tidy → links → frames → pins → cards → boards → persistence → global + `main.ts`.
 
 Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a scenario-writer round for the reviewer's surviving mutants before the merge. Run the new specs against both the extraction branch and v1, then merge tests and extraction together.
 
@@ -255,6 +255,13 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Scenario-writer, started from the extraction commit: 12 tests in `tags.spec.ts` (resize, flip above, right-edge clamp, stale filter count after Remove, parked remote update on Done/Remove/outside press under both confirm orders). All three survivors killed.
 - New v1 quirks (preserved): the chip selector uses the unescaped tag id (an id with `"` or `\` makes placement throw); `#tag-remove` skips `renderFilter`, so `#filter-count` stays stale while `.match` is updated by `updateCardEl`; `maybeApplyPending()` in `#tag-remove` is dead (the `scheduleSave()` before it sets `dirty`), and a parked remote body loses to the local Remove write, while Done and outside press apply it.
 
+### 2026-12-09: Phase 4 `features/selection` merged
+
+- Extractor: `src/features/selection/selection.ts` (`paintMulti`, `setMulti`, `setSelected`, `startMarquee`); no load-time listeners. Canvas imports `setSelected`/`startMarquee` directly (bridge entries removed); `refreshHighlights`, `setAnnotating` added. Legacy `marquee` const removed (lazy lookup). dist 187,381 → 187,526 bytes.
+- Review: APPROVE, no code findings (callers of `setMulti` checked, including `store.multi` passed to itself; the `setAnnotating` → `setSelected` recursion and the canvas ↔ selection import cycle are safe). Mutants: `setSelected` without `paintMulti` killed; frame Shift-pointerdown not starting the marquee **survived**; hit test `<=` **survived**.
+- Scenario-writer, started from the extraction commit: 9 tests (Shift-drag from a frame, exact edges on all four sides, marquee on a zoomed and panned view, pointercancel with one and several cards, remote updates around a marquee under both confirm orders). Survivors killed, plus a marquee-calls-`maybeApplyPending` mutant. No mutant run for the pointercancel listener itself.
+- v1 behaviour pinned (preserved): the marquee never calls `maybeApplyPending`, but a body parked by a focused field is applied anyway by the focusout timer the marquee's pointerdown blur queues; a body arriving mid-marquee is applied at once (a marquee is not "interacting"); a Shift-pointerdown on a frame starts a marquee and never selects or drags the frame.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -283,6 +290,8 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | tags | `modules.md` §5.10 doesn't list `closeTagPopOnOutsidePress`; the shared document pointerdown moves with the board panel or `features/global`. | cartographer |
 | tags | Dead `maybeApplyPending()` in `#tag-remove`: kept for parity; remove after the refactor, with approval. | user decision |
 | tags | `tags.spec.ts` is ~470 lines; consider splitting placement/sync tests out. | scenario-writer, optional |
+| selection | `modules.md` §8 could list the marquee/`maybeApplyPending` quirk; the comment above `bindLegacy` explains only the first two entries. | cartographer; orchestrator |
+| selection | `setAnnotating` (legacy) calls `setSelected`, which can call back through the bridge; same recursion as v1. Revisit when pins/annotate is extracted. | extractor (pins) |
 
 ## Open questions
 
