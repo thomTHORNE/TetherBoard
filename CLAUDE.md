@@ -68,7 +68,7 @@ Every task must pass the checks before handoff. Once the scaffold exists, `npm r
 6. `check:dist`: exactly one output file, no external URLs in `src`/`href`/`url()`/`import`, size within budget
 7. `test:e2e`: Playwright parity against v1
 
-**Size budget:** `dist/index.html` ≤ 185,175 bytes (105% of v1's 176,357).
+**Size budget:** `dist/index.html` ≤ 202,810 bytes (115% of v1's 176,357) until Phase 5 turns minification back on; then it tightens again.
 
 Before the scaffold exists, the only check is `node scripts/verify-reference.mjs`.
 

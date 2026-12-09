@@ -7,8 +7,9 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findExternalUrls } from './external-urls.mjs';
 
-// 105% of reference/v1.html (176,357 bytes). Keep in sync with CLAUDE.md.
-export const SIZE_BUDGET = 185_175;
+// 115% of reference/v1.html (176,357 bytes) until Phase 5 turns minification
+// back on (user decision, 2026-12-09). Keep in sync with CLAUDE.md.
+export const SIZE_BUDGET = 202_810;
 const ENTRY = 'index.html';
 
 /** Every file under dir, recursively, as paths relative to dir. */
