@@ -12,6 +12,7 @@ import type { Connecting } from '../../store/store';
 import { store } from '../../store/store';
 import { rectOf, toWorld } from '../canvas/canvas';
 import { setSelected } from '../selection/selection';
+import { renderFrames } from '../frames/frames';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
@@ -346,7 +347,7 @@ export function renderLinks(): void {
   });
   // Frames size themselves around their cards, so they follow the links;
   // highlights come last, once every link has its geometry.
-  legacy.renderFrames();
+  renderFrames();
   refreshHighlights();
 }
 

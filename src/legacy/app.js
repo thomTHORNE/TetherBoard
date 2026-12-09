@@ -3,21 +3,21 @@ import { LAST_KEY, LOCAL_KEY, OLD_LOCAL_KEY, VIEW_KEY } from '../schema/keys';
 import { cardType } from '../schema/tags';
 import { clean } from '../schema/clean';
 import { bodyOf, nameOf } from '../schema/body';
-import { frameAt, frameRect } from '../geometry/frames';
 import { matchesFilter } from '../filter/filter';
 import { classifyWriteError, entryFromDoc, mergeSnapshot, parseLocalStore, pickInitialBoard as pickBoard, remoteAction, retryDelay, skipSnapshot } from '../sync/sync';
-import { cardById, cardCount, currentBody, frameById, frameOfCard, pinOf, sortedBoards, store } from '../store/store';
+import { cardById, cardCount, currentBody, frameById, pinOf, sortedBoards, store } from '../store/store';
 import { savedStatus, setStatus, showToast } from '../features/shell/shell';
 import { initFilter, renderFilter } from '../features/filter/filter-ui';
 import { setupDesktop } from '../features/desktop/desktop';
-import { applyView, clearCanvas, initCanvas, initZoomControls, rectOf, restoreView, syncAll, toWorld } from '../features/canvas/canvas';
+import { applyView, clearCanvas, initCanvas, initZoomControls, restoreView, syncAll, toWorld } from '../features/canvas/canvas';
 import { closeTagPop, closeTagPopOnOutsidePress, initTags, openTagPop, placePop } from '../features/tags/tags';
-import { paintMulti, setMulti, setSelected, startMarquee } from '../features/selection/selection';
+import { paintMulti, setMulti, setSelected } from '../features/selection/selection';
 import { histCheckpoint, histRemote, histReset, histTouch, initHistory, redo, syncHistUI, undo } from '../features/history/history-ui';
 import { assetUrl, initCleanImages, initImages } from '../features/images/images';
 import { initIo } from '../features/io/io';
-import { animateCards, initTidy } from '../features/tidy/tidy-ui';
+import { initTidy } from '../features/tidy/tidy-ui';
 import { addLink, deleteLink, dragLine, initLinks, refreshHighlights, renderLinks, startConnect } from '../features/links/links';
+import { addFrame, beginFrameDrop, deleteFrame, endFrameDrop, initFrames, takeOutOfFrame, trackFrameDrop } from '../features/frames/frames';
 import { bindLegacy } from './bridge';
 import { plural } from '../util/text';
 import { lsGet, lsSet } from '../util/storage';
@@ -28,7 +28,6 @@ import { uid } from '../util/id';
   const viewport = $('#viewport'), cardsLayer = $('#cards');
   const statusEl = $('#status'), app = $('#app');
   const boardBtn = $('#board-btn'), boardPanel = $('#board-panel'), boardList = $('#board-list');
-  const ICON_FRAME_DEL = '<svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg>';
 
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -405,215 +404,7 @@ import { uid } from '../util/id';
   }
 
   /* ---------- frames ---------- */
-  const framesLayer = $('#frames');
-  const FRAME_W = 320, FRAME_H = 180;
-  const ALT_KEY = /Mac|iPhone|iPad/.test(navigator.platform || '') ? 'Option' : 'Alt';
-  const dragTip = $('#drag-tip');
-  function createFrameEl(fr) {
-    const el = document.createElement('div');
-    el.className = 'frame'; el.dataset.id = fr.id;
-    el.innerHTML = '<div class="frame-head"><input class="frame-title" type="text" maxlength="80" placeholder="Frame" aria-label="Frame title" spellcheck="false" autocomplete="off">' +
-      '<button class="frame-del" type="button" aria-label="Delete frame (keeps its cards)" title="Delete frame (keeps its cards)">' + ICON_FRAME_DEL + '</button></div>';
-    if (store.readOnly) el.querySelector('.frame-title').readOnly = true;
-    framesLayer.appendChild(el);
-    store.frameEls.set(fr.id, el);
-    return el;
-  }
-  function sizeTitle(input) { input.size = Math.max(6, Math.min(60, (input.value || input.placeholder).length + 1)); }
-  function renderFrames() {
-    const ids = new Set(store.state.frames.map(fr => fr.id));
-    store.frameEls.forEach((el, id) => { if (!ids.has(id)) { el.remove(); store.frameEls.delete(id); } });
-    store.state.frames.forEach(fr => {
-      const el = store.frameEls.get(fr.id) || createFrameEl(fr);
-      const fd = store.frameDrop;
-      const r = frameRect(fr, rectOf, id => !!cardById(id), fd && (fd.alt || !fd.homes.has(fr.id)) ? fd.exclude : null, fd && fd.start.get(fr.id));
-      if (!fd && !store.frameDragId) Object.assign(fr, r);
-      el.style.transform = `translate(${r.x}px, ${r.y}px)`;
-      el.style.width = r.w + 'px'; el.style.height = r.h + 'px';
-      const t = el.querySelector('.frame-title');
-      if (document.activeElement !== t && t.value !== fr.title) t.value = fr.title;
-      sizeTitle(t);
-      el.classList.toggle('selected', !!store.selected && store.selected.type === 'frame' && store.selected.id === fr.id);
-      el.classList.toggle('drop', !!fd && !!fd.target && fd.target === fr.id);
-    });
-    const members = new Set(store.state.frames.flatMap(fr => fr.cards));
-    store.cardEls.forEach((el, id) => el.classList.toggle('in-frame', members.has(id)));
-  }
-  function beginFrameDrop(ids) {
-    const exclude = new Set(ids);
-    const start = new Map(store.state.frames.map(fr => [fr.id, frameRect(fr, rectOf, id => !!cardById(id))]));
-    const homes = new Set(store.state.frames.filter(fr => fr.cards.some(id => exclude.has(id))).map(fr => fr.id));
-    // v1-quirk: v1 did not reset dropPoint and dropClient here. They are null
-    // unless a drop is already running (two pointers dragging at once); carried
-    // over so that case is unchanged too.
-    const prev = store.frameDrop;
-    store.frameDrop = { exclude, start, homes, target: null, point: prev ? prev.point : null, alt: false, client: prev ? prev.client : null };
-  }
-  function dropDestination() {
-    const fd = store.frameDrop;
-    const fr = fd.point ? frameAt(store.state.frames, fd.point.x, fd.point.y, f => frameRect(f, rectOf, id => !!cardById(id), fd.exclude, fd.start.get(f.id))) : null;
-    return fr && !fd.homes.has(fr.id) ? fr : null;
-  }
-  function tipLine(...parts) {
-    dragTip.textContent = '';
-    parts.forEach(p => { if (typeof p === 'string') dragTip.append(p); else { const k = document.createElement('kbd'); k.textContent = p.key; dragTip.appendChild(k); } });
-  }
-  function paintFrameDrop() {
-    const fd = store.frameDrop;
-    const dest = dropDestination();
-    fd.target = dest ? dest.id : null;
-    const leaving = fd.alt && !dest;
-    fd.exclude.forEach(id => { const ce = store.cardEls.get(id); if (ce) ce.classList.toggle('leaving', leaving && !!frameOfCard(id)); });
-    let show = true;
-    if (dest) tipLine('Move into ' + (dest.title.trim() ? '“' + dest.title.trim() + '”' : 'this frame'));
-    else if (!fd.homes.size) show = false;
-    else if (fd.alt) tipLine('Release to take out of the frame');
-    else {
-      const outside = [...fd.homes].every(fid => { const r = fd.start.get(fid); return !r || fd.point.x < r.x || fd.point.x > r.x + r.w || fd.point.y < r.y || fd.point.y > r.y + r.h; });
-      if (outside) tipLine('Frame grows to fit · hold ', { key: ALT_KEY }, ' to take it out'); else show = false;
-    }
-    dragTip.hidden = !show;
-    if (show && fd.client) dragTip.style.transform = `translate(${fd.client.x + 16}px, ${fd.client.y + 18}px)`;
-    renderFrames();
-  }
-  function trackFrameDrop(ev) {
-    const fd = store.frameDrop;
-    if (!fd) return;
-    fd.point = toWorld(ev.clientX, ev.clientY);
-    fd.client = { x: ev.clientX, y: ev.clientY };
-    fd.alt = !!ev.altKey;
-    paintFrameDrop();
-  }
-  function onDropKey(e) {
-    const fd = store.frameDrop;
-    if (!fd || e.key !== 'Alt') return;
-    e.preventDefault();
-    fd.alt = e.type === 'keydown';
-    if (fd.point) paintFrameDrop();
-  }
-  window.addEventListener('keydown', onDropKey, true);
-  window.addEventListener('keyup', onDropKey, true);
-  function endFrameDrop() {
-    const fd = store.frameDrop;
-    if (!fd) return;
-    const ids = [...fd.exclude];
-    const dest = dropDestination();
-    ids.forEach(id => {
-      const home = frameOfCard(id);
-      if (dest) {
-        store.state.frames.forEach(fr => { if (fr !== dest) fr.cards = fr.cards.filter(x => x !== id); });
-        if (!dest.cards.includes(id)) dest.cards.push(id);
-      } else if (fd.alt && home) home.cards = home.cards.filter(x => x !== id);
-      const ce = store.cardEls.get(id); if (ce) ce.classList.remove('leaving');
-    });
-    store.frameDrop = null;
-    dragTip.hidden = true;
-    renderFrames();
-  }
-  function takeOutOfFrame(ids) {
-    const groups = new Map();
-    ids.forEach(id => { const fr = frameOfCard(id); if (fr) { fr.cards = fr.cards.filter(x => x !== id); groups.set(fr, (groups.get(fr) || []).concat(id)); } });
-    if (!groups.size) return;
-    const target = new Map(store.state.cards.map(c => [c.id, { x: c.x, y: c.y }]));
-    groups.forEach((gids, fr) => {
-      const r = frameRect(fr, rectOf, id => !!cardById(id));
-      const rects = gids.map(id => ({ id, ...rectOf(id) }));
-      const overlaps = rects.some(c => c.x < r.x + r.w && c.x + c.w > r.x && c.y < r.y + r.h && c.y + c.h > r.y);
-      if (!overlaps) return;
-      const minX = Math.min(...rects.map(c => c.x));
-      rects.forEach(c => { target.get(c.id).x = Math.round(r.x + r.w + 40 + (c.x - minX)); });
-    });
-    renderFrames();
-    animateCards(target, () => { renderLinks(); scheduleSave(); });
-    const n = ids.length;
-    showToast(n === 1 ? 'Took #' + cardById(ids[0]).num + ' out of the frame' : 'Took ' + n + ' cards out of their frames', false);
-  }
-  function addFrame() {
-    if (store.readOnly || !store.loaded) return;
-    const ids = store.multi.size ? [...store.multi] : (store.selected && store.selected.type === 'card' ? [store.selected.id] : []);
-    store.state.frames.forEach(fr => { fr.cards = fr.cards.filter(x => !ids.includes(x)); });
-    const fr = { id: uid(), title: '', x: 0, y: 0, w: FRAME_W, h: FRAME_H, cards: ids };
-    if (!ids.length) {
-      const r = viewport.getBoundingClientRect(), p = toWorld(r.left + r.width / 2, r.top + r.height / 2);
-      fr.x = Math.round(p.x - FRAME_W / 2); fr.y = Math.round(p.y - FRAME_H / 2);
-    }
-    store.state.frames.push(fr);
-    renderFrames();
-    setSelected({ type: 'frame', id: fr.id });
-    const el = store.frameEls.get(fr.id);
-    if (el) requestAnimationFrame(() => el.querySelector('.frame-title').focus());
-    scheduleSave();
-  }
-  function deleteFrame(id) {
-    if (store.readOnly) return;
-    store.state.frames = store.state.frames.filter(fr => fr.id !== id);
-    if (store.selected && store.selected.id === id) store.selected = null;
-    renderFrames();
-    scheduleSave();
-  }
-  function startFrameDrag(e, fr, el) {
-    const cards = fr.cards.map(cardById).filter(Boolean);
-    const start = new Map(cards.map(c => [c.id, { x: c.x, y: c.y }]));
-    const sx = e.clientX, sy = e.clientY, ox = fr.x, oy = fr.y;
-    let moved = false;
-    el.setPointerCapture(e.pointerId);
-    const move = (ev) => {
-      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 3) return;
-      if (!moved) { moved = true; store.frameDragId = fr.id; el.classList.add('dragging'); }
-      const dx = (ev.clientX - sx) / store.view.k, dy = (ev.clientY - sy) / store.view.k;
-      fr.x = Math.round(ox + dx); fr.y = Math.round(oy + dy);
-      cards.forEach(c => {
-        const p = start.get(c.id);
-        c.x = Math.round(p.x + dx); c.y = Math.round(p.y + dy);
-        const ce = store.cardEls.get(c.id); if (!ce) return;
-        const pos = `translate(${c.x}px, ${c.y}px)`;
-        ce.style.transform = pos; ce.style.setProperty('--pos', pos);
-      });
-      renderLinks();
-    };
-    const up = () => {
-      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
-      el.classList.remove('dragging');
-      if (moved) { store.frameDragId = null; renderFrames(); scheduleSave(); }
-      maybeApplyPending();
-    };
-    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  }
-  framesLayer.addEventListener('pointerdown', (e) => {
-    const el = e.target.closest('.frame'); if (!el) return;
-    e.stopPropagation();
-    closeBoardPanel();
-    if (store.editingTag) closeTagPop();
-    const fr = frameById(el.dataset.id); if (!fr) return;
-    if (e.target.closest('input, button')) { if (!(store.selected && store.selected.id === fr.id)) setSelected({ type: 'frame', id: fr.id }); return; }
-    if (e.shiftKey && !store.readOnly && e.button === 0) { startMarquee(e); return; }
-    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
-    setSelected({ type: 'frame', id: fr.id });
-    if (!store.readOnly && e.button === 0) startFrameDrag(e, fr, el);
-  });
-  framesLayer.addEventListener('dblclick', (e) => {
-    const el = e.target.closest('.frame'); if (!el || e.target.closest('input, button') || store.readOnly || !store.loaded) return;
-    e.stopPropagation();
-    const fr = frameById(el.dataset.id); if (!fr) return;
-    const p = toWorld(e.clientX, e.clientY);
-    addCard(p.x - CARD_W / 2, p.y - 24);
-    const card = store.state.cards[store.state.cards.length - 1];
-    if (card) { fr.cards.push(card.id); renderFrames(); scheduleSave(); }
-  });
-  framesLayer.addEventListener('input', (e) => {
-    const t = e.target; if (!t.classList.contains('frame-title')) return;
-    const fr = frameById(t.closest('.frame').dataset.id); if (!fr) return;
-    fr.title = t.value; sizeTitle(t); scheduleSave();
-  });
-  framesLayer.addEventListener('keydown', (e) => {
-    if (e.target.classList.contains('frame-title') && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); e.target.blur(); }
-  });
-  framesLayer.addEventListener('focusout', () => setTimeout(maybeApplyPending, 0));
-  framesLayer.addEventListener('click', (e) => {
-    const b = e.target.closest('.frame-del'); if (!b) return;
-    deleteFrame(b.closest('.frame').dataset.id);
-  });
-  $('#add-frame').addEventListener('click', addFrame);
+  initFrames();
 
   /* ---------- links ---------- */
   initLinks();
@@ -836,9 +627,10 @@ import { uid } from '../util/id';
   // goToCard and flashPin are function declarations (hoisted), so they can be
   // bound here, before initFilter registers the listeners that call them. The
   // same holds for openBoard and renderBoardUI below, which io calls, and for
-  // renderFrames and pinRect, which links calls (initLinks, earlier, only makes
-  // the markers and registers listeners, so nothing reaches the bridge first).
-  bindLegacy({ goToCard, flashPin, updateCardEl, addCard, scheduleSave, maybeApplyPending, setAnnotating, writeBoard, handleWriteError, openBoard, renderBoardUI, renderFrames, pinRect });
+  // pinRect, which links calls, and closeBoardPanel, which frames calls
+  // (initLinks and initFrames, earlier, only make the markers and register
+  // listeners, so nothing reaches the bridge first).
+  bindLegacy({ goToCard, flashPin, updateCardEl, addCard, scheduleSave, maybeApplyPending, setAnnotating, writeBoard, handleWriteError, openBoard, renderBoardUI, closeBoardPanel, pinRect });
   initFilter();
 
   /* ---------- boards ---------- */

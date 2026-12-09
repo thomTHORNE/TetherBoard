@@ -28,8 +28,8 @@ export interface LegacyBridge {
   openBoard(id: string): Promise<void>;
   /** Updates the board button and, if the board panel is open, its list. */
   renderBoardUI(): void;
-  /** Draws every frame around its cards (storing the fitted box unless a drag or drop is running), marks the selected frame, the drop target and the cards in a frame. */
-  renderFrames(): void;
+  /** Hides the board panel if it is open and ends any board-name edit. */
+  closeBoardPanel(): void;
   /** A pin's rectangle in world coordinates, or null when it can't be measured (no card, element, pin or visible image box). */
   pinRect(cardId: string, pinId: string): PinRect | null;
 }
@@ -50,7 +50,7 @@ export const legacy: LegacyBridge = {
   handleWriteError: unbound,
   openBoard: unbound,
   renderBoardUI: unbound,
-  renderFrames: unbound,
+  closeBoardPanel: unbound,
   pinRect: unbound,
 };
 
