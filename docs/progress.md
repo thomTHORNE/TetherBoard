@@ -2,18 +2,18 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io` merged; next `tidy`
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io`, `tidy` UI merged; next `links`
 **Development branch:** `claude/relaxed-goodall-85ynsf` (from 2026-12-09, second session; `claude/cool-darwin-pgo7s4` holds the history up to `e961b36`)
 
 ## How to continue (handoff, 2026-12-09)
 
 A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
-**State (updated after `io`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 662 e2e and 22 harness tests; dist 188,845 of 202,810 bytes.
+**State (updated after `tidy` UI):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 672 e2e and 22 harness tests; dist 188,836 of 202,810 bytes.
 
-**Next step:** extract `features/tidy` (the tidy UI and animation around the pure `src/tidy/`, §5.13). Bridged legacy calls per §6.2: `renderLinks`, `scheduleSave` (both already bridge entries). The brief names where the tidy listeners (including the toast's Undo listener, still in legacy since the shell extraction) sit and requires init calls there, and lists the §5.13 risks. Afterwards: review, a scenario-writer round for surviving mutants (started from the extraction commit), then merge. In briefs, capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "Tests  |passed|failed|index.html OK" log`.
+**Next step:** extract `features/links` (§5.6). Bridged legacy calls per §6.2: `renderFrames`, `pinRect`, `scheduleSave`, `maybeApplyPending`; `renderLinks` and `endLabelEdit` are bridge entries now and leave the bridge when links owns them (callers import them). Links is called by 8 features and has many listeners (link toolbar, label editing, connecting): the brief must list every listener group's position in legacy and require init calls there, and list the §5.6 risks. Expect a larger review and scenario round. In briefs, capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "Tests  |passed|failed|index.html OK" log`.
 
-Then continue the Phase 4 order in `modules.md` §6: links → frames → pins → cards → boards → persistence → global + `main.ts`.
+Then continue the Phase 4 order in `modules.md` §6: frames → pins → cards → boards → persistence → global + `main.ts`.
 
 Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a scenario-writer round for the reviewer's surviving mutants before the merge. Run the new specs against both the extraction branch and v1, then merge tests and extraction together.
 
@@ -283,6 +283,13 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Scenario-writer, started from the extraction commit: 10 tests in `io.spec.ts`. The list render after an import is observable only through a MutationObserver render recorder (db snapshots re-render the list anyway), so the failure-path test pins the exact render sequence; it depends on the fake's snapshot timing. Also: name collisions at 69/75/80 characters, read-only import via `setInputFiles`, non-record board entries, odd image values, the 96 MiB limit (stubbed size), `images: {}`, the same file twice. All three survivors killed.
 - New v1 quirks (preserved): a taken name cut to 80 can end in a broken suffix (`' (imp'`) or equal the taken name again; non-record entries become "Untitled board" then "Untitled board (imported)" boards; odd card `image` values are dropped by `clean()`; an import write failure calls `handleWriteError` with a no-op retry, so the status says "retrying" while nothing retries.
 
+### 2026-12-09: Phase 4 `features/tidy` (tidy UI) merged
+
+- Extractor: `src/features/tidy/tidy-ui.ts` (`initTidy`, `tidyBoard`, `animateCards`, `undoTidy`). `initTidy()` registers the toast Undo then Tidy listeners at v1's position; the frame take-out imports `animateCards`. No new bridge entries. The write-only `animateCards.running` flag was dropped (never read in v1 or since). `matchMedia` tested with `typeof === 'function'` (differs only for a truthy non-function set by a script). dist 188,845 → 188,836 bytes.
+- Review: APPROVE, no findings. Author's survivor (toast before `fitAll(1)`) confirmed equivalent (same rAF callback; neither reads what the other writes). Reviewer mutants: take-out callback without `scheduleSave` killed; `dur` always 0 **survived**; `tidyBoard` without `closeTagPop(true)` **survived** (only observable with keyboard activation, since the capture pointerdown closes the popover first).
+- Scenario-writer, started from the extraction commit: 5 tests in `tidy.spec.ts` (mid-animation positions checked against an independent rounded easeOutCubic from the logged frame time, since the manual clock drifts 1-2 ms and literal values flaked; reduced motion in one frame; Enter and Space on `#tidy` with the popover open; a card deleted mid-animation). All three mutants killed (including `from` recomputed per frame). `tidy.spec.ts` ran 104/104 over 4 repeats on both projects after merge.
+- The scenario-writer saw the existing "Undo in the toast keeps links deleted…" test fail once while iterating; it passed in every later run, including the 4 repeats. Watch it.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -317,6 +324,7 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | history UI | `modules.md` §5.12 could name the file `history-ui.ts`. | cartographer |
 | images | `modules.md` §5.9 doesn't list `initCleanImages()`; §5.18 doesn't mention `src/util/id.ts`. | cartographer |
 | io | `modules.md` §5.15/§6.2: images and io import each other. The io failure-path render-sequence test depends on the fake's snapshot timing; revisit if the fake changes. | cartographer; scenario-writer |
+| tidy UI | A non-drifting manual clock in the harness would allow literal mid-animation positions. Watch "Undo in the toast keeps links deleted…" for flakiness (one unexplained failure while iterating). | harness-builder, if needed; orchestrator |
 
 ## Open questions
 
