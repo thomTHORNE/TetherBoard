@@ -2,18 +2,18 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io`, `tidy` UI, `links` merged; next `frames`
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io`, `tidy` UI, `links`, `frames` merged; next `pins`
 **Development branch:** `claude/relaxed-goodall-85ynsf` (from 2026-12-09, second session; `claude/cool-darwin-pgo7s4` holds the history up to `e961b36`)
 
 ## How to continue (handoff, 2026-12-09)
 
 A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
-**State (updated after `links`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 680 e2e and 22 harness tests; dist 189,967 of 202,810 bytes.
+**State (updated after `frames`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 686 e2e and 22 harness tests; dist 190,697 of 202,810 bytes.
 
-**Next step:** extract `features/frames` (§5.7). Bridged legacy calls per §6.2: `addCard`, `scheduleSave`, `maybeApplyPending` (all already entries); `renderFrames` is a bridge entry now and leaves it when frames owns it (links imports it). The brief lists every frame listener group's position (frame drag, title edit, delete, add-frame button, frame drop targets during card drags) and requires init calls there, and the §5.7 risks. Then review, a scenario-writer round for surviving mutants (started from the extraction commit), merge. Capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "Tests  |passed|failed|index.html OK" log`.
+**Next step:** extract `features/pins` (§5.8). Bridge entries `pinRect` (links), `flashPin` (filter) and `setAnnotating` (selection) leave the bridge when pins owns them; those modules import them directly. The brief lists every pin listener group's position and requires init calls there, plus the §5.8 risks. Then review, a scenario-writer round for surviving mutants (started from the extraction commit), merge. Capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "Tests  |passed|failed|index.html OK" log`.
 
-Then continue the Phase 4 order in `modules.md` §6: pins → cards → boards → persistence → global + `main.ts`.
+Then continue the Phase 4 order in `modules.md` §6: cards → boards → persistence → global + `main.ts`.
 
 Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a scenario-writer round for the reviewer's surviving mutants before the merge. Run the new specs against both the extraction branch and v1, then merge tests and extraction together.
 
@@ -298,6 +298,13 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Scenario-writer, started from the extraction commit: 4 tests in `links.spec.ts` (hover handoff link → toolbar and link → link with synchronous reads, since the toolbar hiding re-hovers the link underneath; Escape during an end-handle drag keeps the link selected; the bug above on a board with a frame, then a resize). All three mutants killed.
 - The bug test showed a v1/dist difference in the thrown message: the canvas extraction's `rectOf` threw its own "rectOf: no card <id>". The orchestrator changed `rectOf` to read `c.x` unguarded like v1 (engine TypeError) and replaced the writer's either-message regex with v1's exact message (separate `refactor(canvas)` commit).
 
+### 2026-12-09: Phase 4 `features/frames` merged
+
+- Extractor: `src/features/frames/frames.ts` (§5.7 API). One `initFrames()` at the old section's position replaces v1's two listener positions: only side-effect-free lookups and function declarations lay between them (the reviewer confirmed against v1 1420-1603). It registers window capture `keydown`/`keyup` (`onDropKey`), the six `#frames` listeners, then `#add-frame`, in v1's order. `renderFrames` left the bridge (links imports it); `closeBoardPanel` joined it. The four `id => !!cardById(id)` adapters became one private `hasCard`. `dropDestination`/`paintFrameDrop` take the current drop as a parameter (the same object v1 read). `as` casts keep v1's engine TypeErrors. The drag tip already used `textContent` in v1, so frame titles are never markup. Bugs 5, 13, 16 marked. The container restarted mid-task; the agent was resumed and its worktree was intact. dist 190,022 → 190,681 bytes (extractor's figure).
+- Review: APPROVE WITH NITS. The nit (unused `FRAME_W`/`FRAME_H` exports) was fixed by the orchestrator. Mutants: the author's home-frame exclusion **survived**; the reviewer's Alt capture listeners removed **survived**; group-drag `move` without `trackFrameDrop` (wiring) **survived**; `#frames` focusout calling `maybeApplyPending` without `setTimeout` survived but is argued equivalent (an update parked while a title has focus needs a dirty board or a running write, whose completion applies it anyway), so no test.
+- Scenario-writer, started from the extraction commit: 3 tests in `frames.spec.ts` (a card dragged over its own home frame never targets it; Alt pressed and released with the pointer still switches the tip; a multi-selection dragged into a frame saves as `['c3','c1','c2']`). All three mutants killed. Keep the own-frame test's shape: the pointer must end over the home frame measured without the dragged card, or the mutant survives.
+- Check: `npm run check` green: 1,684 unit, 686 e2e, 22 harness; dist 190,697 bytes after the nit fix.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -307,7 +314,7 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | harness review | README calls "unconfirmed writes are lost on unload" platform fact; mark it an assumption. | harness-builder |
 | harness | Fake has no control for going offline mid-session. Add if a Phase 2 scenario needs it. | harness-builder |
 | geometry review | `src/schema/clean.ts` has its own `SIDES`; import geometry's instead. | extractor, when next touched |
-| geometry, store | `id => !!cardById(id)` adapter at 4 legacy call sites (could be a `hasCard` selector); `FRAME_W`/`FRAME_H` still in legacy. Move with store / frames. | extractor (Phase 4) |
+| geometry, store | The four frame adapters became a private `hasCard` in frames and `FRAME_W`/`FRAME_H` moved there. One `(id) => !!cardById(id)` is left in `tidy-ui.ts` (`restoreTidy`); a shared `hasCard` selector in store could replace both (API change). | extractor, when next touched |
 | orchestrator | ESLint fails in the main checkout while an agent worktree sits under `.claude/worktrees/` (multiple tsconfig roots). Workaround: move worktrees to `/home/user/tb-worktrees/` before `npm run check`. Real fix: set `tsconfigRootDir` in `eslint.config.js`. | scaffolder, when next touched |
 | graph, filter | `modules.md` §1 proposes `lineage.ts`/`ends.ts` and `filter/tags.ts`/`number.ts`; §3.3 and the code use one `graph.ts`. Make §1 match. | cartographer |
 | tidy review | `layoutBoard` is now used only by tests; production uses `layoutLinks`. Consider one export (link-ordered sides) and drop `layoutBoard`. API change, needs approval. | orchestrator |
@@ -333,6 +340,7 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | images | `modules.md` §5.9 doesn't list `initCleanImages()`; §5.18 doesn't mention `src/util/id.ts`. | cartographer |
 | io | `modules.md` §5.15/§6.2: images and io import each other. The io failure-path render-sequence test depends on the fake's snapshot timing; revisit if the fake changes. | cartographer; scenario-writer |
 | tidy UI | A non-drifting manual clock in the harness would allow literal mid-animation positions. Watch "Undo in the toast keeps links deleted…" for flakiness (one unexplained failure while iterating). | harness-builder, if needed; orchestrator |
+| frames | `modules.md` §5.7: add `closeBoardPanel` as a bridge entry, say `initFrames` registers the Alt capture listeners, and that `startFrameDrag`, `FRAME_W`/`FRAME_H` are private. | cartographer |
 | links | `modules.md` §5.6: `dragLine`'s `capEl` is `HTMLElement` and `fromSide` `Side | null | undefined`; `renderFrames`/`pinRect` are bridge entries. Add the delete-during-connect bug to §8. | cartographer |
 | links | Assert toolbar/hover state after a hide with a synchronous read (the browser re-hovers the link underneath). A `clearLinks()` in links could take over the link half of `clearCanvas` (API change). Legacy `interacting()` checks the label input by id. | scenario-writer; extractor (persistence) |
 | links | New v1 bug: Delete/Ctrl+Z during a connect drag can create a link to a deleted card, breaking every later render until reload. Fix after the refactor, with approval. | user decision |
