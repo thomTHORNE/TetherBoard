@@ -6,7 +6,7 @@
 // checkpoints, and a checkpoint is taken 500 ms after the last edit, so every
 // test ticks past it explicitly. 600 ms also covers the 450 ms save.
 import { boardDoc, cardDoc, expect, test, type Tether } from './fixtures';
-import { linkDoc } from './helpers/docs';
+import { frameDoc, linkDoc } from './helpers/docs';
 import { BOARD, bootBoard } from './helpers/editing';
 
 const h1 = cardDoc('h1', 1, 100, 200, 'One');
@@ -210,4 +210,70 @@ test('view-only mode turns undo and redo off', async ({ tb, page }) => {
   await expect(undoBtn(tb)).toBeDisabled();
   await expect(redoBtn(tb)).toBeDisabled();
   expect((await fake.writes()).map((w) => w.status)).toEqual(['confirmed']);
+});
+
+// T9: histApply recomputes the history snapshot after rendering, because
+// rendering can change the board. v1 writes each frame's box (from the cards'
+// measured height) into the frame on every render, and a card's description
+// is taller while focused (it is clamped to 3 lines otherwise). So the
+// checkpoint taken while the description is focused stores the tall box; once
+// the field is left the board holds the short one, and applying that
+// checkpoint draws the short box again. If the history kept the popped
+// string as its snapshot, the next undo/redo would see a change, push it and
+// clear redo (nothing could be redone).
+test('undo applies a checkpoint that rendering changes; redo still works', async ({ tb, page }) => {
+  const desc = 'a\nb\nc\nd\ne\nf';
+  const frameShort = frameDoc('f1', 'F', 80, 180, 304, 208, ['h1']);
+  const frameTall = frameDoc('f1', 'F', 80, 180, 304, 247, ['h1']);
+  const withDesc = (d: string) => cardDoc('h1', 1, 100, 200, 'One', { desc: d });
+  const s0 = boardDoc('History', 1, [withDesc(desc), h2], { frames: [frameShort] });
+  // Checkpoint taken with the description focused: tall box.
+  const sTall = boardDoc('History', 1, [withDesc(desc + 'x'), h2], { frames: [frameTall] });
+  const sTallEdited = boardDoc(
+    'History',
+    1,
+    [withDesc(desc + 'x'), cardDoc('h2', 2, 500, 200, 'Two b')],
+    { frames: [frameShort] },
+  );
+  // What the popped checkpoint draws: its text, but the short box.
+  const sUndone = boardDoc('History', 1, [withDesc(desc + 'x'), h2], { frames: [frameShort] });
+
+  await bootBoard(tb, s0, { clock: 'manual' });
+  const field = tb.card('h1').locator('textarea.desc');
+  await field.click();
+  await page.keyboard.press('ControlOrMeta+End');
+  await page.keyboard.type('x');
+  await tb.tick(600);
+  await tb.expectSaved(BOARD, sTall);
+
+  // Leaving the description shrinks the frame; the title edit is the next step.
+  await tb.typeTitle('h2', ' b');
+  await tb.leaveField();
+  await settle(tb, sTallEdited);
+  await expect(undoBtn(tb)).toBeEnabled();
+  await expect(redoBtn(tb)).toBeDisabled();
+
+  await undoBtn(tb).click();
+  await expect(tb.title('h2')).toHaveValue('Two');
+  await settle(tb, sUndone);
+  await expect(undoBtn(tb)).toBeEnabled();
+  await expect(redoBtn(tb)).toBeEnabled();
+
+  await redoBtn(tb).click();
+  await expect(tb.title('h2')).toHaveValue('Two b');
+  await settle(tb, sTallEdited);
+  await expect(undoBtn(tb)).toBeEnabled();
+  await expect(redoBtn(tb)).toBeDisabled();
+
+  // And all the way back: both steps, then forward again.
+  await page.keyboard.press('ControlOrMeta+z');
+  await settle(tb, sUndone);
+  await page.keyboard.press('ControlOrMeta+z');
+  await settle(tb, s0);
+  await expect(undoBtn(tb)).toBeDisabled();
+  await expect(redoBtn(tb)).toBeEnabled();
+  await page.keyboard.press('ControlOrMeta+y');
+  await settle(tb, sUndone);
+  await expect(undoBtn(tb)).toBeEnabled();
+  await expect(redoBtn(tb)).toBeEnabled();
 });

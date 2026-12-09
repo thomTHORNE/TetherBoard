@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features), starting with the three e2e follow-ups that must land first (zoom wrapper, T9 `histApply`, remote-deletion reopen), then `store`
+**Current phase:** 4 (features); prerequisite e2e merged; next `store`
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -163,6 +163,12 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - **Phase 3 total:** 7 modules (`schema`, `geometry`, `graph`, `filter`, `history`, `tidy`, `sync`), ≈1,600 unit tests, all extracted with no behaviour change. dist 176,133 → 178,962 bytes (comments stripped since `graph`).
 - Before Phase 4: the user revisits the UI-framework decision (2026-12-07). Open e2e follow-ups that must land before their Phase 4 module: zoom wrapper (before canvas), T9 `histApply` (before history UI), and the `currentId = null` before a remote-deletion reopen (before persistence/boards).
 
+### 2026-12-09: Phase 4 prerequisite e2e scenarios merged
+
+- Scenario-writer: `view.spec.ts` (zoom keeps the saved view's key order, `x,y,k` and `k,x,y`), one T9 test in `history.spec.ts` (a focused description is taller, so a checkpoint taken while editing stores a taller frame box than the board renders after undo), one remote-deletion test in `sync.spec.ts` (under both confirm orders: no write to the deleted board, the right board opens). Each killed its mutant. Orchestrator checked and merged without a separate review (tests only, mutant evidence).
+- New v1 quirk (preserved): after a remote deletion with an unsaved edit pending, the status stays "Saving…" for good (`openBoard` clears `dirty` but never updates the status).
+- Closes the geometry, history and sync review follow-ups.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -171,15 +177,12 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | harness review | `init-script.ts:25` silently drops a failed save of the fake's state (sessionStorage quota with many images); report it via `reportError`. | harness-builder |
 | harness review | README calls "unconfirmed writes are lost on unload" platform fact; mark it an assumption. | harness-builder |
 | harness | Fake has no control for going offline mid-session. Add if a Phase 2 scenario needs it. | harness-builder |
-| geometry review | No test runs the real `zoomAt` wrapper (no e2e zoom). Add an e2e: boot with a saved `tether-view-v2-<id>` in `x,y,k` order, zoom with `#zoom-in`, compare the stored string v1 vs dist. Needed before the Phase 4 canvas extraction. | scenario-writer |
 | geometry review | `src/schema/clean.ts` has its own `SIDES`; import geometry's instead. | extractor, when next touched |
 | geometry | `id => !!cardById(id)` adapter at 4 legacy call sites; `FRAME_W`/`FRAME_H` still in legacy. Move with store / frames. | extractor (Phase 4) |
 | orchestrator | ESLint fails in the main checkout while an agent worktree sits under `.claude/worktrees/` (multiple tsconfig roots). Workaround: move worktrees to `/home/user/tb-worktrees/` before `npm run check`. Real fix: set `tsconfigRootDir` in `eslint.config.js`. | scaffolder, when next touched |
 | graph, filter | `modules.md` §1 proposes `lineage.ts`/`ends.ts` and `filter/tags.ts`/`number.ts`; §3.3 and the code use one `graph.ts`. Make §1 match. | cartographer |
-| history review | No e2e catches legacy `histApply` reusing the popped string (T9). Scenario: frame around a card, type text that makes the card taller, tick past the checkpoint, undo, undo/redo again; compare button states and board v1 vs dist. Check first on v1 that the stored frame box goes stale. Before the Phase 4 history-UI extraction. | scenario-writer |
 | history | `hist` in legacy is untyped JS; type it when the store or `features/history` takes it over. | extractor (Phase 4) |
 | tidy review | `layoutBoard` is now used only by tests; production uses `layoutLinks`. Consider one export (link-ordered sides) and drop `layoutBoard`. API change, needs approval. | orchestrator |
-| sync review | No e2e asserts `currentId = null` before a remote-deletion reopen (without it `openBoard`'s `flushNow` could write to the deleted board). Before the persistence/boards extraction. | scenario-writer |
 | sync | `entriesFromLocal` is used only by tests (legacy keeps v1's entry-by-entry fill for partial-list parity). Decide in the store extraction. | extractor (Phase 4) |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |

@@ -236,6 +236,37 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       tb.expectDoc(await fake.serverDocs('boards'), { other });
     });
 
+    test('a remote deletion with an unsaved local edit never writes to the deleted board', async ({
+      tb,
+      page,
+    }) => {
+      const fake = await bootShared(tb, { 'boards/other': other });
+      // The edit is still in the 450 ms save debounce when the deletion lands.
+      await tb.typeTitle('c1', ' edited');
+      await expect(tb.status).toHaveText(STATUS.saving);
+      expect(await fake.writes()).toEqual([]);
+
+      await fake.remoteDelete('boards/shared');
+      await expect(tb.boardName).toHaveText('Other');
+      await expect(tb.title('o1')).toHaveValue('Elsewhere');
+      await expect(tb.cards).toHaveCount(1);
+      await expect(tb.card('c1')).toHaveCount(0);
+      expect(await page.evaluate(() => location.hash)).toBe('#b-other');
+      expect(await tb.localItem(KEYS.last)).toBe('other');
+      await expect(tb.status).toHaveText(STATUS.saving);
+
+      // The reopen discards the edit: nothing may be written to boards/shared
+      // now (v1 would otherwise bring the deleted board back), nor later.
+      await tb.tick(2_000);
+      expect(await fake.writes()).toEqual([]);
+      tb.expectDoc(await fake.serverDocs('boards'), { other });
+      // v1-quirk: the "Saving…" of the discarded edit stays: openBoard resets
+      // `dirty` but doesn't touch the status, and nothing saves afterwards.
+      await expect(tb.status).toHaveText(STATUS.saving);
+      await tb.openBoardPanel();
+      expect(await tb.boardNames()).toEqual(['Other']);
+    });
+
     test('a remote deletion of the only board opens a new, unsaved "Untitled board"', async ({
       tb,
       page,
