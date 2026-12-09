@@ -9,6 +9,7 @@ import { fitViewToRects, screenToWorld, zoomViewAt } from '../../geometry/view';
 import { cardById, store } from '../../store/store';
 import { renderFilter } from '../filter/filter-ui';
 import { placePop } from '../tags/tags';
+import { setSelected, startMarquee } from '../selection/selection';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 import { lsGet, lsSet } from '../../util/storage';
@@ -238,7 +239,7 @@ export function initCanvas(): void {
     const t = e.target;
     // Only the link hit paths renderLinks draws carry this class; each has data-link.
     if (t instanceof SVGElement && t.classList.contains('link-hit')) {
-      legacy.setSelected({ type: 'link', id: t.dataset.link ?? '' });
+      setSelected({ type: 'link', id: t.dataset.link ?? '' });
       return;
     }
     if (!isBackground(t)) return;
@@ -246,10 +247,10 @@ export function initCanvas(): void {
     // Focus is only ever on an HTML or SVG element here, both of which have blur().
     if (a && a !== document.body && (a instanceof HTMLElement || a instanceof SVGElement)) a.blur();
     if (e.shiftKey && !store.readOnly && e.button === 0 && e.pointerType !== 'touch') {
-      legacy.startMarquee(e);
+      startMarquee(e);
       return;
     }
-    if (store.selected || store.multi.size) legacy.setSelected(null);
+    if (store.selected || store.multi.size) setSelected(null);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     viewport.setPointerCapture(e.pointerId);
     // The pan and the pinch keep the view they started from.

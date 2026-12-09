@@ -3,7 +3,7 @@
 // bindLegacy({...}), before any extracted module can call through it. Each
 // extraction removes entries; Phase 5 deletes the file. It is write-once
 // wiring, not shared state.
-import type { Card, Pin, Selection } from '../schema/types';
+import type { Card, Pin } from '../schema/types';
 
 export interface LegacyBridge {
   /** Centres the view on the card and selects it (no-op if the card has no element). */
@@ -14,16 +14,16 @@ export interface LegacyBridge {
   updateCardEl(card: Card): HTMLElement;
   /** Draws every link and the link tools. */
   renderLinks(): void;
-  /** Selects one card, frame or link (null: nothing); clears a multi-selection. */
-  setSelected(sel: Selection): void;
-  /** Starts a shift-drag marquee selection from this pointerdown. */
-  startMarquee(e: PointerEvent): void;
   /** Adds an empty card at world (x, y), selects it and focuses its title. */
   addCard(x: number, y: number): void;
   /** Touches history, marks the board dirty and writes it 450 ms after the last change (no-op when view-only or no board is open). */
   scheduleSave(): void;
   /** Applies a parked remote update if nothing local is unsaved or in progress. */
   maybeApplyPending(): void;
+  /** Repaints the link highlights, link tools and end handles for the current hover and selection. */
+  refreshHighlights(): void;
+  /** Enters annotate mode on this card (null: leaves it) and selects the card if it is not already selected. */
+  setAnnotating(id: string | null): void;
 }
 
 function unbound(): never {
@@ -35,11 +35,11 @@ export const legacy: LegacyBridge = {
   flashPin: unbound,
   updateCardEl: unbound,
   renderLinks: unbound,
-  setSelected: unbound,
-  startMarquee: unbound,
   addCard: unbound,
   scheduleSave: unbound,
   maybeApplyPending: unbound,
+  refreshHighlights: unbound,
+  setAnnotating: unbound,
 };
 
 export function bindLegacy(fns: LegacyBridge): void {

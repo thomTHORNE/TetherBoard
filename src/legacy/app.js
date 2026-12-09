@@ -18,6 +18,7 @@ import { initFilter, renderFilter } from '../features/filter/filter-ui';
 import { setupDesktop } from '../features/desktop/desktop';
 import { applyView, clearCanvas, fitAll, initCanvas, initZoomControls, rectOf, restoreView, syncAll, toWorld } from '../features/canvas/canvas';
 import { closeTagPop, closeTagPopOnOutsidePress, initTags, openTagPop, placePop } from '../features/tags/tags';
+import { paintMulti, setMulti, setSelected, startMarquee } from '../features/selection/selection';
 import { bindLegacy } from './bridge';
 import { plural } from '../util/text';
 import { lsGet, lsSet } from '../util/storage';
@@ -25,7 +26,7 @@ import { lsGet, lsSet } from '../util/storage';
 (() => {
   const $ = (s) => document.querySelector(s);
   const viewport = $('#viewport'), cardsLayer = $('#cards');
-  const marquee = $('#marquee'), backSvg = $('#links-back'), frontSvg = $('#links-front'), linkTools = $('#link-tools'), endA = $('#end-a'), endB = $('#end-b');
+  const backSvg = $('#links-back'), frontSvg = $('#links-front'), linkTools = $('#link-tools'), endA = $('#end-a'), endB = $('#end-b');
   const statusEl = $('#status'), app = $('#app');
   const boardBtn = $('#board-btn'), boardPanel = $('#board-panel'), boardList = $('#board-list');
   const NS = 'http://www.w3.org/2000/svg';
@@ -536,23 +537,6 @@ import { lsGet, lsSet } from '../util/storage';
     if (el) { store.cardEls.delete(id); el.classList.add('leaving'); setTimeout(() => el.remove(), 150); }
     syncAll();
     scheduleSave();
-  }
-  function paintMulti() { store.cardEls.forEach((el, id) => el.classList.toggle('multi', store.multi.has(id))); }
-  function setMulti(ids) {
-    store.multi = new Set(ids);
-    if (store.multi.size === 1) { const only = [...store.multi][0]; store.multi.clear(); paintMulti(); setSelected({ type: 'card', id: only }); return; }
-    store.selected = null;
-    store.cardEls.forEach(el => el.classList.remove('selected'));
-    paintMulti();
-    refreshHighlights();
-  }
-  function setSelected(sel) {
-    if (store.multi.size) { store.multi.clear(); paintMulti(); }
-    if (store.annotating && !(sel && sel.type === 'card' && sel.id === store.annotating)) setAnnotating(null);
-    store.selected = sel;
-    store.cardEls.forEach((el, id) => el.classList.toggle('selected', !!sel && sel.type === 'card' && sel.id === id));
-    store.frameEls.forEach((el, id) => el.classList.toggle('selected', !!sel && sel.type === 'frame' && sel.id === id));
-    refreshHighlights();
   }
 
   /* ---------- geometry ---------- */
@@ -1067,30 +1051,6 @@ import { lsGet, lsSet } from '../util/storage';
     };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   }
-  function startMarquee(e) {
-    e.preventDefault();
-    const base = new Set(store.multi.size ? store.multi : (store.selected && store.selected.type === 'card' ? [store.selected.id] : []));
-    const sx = e.clientX, sy = e.clientY, vr = viewport.getBoundingClientRect();
-    viewport.setPointerCapture(e.pointerId);
-    const move = (ev) => {
-      const x1 = Math.min(sx, ev.clientX), y1 = Math.min(sy, ev.clientY), x2 = Math.max(sx, ev.clientX), y2 = Math.max(sy, ev.clientY);
-      marquee.style.left = (x1 - vr.left) + 'px'; marquee.style.top = (y1 - vr.top) + 'px';
-      marquee.style.width = (x2 - x1) + 'px'; marquee.style.height = (y2 - y1) + 'px';
-      marquee.hidden = false;
-      const a = toWorld(x1, y1), b = toWorld(x2, y2);
-      const hits = store.state.cards.filter(c => { const r = rectOf(c.id); return r.x < b.x && r.x + r.w > a.x && r.y < b.y && r.y + r.h > a.y; }).map(c => c.id);
-      store.multi = new Set([...base, ...hits]);
-      store.selected = null;
-      store.cardEls.forEach(ce => ce.classList.remove('selected'));
-      paintMulti(); refreshHighlights();
-    };
-    const up = () => {
-      viewport.removeEventListener('pointermove', move); viewport.removeEventListener('pointerup', up); viewport.removeEventListener('pointercancel', up);
-      marquee.hidden = true;
-      if (store.multi.size === 1) setMulti(store.multi); else refreshHighlights();
-    };
-    viewport.addEventListener('pointermove', move); viewport.addEventListener('pointerup', up); viewport.addEventListener('pointercancel', up);
-  }
   function startResize(e, id, el, handle) {
     e.preventDefault(); e.stopPropagation();
     const card = cardById(id); if (!card) return;
@@ -1377,7 +1337,7 @@ import { lsGet, lsSet } from '../util/storage';
   /* ---------- tag filter ---------- */
   // goToCard and flashPin are function declarations (hoisted), so they can be
   // bound here, before initFilter registers the listeners that call them.
-  bindLegacy({ goToCard, flashPin, updateCardEl, renderLinks, setSelected, startMarquee, addCard, scheduleSave, maybeApplyPending });
+  bindLegacy({ goToCard, flashPin, updateCardEl, renderLinks, addCard, scheduleSave, maybeApplyPending, refreshHighlights, setAnnotating });
   initFilter();
 
   /* ---------- boards ---------- */
