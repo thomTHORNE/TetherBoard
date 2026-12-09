@@ -6,7 +6,7 @@
 // are 264 × 105 px; C has a two-line description (126 px).
 import { boardDoc, cardDoc, expect, KEYS, test, type Tether } from './fixtures';
 import { linkDoc } from './helpers/docs';
-import { BOARD, bootBoard } from './helpers/editing';
+import { BOARD, bootBoard, tagChip } from './helpers/editing';
 
 const cards = [
   cardDoc('A', 1, 600, 380, 'Start'),
@@ -26,25 +26,20 @@ const messy = boardDoc('Tidy', 1, cards, { links });
 // D → A → {C, B} in three columns 110 px apart from the leftmost card (x 60),
 // C above B (their order before), the loose cards F and E in a row below.
 // Every link now runs right side → left side.
-const tidied = boardDoc(
-  'Tidy',
-  1,
-  [
-    cardDoc('A', 1, 434, 131, 'Start'),
-    cardDoc('B', 2, 808, 286, 'Left'),
-    cardDoc('C', 3, 808, 120, 'Right', { desc: 'two\nlines' }),
-    cardDoc('D', 4, 60, 131, 'Before'),
-    cardDoc('E', 5, 434, 511, 'Loose'),
-    cardDoc('F', 6, 60, 511, 'Also loose'),
-  ],
-  {
-    links: [
-      linkDoc('l1', 'A', 'B', 'forward', { as: 'right', bs: 'left' }),
-      linkDoc('l2', 'A', 'C', 'forward', { as: 'right', bs: 'left' }),
-      linkDoc('l3', 'D', 'A', 'both', { as: 'right', bs: 'left' }),
-    ],
-  },
-);
+const tidiedCards = [
+  cardDoc('A', 1, 434, 131, 'Start'),
+  cardDoc('B', 2, 808, 286, 'Left'),
+  cardDoc('C', 3, 808, 120, 'Right', { desc: 'two\nlines' }),
+  cardDoc('D', 4, 60, 131, 'Before'),
+  cardDoc('E', 5, 434, 511, 'Loose'),
+  cardDoc('F', 6, 60, 511, 'Also loose'),
+];
+const tidiedLinks = [
+  linkDoc('l1', 'A', 'B', 'forward', { as: 'right', bs: 'left' }),
+  linkDoc('l2', 'A', 'C', 'forward', { as: 'right', bs: 'left' }),
+  linkDoc('l3', 'D', 'A', 'both', { as: 'right', bs: 'left' }),
+];
+const tidied = boardDoc('Tidy', 1, tidiedCards, { links: tidiedLinks });
 
 async function tidy(tb: Tether) {
   await tb.page.locator('#tidy').click();
@@ -262,6 +257,165 @@ test('tidy re-sides each link from its own ends, even when two links share an id
           linkDoc('L', 'b', 'a', 'forward', { as: 'left', bs: 'right' }),
           linkDoc('M', 'c', 'd', 'forward', { as: 'right', bs: 'left' }),
         ],
+      },
+    ),
+  );
+});
+
+// ---------------------------------------------------------------- animation
+// animateCards (v1 1951-1969) moves the cards from where they are to their
+// targets in 380 ms with easeOutCubic, one requestAnimationFrame per step,
+// rounding each coordinate; scheduleSave, fitAll and the toast run only when
+// the last frame is done. The manual clock drives rAF and performance.now, so
+// frames run on the fake 16 ms grid: the tests log each frame's timestamp and
+// recompute v1's formula from it (an independent easeOutCubic below). Literal
+// positions per frame are not pinned: the paused clock still drifts 1-2 ms
+// between the click and the read, so the elapsed time at a frame varies by run.
+
+const START = new Map(cards.map((c) => [c.id, { x: c.x, y: c.y }]));
+const END = new Map(tidiedCards.map((c) => [c.id, { x: c.x, y: c.y }]));
+const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+const at = (id: string, t: number) => {
+  const a = START.get(id)!;
+  const b = END.get(id)!;
+  const e = ease(t);
+  return { x: Math.round(a.x + (b.x - a.x) * e), y: Math.round(a.y + (b.y - a.y) * e) };
+};
+const pos = (p: { x: number; y: number }) => `translate(${p.x}px, ${p.y}px)`;
+
+/** Logs the timestamp of every animation frame the page runs from now on. */
+async function logFrames(tb: Tether) {
+  await tb.page.evaluate(() => {
+    const w = window as unknown as { __frames: number[] };
+    w.__frames = [];
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (cb) =>
+      raf((t) => {
+        w.__frames.push(t);
+        cb(t);
+      });
+  });
+}
+const frames = (tb: Tether) =>
+  tb.page.evaluate(() => [...(window as unknown as { __frames: number[] }).__frames]);
+const now = (tb: Tether) => tb.page.evaluate(() => performance.now());
+const transformOf = (tb: Tether, id: string) =>
+  tb.card(id).evaluate((el) => (el as HTMLElement).style.transform);
+
+test('the tidy animation: eased steps over 380 ms, saved and fitted only at the end', async ({
+  tb,
+  page,
+}) => {
+  await bootBoard(tb, messy, { clock: 'manual' });
+  await logFrames(tb);
+  await page.locator('#tidy').click();
+  const t0 = await now(tb);
+  await tb.tick(100);
+  const mid = await frames(tb);
+  expect(mid.length).toBeGreaterThan(3);
+  const tMid = (mid[mid.length - 1]! - t0) / 380;
+  expect(tMid).toBeGreaterThan(0.1);
+  expect(tMid).toBeLessThan(1);
+  for (const id of START.keys()) {
+    expect(await transformOf(tb, id), id).toBe(pos(at(id, tMid)));
+  }
+  // Partway: neither the start nor the end, and nothing saved, fitted or shown.
+  expect(await transformOf(tb, 'A')).not.toBe(pos(START.get('A')!));
+  expect(await transformOf(tb, 'A')).not.toBe(pos(END.get('A')!));
+  await expect(page.locator('#toast')).toBeHidden();
+  await expect(tb.status).toHaveText(tb.savedText);
+  await expect(page.locator('#world')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+  expect(await tb.fake.writes()).toEqual([]);
+
+  await tb.tick(300);
+  for (const id of END.keys()) expect(await transformOf(tb, id), id).toBe(pos(END.get(id)!));
+  await expect(page.locator('#toast-text')).toHaveText('Arranged 6 cards.');
+  await expect(tb.status).toHaveText('Saving…');
+  expect(await tb.fake.writes()).toEqual([]);
+  const last = (await frames(tb)).length;
+  await tb.tick(450);
+  // No frame runs after the last one.
+  expect((await frames(tb)).length).toBe(last);
+  await tb.expectSaved(BOARD, tidied);
+  expect(await tb.fake.writes()).toHaveLength(1);
+});
+
+test('reduced motion: tidy ends in the first frame and schedules the save there', async ({
+  tb,
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await bootBoard(tb, messy, { clock: 'manual' });
+  await logFrames(tb);
+  await page.locator('#tidy').click();
+  // Nothing happens synchronously: the first frame has not run.
+  expect(await frames(tb)).toEqual([]);
+  expect(await transformOf(tb, 'A')).toBe(pos(START.get('A')!));
+  await expect(page.locator('#toast')).toBeHidden();
+  await tb.tick(20);
+  expect(await frames(tb)).toHaveLength(1);
+  for (const id of END.keys()) expect(await transformOf(tb, id), id).toBe(pos(END.get(id)!));
+  await expect(page.locator('#toast-text')).toHaveText('Arranged 6 cards.');
+  await expect(tb.status).toHaveText('Saving…');
+  expect(await tb.fake.writes()).toEqual([]);
+  await tb.tick(450);
+  expect(await frames(tb)).toHaveLength(1);
+  await tb.expectSaved(BOARD, tidied);
+  expect(await tb.fake.writes()).toHaveLength(1);
+});
+
+// ---------------------------------------------------------------- tag popover
+
+for (const key of ['Enter', 'Space'] as const) {
+  test(`${key} on #tidy with the tag popover open closes it unsaved, tidies, saves once`, async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, messy, { clock: 'manual' });
+    await tb.card('A').locator('.tag-add').click();
+    await expect(page.locator('#tag-pop')).toBeVisible();
+    // The new tag is blank; closing the popover drops it again.
+    await expect(tagChip(tb, 'A', tb.ids[0]!)).toHaveCount(1);
+    await page.locator('#tidy').focus();
+    await page.keyboard.press(key);
+    await expect(page.locator('#tag-pop')).toBeHidden();
+    await expect(tagChip(tb, 'A', tb.ids[0]!)).toHaveCount(0);
+    // closeTagPop(true) saves nothing itself; the animation is still running.
+    await tb.tick(100);
+    expect(await tb.fake.writes()).toEqual([]);
+    await expect(page.locator('#toast')).toBeHidden();
+    await tb.tick(300);
+    await expect(page.locator('#toast-text')).toHaveText('Arranged 6 cards.');
+    await tb.tick(450);
+    await tb.expectSaved(BOARD, tidied);
+    const writes = await tb.fake.writes();
+    expect(writes.map((w) => [w.op, w.path])).toEqual([['set', 'boards/' + BOARD]]);
+  });
+}
+
+// ---------------------------------------------------------------- mid-animation
+
+test('a card deleted during the animation is skipped by the later frames', async ({ tb, page }) => {
+  await bootBoard(tb, messy, { clock: 'manual' });
+  await page.locator('#tidy').click();
+  await tb.tick(100);
+  await tb.selectCard('B');
+  await page.keyboard.press('Delete');
+  await tb.tick(300);
+  await expect(tb.card('B')).toHaveCount(0);
+  await expect(page.locator('#toast-text')).toHaveText('Arranged 5 cards.');
+  await tb.tick(1000);
+  // B is gone with its link l1; the others end on the tidy targets and l2, l3
+  // keep the sides tidy gave them.
+  await tb.expectSaved(
+    BOARD,
+    boardDoc(
+      'Tidy',
+      1,
+      tidiedCards.filter((c) => c.id !== 'B'),
+      {
+        seq: 6,
+        links: tidiedLinks.slice(1),
       },
     ),
   );
