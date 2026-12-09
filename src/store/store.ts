@@ -1,0 +1,219 @@
+// The one home of the app's shared mutable state (docs/architecture/modules.md
+// §4): v1's top-level `let`s that more than one feature reads, plus selectors
+// over them. Each field keeps v1's initial value; the legacy code reads and
+// writes `store.<field>` where v1 used the bare binding, so a reassignment
+// (`store.multi = new Set(...)`) and an in-place change (`store.multi.clear()`)
+// stay what they were in v1. Selectors read `store` when called.
+import type { DB, Assets, Downloads } from '../types/claude';
+import type {
+  Board,
+  BoardEntry,
+  BoardMeta,
+  Card,
+  FilterTag,
+  Frame,
+  LinkGeometry,
+  LocalStore,
+  Pin,
+  PinRef,
+  Point,
+  Rect,
+  Selection,
+  Side,
+  View,
+} from '../schema/types';
+import type { HistoryState } from '../history/history';
+import type { TidySnapshot } from '../tidy/tidy';
+import { bodyOf } from '../schema/body';
+import { compareBoards } from '../sync/sync';
+
+/**
+ * v1's `mode` and `db` pair. v1 kept `db` after falling back to local mode;
+ * here it is dropped, which changes nothing: v1 read `db` only while
+ * `mode === 'db'`.
+ */
+export type SyncMode = { mode: 'connecting' } | { mode: 'local' } | { mode: 'db'; db: DB };
+
+/** A link being dragged out (v1's `connecting`). `pin` is set once the pointer has been over a card. */
+export interface Connecting {
+  from: string;
+  target: string | null;
+  side: Side | null;
+  pin?: string | null;
+}
+
+/**
+ * A frame drop in progress: v1's seven `drop*` bindings, non-null exactly
+ * when v1's `dropExclude` was. v1 set and cleared them together, except that
+ * starting a drop left `dropPoint` and `dropClient` as they were.
+ */
+export interface FrameDrop {
+  /** Ids of the cards being dragged. */
+  exclude: Set<string>;
+  /** Frame id → its rectangle when the drag began. */
+  start: Map<string, Rect>;
+  /** Ids of the frames that held a dragged card. */
+  homes: Set<string>;
+  /** Frame highlighted as the drop target. */
+  target: string | null;
+  /** Pointer in world coordinates. */
+  point: Point | null;
+  /** Alt/Option held. */
+  alt: boolean;
+  /** Pointer in client coordinates (where the drag tip goes). */
+  client: Point | null;
+}
+
+/** The elements of one rendered link. */
+export interface LinkEls {
+  back: SVGGElement;
+  front: SVGGElement;
+  base: SVGPathElement;
+  hit: SVGPathElement;
+  ea: SVGCircleElement;
+  eb: SVGCircleElement;
+  top: SVGPathElement;
+  fa: SVGCircleElement;
+  fb: SVGCircleElement;
+  lab: HTMLSpanElement;
+  /** The geometry from the last render. */
+  geo?: LinkGeometry;
+}
+
+export interface Store {
+  multi: Set<string>;
+  filterTags: FilterTag[];
+  filterKeys: Set<string>;
+  boards: Map<string, BoardEntry>;
+  currentId: string | null;
+  meta: BoardMeta;
+  state: Board;
+  view: View;
+  selected: Selection;
+  hoverCard: string | null;
+  hoverLink: string | null;
+  dragCardId: string | null;
+  resizingId: string | null;
+  connecting: Connecting | null;
+  readOnly: boolean;
+  loaded: boolean;
+  sync: SyncMode;
+  localStore: LocalStore;
+  lastSavedJson: string | null;
+  dirty: boolean;
+  writing: boolean;
+  again: boolean;
+  saveTimer: ReturnType<typeof setTimeout> | null;
+  /** A raw remote body (frozen when it comes from db), parked until the user is idle. */
+  pendingRemote: unknown;
+  editingTag: { cardId: string; tagId: string } | null;
+  boardEdit: { id: string; kind: 'rename' | 'delete' } | null;
+  zTop: number;
+  readonly cardEls: Map<string, HTMLElement>;
+  readonly linkEls: Map<string, LinkEls>;
+  assetsCap: Assets | null;
+  annotating: string | null;
+  selPin: PinRef | null;
+  pinDrag: boolean;
+  hoverPin: PinRef | null;
+  lastClient: Point | null;
+  readonly frameEls: Map<string, HTMLElement>;
+  frameDragId: string | null;
+  frameDrop: FrameDrop | null;
+  labelEdit: string | null;
+  tidyUndo: TidySnapshot | null;
+  /**
+   * v1's `undoStack`, `redoStack` and `histSnap`. histReset replaces the whole
+   * object, as v1 replaced all three bindings: always read it through `store`.
+   */
+  history: HistoryState;
+  histTimer: ReturnType<typeof setTimeout> | null;
+  histMuted: boolean;
+  downloadsCap: Downloads | null;
+}
+
+// In v1's declaration order. `view` is replaced at boot; until then nothing reads it.
+export const store: Store = {
+  multi: new Set(),
+  filterTags: [],
+  filterKeys: new Set(),
+  boards: new Map(),
+  currentId: null,
+  meta: { name: 'Untitled board', createdAt: 0 },
+  state: { cards: [], links: [], frames: [], seq: 0 },
+  view: { x: 0, y: 0, k: 1 },
+  selected: null,
+  hoverCard: null,
+  hoverLink: null,
+  dragCardId: null,
+  resizingId: null,
+  connecting: null,
+  readOnly: false,
+  loaded: false,
+  sync: { mode: 'connecting' },
+  localStore: { boards: {} },
+  lastSavedJson: null,
+  dirty: false,
+  writing: false,
+  again: false,
+  saveTimer: null,
+  pendingRemote: null,
+  editingTag: null,
+  boardEdit: null,
+  zTop: 1,
+  cardEls: new Map(),
+  linkEls: new Map(),
+  assetsCap: null,
+  annotating: null,
+  selPin: null,
+  pinDrag: false,
+  hoverPin: null,
+  lastClient: null,
+  frameEls: new Map(),
+  frameDragId: null,
+  frameDrop: null,
+  labelEdit: null,
+  tidyUndo: null,
+  history: { undo: [], redo: [], snap: null },
+  histTimer: null,
+  histMuted: false,
+  downloadsCap: null,
+};
+
+// v1-quirk: with duplicate ids (clean() keeps them) these find the first match.
+export function cardById(id: string): Card | undefined {
+  return store.state.cards.find((c) => c.id === id);
+}
+
+export function frameById(id: string): Frame | undefined {
+  return store.state.frames.find((fr) => fr.id === id);
+}
+
+export function frameOfCard(cardId: string): Frame | undefined {
+  return store.state.frames.find((fr) => fr.cards.includes(cardId));
+}
+
+export function pinOf(cardId: string, pinId: string): Pin | null {
+  const c = cardById(cardId);
+  return c && c.marks ? c.marks.find((m) => m.id === pinId) || null : null;
+}
+
+/** The open board's document body as saved (compared with `lastSavedJson`). */
+export function currentBody(): string {
+  return bodyOf(store.meta.name, store.meta.createdAt, store.state);
+}
+
+export function sortedBoards(): BoardEntry[] {
+  return [...store.boards.values()].sort(compareBoards);
+}
+
+/** Cards on a board: the live count for the open board, else from its stored body. */
+export function cardCount(b: BoardEntry): number {
+  if (b.id === store.currentId) return store.state.cards.length;
+  // Same result as v1's `b.data && Array.isArray(b.data.cards)`: a stored body
+  // is JSON, so a primitive or null one has no `cards` and counts 0.
+  const d = b.data;
+  return typeof d === 'object' && d !== null && 'cards' in d && Array.isArray(d.cards)
+    ? d.cards.length
+    : 0;
+}

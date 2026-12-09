@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features); prerequisite e2e merged; next `store`
+**Current phase:** 4 (features): `store` merged; next `shell`
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -170,6 +170,13 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - New v1 quirk (preserved): after a remote deletion with an unsaved edit pending, the status stays "Saving…" for good (`openBoard` clears `dirty` but never updates the status).
 - Closes the geometry, history and sync review follow-ups.
 
+### 2026-12-09: Phase 4 `store` merged
+
+- Extractor: `src/store/store.ts` with the `Store` interface, the `store` object (v1's initial values in v1's order) and the selectors `cardById`, `frameById`, `frameOfCard`, `pinOf`, `currentBody`, `sortedBoards`, `cardCount`. 719 legacy references became `store.<name>`, made with the TypeScript checker. `SyncMode` replaces `mode`/`db`, `FrameDrop | null` replaces the seven `drop*` bindings, `history` replaces `hist`. dist 178,962 → 183,461 bytes (budget 202,810). No differential unit tests: the store has no logic beyond trivial selectors; e2e parity is the safety net.
+- Review: APPROVE. A reverse-mapped diff (`store.x` → `x`) against the base shows a pure rename apart from the FrameDrop, SyncMode and `startLocal` local-rename edits, so no capture changed between "holds the old object" and "re-reads the field". Mutants: SyncMode fallback killed (boot); `FrameDrop` point/client carry-over equivalent (always overwritten before read); marquee using live `multi` instead of its captured `base` **survived** (follow-up). One typing fix (`cardCount` narrows instead of casting) applied by the orchestrator. `npm run check` green.
+- Bridge decision (for the first feature extraction that calls back into legacy): `src/legacy/bridge.ts` exports a `legacy` object filled by `bindLegacy({...})`. Bind just before `setupDesktop()` (the first load-time call that can reach an extracted module) or pass thunks for `const` arrows, because `const` arrows are in TDZ at the top of the IIFE.
+- Next: `shell`.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -179,12 +186,13 @@ Maintained by the orchestrator. Newest entries at the bottom.
 | harness review | README calls "unconfirmed writes are lost on unload" platform fact; mark it an assumption. | harness-builder |
 | harness | Fake has no control for going offline mid-session. Add if a Phase 2 scenario needs it. | harness-builder |
 | geometry review | `src/schema/clean.ts` has its own `SIDES`; import geometry's instead. | extractor, when next touched |
-| geometry | `id => !!cardById(id)` adapter at 4 legacy call sites; `FRAME_W`/`FRAME_H` still in legacy. Move with store / frames. | extractor (Phase 4) |
+| geometry, store | `id => !!cardById(id)` adapter at 4 legacy call sites (could be a `hasCard` selector); `FRAME_W`/`FRAME_H` still in legacy. Move with store / frames. | extractor (Phase 4) |
 | orchestrator | ESLint fails in the main checkout while an agent worktree sits under `.claude/worktrees/` (multiple tsconfig roots). Workaround: move worktrees to `/home/user/tb-worktrees/` before `npm run check`. Real fix: set `tsconfigRootDir` in `eslint.config.js`. | scaffolder, when next touched |
 | graph, filter | `modules.md` §1 proposes `lineage.ts`/`ends.ts` and `filter/tags.ts`/`number.ts`; §3.3 and the code use one `graph.ts`. Make §1 match. | cartographer |
-| history | `hist` in legacy is untyped JS; type it when the store or `features/history` takes it over. | extractor (Phase 4) |
 | tidy review | `layoutBoard` is now used only by tests; production uses `layoutLinks`. Consider one export (link-ordered sides) and drop `layoutBoard`. API change, needs approval. | orchestrator |
 | sync | `entriesFromLocal` is used only by tests (legacy keeps v1's entry-by-entry fill for partial-list parity). Decide in the store extraction. | extractor (Phase 4) |
+| store review | No e2e guards the marquee's captured `base`. Scenario: Shift-drag over c1 and c2, pull back to cover only c2, release: c1 must not be `.multi`; variant with c3 already multi-selected. Before the canvas/selection extraction. | scenario-writer |
+| store | `modules.md` §1 lists `store/selectors.ts` (selectors are in `store.ts`); §4 type names differ from `claude.d.ts` (`DB`/`Assets`/`Downloads`); §4 says the `drop*` variables are always set together (not true for point/client). | cartographer |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
 | scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |
