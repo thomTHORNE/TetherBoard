@@ -7,6 +7,7 @@ import { store } from '../../store/store';
 import { syncAll } from '../canvas/canvas';
 import { hideToast } from '../shell/shell';
 import { closeTagPop } from '../tags/tags';
+import { endLabelEdit } from '../links/links';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 
@@ -70,7 +71,7 @@ export function histRemote(): void {
 
 function histApply(json: string): void {
   if (store.editingTag) closeTagPop(true);
-  if (store.labelEdit) legacy.endLabelEdit(false);
+  if (store.labelEdit) endLabelEdit(false);
   const a = document.activeElement;
   // Focus is only ever on an HTML or SVG element here, both of which have blur().
   if (a && a !== document.body && (a instanceof HTMLElement || a instanceof SVGElement)) a.blur();

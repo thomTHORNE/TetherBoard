@@ -6,6 +6,7 @@ import { PALETTE, TYPES } from '../../schema/constants';
 import { typeOf } from '../../schema/tags';
 import { cardById, store } from '../../store/store';
 import { renderFilter } from '../filter/filter-ui';
+import { renderLinks } from '../links/links';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 
@@ -139,7 +140,7 @@ export function closeTagPop(skipSave?: boolean): void {
     const id = ct.tag.id;
     ct.card.tags = ct.card.tags.filter((t) => t.id !== id);
     legacy.updateCardEl(ct.card);
-    legacy.renderLinks();
+    renderLinks();
   }
   store.editingTag = null;
   ui().pop.hidden = true;
@@ -155,7 +156,7 @@ export function updateTag(patch: Partial<Pick<Tag, 'prop' | 'label' | 'color'>>)
   // In place: the tag keeps its key order in the saved board.
   Object.assign(ct.tag, patch);
   legacy.updateCardEl(ct.card);
-  legacy.renderLinks();
+  renderLinks();
   placePop();
   legacy.scheduleSave();
 }
@@ -244,7 +245,7 @@ export function initTags(): void {
     ct.card.tags = ct.card.tags.filter((x) => x.id === tag.id || x.prop !== 'type');
     Object.assign(tag, { prop: 'type', label: t.name, color: t.color });
     legacy.updateCardEl(ct.card);
-    legacy.renderLinks();
+    renderLinks();
     renderFilter();
     closeTagPop();
   });
@@ -280,7 +281,7 @@ export function initTags(): void {
     // filter keeps every tag and the card is still redrawn and saved.
     ct.card.tags = ct.card.tags.filter((t) => t.id !== editing.tagId);
     legacy.updateCardEl(ct.card);
-    legacy.renderLinks();
+    renderLinks();
     store.editingTag = null;
     pop.hidden = true;
     // v1-quirk: no renderFilter here, unlike closeTagPop, so the filter bar's

@@ -7,6 +7,7 @@ import { cardById, store } from '../../store/store';
 import { fitAll, rectOf } from '../canvas/canvas';
 import { hideToast, showToast } from '../shell/shell';
 import { closeTagPop } from '../tags/tags';
+import { renderLinks } from '../links/links';
 import { legacy } from '../../legacy/bridge';
 import { plural } from '../../util/text';
 import { query } from '../../util/dom';
@@ -73,7 +74,7 @@ export function animateCards(target: ReadonlyMap<string, Point>, done: () => voi
       el.style.transform = pos;
       el.style.setProperty('--pos', pos);
     });
-    legacy.renderLinks();
+    renderLinks();
     if (t < 1) requestAnimationFrame(step);
     else done();
   };
@@ -90,7 +91,7 @@ export function undoTidy(): void {
   store.state.links = restored.links;
   hideToast();
   animateCards(target, () => {
-    legacy.renderLinks();
+    renderLinks();
     legacy.scheduleSave();
   });
 }

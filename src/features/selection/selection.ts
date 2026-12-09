@@ -1,9 +1,10 @@
 // Selection: the single selected card, frame or link, the multi-selection of
 // cards, and the shift-drag marquee that builds it (docs/architecture/modules.md
-// section 5.5). Highlights and annotate mode still live in legacy.
+// section 5.5). Annotate mode still lives in legacy.
 import type { Selection } from '../../schema/types';
 import { store } from '../../store/store';
 import { rectOf, toWorld } from '../canvas/canvas';
+import { refreshHighlights } from '../links/links';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 
@@ -42,7 +43,7 @@ export function setMulti(ids: Iterable<string>): void {
   store.selected = null;
   store.cardEls.forEach((el) => el.classList.remove('selected'));
   paintMulti();
-  legacy.refreshHighlights();
+  refreshHighlights();
 }
 
 /** Selects one card, frame or link (null: nothing); clears a multi-selection and leaves annotate mode for any other card. */
@@ -60,7 +61,7 @@ export function setSelected(sel: Selection): void {
   store.frameEls.forEach((el, id) =>
     el.classList.toggle('selected', !!sel && sel.type === 'frame' && sel.id === id),
   );
-  legacy.refreshHighlights();
+  refreshHighlights();
 }
 
 /** Starts a shift-drag marquee selection from this pointerdown. */
@@ -102,7 +103,7 @@ export function startMarquee(e: PointerEvent): void {
     store.selected = null;
     store.cardEls.forEach((ce) => ce.classList.remove('selected'));
     paintMulti();
-    legacy.refreshHighlights();
+    refreshHighlights();
   };
   // v1-quirk: unlike the card, frame and pin drags, the marquee's up does not
   // call maybeApplyPending, so a remote update parked before it started stays
@@ -113,7 +114,7 @@ export function startMarquee(e: PointerEvent): void {
     viewport.removeEventListener('pointercancel', up);
     marquee.hidden = true;
     if (store.multi.size === 1) setMulti(store.multi);
-    else legacy.refreshHighlights();
+    else refreshHighlights();
   };
   viewport.addEventListener('pointermove', move);
   viewport.addEventListener('pointerup', up);

@@ -10,6 +10,7 @@ import { cardById, store } from '../../store/store';
 import { renderFilter } from '../filter/filter-ui';
 import { placePop } from '../tags/tags';
 import { setSelected, startMarquee } from '../selection/selection';
+import { renderLinks } from '../links/links';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 import { lsGet, lsSet } from '../../util/storage';
@@ -186,7 +187,7 @@ export function syncAll(): void {
     store.selPin = null;
   }
   store.state.cards.forEach((c) => legacy.updateCardEl(c));
-  legacy.renderLinks();
+  renderLinks();
   renderFilter();
   els().emptyEl.hidden = !store.loaded || store.state.cards.length > 0;
   query('#empty-title', HTMLElement).textContent = store.state.cards.length

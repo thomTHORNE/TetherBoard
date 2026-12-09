@@ -3,11 +3,7 @@ import { LAST_KEY, LOCAL_KEY, OLD_LOCAL_KEY, VIEW_KEY } from '../schema/keys';
 import { cardType } from '../schema/tags';
 import { clean } from '../schema/clean';
 import { bodyOf, nameOf } from '../schema/body';
-import { facing, nearestSide, pinAnchor, sidePoint } from '../geometry/sides';
-import { curve } from '../geometry/curve';
-import { ensureSides, linkGeom } from '../geometry/links';
 import { frameAt, frameRect } from '../geometry/frames';
-import { lineageLinks, sameEnds } from '../graph/graph';
 import { matchesFilter } from '../filter/filter';
 import { classifyWriteError, entryFromDoc, mergeSnapshot, parseLocalStore, pickInitialBoard as pickBoard, remoteAction, retryDelay, skipSnapshot } from '../sync/sync';
 import { cardById, cardCount, currentBody, frameById, frameOfCard, pinOf, sortedBoards, store } from '../store/store';
@@ -21,6 +17,7 @@ import { histCheckpoint, histRemote, histReset, histTouch, initHistory, redo, sy
 import { assetUrl, initCleanImages, initImages } from '../features/images/images';
 import { initIo } from '../features/io/io';
 import { animateCards, initTidy } from '../features/tidy/tidy-ui';
+import { addLink, deleteLink, dragLine, initLinks, refreshHighlights, renderLinks, startConnect } from '../features/links/links';
 import { bindLegacy } from './bridge';
 import { plural } from '../util/text';
 import { lsGet, lsSet } from '../util/storage';
@@ -29,10 +26,8 @@ import { uid } from '../util/id';
 (() => {
   const $ = (s) => document.querySelector(s);
   const viewport = $('#viewport'), cardsLayer = $('#cards');
-  const backSvg = $('#links-back'), frontSvg = $('#links-front'), linkTools = $('#link-tools'), endA = $('#end-a'), endB = $('#end-b');
   const statusEl = $('#status'), app = $('#app');
   const boardBtn = $('#board-btn'), boardPanel = $('#board-panel'), boardList = $('#board-list');
-  const NS = 'http://www.w3.org/2000/svg';
   const ICON_FRAME_DEL = '<svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg>';
 
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -621,189 +616,7 @@ import { uid } from '../util/id';
   $('#add-frame').addEventListener('click', addFrame);
 
   /* ---------- links ---------- */
-  function svgEl(tag, cls, parent) { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); parent.appendChild(e); return e; }
-  function makeMarker(svg, id, cls) {
-    let defs = svg.querySelector('defs');
-    if (!defs) { defs = document.createElementNS(NS, 'defs'); svg.insertBefore(defs, svg.firstChild); }
-    const m = document.createElementNS(NS, 'marker');
-    [['id', id], ['viewBox', '0 0 10 10'], ['refX', '9'], ['refY', '5'], ['markerWidth', '15'], ['markerHeight', '15'], ['markerUnits', 'userSpaceOnUse'], ['orient', 'auto-start-reverse']]
-      .forEach(([k, v]) => m.setAttribute(k, v));
-    const p = document.createElementNS(NS, 'path');
-    p.setAttribute('d', 'M1 1.5 L9 5 L1 8.5 z'); p.setAttribute('class', cls);
-    m.appendChild(p); defs.appendChild(m);
-  }
-  makeMarker(backSvg, 'tb-arrow-base', 'arrow-base');
-  makeMarker(frontSvg, 'tb-arrow-front', 'arrow-front');
-  const setAttr = (el, name, val) => { if (val) el.setAttribute(name, val); else el.removeAttribute(name); };
-  function linkHighlighted(l) {
-    if (store.selected && store.selected.type === 'link' && store.selected.id === l.id) return true;
-    if (store.hoverLink === l.id) return true;
-    if (store.hoverPin && store.hoverCard === store.hoverPin.card) return (l.a === store.hoverPin.card && l.am === store.hoverPin.pin) || (l.b === store.hoverPin.card && l.bm === store.hoverPin.pin);
-    if (store.multi.size && (store.multi.has(l.a) || store.multi.has(l.b))) return true;
-    const focus = store.dragCardId || store.resizingId || store.hoverCard || (store.connecting && store.connecting.from) || (store.selected && store.selected.type === 'card' ? store.selected.id : null);
-    return !!focus && (l.a === focus || l.b === focus);
-  }
-  function renderLinks() {
-    const ids = new Set(store.state.links.map(l => l.id));
-    store.linkEls.forEach((g, id) => { if (!ids.has(id)) { g.back.remove(); g.front.remove(); g.lab.remove(); store.linkEls.delete(id); } });
-    store.state.links.forEach(l => {
-      let g = store.linkEls.get(l.id);
-      if (!g) {
-        const back = svgEl('g', 'lb', backSvg), front = svgEl('g', 'lf', frontSvg);
-        g = {
-          back, front,
-          base: svgEl('path', 'link-base', back), hit: svgEl('path', 'link-hit', back),
-          ea: svgEl('circle', 'end-base', back), eb: svgEl('circle', 'end-base', back),
-          top: svgEl('path', 'link-front', front),
-          fa: svgEl('circle', 'end-front', front), fb: svgEl('circle', 'end-front', front)
-        };
-        g.lab = document.createElement('span'); g.lab.className = 'link-label'; g.lab.dataset.link = l.id;
-        labelsLayer.appendChild(g.lab);
-        g.hit.dataset.link = l.id;
-        g.hit.addEventListener('pointerenter', () => { clearTimeout(linkTools._t); store.hoverLink = l.id; refreshHighlights(); });
-        g.hit.addEventListener('pointerleave', () => { linkTools._t = setTimeout(() => { if (store.hoverLink === l.id) { store.hoverLink = null; refreshHighlights(); } }, 260); });
-        store.linkEls.set(l.id, g);
-      }
-      const geo = linkGeom(l, rectOf, pinRect);
-      g.geo = geo;
-      [g.base, g.hit, g.top].forEach(p => p.setAttribute('d', geo.d));
-      g.lab.hidden = !l.label;
-      if (l.label) { g.lab.textContent = l.label; g.lab.style.left = geo.mid.x + 'px'; g.lab.style.top = geo.mid.y + 'px'; }
-      const arrowEnd = l.dir === 'forward' || l.dir === 'both', arrowStart = l.dir === 'both';
-      setAttr(g.base, 'marker-end', arrowEnd ? 'url(#tb-arrow-base)' : '');
-      setAttr(g.base, 'marker-start', arrowStart ? 'url(#tb-arrow-base)' : '');
-      setAttr(g.top, 'marker-end', arrowEnd ? 'url(#tb-arrow-front)' : '');
-      setAttr(g.top, 'marker-start', arrowStart ? 'url(#tb-arrow-front)' : '');
-      [[g.ea, geo.pa, arrowStart], [g.fa, geo.pa, arrowStart], [g.eb, geo.pb, arrowEnd], [g.fb, geo.pb, arrowEnd]].forEach(([c, p, hidden]) => {
-        c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', hidden ? '0' : '3');
-      });
-    });
-    renderFrames();
-    refreshHighlights();
-  }
-  const STYLE_ICON = { forward: 'M2 7h10M9 4l3 3-3 3', both: 'M2 7h10M9 4l3 3-3 3M5 4L2 7l3 3', none: 'M2 7h10' };
-  const STYLE_NAME = { forward: 'One-way arrow', both: 'Two-way arrow', none: 'No arrow' };
-  function chainFocus() {
-    if (store.hoverLink || store.hoverPin || store.multi.size || store.connecting || store.dragCardId || store.resizingId) return null;
-    return store.hoverCard || (store.selected && store.selected.type === 'card' ? store.selected.id : null);
-  }
-  function refreshHighlights() {
-    const focus = chainFocus();
-    const lineage = focus ? lineageLinks(store.state.links, focus) : null;
-    store.state.links.forEach(l => {
-      const g = store.linkEls.get(l.id); if (!g) return;
-      const on = linkHighlighted(l);
-      const far = !on && !!lineage && lineage.has(l.id);
-      g.top.classList.toggle('far', far); g.base.classList.toggle('far', far);
-      g.top.classList.toggle('on', on); g.fa.classList.toggle('on', on); g.fb.classList.toggle('on', on); g.lab.classList.toggle('on', on);
-    });
-    const busy = !!(store.connecting || store.dragCardId || store.resizingId);
-    const showId = !store.readOnly && !busy && (store.hoverLink || (store.selected && store.selected.type === 'link' ? store.selected.id : null));
-    const g = showId && store.linkEls.get(showId);
-    const link = showId && store.state.links.find(l => l.id === showId);
-    if (g && g.geo && link) {
-      linkTools.style.left = g.geo.mid.x + 'px'; linkTools.style.top = g.geo.mid.y + 'px';
-      linkTools.dataset.link = showId; linkTools.classList.add('show');
-      $('#lt-style-icon').setAttribute('d', STYLE_ICON[link.dir] || STYLE_ICON.none);
-      const styleBtn = linkTools.querySelector('[data-act="style"]');
-      styleBtn.title = STYLE_NAME[link.dir] + ' (click to change)';
-    } else linkTools.classList.remove('show');
-    const selLink = !store.readOnly && !busy && store.selected && store.selected.type === 'link' && store.linkEls.get(store.selected.id);
-    if (selLink && selLink.geo) {
-      endA.style.left = selLink.geo.pa.x + 'px'; endA.style.top = selLink.geo.pa.y + 'px';
-      endB.style.left = selLink.geo.pb.x + 'px'; endB.style.top = selLink.geo.pb.y + 'px';
-      endA.classList.add('show'); endB.classList.add('show');
-    } else { endA.classList.remove('show'); endB.classList.remove('show'); }
-  }
-  function addLink(a, b, as, bs, am, bm) {
-    if (a === b || store.state.links.some(l => sameEnds(l, a, b, am, bm))) return;
-    const link = { id: uid(), a, b, dir: 'forward' };
-    if (as) link.as = as;
-    if (bs) link.bs = bs;
-    if (am) link.am = am;
-    if (bm) link.bm = bm;
-    store.state.links.push(link);
-    renderLinks();
-    scheduleSave();
-  }
-  function deleteLink(id) {
-    if (store.readOnly) return;
-    store.state.links = store.state.links.filter(l => l.id !== id);
-    if (store.hoverLink === id) store.hoverLink = null;
-    if (store.selected && store.selected.id === id) store.selected = null;
-    renderLinks();
-    scheduleSave();
-  }
-  linkTools.addEventListener('pointerenter', () => clearTimeout(linkTools._t));
-  linkTools.addEventListener('pointerleave', () => { linkTools._t = setTimeout(() => { store.hoverLink = null; refreshHighlights(); }, 260); });
-  linkTools.addEventListener('pointerdown', (e) => e.stopPropagation());
-  linkTools.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-act]'); if (!btn || store.readOnly) return;
-    const l = store.state.links.find(x => x.id === linkTools.dataset.link); if (!l) return;
-    if (btn.dataset.act === 'delete') { deleteLink(l.id); return; }
-    if (btn.dataset.act === 'label') { editLinkLabel(l.id); return; }
-    if (btn.dataset.act === 'reverse') {
-      ensureSides(l, rectOf);
-      [l.a, l.b] = [l.b, l.a]; [l.as, l.bs] = [l.bs, l.as];
-      if (l.dir === 'none') l.dir = 'forward';
-    }
-    if (btn.dataset.act === 'style') l.dir = l.dir === 'forward' ? 'both' : (l.dir === 'both' ? 'none' : 'forward');
-    renderLinks();
-    scheduleSave();
-  });
-  const labelsLayer = $('#link-labels'), labelInput = $('#link-label-input');
-  function editLinkLabel(id) {
-    const l = store.state.links.find(x => x.id === id), g = store.linkEls.get(id); if (!l || !g || store.readOnly) return;
-    store.labelEdit = id;
-    store.hoverLink = null; store.selected = { type: 'link', id }; refreshHighlights();
-    linkTools.classList.remove('show');
-    labelInput.value = l.label || '';
-    labelInput.style.left = g.geo.mid.x + 'px'; labelInput.style.top = g.geo.mid.y + 'px';
-    labelInput.hidden = false;
-    labelInput.focus(); labelInput.select();
-  }
-  function endLabelEdit(commit) {
-    if (!store.labelEdit) return;
-    const l = store.state.links.find(x => x.id === store.labelEdit);
-    store.labelEdit = null; labelInput.hidden = true;
-    if (commit && l) {
-      const v = labelInput.value.trim().slice(0, 60);
-      if (v) l.label = v; else delete l.label;
-      renderLinks(); scheduleSave();
-    }
-    maybeApplyPending();
-  }
-  labelInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); endLabelEdit(true); }
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endLabelEdit(false); }
-  });
-  labelInput.addEventListener('blur', () => endLabelEdit(true));
-  labelInput.addEventListener('pointerdown', (e) => e.stopPropagation());
-  labelsLayer.addEventListener('pointerdown', (e) => {
-    const lab = e.target.closest('.link-label'); if (!lab) return;
-    e.stopPropagation();
-    setSelected({ type: 'link', id: lab.dataset.link });
-  });
-  labelsLayer.addEventListener('dblclick', (e) => {
-    const lab = e.target.closest('.link-label'); if (!lab) return;
-    e.stopPropagation(); editLinkLabel(lab.dataset.link);
-  });
-  [endA, endB].forEach(h => h.addEventListener('pointerdown', (e) => {
-    if (store.readOnly || e.button !== 0 || !store.selected || store.selected.type !== 'link') return;
-    const l = store.state.links.find(x => x.id === store.selected.id); if (!l) return;
-    ensureSides(l, rectOf);
-    const moveA = h === endA;
-    const fixedId = moveA ? l.b : l.a, fixedSide = moveA ? l.bs : l.as, fixedPin = moveA ? l.bm : l.am;
-    dragLine(e, h, fixedId, fixedSide, (target, side, tpin) => {
-      const otherA = moveA ? target : l.a, otherB = moveA ? l.b : target;
-      const pinA = moveA ? tpin : l.am, pinB = moveA ? l.bm : tpin;
-      if (store.state.links.some(x => x.id !== l.id && sameEnds(x, otherA, otherB, pinA, pinB))) { refreshHighlights(); return; }
-      if (moveA) { l.a = target; l.as = side; if (tpin) l.am = tpin; else delete l.am; }
-      else { l.b = target; l.bs = side; if (tpin) l.bm = tpin; else delete l.bm; }
-      renderLinks();
-      scheduleSave();
-    }, fixedPin);
-  }));
+  initLinks();
 
   /* ---------- tidy (auto-arrange) ---------- */
   initTidy();
@@ -890,68 +703,6 @@ import { uid } from '../util/id';
       maybeApplyPending();
     };
     handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
-  }
-
-  /* ---------- connecting ---------- */
-  function dragLine(e, capEl, fromId, fromSide, onDrop, fromPin) {
-    e.preventDefault(); e.stopPropagation();
-    const temp = svgEl('path', 'link-temp', frontSvg), dot = svgEl('circle', 'temp-dot', frontSvg);
-    dot.setAttribute('r', '4');
-    store.connecting = { from: fromId, target: null, side: null };
-    document.body.classList.add('connecting');
-    capEl.setPointerCapture(e.pointerId);
-    const clearHot = () => {
-      const el = store.connecting.target && store.cardEls.get(store.connecting.target);
-      if (el) { el.classList.remove('drop-target'); el.querySelectorAll('.anchor.hot').forEach(a => a.classList.remove('hot')); }
-    };
-    const track = (ev) => {
-      const p = toWorld(ev.clientX, ev.clientY);
-      const hit = document.elementFromPoint(ev.clientX, ev.clientY);
-      const tEl = hit && hit.closest ? hit.closest('.card') : null;
-      const tid = tEl && tEl.dataset.id !== fromId ? tEl.dataset.id : null;
-      if (tid !== store.connecting.target) { clearHot(); store.connecting.target = tid; if (tid) store.cardEls.get(tid).classList.add('drop-target'); }
-      const ra = rectOf(fromId), fr = fromPin ? pinRect(fromId, fromPin) : null;
-      const pa = fr ? pinAnchor(fr, p.x, p.y) : sidePoint(ra, fromSide || facing(ra, p.x, p.y));
-      let geo;
-      if (tid) {
-        const rb = rectOf(tid), side = nearestSide(rb, p.x, p.y);
-        store.connecting.side = side;
-        const pinHit = hit.closest('[data-pin]');
-        const tp = pinHit && tEl.contains(pinHit) ? pinHit.dataset.pin : null;
-        const tr = tp ? pinRect(tid, tp) : null;
-        store.connecting.pin = tr ? tp : null;
-        store.cardEls.get(tid).querySelectorAll('.anchor').forEach(a => a.classList.toggle('hot', !tr && a.dataset.side === side));
-        const pb = tr ? pinAnchor(tr, pa.x, pa.y) : sidePoint(rb, side);
-        geo = { ...curve(pa, pb, pb), pb };
-      } else {
-        store.connecting.side = null; store.connecting.pin = null;
-        geo = { ...curve(pa, { x: p.x, y: p.y }, null), pb: p };
-      }
-      temp.setAttribute('d', geo.d);
-      dot.setAttribute('cx', geo.pb.x); dot.setAttribute('cy', geo.pb.y);
-    };
-    track(e);
-    refreshHighlights();
-    const end = (cancel) => {
-      capEl.removeEventListener('pointermove', track); capEl.removeEventListener('pointerup', up); capEl.removeEventListener('pointercancel', cancelFn);
-      window.removeEventListener('keydown', esc, true);
-      const target = store.connecting.target, side = store.connecting.side, tpin = store.connecting.pin || null;
-      clearHot();
-      temp.remove(); dot.remove();
-      store.connecting = null;
-      document.body.classList.remove('connecting');
-      if (!cancel && target && side) onDrop(target, side, tpin); else refreshHighlights();
-      maybeApplyPending();
-    };
-    const up = () => end(false);
-    const cancelFn = () => end(true);
-    const esc = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); try { capEl.releasePointerCapture(e.pointerId); } catch (x) {} end(true); } };
-    capEl.addEventListener('pointermove', track); capEl.addEventListener('pointerup', up); capEl.addEventListener('pointercancel', cancelFn);
-    window.addEventListener('keydown', esc, true);
-  }
-  function startConnect(e, fromId, anchorEl) {
-    const side = anchorEl.dataset.side;
-    dragLine(e, anchorEl, fromId, side, (target, targetSide, tpin) => addLink(fromId, target, side, targetSide, null, tpin));
   }
 
   /* ---------- card events (delegated) ---------- */
@@ -1084,8 +835,10 @@ import { uid } from '../util/id';
   /* ---------- tag filter ---------- */
   // goToCard and flashPin are function declarations (hoisted), so they can be
   // bound here, before initFilter registers the listeners that call them. The
-  // same holds for openBoard and renderBoardUI below, which io calls.
-  bindLegacy({ goToCard, flashPin, updateCardEl, renderLinks, addCard, scheduleSave, maybeApplyPending, refreshHighlights, setAnnotating, endLabelEdit, writeBoard, handleWriteError, openBoard, renderBoardUI });
+  // same holds for openBoard and renderBoardUI below, which io calls, and for
+  // renderFrames and pinRect, which links calls (initLinks, earlier, only makes
+  // the markers and registers listeners, so nothing reaches the bridge first).
+  bindLegacy({ goToCard, flashPin, updateCardEl, addCard, scheduleSave, maybeApplyPending, setAnnotating, writeBoard, handleWriteError, openBoard, renderBoardUI, renderFrames, pinRect });
   initFilter();
 
   /* ---------- boards ---------- */
