@@ -6,8 +6,8 @@
 // checkpoints, and a checkpoint is taken 500 ms after the last edit, so every
 // test ticks past it explicitly. 600 ms also covers the 450 ms save.
 import { boardDoc, cardDoc, expect, test, type Tether } from './fixtures';
-import { frameDoc, linkDoc } from './helpers/docs';
-import { BOARD, bootBoard } from './helpers/editing';
+import { customTag, frameDoc, linkDoc, typeTag } from './helpers/docs';
+import { BOARD, bootBoard, selectLink } from './helpers/editing';
 
 const h1 = cardDoc('h1', 1, 100, 200, 'One');
 const h2 = cardDoc('h2', 2, 500, 200, 'Two');
@@ -276,4 +276,354 @@ test('undo applies a checkpoint that rendering changes; redo still works', async
   await settle(tb, sUndone);
   await expect(undoBtn(tb)).toBeEnabled();
   await expect(redoBtn(tb)).toBeEnabled();
+});
+
+// ---------------------------------------------------------------------------
+// histApply closes an open tag popover without saving (closeTagPop(true)),
+// and closing applies a parked remote update on the spot, which pushes onto
+// the undo stack and empties the redo stack: undo()/redo() hold on to the old
+// redo array (`keep`) and put it back afterwards. The popover is reachable
+// with the shortcut only when focus is not in its label input (the shortcut
+// ignores typing) and not on a card either (a focused card blocks the
+// application of a parked body), so the test clicks the popover's own
+// background, which moves focus to the body without closing it.
+//
+// Pinned (the same under both commit orders): the board shown is the undone
+// (or redone) one, never the parked remote body; exactly one write follows,
+// the one scheduled by histApply, since the closed popover schedules none;
+// the redo entries survive an undo, and the entry the parked body pushed
+// stays on the undo stack (v1-quirk: a later Ctrl+Z goes "back" to the
+// board that was just left).
+
+const tagK1 = typeTag('k1', 'Risk');
+const tagK2 = customTag('k2', 'ux', '#387dc9');
+const popBoard = (t1: string) =>
+  boardDoc('History', 1, [
+    cardDoc('h1', 1, 100, 200, t1),
+    cardDoc('h2', 2, 500, 200, 'Two', { tags: [tagK1, tagK2] }),
+  ]);
+
+for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
+  test.describe(`history applied while a tag popover holds a parked remote update (${confirmOrder})`, () => {
+    test.use({ confirmOrder });
+
+    for (const route of ['type', 'custom'] as const) {
+      for (const key of ['z', 'y'] as const) {
+        test(`${route} tag, Ctrl+${key.toUpperCase()}`, async ({ tb, page }) => {
+          await bootBoard(tb, popBoard('P'), { clock: 'manual' });
+          await tb.typeTitle('h1', ' a');
+          await tb.leaveField();
+          await settle(tb, popBoard('P a'));
+          await tb.typeTitle('h1', ' b');
+          await tb.leaveField();
+          await settle(tb, popBoard('P a b'));
+          await undoBtn(tb).click(); // undo: [P], redo: [P a b]
+          await settle(tb, popBoard('P a'));
+          const before = (await tb.fake.writes()).length;
+
+          await tagChipOf(tb, route === 'type' ? 'k1' : 'k2').click();
+          await expect(page.locator('#tag-pop')).toBeVisible();
+          if (route === 'custom') {
+            await tb.tick(50); // the label takes focus on the next frame
+            await expect(page.locator('#tag-label')).toBeFocused();
+          }
+          await page.locator('#tag-pop').click({ position: { x: 3, y: 3 } });
+          await expect(page.locator('#tag-pop')).toBeVisible();
+          await expect(page.locator('#tag-label')).not.toBeFocused();
+          await tb.fake.remoteSet('boards/b1', popBoard('Remote'));
+          await tb.tick(1_000);
+          await expect(tb.title('h1')).toHaveValue('P a'); // parked
+          expect((await tb.fake.writes()).length).toBe(before);
+
+          await page.keyboard.press(`ControlOrMeta+${key}`);
+          await expect(page.locator('#tag-pop')).toBeHidden();
+          const shown = key === 'z' ? 'P' : 'P a b';
+          await expect(tb.title('h1')).toHaveValue(shown);
+          await expect(undoBtn(tb)).toBeEnabled();
+          await expect(redoBtn(tb)).toBeEnabled({ enabled: key === 'z' });
+          await tb.tick(1_000);
+          await expect(tb.title('h1')).toHaveValue(shown);
+          const wrote = (await tb.fake.writes()).slice(before);
+          tb.expectDoc(
+            wrote.map((w) => [w.status, w.body]),
+            [['confirmed', popBoard(shown)]],
+          );
+          tb.expectDoc(await tb.fake.serverDoc('boards/b1'), popBoard(shown));
+          await expect(tb.title('h1')).toHaveValue(shown);
+
+          // What is left of the history: probe it with the keyboard.
+          const trail: string[] = [];
+          const press = async (k: string) => {
+            await page.keyboard.press(`ControlOrMeta+${k}`);
+            await tb.tick(600);
+            trail.push(
+              `${await tb.title('h1').inputValue()}|${await undoBtn(tb).isEnabled()}|${await redoBtn(tb).isEnabled()}`,
+            );
+          };
+          for (const k of ['y', 'y', 'y', 'z', 'z', 'z', 'z']) await press(k);
+          expect(trail).toEqual(
+            key === 'z'
+              ? [
+                  'P a|true|true',
+                  'P a b|true|false',
+                  'P a b|true|false',
+                  'P a|true|true',
+                  'P|true|true',
+                  'P a|false|true',
+                  'P a|false|true',
+                ]
+              : [
+                  'P a b|true|false',
+                  'P a b|true|false',
+                  'P a b|true|false',
+                  'P a|true|true',
+                  'P a|true|true',
+                  'P|false|true',
+                  'P|false|true',
+                ],
+          );
+        });
+      }
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// histBusy: while a card or frame is dragged, a card resized or a link drawn
+// (pointer held), undo and redo do nothing, and nothing of the history is
+// lost: once the pointer is released the gesture is one more step.
+
+const tagChipOf = (tb: Tether, tagId: string) =>
+  tb.page.locator(`#cards .card[data-id="h2"] .tag[data-tag="${tagId}"]`);
+
+type Held = { held(): Promise<void>; release(): Promise<void> };
+type Gesture = {
+  /** The board before the gesture, with the first card titled `t1`. */
+  before(t1: string): ReturnType<typeof boardDoc>;
+  /** The board saved once the gesture is done. */
+  after(tb: Tether, t1: string): ReturnType<typeof boardDoc>;
+  start(tb: Tether): Promise<Held>;
+};
+
+const frameBefore = frameDoc('f1', 'F', 80, 180, 304, 145, ['h1']);
+const movedTo140 = 'matrix(1, 0, 0, 1, 140, 200)';
+
+const busyGestures: Record<string, Gesture> = {
+  'card drag': {
+    before: (t1) => boardDoc('History', 1, [cardDoc('h1', 1, 100, 200, t1), h2]),
+    after: (_tb, t1) => boardDoc('History', 1, [cardDoc('h1', 1, 140, 200, t1), h2]),
+    start: async (tb) => {
+      const g = await tb.startCardDrag('h1');
+      await g.moveBy(40, 0);
+      return {
+        held: () => expect(tb.card('h1')).toHaveCSS('transform', movedTo140),
+        release: () => g.drop(),
+      };
+    },
+  },
+  'frame drag': {
+    before: (t1) =>
+      boardDoc('History', 1, [cardDoc('h1', 1, 100, 200, t1), h2], { frames: [frameBefore] }),
+    after: (_tb, t1) =>
+      boardDoc('History', 1, [cardDoc('h1', 1, 140, 200, t1), h2], {
+        frames: [frameDoc('f1', 'F', 120, 180, 304, 145, ['h1'])],
+      }),
+    start: async (tb) => {
+      const m = tb.page.mouse;
+      await m.move(230, 316); // inside the frame, below the card
+      await m.down();
+      await m.move(270, 316, { steps: 5 });
+      return {
+        held: () => expect(tb.card('h1')).toHaveCSS('transform', movedTo140),
+        release: () => m.up(),
+      };
+    },
+  },
+  resize: {
+    before: (t1) => boardDoc('History', 1, [cardDoc('h1', 1, 100, 200, t1), h2]),
+    after: (_tb, t1) =>
+      boardDoc('History', 1, [cardDoc('h1', 1, 100, 200, t1, { w: 364, h: 155 }), h2]),
+    start: async (tb) => {
+      await tb.card('h1').hover();
+      const box = await tb.page.locator('#cards .card[data-id="h1"] .resize').boundingBox();
+      if (!box) throw new Error('no resize corner');
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      const m = tb.page.mouse;
+      await m.move(x, y);
+      await m.down();
+      await m.move(x + 100, y + 50, { steps: 12 });
+      return {
+        held: () => expect(tb.card('h1')).toHaveClass(/\bresizing\b/),
+        release: () => m.up(),
+      };
+    },
+  },
+  'link connect': {
+    before: (t1) => boardDoc('History', 1, [cardDoc('h1', 1, 100, 200, t1), h2]),
+    after: (tb, t1) =>
+      boardDoc('History', 1, [cardDoc('h1', 1, 100, 200, t1), h2], {
+        links: [linkDoc(tb.ids[0], 'h1', 'h2', 'forward', { as: 'right', bs: 'top' })],
+      }),
+    start: async (tb) => {
+      await tb.card('h1').hover();
+      const a = await tb.card('h1').locator('.anchor[data-side="right"]').boundingBox();
+      const b = await tb.card('h2').boundingBox();
+      if (!a || !b) throw new Error('connect: missing boxes');
+      const m = tb.page.mouse;
+      await m.move(a.x + a.width / 2, a.y + a.height / 2);
+      await m.down();
+      await m.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+      return {
+        held: () => expect(tb.card('h2')).toHaveClass(/\bdrop-target\b/),
+        release: () => m.up(),
+      };
+    },
+  },
+};
+
+for (const [name, gesture] of Object.entries(busyGestures)) {
+  for (const key of ['z', 'y'] as const) {
+    test(`Ctrl+${key.toUpperCase()} during a ${name} does nothing`, async ({ tb, page }) => {
+      await bootBoard(tb, gesture.before('One'), { clock: 'manual' });
+      await tb.typeTitle('h1', ' a');
+      await tb.leaveField();
+      await settle(tb, gesture.before('One a'));
+      await tb.typeTitle('h1', ' b');
+      await tb.leaveField();
+      await settle(tb, gesture.before('One a b'));
+      await undoBtn(tb).click(); // undo: [One], redo: [One a b]
+      await settle(tb, gesture.before('One a'));
+      const before = (await tb.fake.writes()).length;
+
+      const hold = await gesture.start(tb);
+      await hold.held();
+      await page.keyboard.press(`ControlOrMeta+${key}`);
+      await tb.tick(100);
+      await hold.held();
+      await expect(tb.title('h1')).toHaveValue('One a');
+      await expect(undoBtn(tb)).toBeEnabled();
+      await expect(redoBtn(tb)).toBeEnabled();
+      expect((await tb.fake.writes()).length).toBe(before);
+
+      await hold.release();
+      await settle(tb, gesture.after(tb, 'One a'));
+      await expect(tb.title('h1')).toHaveValue('One a');
+      // The gesture is one more step and cleared redo; the earlier steps are
+      // still behind it.
+      await expect(redoBtn(tb)).toBeDisabled();
+      await page.keyboard.press('ControlOrMeta+z');
+      await settle(tb, gesture.before('One a'));
+      await page.keyboard.press('ControlOrMeta+z');
+      await settle(tb, gesture.before('One'));
+      await expect(undoBtn(tb)).toBeDisabled();
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// After an undo nothing stays selected or highlighted, and the tidy toast
+// goes away with its Undo (tidyUndo is dropped).
+
+const far = cardDoc('h2', 2, 800, 200, 'Two'); // a long link, clear of its toolbar
+const sel = boardDoc('History', 1, [h1, far], {
+  links: [linkDoc('l1', 'h1', 'h2', 'forward', { as: 'right', bs: 'left' })],
+});
+const selEdited = boardDoc('History', 1, [cardDoc('h1', 1, 100, 200, 'One a'), far], {
+  links: [linkDoc('l1', 'h1', 'h2', 'forward', { as: 'right', bs: 'left' })],
+});
+const litLinks = (tb: Tether) => tb.page.locator('#links-front .link-front.on');
+
+async function editOne(tb: Tether) {
+  await bootBoard(tb, sel, { clock: 'manual' });
+  await tb.typeTitle('h1', ' a');
+  await tb.leaveField();
+  await settle(tb, selEdited);
+}
+
+test('undo clears the card selection and the highlight that follows it', async ({ tb, page }) => {
+  await editOne(tb);
+  await tb.selectCard('h1');
+  await expect(tb.card('h1')).toHaveClass(/\bselected\b/);
+  await page.mouse.move(640, 650); // off the cards: only the selection lights the link
+  await expect(litLinks(tb)).toHaveCount(1);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(tb.title('h1')).toHaveValue('One');
+  await expect(page.locator('#cards .card.selected, #cards .card.multi')).toHaveCount(0);
+  await expect(litLinks(tb)).toHaveCount(0);
+  await settle(tb, sel);
+});
+
+test('undo clears a link selection and its toolbar', async ({ tb, page }) => {
+  await editOne(tb);
+  await selectLink(tb, 'l1');
+  await page.mouse.move(640, 650);
+  await expect(litLinks(tb)).toHaveCount(1);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(tb.title('h1')).toHaveValue('One');
+  await expect(page.locator('#link-tools')).not.toHaveClass(/\bshow\b/);
+  await expect(litLinks(tb)).toHaveCount(0);
+  await settle(tb, sel);
+});
+
+test('undo clears a multi-selection', async ({ tb, page }) => {
+  await editOne(tb);
+  await page.mouse.click(640, 650); // focus off the field
+  await page.keyboard.press('ControlOrMeta+a');
+  await expect(page.locator('#cards .card.multi')).toHaveCount(2);
+  await expect(litLinks(tb)).toHaveCount(1);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(tb.title('h1')).toHaveValue('One');
+  await expect(page.locator('#cards .card.multi, #cards .card.selected')).toHaveCount(0);
+  await expect(litLinks(tb)).toHaveCount(0);
+  await settle(tb, sel);
+});
+
+test('undo clears the card hover highlight', async ({ tb, page }) => {
+  await editOne(tb);
+  await tb.card('h2').hover();
+  await expect(litLinks(tb)).toHaveCount(1);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(tb.title('h1')).toHaveValue('One');
+  // The pointer has not moved, but the hover is forgotten.
+  await expect(litLinks(tb)).toHaveCount(0);
+  await settle(tb, sel);
+});
+
+test('undo hides the tidy toast and its Undo no longer does anything', async ({ tb, page }) => {
+  const messy = boardDoc(
+    'History',
+    1,
+    [cardDoc('A', 1, 600, 380, 'Start'), cardDoc('B', 2, 100, 150, 'Left')],
+    { links: [linkDoc('l1', 'A', 'B', 'forward', { as: 'left', bs: 'right' })] },
+  );
+  const tidied = boardDoc(
+    'History',
+    1,
+    [cardDoc('A', 1, 100, 150, 'Start'), cardDoc('B', 2, 474, 150, 'Left')],
+    {
+      links: [linkDoc('l1', 'A', 'B', 'forward', { as: 'right', bs: 'left' })],
+    },
+  );
+  await bootBoard(tb, messy);
+  await page.locator('#tidy').click();
+  await expect(page.locator('#toast')).toBeVisible();
+  await expect(page.locator('#toast-undo')).toBeVisible();
+  await tb.expectSaved(BOARD, tidied);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(page.locator('#toast')).toBeHidden();
+  await tb.expectSaved(BOARD, messy);
+  await expect(tb.card('A')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 600, 380)');
+  // Its Undo is gone with the toast: firing it anyway changes nothing.
+  await page.locator('#toast-undo').dispatchEvent('click');
+  await tb.tick(1_000);
+  await tb.expectSaved(BOARD, messy);
+  await expect(tb.card('A')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 600, 380)');
+  // Redoing the tidy brings no toast back either.
+  await page.keyboard.press('ControlOrMeta+y');
+  await tb.expectSaved(BOARD, tidied);
+  await expect(page.locator('#toast')).toBeHidden();
+  await page.locator('#toast-undo').dispatchEvent('click');
+  await tb.tick(1_000);
+  await tb.expectSaved(BOARD, tidied);
 });
