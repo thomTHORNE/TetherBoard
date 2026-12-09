@@ -2,18 +2,18 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection` merged; next `history` UI
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI merged; next `images`
 **Development branch:** `claude/relaxed-goodall-85ynsf` (from 2026-12-09, second session; `claude/cool-darwin-pgo7s4` holds the history up to `e961b36`)
 
 ## How to continue (handoff, 2026-12-09)
 
 A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
-**State (updated after `selection`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 578 e2e and 22 harness tests; dist 187,526 of 202,810 bytes.
+**State (updated after `history` UI):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 620 e2e and 22 harness tests; dist 187,850 of 202,810 bytes.
 
-**Next step:** extract `features/history` (the history UI, §5.12; the pure part is already `src/history/`). Bridged legacy calls per §6.2: `endLabelEdit`, `scheduleSave`. The brief names where the undo/redo listeners, timers and `syncHistUI` sit in legacy and requires init calls at those positions, and lists the §5.12 risks (T9 `histApply`, the 500 ms checkpoint). Afterwards: review, a scenario-writer round for surviving mutants (started from the extraction commit), then merge.
+**Next step:** extract `features/images` (§5.9). Bridged legacy calls per §6.2: `scheduleSave` (already a bridge entry), `ioNote`. The brief names where each listener group and load-time step sits in legacy and requires init calls at those positions, and lists the §5.9 risks (asset upload timing, image cleanup, object URLs). Afterwards: review, a scenario-writer round for surviving mutants (started from the extraction commit), then merge. In briefs, capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "passed|failed" log | tail -6` (`tail -15` shows only the harness step).
 
-Then continue the Phase 4 order in `modules.md` §6: images → io → tidy → links → frames → pins → cards → boards → persistence → global + `main.ts`.
+Then continue the Phase 4 order in `modules.md` §6: io → tidy → links → frames → pins → cards → boards → persistence → global + `main.ts`.
 
 Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a scenario-writer round for the reviewer's surviving mutants before the merge. Run the new specs against both the extraction branch and v1, then merge tests and extraction together.
 
@@ -262,6 +262,13 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Scenario-writer, started from the extraction commit: 9 tests (Shift-drag from a frame, exact edges on all four sides, marquee on a zoomed and panned view, pointercancel with one and several cards, remote updates around a marquee under both confirm orders). Survivors killed, plus a marquee-calls-`maybeApplyPending` mutant. No mutant run for the pointercancel listener itself.
 - v1 behaviour pinned (preserved): the marquee never calls `maybeApplyPending`, but a body parked by a focused field is applied anyway by the focusout timer the marquee's pointerdown blur queues; a body arriving mid-marquee is applied at once (a marquee is not "interacting"); a Shift-pointerdown on a frame starts a marquee and never selects or drags the frame.
 
+### 2026-12-09: Phase 4 `features/history` (history UI) merged
+
+- Extractor: `src/features/history/history-ui.ts` (`initHistory`, `syncHistUI`, `histReset`, `histCheckpoint`, `histTouch`, `histRemote`, `undo`, `redo`; `histApply`/`histBusy` private). `initHistory()` registers undo then redo at v1's position. `endLabelEdit` added to the bridge; `closeTagPop`, `syncAll`, `hideToast`, `clean` and the pure history functions imported directly. `store.histTimer`/`histMuted` are read only here. dist 187,526 → 187,850 bytes.
+- Review: APPROVE, no findings. Mutants: `setReadOnly` without `syncHistUI` killed; `histApply` without the `histMuted` window killed; `syncHistUI` ignoring the pending timer killed. Author's survivor: `undo` without the `keep` redo restore (confirmed live but untested: reached only when `closeTagPop(true)`/`endLabelEdit(false)` applies a parked remote body inside `histApply`).
+- Scenario-writer, started from the extraction commit: 22 tests in `history.spec.ts` (keep restore via a click on the popover background with a parked body, both keys and confirm orders, with the full history trail pinned; `histBusy` for card drag, frame drag, resize, connect; selection, link, multi, hover and tidy toast cleared by undo). The keep, `histBusy` (`resizingId`) and tidy-toast mutants killed.
+- New v1 quirk (preserved): a parked remote body applied inside undo/redo pushes an undo entry and clears redo; `keep` restores redo but the pushed entry stays, so a later undo "goes back" to the board just left.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -292,6 +299,8 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | tags | `tags.spec.ts` is ~470 lines; consider splitting placement/sync tests out. | scenario-writer, optional |
 | selection | `modules.md` §8 could list the marquee/`maybeApplyPending` quirk; the comment above `bindLegacy` explains only the first two entries. | cartographer; orchestrator |
 | selection | `setAnnotating` (legacy) calls `setSelected`, which can call back through the bridge; same recursion as v1. Revisit when pins/annotate is extracted. | extractor (pins) |
+| history UI | No test for undo clearing a link-hover highlight (the toolbar under the pointer re-fires `pointerenter`; timing-dependent). `histBusy` ignores `pinDrag`, as in v1; untested. | scenario-writer, optional |
+| history UI | `modules.md` §5.12 could name the file `history-ui.ts`. | cartographer |
 
 ## Open questions
 
