@@ -5,16 +5,18 @@
 // Boards are seeded with the view at the origin (helpers/editing.ts): card
 // coordinates are client coordinates. Cards are 264 × 105 px.
 import { boardDoc, cardDoc, expect, test, type Tether } from './fixtures';
-import { linkDoc, type Dir, type Side } from './helpers/docs';
+import { frameDoc, linkDoc, type Dir, type Side } from './helpers/docs';
 import {
   BOARD,
   bootBoard,
   clickCanvas,
+  frameEl,
   linkBase,
   linkHit,
   linkLabel,
   linkPoint,
   linkTool,
+  resizeCard,
   selectLink,
   touchDown,
 } from './helpers/editing';
@@ -399,4 +401,181 @@ test.describe('highlights', () => {
     await page.mouse.move(1270, 700);
     await expect(page).toHaveScreenshot('links.png', { maxDiffPixels: 0 });
   });
+});
+
+// v1 shares one timer slot (`linkTools._t`) between every link's pointerleave
+// and the toolbar's pointerenter/leave, so the toolbar can take over a hover
+// without the link losing it. The manual clock makes the 260 ms exact.
+test.describe('the hover handoff (shared 260 ms timer)', () => {
+  // One synchronous read of the toolbar and the links' highlight. Not a
+  // retrying assertion: once the toolbar hides, the browser's synthetic mouse
+  // move can hover the link underneath again, which would show it again and
+  // hide a cleared hover from a retrying check.
+  const snap = (tb: Tether) =>
+    tb.page.evaluate(() => {
+      const tools = document.querySelector('#link-tools') as HTMLElement;
+      const on = (sel: string) =>
+        [...document.querySelectorAll(sel)].map((e) => e.classList.contains('on'));
+      return {
+        shown: tools.classList.contains('show'),
+        link: tools.dataset.link ?? null,
+        labels: on('#link-labels .link-label'),
+        fronts: on('#links-front .link-front'),
+      };
+    });
+
+  test('moving from a link onto its toolbar keeps the hover and the toolbar', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, board([ab()]), { clock: 'manual' });
+    const p = await linkPoint(tb, 'l1');
+    await page.mouse.move(p.x, p.y);
+    expect(await snap(tb)).toEqual({ shown: true, link: 'l1', labels: [true], fronts: [true] });
+    const box = await page.locator('#link-tools').boundingBox();
+    if (!box) throw new Error('no toolbar');
+    await tb.tick(100); // within 260 ms of leaving the link
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await tb.tick(2000);
+    expect(await snap(tb)).toEqual({ shown: true, link: 'l1', labels: [true], fronts: [true] });
+
+    // Leaving the toolbar starts its own 260 ms: not cleared at 250, cleared
+    // at 260.
+    await page.mouse.move(900, 650);
+    await tb.tick(250);
+    expect((await snap(tb)).shown).toBe(true);
+    await tb.tick(10);
+    expect(await snap(tb)).toEqual({ shown: false, link: 'l1', labels: [false], fronts: [false] });
+    await tb.waitForSaved();
+    expect(await tb.fake.writes()).toEqual([]);
+  });
+
+  test('leaving a link for another within 260 ms: the second keeps its hover', async ({
+    tb,
+    page,
+  }) => {
+    const l2 = linkDoc('l2', 'A', 'E', 'forward', { as: 'bottom', bs: 'top' });
+    await bootBoard(tb, board([ab(), l2]), { clock: 'manual' });
+    const on1 = { shown: true, link: 'l1', labels: [true, false], fronts: [true, false] };
+    const on2 = { shown: true, link: 'l2', labels: [false, true], fronts: [false, true] };
+    const p1 = await linkPoint(tb, 'l1');
+    await page.mouse.move(p1.x, p1.y);
+    expect(await snap(tb)).toEqual(on1);
+    await tb.tick(100);
+    const p2 = await linkPoint(tb, 'l2');
+    await page.mouse.move(p2.x, p2.y);
+    expect(await snap(tb)).toEqual(on2);
+    await tb.tick(2000); // link 1's 260 ms has passed: it must not clear link 2
+    expect(await snap(tb)).toEqual(on2);
+    await page.mouse.move(900, 650);
+    await tb.tick(260);
+    expect(await snap(tb)).toEqual({
+      shown: false,
+      link: 'l2',
+      labels: [false, false],
+      fronts: [false, false],
+    });
+  });
+});
+
+test('Escape during an end-handle drag cancels it and keeps the link selected', async ({
+  tb,
+  page,
+}) => {
+  // The drag's capture-phase window listener stops the global Escape handler,
+  // which would deselect; a second Escape (no drag) does deselect.
+  await bootBoard(tb, board([ab()]));
+  await selectLink(tb, 'l1');
+  const box = await page.locator('#end-b').boundingBox();
+  if (!box) throw new Error('no end handle');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(C.x + 132, C.y + 10, { steps: 8 });
+  await expect(page.locator('body')).toHaveClass(/\bconnecting\b/);
+  await expect(tb.card('C')).toHaveClass(/\bdrop-target\b/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('body')).not.toHaveClass(/\bconnecting\b/);
+  await expect(page.locator('#links-front .link-temp')).toHaveCount(0);
+  await expect(tb.card('C')).not.toHaveClass(/\bdrop-target\b/);
+  await expect(page.locator('#end-a')).toHaveClass(/\bshow\b/);
+  await expect(page.locator('#end-b')).toHaveClass(/\bshow\b/);
+  await expect(page.locator('#link-tools')).toHaveClass(/\bshow\b/);
+  await expect(page.locator('#link-tools')).toHaveAttribute('data-link', 'l1');
+  await page.mouse.up(); // the released drag drops nothing
+  await expect(page.locator('#end-b')).toHaveClass(/\bshow\b/);
+  await expect(page.locator('#link-tools')).toHaveClass(/\bshow\b/);
+  await tb.waitForSaved();
+  expect(await tb.fake.writes()).toEqual([]);
+  await expect(page.locator('#undo')).toBeDisabled();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#end-a')).not.toHaveClass(/\bshow\b/);
+  await expect(page.locator('#end-b')).not.toHaveClass(/\bshow\b/);
+  await expect(page.locator('#link-tools')).not.toHaveClass(/\bshow\b/);
+  expect(await tb.fake.writes()).toEqual([]);
+});
+
+// PRESERVED V1 BUG: Delete while a connect drag is in flight removes the card
+// being dragged from; dropping on a card then still runs addLink(A, B), which
+// pushes a link to the deleted card and only then renders. linkGeom throws on
+// the missing card, and from then on every renderLinks throws before it reaches
+// renderFrames, so frames stop following their cards.
+test('v1 bug: a link to a card deleted mid-drag breaks every later renderLinks, frames included', async ({
+  tb,
+  page,
+  errors,
+}) => {
+  // rectOf reads `c.x` of the missing card, so both projects throw the
+  // engine's own TypeError from the same call chain.
+  const MISSING = "Cannot read properties of undefined (reading 'x')";
+  const frame = frameDoc('f1', 'Group', 500, 400, 304, 145, ['C']);
+  const doc = boardDoc('Links', 1, [A, B, C], { frames: [frame] });
+  await bootBoard(tb, doc, { clock: 'manual' });
+  const thrown: string[] = [];
+  page.on('pageerror', (e) => thrown.push(e.message));
+  errors.expect(/Cannot read properties of undefined \(reading 'x'\)/);
+
+  await tb.selectCard('A');
+  await tb.card('A').hover();
+  const a = await tb.card('A').locator('.anchor[data-side="right"]').boundingBox();
+  if (!a) throw new Error('no anchor');
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(B.x + 20, B.y + 52, { steps: 8 });
+  await expect(tb.card('B')).toHaveClass(/\bdrop-target\b/);
+  await page.keyboard.press('Delete');
+  // The deleted card's element lingers for 150 ms (class "leaving"), which
+  // keeps the drag's pointer capture alive; the manual clock holds it there
+  // until after the drop.
+  await expect(tb.card('A')).toHaveClass(/\bleaving\b/);
+  expect(thrown).toEqual([]);
+  await page.mouse.up();
+  await expect.poll(() => thrown.length).toBe(1);
+  expect(thrown[0]).toBe(MISSING);
+  await expect(page.locator('body')).not.toHaveClass(/\bconnecting\b/);
+  await tb.tick(600);
+  await tb.waitForSaved();
+  // The dangling link is in memory but never saved (the document is cleaned
+  // when written); the card is gone, the frame is untouched.
+  const gone = boardDoc('Links', 1, [B, C], { frames: [frame] });
+  expect((await tb.fake.writes()).length).toBe(1);
+  tb.expectDoc((await tb.savedBoards())[BOARD], gone);
+
+  // Now resize C (inside the frame): the frame would grow with it, but
+  // renderLinks throws before renderFrames, so it keeps its old box.
+  await resizeCard(tb, 'C', 100, 0);
+  await tb.tick(600);
+  await tb.waitForSaved();
+  expect(thrown.length).toBe(2);
+  expect(thrown[1]).toBe(MISSING);
+  await expect(tb.card('C')).toHaveCSS('width', '364px');
+  await expect(frameEl(tb, 'f1')).toHaveCSS('width', '304px');
+  // The saved card is 364 wide but the saved frame kept its old 304 x 145 box:
+  // renderFrames never ran.
+  const grown = cardDoc('C', 3, 520, 420, 'C', { w: 364, h: 105 });
+  expect((await tb.fake.writes()).length).toBe(2);
+  tb.expectDoc(
+    (await tb.savedBoards())[BOARD],
+    boardDoc('Links', 1, [B, grown], { frames: [frame] }),
+  );
 });
