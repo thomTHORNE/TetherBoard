@@ -1,6 +1,6 @@
-import { CARD_W, IMG_MAX_W, IMG_W, MAX_W, MIN_W, PALETTE, TYPES } from '../schema/constants';
+import { CARD_W, IMG_MAX_W, IMG_W, MAX_W, MIN_W, PALETTE } from '../schema/constants';
 import { IMG_KEY, LAST_KEY, LOCAL_KEY, OLD_LOCAL_KEY, VIEW_KEY } from '../schema/keys';
-import { cardType, typeOf } from '../schema/tags';
+import { cardType } from '../schema/tags';
 import { clean } from '../schema/clean';
 import { bodyOf, nameOf } from '../schema/body';
 import { facing, nearestSide, pinAnchor, sidePoint } from '../geometry/sides';
@@ -17,6 +17,7 @@ import { hideToast, savedStatus, setStatus, showToast } from '../features/shell/
 import { initFilter, renderFilter } from '../features/filter/filter-ui';
 import { setupDesktop } from '../features/desktop/desktop';
 import { applyView, clearCanvas, fitAll, initCanvas, initZoomControls, rectOf, restoreView, syncAll, toWorld } from '../features/canvas/canvas';
+import { closeTagPop, closeTagPopOnOutsidePress, initTags, openTagPop, placePop } from '../features/tags/tags';
 import { bindLegacy } from './bridge';
 import { plural } from '../util/text';
 import { lsGet, lsSet } from '../util/storage';
@@ -26,7 +27,6 @@ import { lsGet, lsSet } from '../util/storage';
   const viewport = $('#viewport'), cardsLayer = $('#cards');
   const marquee = $('#marquee'), backSvg = $('#links-back'), frontSvg = $('#links-front'), linkTools = $('#link-tools'), endA = $('#end-a'), endB = $('#end-b');
   const statusEl = $('#status'), app = $('#app');
-  const pop = $('#tag-pop'), popLabel = $('#tag-label'), popSwatches = $('#tag-swatches');
   const boardBtn = $('#board-btn'), boardPanel = $('#board-panel'), boardList = $('#board-list');
   const NS = 'http://www.w3.org/2000/svg';
   const ICON_FRAME_DEL = '<svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg>';
@@ -1299,112 +1299,9 @@ import { lsGet, lsSet } from '../util/storage';
   });
 
   /* ---------- tag popover ---------- */
-  PALETTE.forEach(c => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'swatch'; b.style.setProperty('--sw', c); b.dataset.color = c;
-    b.setAttribute('role', 'radio'); b.setAttribute('aria-label', 'Color ' + c);
-    popSwatches.appendChild(b);
-  });
-  const customWrap = document.createElement('label');
-  customWrap.className = 'swatch custom'; customWrap.title = 'Custom color';
-  customWrap.innerHTML = '<input type="color" id="tag-color-custom" aria-label="Custom color">';
-  popSwatches.appendChild(customWrap);
-  const customInput = customWrap.querySelector('input');
-  const propSeg = $('#tag-prop'), typeList = $('#type-list'), customFields = $('#custom-fields');
-  TYPES.forEach(([name, color]) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tag'; b.dataset.type = name; b.setAttribute('role', 'radio');
-    b.style.setProperty('--tc', color); b.textContent = name;
-    typeList.appendChild(b);
-  });
-  let popMode = 'custom';
-  function syncPopMode(mode) {
-    popMode = mode;
-    propSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.prop === mode)));
-    typeList.hidden = mode !== 'type'; customFields.hidden = mode !== 'custom';
-    const ct = currentTag();
-    typeList.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(!!ct && !!ct.tag && ct.tag.prop === 'type' && ct.tag.label === b.dataset.type)));
-  }
-  propSeg.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-prop]'); if (!b) return;
-    const ct = currentTag(); if (!ct || !ct.tag) return;
-    if (b.dataset.prop === 'custom' && ct.tag.prop === 'type') updateTag({ prop: 'custom' });
-    syncPopMode(b.dataset.prop);
-    placePop();
-    if (b.dataset.prop === 'custom') requestAnimationFrame(() => { popLabel.focus(); popLabel.select(); });
-  });
-  typeList.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-type]'); if (!b) return;
-    const ct = currentTag(); if (!ct || !ct.tag) return;
-    const t = typeOf(b.dataset.type);
-    ct.card.tags = ct.card.tags.filter(x => x.id === ct.tag.id || x.prop !== 'type');
-    Object.assign(ct.tag, { prop: 'type', label: t.name, color: t.color });
-    updateCardEl(ct.card); renderLinks(); renderFilter();
-    closeTagPop();
-  });
-
-  function currentTag() {
-    if (!store.editingTag) return null;
-    const c = cardById(store.editingTag.cardId);
-    return c ? { card: c, tag: c.tags.find(t => t.id === store.editingTag.tagId) } : null;
-  }
-  function placePop() {
-    const ct = currentTag(); if (!ct || !ct.tag || !store.cardEls.get(ct.card.id)) return;
-    const chip = store.cardEls.get(ct.card.id).querySelector(`.tag[data-tag="${ct.tag.id}"]`);
-    const r = (chip || store.cardEls.get(ct.card.id)).getBoundingClientRect();
-    const pw = 236, ph = pop.offsetHeight || 190;
-    const left = Math.min(Math.max(8, r.left), window.innerWidth - pw - 8);
-    let top = r.bottom + 8;
-    if (top + ph > window.innerHeight - 8) top = Math.max(8, r.top - ph - 8);
-    pop.style.left = left + 'px'; pop.style.top = top + 'px';
-  }
-  function syncPopSwatches(color) {
-    popSwatches.querySelectorAll('.swatch[data-color]').forEach(s => s.setAttribute('aria-checked', String(s.dataset.color.toLowerCase() === color.toLowerCase())));
-    customInput.value = color;
-  }
-  function openTagPop(cardId, tagId) {
-    if (store.readOnly) return;
-    store.editingTag = { cardId, tagId };
-    const ct = currentTag(); if (!ct || !ct.tag) { store.editingTag = null; return; }
-    popLabel.value = ct.tag.label;
-    syncPopSwatches(ct.tag.color);
-    syncPopMode(ct.tag.prop === 'type' ? 'type' : 'custom');
-    pop.hidden = false;
-    placePop();
-    if (popMode === 'custom') requestAnimationFrame(() => { popLabel.focus(); popLabel.select(); });
-  }
-  function closeTagPop(skipSave) {
-    if (!store.editingTag) return;
-    const ct = currentTag();
-    if (ct && ct.tag && !ct.tag.label.trim()) {
-      ct.card.tags = ct.card.tags.filter(t => t.id !== ct.tag.id);
-      updateCardEl(ct.card); renderLinks();
-    }
-    store.editingTag = null; pop.hidden = true;
-    renderFilter();
-    if (!skipSave) scheduleSave();
-    maybeApplyPending();
-  }
-  function updateTag(patch) {
-    const ct = currentTag(); if (!ct || !ct.tag) return;
-    Object.assign(ct.tag, patch);
-    updateCardEl(ct.card); renderLinks(); placePop();
-    scheduleSave();
-  }
-  popLabel.addEventListener('input', () => updateTag({ label: popLabel.value }));
-  popLabel.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); closeTagPop(); } });
-  popSwatches.addEventListener('click', (e) => { const s = e.target.closest('.swatch[data-color]'); if (s) { updateTag({ color: s.dataset.color }); syncPopSwatches(s.dataset.color); } });
-  customInput.addEventListener('input', () => { updateTag({ color: customInput.value }); syncPopSwatches(customInput.value); });
-  $('#tag-done').addEventListener('click', () => closeTagPop());
-  $('#tag-remove').addEventListener('click', () => {
-    const ct = currentTag(); if (!ct) return;
-    ct.card.tags = ct.card.tags.filter(t => t.id !== store.editingTag.tagId);
-    updateCardEl(ct.card); renderLinks();
-    store.editingTag = null; pop.hidden = true; scheduleSave(); maybeApplyPending();
-  });
-  pop.addEventListener('pointerdown', (e) => e.stopPropagation());
+  initTags();
   document.addEventListener('pointerdown', (e) => {
-    if (store.editingTag && !pop.contains(e.target) && !e.target.closest('.tag')) closeTagPop();
+    closeTagPopOnOutsidePress(e.target);
     if (!boardPanel.hidden && !boardPanel.contains(e.target) && !boardBtn.contains(e.target)) closeBoardPanel();
   }, true);
 
@@ -1480,7 +1377,7 @@ import { lsGet, lsSet } from '../util/storage';
   /* ---------- tag filter ---------- */
   // goToCard and flashPin are function declarations (hoisted), so they can be
   // bound here, before initFilter registers the listeners that call them.
-  bindLegacy({ goToCard, flashPin, updateCardEl, renderLinks, setSelected, startMarquee, addCard, placePop });
+  bindLegacy({ goToCard, flashPin, updateCardEl, renderLinks, setSelected, startMarquee, addCard, scheduleSave, maybeApplyPending });
   initFilter();
 
   /* ---------- boards ---------- */

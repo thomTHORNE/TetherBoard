@@ -8,6 +8,7 @@ import { VIEW_KEY } from '../../schema/keys';
 import { fitViewToRects, screenToWorld, zoomViewAt } from '../../geometry/view';
 import { cardById, store } from '../../store/store';
 import { renderFilter } from '../filter/filter-ui';
+import { placePop } from '../tags/tags';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 import { lsGet, lsSet } from '../../util/storage';
@@ -295,7 +296,7 @@ export function initCanvas(): void {
         store.view.y -= e.deltaY;
         applyView();
       }
-      if (store.editingTag) legacy.placePop();
+      if (store.editingTag) placePop();
     },
     { passive: false },
   );

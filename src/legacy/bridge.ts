@@ -20,8 +20,10 @@ export interface LegacyBridge {
   startMarquee(e: PointerEvent): void;
   /** Adds an empty card at world (x, y), selects it and focuses its title. */
   addCard(x: number, y: number): void;
-  /** Positions the tag popover next to the tag being edited. */
-  placePop(): void;
+  /** Touches history, marks the board dirty and writes it 450 ms after the last change (no-op when view-only or no board is open). */
+  scheduleSave(): void;
+  /** Applies a parked remote update if nothing local is unsaved or in progress. */
+  maybeApplyPending(): void;
 }
 
 function unbound(): never {
@@ -36,7 +38,8 @@ export const legacy: LegacyBridge = {
   setSelected: unbound,
   startMarquee: unbound,
   addCard: unbound,
-  placePop: unbound,
+  scheduleSave: unbound,
+  maybeApplyPending: unbound,
 };
 
 export function bindLegacy(fns: LegacyBridge): void {
