@@ -3,20 +3,41 @@
 // bindLegacy({...}), before any extracted module can call through it. Each
 // extraction removes entries; Phase 5 deletes the file. It is write-once
 // wiring, not shared state.
-import type { Card, Pin } from '../schema/types';
+import type { Card, Pin, Selection } from '../schema/types';
 
 export interface LegacyBridge {
   /** Centres the view on the card and selects it (no-op if the card has no element). */
   goToCard(card: Card): void;
   /** Flashes the pin's marker on the card's image. */
   flashPin(card: Card, pin: Pin): void;
+  /** Creates or updates the card's element and returns it. */
+  updateCardEl(card: Card): HTMLElement;
+  /** Draws every link and the link tools. */
+  renderLinks(): void;
+  /** Selects one card, frame or link (null: nothing); clears a multi-selection. */
+  setSelected(sel: Selection): void;
+  /** Starts a shift-drag marquee selection from this pointerdown. */
+  startMarquee(e: PointerEvent): void;
+  /** Adds an empty card at world (x, y), selects it and focuses its title. */
+  addCard(x: number, y: number): void;
+  /** Positions the tag popover next to the tag being edited. */
+  placePop(): void;
 }
 
 function unbound(): never {
   throw new Error('Legacy bridge used before bindLegacy()');
 }
 
-export const legacy: LegacyBridge = { goToCard: unbound, flashPin: unbound };
+export const legacy: LegacyBridge = {
+  goToCard: unbound,
+  flashPin: unbound,
+  updateCardEl: unbound,
+  renderLinks: unbound,
+  setSelected: unbound,
+  startMarquee: unbound,
+  addCard: unbound,
+  placePop: unbound,
+};
 
 export function bindLegacy(fns: LegacyBridge): void {
   // app.js is plain JS, so nothing type-checks this call: fail at boot if an

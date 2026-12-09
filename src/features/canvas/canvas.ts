@@ -1,0 +1,310 @@
+// The canvas: the view (pan, zoom, fit, the saved view per board), syncing the
+// rendered cards with the board, and the viewport's pointer, wheel and
+// double-click handling (docs/architecture/modules.md section 5.3). The view math is
+// in src/geometry/view.ts.
+import type { Point, Rect, View } from '../../schema/types';
+import { CARD_W } from '../../schema/constants';
+import { VIEW_KEY } from '../../schema/keys';
+import { fitViewToRects, screenToWorld, zoomViewAt } from '../../geometry/view';
+import { cardById, store } from '../../store/store';
+import { renderFilter } from '../filter/filter-ui';
+import { legacy } from '../../legacy/bridge';
+import { query } from '../../util/dom';
+import { lsGet, lsSet } from '../../util/storage';
+
+interface CanvasEls {
+  viewport: HTMLElement;
+  world: HTMLElement;
+  cardsLayer: HTMLElement;
+  backSvg: SVGSVGElement;
+  linkTools: HTMLElement;
+  endA: HTMLElement;
+  endB: HTMLElement;
+  emptyEl: HTMLElement;
+}
+
+// Private feature state (section 4). v1 looked these elements up once at load; the
+// markup is static, so looking them up once on first use finds the same ones.
+// #zoom-level and #empty-title are looked up on every use, as v1 did.
+let cached: CanvasEls | null = null;
+// The pending write of the view to localStorage (v1's expando `applyView.t`).
+let viewSaveTimer: ReturnType<typeof setTimeout> | undefined;
+// Pointers down on the background, the running pan and the running pinch.
+const pointers = new Map<number, Point>();
+let pan: { x: number; y: number; vx: number; vy: number } | null = null;
+let pinch: { d: number; k: number } | null = null;
+
+function els(): CanvasEls {
+  cached ??= {
+    viewport: query('#viewport', HTMLElement),
+    world: query('#world', HTMLElement),
+    cardsLayer: query('#cards', HTMLElement),
+    backSvg: query('#links-back', SVGSVGElement),
+    linkTools: query('#link-tools', HTMLElement),
+    endA: query('#end-a', HTMLElement),
+    endB: query('#end-b', HTMLElement),
+    emptyEl: query('#empty', HTMLElement),
+  };
+  return cached;
+}
+
+/** Paints `store.view` and saves it for the current board 300 ms after the last change. */
+export function applyView(): void {
+  const { viewport, world } = els();
+  world.style.transform = `translate(${store.view.x}px, ${store.view.y}px) scale(${store.view.k})`;
+  const g = 24 * store.view.k;
+  viewport.style.backgroundSize = `${g}px ${g}px`;
+  viewport.style.backgroundPosition = `${store.view.x}px ${store.view.y}px`;
+  query('#zoom-level', HTMLElement).textContent = Math.round(store.view.k * 100) + '%';
+  clearTimeout(viewSaveTimer);
+  if (store.currentId) {
+    // The board is fixed now, but the view is read when the timer fires.
+    const id = store.currentId;
+    viewSaveTimer = setTimeout(() => lsSet(VIEW_KEY + id, JSON.stringify(store.view)), 300);
+  }
+}
+
+/** The world point under the client point (cx, cy). */
+export function toWorld(cx: number, cy: number): Point {
+  const r = els().viewport.getBoundingClientRect();
+  return screenToWorld(store.view, { x: r.left, y: r.top }, cx, cy);
+}
+
+export function zoomAt(cx: number, cy: number, factor: number): void {
+  const r = els().viewport.getBoundingClientRect();
+  const next = zoomViewAt(store.view, { x: r.left, y: r.top }, cx, cy, factor);
+  // Assigned in place, not replaced: the persisted view keeps the live object's key order (x,y,k or k,x,y).
+  store.view.x = next.x;
+  store.view.y = next.y;
+  store.view.k = next.k;
+  applyView();
+}
+
+/** Zooms by `factor` around the middle of the viewport. */
+export function zoomCenter(factor: number): void {
+  const r = els().viewport.getBoundingClientRect();
+  zoomAt(r.left + r.width / 2, r.top + r.height / 2, factor);
+}
+
+/** Fits every card into the viewport, zoom at most `maxK`; an empty board gets the default view. */
+export function fitAll(maxK = 1.1): void {
+  const { viewport } = els();
+  if (!store.state.cards.length) {
+    store.view = {
+      x: viewport.clientWidth / 2 - CARD_W / 2,
+      y: viewport.clientHeight / 2 - 60,
+      k: 1,
+    };
+    applyView();
+    return;
+  }
+  // Replaced, not assigned: the persisted view's key order becomes k,x,y, as in v1.
+  store.view = fitViewToRects(
+    store.state.cards.map((c) => rectOf(c.id)),
+    viewport.clientWidth,
+    viewport.clientHeight,
+    maxK,
+  );
+  applyView();
+}
+
+/** Restores the current board's saved view, or fits the board on the next frame. */
+export function restoreView(): void {
+  let saved: unknown = null;
+  try {
+    saved = JSON.parse(lsGet(VIEW_KEY + store.currentId) || 'null');
+  } catch {
+    // An unreadable saved view counts as none.
+  }
+  if (isSavedView(saved)) {
+    // Replaced by the parsed object itself, so it keeps the saved key order.
+    store.view = saved;
+    applyView();
+  } else requestAnimationFrame(() => fitAll(1));
+}
+
+// v1's check with the global isFinite, which coerces: Number(v) is the same
+// ToNumber for anything JSON.parse returns, and `Number(k) > 0` is how `k > 0`
+// compares. A primitive has no k, x or y, so it fails as it did in v1.
+// v1-quirk: the predicate says View, but a value that only coerces to a finite
+// number (a numeric string, null, true, '', [5]) passes and is kept as is, and
+// so are extra keys. Later arithmetic coerces it, except that a pan adds to a
+// string x or y by concatenation. A k outside [0.2, 2.5] passes too (section 8, bug 18).
+function isSavedView(v: unknown): v is View {
+  if (typeof v !== 'object' || v === null) return false;
+  return (
+    'k' in v &&
+    coercesToFinite(v.k) &&
+    Number(v.k) > 0 &&
+    'x' in v &&
+    coercesToFinite(v.x) &&
+    'y' in v &&
+    coercesToFinite(v.y)
+  );
+}
+
+function coercesToFinite(v: unknown): boolean {
+  return Number.isFinite(Number(v));
+}
+
+/** Removes every rendered card, link and frame and resets the per-board UI state. */
+export function clearCanvas(): void {
+  const { linkTools, endA, endB } = els();
+  store.cardEls.forEach((el) => el.remove());
+  store.cardEls.clear();
+  store.linkEls.forEach((g) => {
+    g.back.remove();
+    g.front.remove();
+    g.lab.remove();
+  });
+  store.linkEls.clear();
+  store.frameEls.forEach((el) => el.remove());
+  store.frameEls.clear();
+  linkTools.classList.remove('show');
+  endA.classList.remove('show');
+  endB.classList.remove('show');
+  store.multi.clear();
+  store.annotating = null;
+  store.selPin = null;
+  store.hoverPin = null;
+}
+
+/** Brings the rendered cards, links, filter and empty state in line with `store.state`. */
+export function syncAll(): void {
+  const ids = new Set(store.state.cards.map((c) => c.id));
+  // Stale cards go at once, without the `leaving` animation deleteCard uses.
+  store.cardEls.forEach((el, id) => {
+    if (!ids.has(id)) {
+      el.remove();
+      store.cardEls.delete(id);
+    }
+  });
+  if (store.annotating && !cardById(store.annotating)) {
+    store.annotating = null;
+    store.selPin = null;
+  }
+  store.state.cards.forEach((c) => legacy.updateCardEl(c));
+  legacy.renderLinks();
+  renderFilter();
+  els().emptyEl.hidden = !store.loaded || store.state.cards.length > 0;
+  query('#empty-title', HTMLElement).textContent = store.state.cards.length
+    ? ''
+    : store.meta.name === 'Untitled board'
+      ? 'Start your map'
+      : 'Start \u201c' + store.meta.name + '\u201d';
+}
+
+/**
+ * The card's box in world coordinates: measured from its element, or, before
+ * it is rendered, its stored width (or the default) and a height of 90.
+ */
+export function rectOf(id: string): Rect {
+  const c = cardById(id),
+    el = store.cardEls.get(id);
+  // v1-quirk: v1 read c.x of undefined, so an unknown id throws; callers only
+  // pass ids of cards on the board.
+  if (!c) throw new TypeError('rectOf: no card ' + id);
+  return {
+    x: c.x,
+    y: c.y,
+    w: el ? el.offsetWidth : c.w || CARD_W,
+    h: el ? el.offsetHeight : 90,
+  };
+}
+
+/** True for the empty canvas: the viewport, world, card layer, or the back link layer except a link's hit path. */
+export function isBackground(t: EventTarget | null): boolean {
+  const { viewport, world, cardsLayer, backSvg } = els();
+  if (t === viewport || t === world || t === cardsLayer || t === backSvg) return true;
+  // v1 tested for `closest`, which only elements have.
+  return t instanceof Element && !!t.closest('#links-back') && !t.classList.contains('link-hit');
+}
+
+function endPointer(e: PointerEvent): void {
+  const { viewport } = els();
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinch = null;
+  if (pointers.size === 0) {
+    pan = null;
+    viewport.classList.remove('panning');
+  }
+}
+
+/** Registers the viewport's pan, pinch, wheel and double-click listeners, in v1's order. */
+export function initCanvas(): void {
+  const { viewport } = els();
+  viewport.addEventListener('pointerdown', (e) => {
+    const t = e.target;
+    // Only the link hit paths renderLinks draws carry this class; each has data-link.
+    if (t instanceof SVGElement && t.classList.contains('link-hit')) {
+      legacy.setSelected({ type: 'link', id: t.dataset.link ?? '' });
+      return;
+    }
+    if (!isBackground(t)) return;
+    const a = document.activeElement;
+    // Focus is only ever on an HTML or SVG element here, both of which have blur().
+    if (a && a !== document.body && (a instanceof HTMLElement || a instanceof SVGElement)) a.blur();
+    if (e.shiftKey && !store.readOnly && e.button === 0 && e.pointerType !== 'touch') {
+      legacy.startMarquee(e);
+      return;
+    }
+    if (store.selected || store.multi.size) legacy.setSelected(null);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    viewport.setPointerCapture(e.pointerId);
+    // The pan and the pinch keep the view they started from.
+    if (pointers.size === 1) {
+      pan = { x: e.clientX, y: e.clientY, vx: store.view.x, vy: store.view.y };
+      viewport.classList.add('panning');
+    } else if (pointers.size === 2) {
+      const [p1, p2] = [...pointers.values()];
+      pinch = { d: Math.hypot(p2.x - p1.x, p2.y - p1.y), k: store.view.k };
+      pan = null;
+    }
+  });
+  viewport.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pointers.size >= 2) {
+      const [p1, p2] = [...pointers.values()];
+      const d = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      zoomAt((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, (pinch.k * d) / pinch.d / store.view.k);
+    } else if (pan) {
+      store.view.x = pan.vx + (e.clientX - pan.x);
+      store.view.y = pan.vy + (e.clientY - pan.y);
+      applyView();
+    }
+  });
+  viewport.addEventListener('pointerup', endPointer);
+  viewport.addEventListener('pointercancel', endPointer);
+  viewport.addEventListener('dblclick', (e) => {
+    if (!isBackground(e.target) || store.readOnly || !store.loaded) return;
+    const p = toWorld(e.clientX, e.clientY);
+    legacy.addCard(p.x - CARD_W / 2, p.y - 24);
+  });
+  // Not passive: it cancels the browser's own scrolling and pinch zoom.
+  viewport.addEventListener(
+    'wheel',
+    (e) => {
+      // A textarea scrolls itself, unless the wheel is a (ctrl) pinch zoom.
+      const t = e.target;
+      if (t instanceof Element && t.closest('textarea') && !e.ctrlKey) return;
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0045));
+      else {
+        store.view.x -= e.deltaX;
+        store.view.y -= e.deltaY;
+        applyView();
+      }
+      if (store.editingTag) legacy.placePop();
+    },
+    { passive: false },
+  );
+}
+
+/** Registers the zoom buttons' listeners, in v1's order. */
+export function initZoomControls(): void {
+  query('#zoom-in', HTMLElement).addEventListener('click', () => zoomCenter(1.2));
+  query('#zoom-out', HTMLElement).addEventListener('click', () => zoomCenter(1 / 1.2));
+  query('#zoom-level', HTMLElement).addEventListener('click', () => zoomCenter(1 / store.view.k));
+  query('#zoom-fit', HTMLElement).addEventListener('click', () => fitAll());
+}

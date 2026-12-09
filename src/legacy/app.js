@@ -7,7 +7,6 @@ import { facing, nearestSide, pinAnchor, sidePoint } from '../geometry/sides';
 import { curve } from '../geometry/curve';
 import { ensureSides, linkGeom } from '../geometry/links';
 import { frameAt, frameRect } from '../geometry/frames';
-import { fitViewToRects, screenToWorld, zoomViewAt } from '../geometry/view';
 import { lineageLinks, sameEnds } from '../graph/graph';
 import { matchesFilter } from '../filter/filter';
 import { commit, redoStep, resetHistory, snapState, undoStep } from '../history/history';
@@ -17,22 +16,22 @@ import { cardById, cardCount, currentBody, frameById, frameOfCard, pinOf, sorted
 import { hideToast, savedStatus, setStatus, showToast } from '../features/shell/shell';
 import { initFilter, renderFilter } from '../features/filter/filter-ui';
 import { setupDesktop } from '../features/desktop/desktop';
+import { applyView, clearCanvas, fitAll, initCanvas, initZoomControls, rectOf, restoreView, syncAll, toWorld } from '../features/canvas/canvas';
 import { bindLegacy } from './bridge';
 import { plural } from '../util/text';
+import { lsGet, lsSet } from '../util/storage';
 
 (() => {
   const $ = (s) => document.querySelector(s);
-  const viewport = $('#viewport'), world = $('#world'), cardsLayer = $('#cards');
+  const viewport = $('#viewport'), cardsLayer = $('#cards');
   const marquee = $('#marquee'), backSvg = $('#links-back'), frontSvg = $('#links-front'), linkTools = $('#link-tools'), endA = $('#end-a'), endB = $('#end-b');
-  const statusEl = $('#status'), emptyEl = $('#empty'), app = $('#app');
+  const statusEl = $('#status'), app = $('#app');
   const pop = $('#tag-pop'), popLabel = $('#tag-label'), popSwatches = $('#tag-swatches');
   const boardBtn = $('#board-btn'), boardPanel = $('#board-panel'), boardList = $('#board-list');
   const NS = 'http://www.w3.org/2000/svg';
   const ICON_FRAME_DEL = '<svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg>';
 
   const uid = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 10) : Math.random().toString(36).slice(2, 12));
-  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
   /* ---------- status + save ---------- */
@@ -110,37 +109,6 @@ import { plural } from '../util/text';
     syncAll();
     histRemote();
     renderBoardUI();
-  }
-
-  /* ---------- view ---------- */
-  function applyView() {
-    world.style.transform = `translate(${store.view.x}px, ${store.view.y}px) scale(${store.view.k})`;
-    const g = 24 * store.view.k;
-    viewport.style.backgroundSize = `${g}px ${g}px`;
-    viewport.style.backgroundPosition = `${store.view.x}px ${store.view.y}px`;
-    $('#zoom-level').textContent = Math.round(store.view.k * 100) + '%';
-    clearTimeout(applyView.t);
-    if (store.currentId) { const id = store.currentId; applyView.t = setTimeout(() => lsSet(VIEW_KEY + id, JSON.stringify(store.view)), 300); }
-  }
-  function toWorld(cx, cy) { const r = viewport.getBoundingClientRect(); return screenToWorld(store.view, { x: r.left, y: r.top }, cx, cy); }
-  function zoomAt(cx, cy, factor) {
-    const r = viewport.getBoundingClientRect();
-    const next = zoomViewAt(store.view, { x: r.left, y: r.top }, cx, cy, factor);
-    // Assigned in place, not replaced: the persisted view keeps the live object's key order (x,y,k or k,x,y).
-    store.view.x = next.x; store.view.y = next.y; store.view.k = next.k;
-    applyView();
-  }
-  function fitAll(maxK = 1.1) {
-    if (!store.state.cards.length) { store.view = { x: viewport.clientWidth / 2 - CARD_W / 2, y: viewport.clientHeight / 2 - 60, k: 1 }; applyView(); return; }
-    // Replaced, not assigned: the persisted view's key order becomes k,x,y, as in v1.
-    store.view = fitViewToRects(store.state.cards.map(c => rectOf(c.id)), viewport.clientWidth, viewport.clientHeight, maxK);
-    applyView();
-  }
-  function restoreView() {
-    let saved = null;
-    try { saved = JSON.parse(lsGet(VIEW_KEY + store.currentId) || 'null'); } catch (e) {}
-    if (saved && isFinite(saved.k) && saved.k > 0 && isFinite(saved.x) && isFinite(saved.y)) { store.view = saved; applyView(); }
-    else requestAnimationFrame(() => fitAll(1));
   }
 
   /* ---------- cards ---------- */
@@ -538,24 +506,6 @@ import { plural } from '../util/text';
     el.classList.toggle('match', matchesFilter(card, store.filterKeys));
     return el;
   }
-  function clearCanvas() {
-    store.cardEls.forEach(el => el.remove()); store.cardEls.clear();
-    store.linkEls.forEach(g => { g.back.remove(); g.front.remove(); g.lab.remove(); }); store.linkEls.clear();
-    store.frameEls.forEach(el => el.remove()); store.frameEls.clear();
-    linkTools.classList.remove('show'); endA.classList.remove('show'); endB.classList.remove('show');
-    store.multi.clear();
-    store.annotating = null; store.selPin = null; store.hoverPin = null;
-  }
-  function syncAll() {
-    const ids = new Set(store.state.cards.map(c => c.id));
-    store.cardEls.forEach((el, id) => { if (!ids.has(id)) { el.remove(); store.cardEls.delete(id); } });
-    if (store.annotating && !cardById(store.annotating)) { store.annotating = null; store.selPin = null; }
-    store.state.cards.forEach(updateCardEl);
-    renderLinks();
-    renderFilter();
-    emptyEl.hidden = !store.loaded || store.state.cards.length > 0;
-    $('#empty-title').textContent = store.state.cards.length ? '' : (store.meta.name === 'Untitled board' ? 'Start your map' : 'Start “' + store.meta.name + '”');
-  }
   function addCard(x, y) {
     if (store.readOnly || !store.loaded) return;
     store.state.seq = Math.max(+store.state.seq || 0, ...store.state.cards.map(c => c.num || 0)) + 1;
@@ -606,10 +556,6 @@ import { plural } from '../util/text';
   }
 
   /* ---------- geometry ---------- */
-  function rectOf(id) {
-    const c = cardById(id), el = store.cardEls.get(id);
-    return { x: c.x, y: c.y, w: el ? el.offsetWidth : (c.w || CARD_W), h: el ? el.offsetHeight : 90 };
-  }
   function pinRect(cardId, pinId) {
     const c = cardById(cardId), el = store.cardEls.get(cardId), m = pinOf(cardId, pinId);
     if (!c || !el || !m) return null;
@@ -1534,7 +1480,7 @@ import { plural } from '../util/text';
   /* ---------- tag filter ---------- */
   // goToCard and flashPin are function declarations (hoisted), so they can be
   // bound here, before initFilter registers the listeners that call them.
-  bindLegacy({ goToCard, flashPin });
+  bindLegacy({ goToCard, flashPin, updateCardEl, renderLinks, setSelected, startMarquee, addCard, placePop });
   initFilter();
 
   /* ---------- boards ---------- */
@@ -1752,55 +1698,7 @@ import { plural } from '../util/text';
   });
 
   /* ---------- canvas: pan, pinch, wheel, create ---------- */
-  const pointers = new Map();
-  let pan = null, pinch = null;
-  const isBackground = (t) => t === viewport || t === world || t === cardsLayer || t === backSvg || (t.closest && t.closest('#links-back') && !t.classList.contains('link-hit'));
-  viewport.addEventListener('pointerdown', (e) => {
-    const hitLink = e.target.classList && e.target.classList.contains('link-hit');
-    if (hitLink) { setSelected({ type: 'link', id: e.target.dataset.link }); return; }
-    if (!isBackground(e.target)) return;
-    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
-    if (e.shiftKey && !store.readOnly && e.button === 0 && e.pointerType !== 'touch') { startMarquee(e); return; }
-    if (store.selected || store.multi.size) setSelected(null);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    viewport.setPointerCapture(e.pointerId);
-    if (pointers.size === 1) { pan = { x: e.clientX, y: e.clientY, vx: store.view.x, vy: store.view.y }; viewport.classList.add('panning'); }
-    else if (pointers.size === 2) {
-      const [p1, p2] = [...pointers.values()];
-      pinch = { d: Math.hypot(p2.x - p1.x, p2.y - p1.y), k: store.view.k };
-      pan = null;
-    }
-  });
-  viewport.addEventListener('pointermove', (e) => {
-    if (!pointers.has(e.pointerId)) return;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pinch && pointers.size >= 2) {
-      const [p1, p2] = [...pointers.values()];
-      const d = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-      zoomAt((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, (pinch.k * d / pinch.d) / store.view.k);
-    } else if (pan) {
-      store.view.x = pan.vx + (e.clientX - pan.x); store.view.y = pan.vy + (e.clientY - pan.y); applyView();
-    }
-  });
-  const endPointer = (e) => {
-    pointers.delete(e.pointerId);
-    if (pointers.size < 2) pinch = null;
-    if (pointers.size === 0) { pan = null; viewport.classList.remove('panning'); }
-  };
-  viewport.addEventListener('pointerup', endPointer);
-  viewport.addEventListener('pointercancel', endPointer);
-  viewport.addEventListener('dblclick', (e) => {
-    if (!isBackground(e.target) || store.readOnly || !store.loaded) return;
-    const p = toWorld(e.clientX, e.clientY);
-    addCard(p.x - CARD_W / 2, p.y - 24);
-  });
-  viewport.addEventListener('wheel', (e) => {
-    if (e.target.closest && e.target.closest('textarea') && !e.ctrlKey) return;
-    e.preventDefault();
-    if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0045));
-    else { store.view.x -= e.deltaX; store.view.y -= e.deltaY; applyView(); }
-    if (store.editingTag) placePop();
-  }, { passive: false });
+  initCanvas();
 
   /* ---------- toolbar + keys ---------- */
   $('#new-card').addEventListener('click', addCardAtCenter);
@@ -1828,11 +1726,7 @@ import { plural } from '../util/text';
     addImageFiles(e.dataTransfer.files, toWorld(e.clientX, e.clientY));
   });
   $('#empty-new').addEventListener('click', addCardAtCenter);
-  const zoomCenter = (f) => { const r = viewport.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, f); };
-  $('#zoom-in').addEventListener('click', () => zoomCenter(1.2));
-  $('#zoom-out').addEventListener('click', () => zoomCenter(1 / 1.2));
-  $('#zoom-level').addEventListener('click', () => zoomCenter(1 / store.view.k));
-  $('#zoom-fit').addEventListener('click', () => fitAll());
+  initZoomControls();
   window.addEventListener('keydown', (e) => {
     const a = document.activeElement;
     const typing = a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT');
