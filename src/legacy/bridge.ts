@@ -26,8 +26,14 @@ export interface LegacyBridge {
   setAnnotating(id: string | null): void;
   /** Hides the link label input (with `commit`, saves its text as the label and the board), then applies a parked remote update; no-op when no label is being edited. */
   endLabelEdit(commit: boolean): void;
-  /** Shows `text` in the export/import message line; `kind` 'error' styles it as an error. */
-  ioNote(text: string, kind?: string): void;
+  /** Stores the board body `json` under `id` (db or localStorage) and updates its board-list entry; rejects if the write fails. */
+  writeBoard(id: string, json: string): Promise<void>;
+  /** Reacts to a failed write: view-only, too large, or a status message and `retry` after a delay. */
+  handleWriteError(err: unknown, retry: () => void): void;
+  /** Switches to the board `id` after flushing the open one (no-op if there is no such board). */
+  openBoard(id: string): Promise<void>;
+  /** Updates the board button and, if the board panel is open, its list. */
+  renderBoardUI(): void;
 }
 
 function unbound(): never {
@@ -45,7 +51,10 @@ export const legacy: LegacyBridge = {
   refreshHighlights: unbound,
   setAnnotating: unbound,
   endLabelEdit: unbound,
-  ioNote: unbound,
+  writeBoard: unbound,
+  handleWriteError: unbound,
+  openBoard: unbound,
+  renderBoardUI: unbound,
 };
 
 export function bindLegacy(fns: LegacyBridge): void {

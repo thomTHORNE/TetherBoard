@@ -9,6 +9,7 @@ import { IMG_KEY } from '../../schema/keys';
 import { currentBody, store } from '../../store/store';
 import { syncAll, toWorld } from '../canvas/canvas';
 import { hideToast, showToast } from '../shell/shell';
+import { ioNote } from '../io/io';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
@@ -308,14 +309,14 @@ export async function cleanImages(btn: HTMLElement): Promise<void> {
   let unused: string[] = [];
   if (store.sync.mode === 'db') {
     if (!store.assetsCap) {
-      legacy.ioNote('Cleaning up images needs edit access.', 'error');
+      ioNote('Cleaning up images needs edit access.', 'error');
       return;
     }
     let res;
     try {
       res = await store.assetsCap.list();
     } catch {
-      legacy.ioNote('Couldn\u2019t list the stored images.', 'error');
+      ioNote('Couldn\u2019t list the stored images.', 'error');
       return;
     }
     unused = ((res && res.assets) || []).map((a) => a.id).filter((id) => !used.has(id));
@@ -332,7 +333,7 @@ export async function cleanImages(btn: HTMLElement): Promise<void> {
     }
   }
   if (!unused.length) {
-    legacy.ioNote('No unused images.');
+    ioNote('No unused images.');
     return;
   }
   if (!cleanArm) {
@@ -361,7 +362,7 @@ export async function cleanImages(btn: HTMLElement): Promise<void> {
       // Not deleted, not counted.
     }
   }
-  legacy.ioNote('Deleted ' + plural(n, 'unused image', 'unused images') + '.');
+  ioNote('Deleted ' + plural(n, 'unused image', 'unused images') + '.');
 }
 
 /** Registers the "Clean up images" button (v1 registered it in the export/import section). */

@@ -19,7 +19,8 @@ import { applyView, clearCanvas, fitAll, initCanvas, initZoomControls, rectOf, r
 import { closeTagPop, closeTagPopOnOutsidePress, initTags, openTagPop, placePop } from '../features/tags/tags';
 import { paintMulti, setMulti, setSelected, startMarquee } from '../features/selection/selection';
 import { histCheckpoint, histRemote, histReset, histTouch, initHistory, redo, syncHistUI, undo } from '../features/history/history-ui';
-import { assetUrl, collectImages, importImages, initCleanImages, initImages } from '../features/images/images';
+import { assetUrl, initCleanImages, initImages } from '../features/images/images';
+import { initIo } from '../features/io/io';
 import { bindLegacy } from './bridge';
 import { plural } from '../util/text';
 import { lsGet, lsSet } from '../util/storage';
@@ -1130,8 +1131,9 @@ import { uid } from '../util/id';
 
   /* ---------- tag filter ---------- */
   // goToCard and flashPin are function declarations (hoisted), so they can be
-  // bound here, before initFilter registers the listeners that call them.
-  bindLegacy({ goToCard, flashPin, updateCardEl, renderLinks, addCard, scheduleSave, maybeApplyPending, refreshHighlights, setAnnotating, endLabelEdit, ioNote });
+  // bound here, before initFilter registers the listeners that call them. The
+  // same holds for openBoard and renderBoardUI below, which io calls.
+  bindLegacy({ goToCard, flashPin, updateCardEl, renderLinks, addCard, scheduleSave, maybeApplyPending, refreshHighlights, setAnnotating, endLabelEdit, writeBoard, handleWriteError, openBoard, renderBoardUI });
   initFilter();
 
   /* ---------- boards ---------- */
@@ -1273,75 +1275,8 @@ import { uid } from '../util/id';
     savedStatus();
   }
   /* ---------- export / import ---------- */
-  const ioMsg = $('#io-msg');
-  function ioNote(text, kind) { ioMsg.textContent = text; ioMsg.dataset.kind = kind || ''; }
-  function snapshotAll() {
-    return sortedBoards().map(b => b.id === store.currentId
-      ? { id: b.id, name: store.meta.name, createdAt: store.meta.createdAt, ...clean(store.state) }
-      : { id: b.id, name: b.name, createdAt: b.createdAt, ...clean(b.data || {}) });
-  }
-  $('#export-boards').addEventListener('click', async () => {
-    const list = snapshotAll();
-    ioNote('Preparing export\u2026');
-    const { images, missing } = await collectImages(list);
-    const body = { app: 'tether-board', format: 1, exportedAt: new Date().toISOString(), boards: list };
-    if (Object.keys(images).length) body.images = images;
-    const payload = JSON.stringify(body, null, 2);
-    if (missing) setTimeout(() => ioNote(plural(missing, 'image', 'images') + ' couldn\u2019t be included.', 'error'), 2500);
-    const filename = 'tether-boards-' + new Date().toISOString().slice(0, 10) + '.json';
-    const n = plural(list.length, 'board', 'boards');
-    if (store.downloadsCap) {
-      try { await store.downloadsCap.save({ filename, data: payload }); ioNote('Exported ' + n + ' to ' + filename + '.'); }
-      catch (err) {
-        const code = err && err.code;
-        if (code === 'declined') ioNote('Export cancelled.');
-        else if (code === 'rate_limited') ioNote('Another save is open. Try again in a moment.', 'error');
-        else ioNote('Export isn’t available in this view. Open the board in a browser to export.', 'error');
-      }
-      return;
-    }
-    if (window.claude && typeof window.claude.use === 'function') { ioNote('Export isn’t available in this view.', 'error'); return; }
-    const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    ioNote('Exported ' + n + ' to ' + filename + '.');
-  });
+  initIo();
   initCleanImages();
-  $('#import-file').addEventListener('change', async (e) => {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = '';
-    if (!file || store.readOnly) return;
-    if (file.size > 96 * 1024 * 1024) { ioNote('That file is too large to be a Tether export.', 'error'); return; }
-    let parsed;
-    try { parsed = JSON.parse(await file.text()); } catch (err) { ioNote('That file isn’t valid JSON.', 'error'); return; }
-    const incoming = parsed && parsed.app === 'tether-board' && Array.isArray(parsed.boards) ? parsed.boards : null;
-    if (!incoming || !incoming.length) { ioNote('No Tether boards found in that file.', 'error'); return; }
-    if (parsed.images) {
-      ioNote('Importing images\u2026');
-      const imgMap = await importImages(parsed.images);
-      incoming.forEach(src => { if (src && Array.isArray(src.cards)) src.cards.forEach(c => { if (c && c.image && imgMap.has(c.image.asset)) c.image.asset = imgMap.get(c.image.asset); }); });
-    }
-    const names = new Set([...store.boards.values()].map(b => b.name));
-    const created = [];
-    ioNote('Importing ' + plural(incoming.length, 'board', 'boards') + '…');
-    for (let i = 0; i < incoming.length; i++) {
-      const src = incoming[i] || {};
-      const keepId = typeof src.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(src.id) && !store.boards.has(src.id);
-      const id = keepId ? src.id : uid();
-      let name = nameOf(src);
-      if (names.has(name)) name = (name + ' (imported)').slice(0, 80);
-      names.add(name);
-      const createdAt = Date.now() + i;
-      const json = bodyOf(name, createdAt, src);
-      store.boards.set(id, { id, name, createdAt, data: JSON.parse(json), unsaved: true });
-      try { await writeBoard(id, json); created.push(id); }
-      catch (err) { store.boards.delete(id); handleWriteError(err, () => {}); ioNote('Import stopped after ' + plural(created.length, 'board', 'boards') + '.', 'error'); renderBoardUI(); return; }
-    }
-    ioNote('Imported ' + plural(created.length, 'board', 'boards') + '.');
-    renderBoardUI();
-    if (created[0]) { await openBoard(created[0]); }
-  });
 
   window.addEventListener('hashchange', () => {
     const m = location.hash.match(/^#b-([A-Za-z0-9_-]+)$/);

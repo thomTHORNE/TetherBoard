@@ -1,0 +1,196 @@
+// Export and import of every board as one JSON file, and the message line
+// under those buttons (docs/architecture/modules.md section 5.15). The image
+// half (collecting and re-storing images, "Clean up images") stays in images.
+import type { ExportedBoard, ExportFile } from '../../schema/types';
+import { clean } from '../../schema/clean';
+import { bodyOf, nameOf } from '../../schema/body';
+import { sortedBoards, store } from '../../store/store';
+import { collectImages, importImages } from '../images/images';
+import { legacy } from '../../legacy/bridge';
+import { query } from '../../util/dom';
+import { uid } from '../../util/id';
+import { plural } from '../../util/text';
+
+// Files bigger than this can't be a Tether export.
+const MAX_IMPORT_BYTES = 96 * 1024 * 1024;
+// An id an imported board may keep (if no board has it yet).
+const IMPORT_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+// v1 looked #io-msg up once at load; the markup is static, so looking it up
+// once on first use finds the same element.
+let ioMsgEl: HTMLElement | null = null;
+
+function ioMsg(): HTMLElement {
+  ioMsgEl ??= query('#io-msg', HTMLElement);
+  return ioMsgEl;
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return !!v && typeof v === 'object';
+}
+
+/** Shows `text` in the export/import message line; `kind` 'error' styles it as an error. */
+export function ioNote(text: string, kind?: 'error'): void {
+  const el = ioMsg();
+  el.textContent = text;
+  el.dataset.kind = kind || '';
+}
+
+/**
+ * Every board in board-list order, as it goes into an export: the open board
+ * from the live state, the others from their stored bodies, each through clean().
+ */
+export function snapshotAll(): ExportedBoard[] {
+  return sortedBoards().map((b) =>
+    b.id === store.currentId
+      ? { id: b.id, name: store.meta.name, createdAt: store.meta.createdAt, ...clean(store.state) }
+      : { id: b.id, name: b.name, createdAt: b.createdAt, ...clean(b.data || {}) },
+  );
+}
+
+async function exportBoards(): Promise<void> {
+  const list = snapshotAll();
+  ioNote('Preparing export\u2026');
+  const { images, missing } = await collectImages(list);
+  // Key order (app, format, exportedAt, boards, images) is part of the file format.
+  const body: ExportFile = {
+    app: 'tether-board',
+    format: 1,
+    exportedAt: new Date().toISOString(),
+    boards: list,
+  };
+  if (Object.keys(images).length) body.images = images;
+  const payload = JSON.stringify(body, null, 2);
+  if (missing)
+    setTimeout(
+      () => ioNote(plural(missing, 'image', 'images') + ' couldn\u2019t be included.', 'error'),
+      2500,
+    );
+  // The date is UTC, like exportedAt.
+  const filename = 'tether-boards-' + new Date().toISOString().slice(0, 10) + '.json';
+  const n = plural(list.length, 'board', 'boards');
+  if (store.downloadsCap) {
+    try {
+      await store.downloadsCap.save({ filename, data: payload });
+      ioNote('Exported ' + n + ' to ' + filename + '.');
+    } catch (err) {
+      const code: unknown = err && (err as { code?: unknown }).code;
+      if (code === 'declined') ioNote('Export cancelled.');
+      else if (code === 'rate_limited')
+        ioNote('Another save is open. Try again in a moment.', 'error');
+      else
+        ioNote(
+          'Export isn\u2019t available in this view. Open the board in a browser to export.',
+          'error',
+        );
+    }
+    return;
+  }
+  // Inside Claude without the downloads capability a download link does nothing.
+  if (window.claude && typeof window.claude.use === 'function') {
+    ioNote('Export isn\u2019t available in this view.', 'error');
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  ioNote('Exported ' + n + ' to ' + filename + '.');
+}
+
+/** An export file as far as import checks it. */
+interface ImportFile {
+  app: 'tether-board';
+  boards: unknown[];
+  images?: unknown;
+}
+
+function isImportFile(v: unknown): v is ImportFile {
+  // JSON.parse yields no functions, so a non-object truthy value (v1 read
+  // `.app` off it) never has these fields either.
+  return isRecord(v) && v.app === 'tether-board' && Array.isArray(v.boards);
+}
+
+async function importBoards(input: HTMLInputElement): Promise<void> {
+  const file = input.files && input.files[0];
+  // Cleared first, so choosing the same file again fires change again.
+  input.value = '';
+  if (!file || store.readOnly) return;
+  if (file.size > MAX_IMPORT_BYTES) {
+    ioNote('That file is too large to be a Tether export.', 'error');
+    return;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(await file.text());
+  } catch {
+    ioNote('That file isn\u2019t valid JSON.', 'error');
+    return;
+  }
+  if (!isImportFile(parsed) || !parsed.boards.length) {
+    ioNote('No Tether boards found in that file.', 'error');
+    return;
+  }
+  const incoming = parsed.boards;
+  if (parsed.images) {
+    ioNote('Importing images\u2026');
+    const imgMap = await importImages(parsed.images);
+    // Rewrites the parsed boards in place to the newly stored asset ids. The
+    // checks match v1's truthiness tests: JSON values that aren't objects have
+    // no `cards`, `image` or `asset`, and every map key is a string.
+    incoming.forEach((src) => {
+      if (isRecord(src) && Array.isArray(src.cards))
+        src.cards.forEach((c: unknown) => {
+          if (!isRecord(c) || !isRecord(c.image)) return;
+          const asset = c.image.asset;
+          if (typeof asset === 'string' && imgMap.has(asset)) c.image.asset = imgMap.get(asset);
+        });
+    });
+  }
+  const names = new Set([...store.boards.values()].map((b) => b.name));
+  const created: string[] = [];
+  ioNote('Importing ' + plural(incoming.length, 'board', 'boards') + '\u2026');
+  for (let i = 0; i < incoming.length; i++) {
+    const src: unknown = incoming[i] || {};
+    // src is never null or undefined here, so reading a field can't throw.
+    const srcId: unknown = (src as { id?: unknown }).id;
+    const keepId = typeof srcId === 'string' && IMPORT_ID.test(srcId) && !store.boards.has(srcId);
+    const id = keepId ? srcId : uid();
+    let name = nameOf(src);
+    if (names.has(name)) name = (name + ' (imported)').slice(0, 80);
+    names.add(name);
+    // + i keeps the imported boards in file order in the board list.
+    const createdAt = Date.now() + i;
+    const json = bodyOf(name, createdAt, src);
+    store.boards.set(id, { id, name, createdAt, data: JSON.parse(json) as unknown, unsaved: true });
+    // One write at a time; the first failure stops the import.
+    try {
+      await legacy.writeBoard(id, json);
+      created.push(id);
+    } catch (err) {
+      store.boards.delete(id);
+      // v1-quirk: the retry is a no-op, so for an error that isn't read-only
+      // or too-large the status says "Not saved, retrying" but nothing retries.
+      legacy.handleWriteError(err, () => {});
+      ioNote('Import stopped after ' + plural(created.length, 'board', 'boards') + '.', 'error');
+      legacy.renderBoardUI();
+      return;
+    }
+  }
+  ioNote('Imported ' + plural(created.length, 'board', 'boards') + '.');
+  legacy.renderBoardUI();
+  if (created[0]) {
+    await legacy.openBoard(created[0]);
+  }
+}
+
+/** Registers the Export button and the import file picker (v1's export/import section). */
+export function initIo(): void {
+  query('#export-boards', HTMLElement).addEventListener('click', () => void exportBoards());
+  const input = query('#import-file', HTMLInputElement);
+  input.addEventListener('change', () => void importBoards(input));
+}
