@@ -2,18 +2,18 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io`, `tidy` UI merged; next `links`
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io`, `tidy` UI, `links` merged; next `frames`
 **Development branch:** `claude/relaxed-goodall-85ynsf` (from 2026-12-09, second session; `claude/cool-darwin-pgo7s4` holds the history up to `e961b36`)
 
 ## How to continue (handoff, 2026-12-09)
 
 A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
-**State (updated after `tidy` UI):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 672 e2e and 22 harness tests; dist 188,836 of 202,810 bytes.
+**State (updated after `links`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 680 e2e and 22 harness tests; dist 189,967 of 202,810 bytes.
 
-**Next step:** extract `features/links` (§5.6). Bridged legacy calls per §6.2: `renderFrames`, `pinRect`, `scheduleSave`, `maybeApplyPending`; `renderLinks` and `endLabelEdit` are bridge entries now and leave the bridge when links owns them (callers import them). Links is called by 8 features and has many listeners (link toolbar, label editing, connecting): the brief must list every listener group's position in legacy and require init calls there, and list the §5.6 risks. Expect a larger review and scenario round. In briefs, capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "Tests  |passed|failed|index.html OK" log`.
+**Next step:** extract `features/frames` (§5.7). Bridged legacy calls per §6.2: `addCard`, `scheduleSave`, `maybeApplyPending` (all already entries); `renderFrames` is a bridge entry now and leaves it when frames owns it (links imports it). The brief lists every frame listener group's position (frame drag, title edit, delete, add-frame button, frame drop targets during card drags) and requires init calls there, and the §5.7 risks. Then review, a scenario-writer round for surviving mutants (started from the extraction commit), merge. Capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "Tests  |passed|failed|index.html OK" log`.
 
-Then continue the Phase 4 order in `modules.md` §6: frames → pins → cards → boards → persistence → global + `main.ts`.
+Then continue the Phase 4 order in `modules.md` §6: pins → cards → boards → persistence → global + `main.ts`.
 
 Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a scenario-writer round for the reviewer's surviving mutants before the merge. Run the new specs against both the extraction branch and v1, then merge tests and extraction together.
 
@@ -290,6 +290,14 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Scenario-writer, started from the extraction commit: 5 tests in `tidy.spec.ts` (mid-animation positions checked against an independent rounded easeOutCubic from the logged frame time, since the manual clock drifts 1-2 ms and literal values flaked; reduced motion in one frame; Enter and Space on `#tidy` with the popover open; a card deleted mid-animation). All three mutants killed (including `from` recomputed per frame). `tidy.spec.ts` ran 104/104 over 4 repeats on both projects after merge.
 - The scenario-writer saw the existing "Undo in the toast keeps links deleted…" test fail once while iterating; it passed in every later run, including the 4 repeats. Watch it.
 
+### 2026-12-09: Phase 4 `features/links` merged
+
+- Extractor: `src/features/links/links.ts` (§5.6 API; one file, since connecting shares its private helpers). `initLinks()` at the markers' v1 position creates `tb-arrow-base`/`tb-arrow-front` and registers the 11 toolbar/label/end-handle listeners in v1's order. `linkTools._t` became a private `hoverOutTimer` (still one slot for the toolbar and every link hit). `renderLinks`, `refreshHighlights`, `endLabelEdit` left the bridge (canvas, tags, selection, history-ui, tidy-ui import them); `renderFrames`, `pinRect` added. Legacy consts `backSvg`, `frontSvg`, `linkTools`, `endA`, `endB`, `NS` removed. dist 188,836 → 190,022 bytes.
+- Review: APPROVE, no code findings. Mutants: bridge `pinRect` returning null killed; a link's pointerleave timer outside the shared slot **survived**; `dragLine`'s Escape listener without the capture flag **survived**. Author's survivor (`renderFrames` before drawing links) was argued unreachable but the reviewer found a real path (below).
+- **New v1 bug (preserved, for the post-refactor bug list):** Delete (and probably Ctrl+Z) still works during a connect drag. Select A, drag A's anchor over B, press Delete, release: `addLink(A, B)` creates a link to the deleted card; every later `renderLinks` throws in `linkGeom` before `renderFrames`, so frames stop following their cards until reload. The dangling link is dropped on save.
+- Scenario-writer, started from the extraction commit: 4 tests in `links.spec.ts` (hover handoff link → toolbar and link → link with synchronous reads, since the toolbar hiding re-hovers the link underneath; Escape during an end-handle drag keeps the link selected; the bug above on a board with a frame, then a resize). All three mutants killed.
+- The bug test showed a v1/dist difference in the thrown message: the canvas extraction's `rectOf` threw its own "rectOf: no card <id>". The orchestrator changed `rectOf` to read `c.x` unguarded like v1 (engine TypeError) and replaced the writer's either-message regex with v1's exact message (separate `refactor(canvas)` commit).
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -325,6 +333,9 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | images | `modules.md` §5.9 doesn't list `initCleanImages()`; §5.18 doesn't mention `src/util/id.ts`. | cartographer |
 | io | `modules.md` §5.15/§6.2: images and io import each other. The io failure-path render-sequence test depends on the fake's snapshot timing; revisit if the fake changes. | cartographer; scenario-writer |
 | tidy UI | A non-drifting manual clock in the harness would allow literal mid-animation positions. Watch "Undo in the toast keeps links deleted…" for flakiness (one unexplained failure while iterating). | harness-builder, if needed; orchestrator |
+| links | `modules.md` §5.6: `dragLine`'s `capEl` is `HTMLElement` and `fromSide` `Side | null | undefined`; `renderFrames`/`pinRect` are bridge entries. Add the delete-during-connect bug to §8. | cartographer |
+| links | Assert toolbar/hover state after a hide with a synchronous read (the browser re-hovers the link underneath). A `clearLinks()` in links could take over the link half of `clearCanvas` (API change). Legacy `interacting()` checks the label input by id. | scenario-writer; extractor (persistence) |
+| links | New v1 bug: Delete/Ctrl+Z during a connect drag can create a link to a deleted card, breaking every later render until reload. Fix after the refactor, with approval. | user decision |
 
 ## Open questions
 
