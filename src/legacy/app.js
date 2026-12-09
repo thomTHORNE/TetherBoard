@@ -16,6 +16,7 @@ import { classifyWriteError, entryFromDoc, mergeSnapshot, parseLocalStore, pickI
 import { cardById, cardCount, currentBody, frameById, frameOfCard, pinOf, sortedBoards, store } from '../store/store';
 import { hideToast, savedStatus, setStatus, showToast } from '../features/shell/shell';
 import { initFilter, renderFilter } from '../features/filter/filter-ui';
+import { setupDesktop } from '../features/desktop/desktop';
 import { bindLegacy } from './bridge';
 import { plural } from '../util/text';
 
@@ -1855,51 +1856,6 @@ import { plural } from '../util/text';
   window.addEventListener('resize', () => { if (store.editingTag) placePop(); if (!boardPanel.hidden) placeBoardPanel(); });
 
   /* ---------- desktop app ---------- */
-  function drawAppIcon() {
-    const s = 256, c = document.createElement('canvas');
-    c.width = c.height = s;
-    const g = c.getContext('2d');
-    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-    rr(8, 8, 240, 240, 56); g.fillStyle = '#14171c'; g.fill();
-    g.lineWidth = 3; g.strokeStyle = '#272c34'; g.stroke();
-    g.lineWidth = 12; g.lineCap = 'round';
-    g.strokeStyle = '#2783de';
-    g.beginPath(); g.moveTo(128, 90); g.bezierCurveTo(168, 90, 168, 166, 140, 166); g.stroke();
-    rr(48, 56, 96, 68, 16); g.fillStyle = '#171a1f'; g.fill(); g.lineWidth = 10; g.strokeStyle = '#2783de'; g.stroke();
-    rr(112, 136, 96, 68, 16); g.fillStyle = '#171a1f'; g.fill(); g.strokeStyle = '#8a919c'; g.stroke();
-    g.beginPath(); g.arc(144, 90, 11, 0, Math.PI * 2); g.fillStyle = '#2783de'; g.fill();
-    return c.toDataURL('image/png');
-  }
-  async function setupDesktop() {
-    if (!(window.claude && typeof window.claude.use === 'function')) return;
-    let desktop = null;
-    try { desktop = await window.claude.use('desktop'); } catch (e) { return; }
-    if (!desktop) return;
-    if (desktop.window) {
-      if (desktop.app && desktop.app.dock) desktop.app.dock.setIcon(drawAppIcon()).catch(() => {});
-      return;
-    }
-    if (!desktop.install) return;
-    const btn = $('#install-app'), label = btn.querySelector('span');
-    const offer = (st) => {
-      if (st === 'opened' || st === 'cancelled') return;
-      const canOpen = st === 'installed' && typeof desktop.install.open === 'function';
-      if (canOpen || st === 'available') {
-        label.textContent = canOpen ? 'Open app' : 'Install app';
-        btn.title = canOpen ? 'Open Tether in its own window' : 'Install Tether as an app on this computer';
-        btn.dataset.mode = canOpen ? 'open' : 'install';
-        btn.hidden = false;
-      } else btn.hidden = true;
-    };
-    btn.addEventListener('click', () => {
-      const call = btn.dataset.mode === 'open' ? desktop.install.open() : desktop.install.request();
-      call.then((res) => {
-        if (res === 'installed') return desktop.install.state().then(offer);
-        offer(res);
-      }).catch(() => {});
-    });
-    try { offer(await desktop.install.state()); } catch (e) {}
-  }
   setupDesktop();
 
   /* ---------- boot ---------- */

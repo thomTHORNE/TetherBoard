@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI merged; next `desktop`
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop` merged; next the marquee and filter-Escape e2e (before `canvas`), then `canvas`
 **Development branch:** `claude/cool-darwin-pgo7s4`
 
 ## Decisions
@@ -190,6 +190,12 @@ Maintained by the orchestrator. Newest entries at the bottom.
 - Review: APPROVE, line-by-line parity, listener order confirmed. Mutants: `initFilter` delayed, killed; `flashPin` unbound, killed (pins.spec); Escape without `stopPropagation` **survived** (follow-up). `npm run check` green.
 - New v1 quirk (preserved): ArrowDown in an empty filter menu leaves `filterActive` at -1, so no row is highlighted and Enter adds nothing if options then appear.
 - Next: `features/desktop`.
+
+### 2026-12-09: Phase 4 `features/desktop` merged
+
+- Extractor: `src/features/desktop/desktop.ts` (`setupDesktop`, `drawAppIcon`); legacy still calls `setupDesktop()` unawaited at v1's position, so `use('desktop')` stays the first `use()` call. No bridge entry. dist 184,779 → 184,788 bytes.
+- Review: done by the orchestrator (compared line by line with v1). `npm run check` green.
+- Next: the marquee (store review) and filter-Escape (filter UI review) e2e scenarios, needed before `canvas`/`selection`; then `canvas`.
 
 ## Follow-ups
 
