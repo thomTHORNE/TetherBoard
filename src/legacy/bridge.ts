@@ -26,6 +26,8 @@ export interface LegacyBridge {
   setAnnotating(id: string | null): void;
   /** Hides the link label input (with `commit`, saves its text as the label and the board), then applies a parked remote update; no-op when no label is being edited. */
   endLabelEdit(commit: boolean): void;
+  /** Shows `text` in the export/import message line; `kind` 'error' styles it as an error. */
+  ioNote(text: string, kind?: string): void;
 }
 
 function unbound(): never {
@@ -43,6 +45,7 @@ export const legacy: LegacyBridge = {
   refreshHighlights: unbound,
   setAnnotating: unbound,
   endLabelEdit: unbound,
+  ioNote: unbound,
 };
 
 export function bindLegacy(fns: LegacyBridge): void {

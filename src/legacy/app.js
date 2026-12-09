@@ -1,5 +1,5 @@
-import { CARD_W, IMG_MAX_W, IMG_W, MAX_W, MIN_W, PALETTE } from '../schema/constants';
-import { IMG_KEY, LAST_KEY, LOCAL_KEY, OLD_LOCAL_KEY, VIEW_KEY } from '../schema/keys';
+import { CARD_W, IMG_MAX_W, MAX_W, MIN_W, PALETTE } from '../schema/constants';
+import { LAST_KEY, LOCAL_KEY, OLD_LOCAL_KEY, VIEW_KEY } from '../schema/keys';
 import { cardType } from '../schema/tags';
 import { clean } from '../schema/clean';
 import { bodyOf, nameOf } from '../schema/body';
@@ -19,9 +19,11 @@ import { applyView, clearCanvas, fitAll, initCanvas, initZoomControls, rectOf, r
 import { closeTagPop, closeTagPopOnOutsidePress, initTags, openTagPop, placePop } from '../features/tags/tags';
 import { paintMulti, setMulti, setSelected, startMarquee } from '../features/selection/selection';
 import { histCheckpoint, histRemote, histReset, histTouch, initHistory, redo, syncHistUI, undo } from '../features/history/history-ui';
+import { assetUrl, collectImages, importImages, initCleanImages, initImages } from '../features/images/images';
 import { bindLegacy } from './bridge';
 import { plural } from '../util/text';
 import { lsGet, lsSet } from '../util/storage';
+import { uid } from '../util/id';
 
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -32,7 +34,6 @@ import { lsGet, lsSet } from '../util/storage';
   const NS = 'http://www.w3.org/2000/svg';
   const ICON_FRAME_DEL = '<svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg>';
 
-  const uid = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 10) : Math.random().toString(36).slice(2, 12));
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
   /* ---------- status + save ---------- */
@@ -199,11 +200,6 @@ import { lsGet, lsSet } from '../util/storage';
   const PIN_DEL = '<svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3L3 9"/></svg>';
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const cssId = (v) => (window.CSS && CSS.escape ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&'));
-  function assetUrl(asset) {
-    if (!asset) return '';
-    if (asset.indexOf('local:') === 0) return lsGet(IMG_KEY + asset.slice(6)) || '';
-    return '/_blob/' + encodeURIComponent(asset);
-  }
   function pinEl(m) {
     const p = document.createElement('div');
     p.className = 'pin ' + (m.w ? 'box' : 'pt'); p.dataset.pin = m.id;
@@ -348,142 +344,6 @@ import { lsGet, lsSet } from '../util/storage';
     const changed = (next && next.card + next.pin) !== (store.hoverPin && store.hoverPin.card + store.hoverPin.pin);
     store.hoverPin = next;
     if (changed) refreshHighlights();
-  }
-
-  /* image files */
-  async function blobToDataUrl(b) {
-    const u = new Uint8Array(await b.arrayBuffer());
-    let bin = '';
-    for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-    return 'data:' + (b.type || 'image/png') + ';base64,' + btoa(bin);
-  }
-  function dataUrlToBlob(d) {
-    const i = d.indexOf(','), head = d.slice(5, i), bin = atob(d.slice(i + 1));
-    const u = new Uint8Array(bin.length);
-    for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
-    return new Blob([u], { type: head.split(';')[0] || 'image/png' });
-  }
-  async function prepareImage(file) {
-    const bmp = await createImageBitmap(file);
-    const local = store.sync.mode !== 'db', maxW = local ? 1600 : 2400;
-    let w = bmp.width, h = bmp.height;
-    const scale = Math.min(1, maxW / w);
-    if (scale === 1 && file.size <= (local ? 400000 : 1500000) && /^image\/(png|jpeg|webp|gif)$/.test(file.type)) { if (bmp.close) bmp.close(); return { blob: file, w, h }; }
-    w = Math.max(1, Math.round(w * scale)); h = Math.max(1, Math.round(h * scale));
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    c.getContext('2d').drawImage(bmp, 0, 0, w, h);
-    if (bmp.close) bmp.close();
-    const blob = await new Promise(r => c.toBlob(r, 'image/webp', local ? 0.8 : 0.88));
-    return { blob: blob || file, w, h };
-  }
-  async function storeImage(blob) {
-    if (store.sync.mode === 'db') {
-      if (!store.assetsCap) { const err = new Error('no assets'); err.code = 'no_assets'; throw err; }
-      const r = await store.assetsCap.upload(blob);
-      return r.id;
-    }
-    const key = uid(), data = await blobToDataUrl(blob);
-    try { localStorage.setItem(IMG_KEY + key, data); }
-    catch (x) { const err = new Error('full'); err.code = 'local_full'; throw err; }
-    return 'local:' + key;
-  }
-  function localImageBytes() {
-    let n = 0;
-    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(IMG_KEY) === 0) n += (localStorage.getItem(k) || '').length; } } catch (x) {}
-    return n;
-  }
-  function addImageCard(asset, w, h, x, y) {
-    store.state.seq = Math.max(+store.state.seq || 0, ...store.state.cards.map(c => c.num || 0)) + 1;
-    const card = { id: uid(), num: store.state.seq, x: Math.round(x), y: Math.round(y), w: IMG_W, title: '', desc: '', done: false, tags: [], image: { asset, w, h }, marks: [], mseq: 0 };
-    store.state.cards.push(card);
-    store.selected = { type: 'card', id: card.id };
-    syncAll();
-    const el = store.cardEls.get(card.id);
-    el.style.zIndex = ++store.zTop;
-    requestAnimationFrame(() => el.querySelector('.title').focus());
-    scheduleSave();
-    return card;
-  }
-  async function addImageFiles(files, at) {
-    if (store.readOnly || !store.loaded) return;
-    const list = [...files].filter(f => f && /^image\//.test(f.type));
-    if (!list.length) { showToast('That file isn\u2019t an image.', false); return; }
-    if (store.sync.mode === 'db' && !store.assetsCap) { showToast('Adding images needs edit access to this board.', false); return; }
-    let p = at;
-    if (!p) { const r = viewport.getBoundingClientRect(); p = toWorld(r.left + r.width / 2, r.top + r.height / 2); }
-    for (const file of list) {
-      showToast('Adding image\u2026', false);
-      try {
-        const { blob, w, h } = await prepareImage(file);
-        const asset = await storeImage(blob);
-        const ch = Math.round(IMG_W * h / w);
-        addImageCard(asset, w, h, p.x - IMG_W / 2, p.y - ch / 2 - 40);
-        p = { x: p.x + 36, y: p.y + 36 };
-        hideToast();
-      } catch (err) {
-        const code = err && err.code;
-        showToast(code === 'local_full' ? 'This browser\u2019s image storage is full. The online board has room for more images.'
-          : code === 'rate_limited' ? 'Too many uploads at once. Try again in a moment.'
-          : 'Couldn\u2019t add that image' + (code ? ' (' + code + ')' : '') + '.', false);
-        return;
-      }
-    }
-    if (store.sync.mode !== 'db' && localImageBytes() > 3e6) showToast('Images now use over 3 MB of this browser\u2019s storage. The online board has room for more.', false);
-  }
-  async function collectImages(list) {
-    const ids = new Set();
-    list.forEach(b => (b.cards || []).forEach(c => { if (c.image && c.image.asset) ids.add(c.image.asset); }));
-    const out = {}; let missing = 0;
-    for (const id of ids) {
-      try {
-        if (id.indexOf('local:') === 0) { const d = lsGet(IMG_KEY + id.slice(6)); if (d) out[id] = d; else missing++; }
-        else { const r = await fetch(assetUrl(id)); if (r.ok) out[id] = await blobToDataUrl(await r.blob()); else missing++; }
-      } catch (x) { missing++; }
-    }
-    return { images: out, missing };
-  }
-  async function importImages(images) {
-    const map = new Map();
-    if (!images || typeof images !== 'object') return map;
-    for (const id of Object.keys(images)) {
-      const data = images[id];
-      if (typeof data !== 'string' || data.indexOf('data:image/') !== 0) continue;
-      try {
-        if (store.sync.mode === 'db' && id.indexOf('local:') !== 0) { const r = await fetch(assetUrl(id), { method: 'HEAD' }); if (r.ok) continue; }
-        if (store.sync.mode !== 'db' && id.indexOf('local:') === 0 && lsGet(IMG_KEY + id.slice(6))) continue;
-        map.set(id, await storeImage(dataUrlToBlob(data)));
-      } catch (x) {}
-    }
-    return map;
-  }
-  let cleanArm = null;
-  async function cleanImages(btn) {
-    if (store.readOnly) return;
-    const used = new Set();
-    const scan = (str) => { (String(str).match(/"asset":"([^"]+)"/g) || []).forEach(x => used.add(x.slice(9, -1))); };
-    store.boards.forEach(b => scan(JSON.stringify(b.data || {})));
-    scan(currentBody());
-    store.history.undo.concat(store.history.redo).forEach(scan);
-    let unused = [];
-    if (store.sync.mode === 'db') {
-      if (!store.assetsCap) { ioNote('Cleaning up images needs edit access.', 'error'); return; }
-      let res; try { res = await store.assetsCap.list(); } catch (x) { ioNote('Couldn\u2019t list the stored images.', 'error'); return; }
-      unused = ((res && res.assets) || []).map(a => a.id).filter(id => !used.has(id));
-    } else {
-      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(IMG_KEY) === 0 && !used.has('local:' + k.slice(IMG_KEY.length))) unused.push(k); } } catch (x) {}
-    }
-    if (!unused.length) { ioNote('No unused images.'); return; }
-    if (!cleanArm) {
-      btn.textContent = 'Delete ' + plural(unused.length, 'unused image', 'unused images') + '? Click again';
-      cleanArm = setTimeout(() => { cleanArm = null; btn.textContent = 'Clean up images'; }, 5000);
-      return;
-    }
-    clearTimeout(cleanArm); cleanArm = null; btn.textContent = 'Clean up images';
-    let n = 0;
-    for (const id of unused) {
-      try { if (store.sync.mode === 'db') await store.assetsCap.delete(id); else localStorage.removeItem(id); n++; } catch (x) {}
-    }
-    ioNote('Deleted ' + plural(n, 'unused image', 'unused images') + '.');
   }
 
   function updateCardEl(card) {
@@ -1271,7 +1131,7 @@ import { lsGet, lsSet } from '../util/storage';
   /* ---------- tag filter ---------- */
   // goToCard and flashPin are function declarations (hoisted), so they can be
   // bound here, before initFilter registers the listeners that call them.
-  bindLegacy({ goToCard, flashPin, updateCardEl, renderLinks, addCard, scheduleSave, maybeApplyPending, refreshHighlights, setAnnotating, endLabelEdit });
+  bindLegacy({ goToCard, flashPin, updateCardEl, renderLinks, addCard, scheduleSave, maybeApplyPending, refreshHighlights, setAnnotating, endLabelEdit, ioNote });
   initFilter();
 
   /* ---------- boards ---------- */
@@ -1447,7 +1307,7 @@ import { lsGet, lsSet } from '../util/storage';
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     ioNote('Exported ' + n + ' to ' + filename + '.');
   });
-  $('#clean-images').addEventListener('click', (e) => cleanImages(e.currentTarget));
+  initCleanImages();
   $('#import-file').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
@@ -1493,29 +1353,7 @@ import { lsGet, lsSet } from '../util/storage';
 
   /* ---------- toolbar + keys ---------- */
   $('#new-card').addEventListener('click', addCardAtCenter);
-  $('#add-image').addEventListener('click', () => $('#image-file').click());
-  $('#image-file').addEventListener('change', (e) => { const files = [...(e.target.files || [])]; e.target.value = ''; if (files.length) addImageFiles(files); });
-  viewport.addEventListener('pointermove', (e) => { store.lastClient = { x: e.clientX, y: e.clientY }; });
-  window.addEventListener('paste', (e) => {
-    const a = document.activeElement;
-    if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return;
-    const items = [...((e.clipboardData && e.clipboardData.items) || [])];
-    const files = items.filter(i => i.kind === 'file' && /^image\//.test(i.type)).map(i => i.getAsFile()).filter(Boolean);
-    if (!files.length || store.readOnly || !store.loaded) return;
-    e.preventDefault();
-    const r = viewport.getBoundingClientRect();
-    const inside = store.lastClient && store.lastClient.x >= r.left && store.lastClient.x <= r.right && store.lastClient.y >= r.top && store.lastClient.y <= r.bottom;
-    addImageFiles(files, inside ? toWorld(store.lastClient.x, store.lastClient.y) : null);
-  });
-  const hasFiles = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
-  viewport.addEventListener('dragover', (e) => { if (!hasFiles(e) || store.readOnly) return; e.preventDefault(); viewport.classList.add('drop-image'); });
-  viewport.addEventListener('dragleave', (e) => { if (e.target === viewport) viewport.classList.remove('drop-image'); });
-  viewport.addEventListener('drop', (e) => {
-    viewport.classList.remove('drop-image');
-    if (!hasFiles(e) || store.readOnly) return;
-    e.preventDefault();
-    addImageFiles(e.dataTransfer.files, toWorld(e.clientX, e.clientY));
-  });
+  initImages();
   $('#empty-new').addEventListener('click', addCardAtCenter);
   initZoomControls();
   window.addEventListener('keydown', (e) => {
