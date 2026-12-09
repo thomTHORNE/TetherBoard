@@ -5,7 +5,7 @@
 // Boards are seeded with the view at the origin (helpers/editing.ts), so card
 // coordinates in the documents are client coordinates. A plain card is
 // 264 × 105 px in both projects (measured in v1).
-import { boardDoc, cardDoc, expect, KEYS, test } from './fixtures';
+import { boardDoc, cardDoc, expect, KEYS, test, type Tether } from './fixtures';
 import { frameDoc, linkDoc } from './helpers/docs';
 import {
   BOARD,
@@ -16,6 +16,7 @@ import {
   marquee,
   resizeCard,
   shiftClickCard,
+  touchDown,
 } from './helpers/editing';
 
 const three = boardDoc('Edit', 1, [
@@ -519,3 +520,52 @@ function cardOf(doc: Doc, i: number): ReturnType<typeof cardDoc> {
   if (!c) throw new Error('no card ' + i);
   return c;
 }
+
+// The canvas's background pointerdown blurs the focused field before it
+// deselects (v1: `document.activeElement.blur()`). A touch pointerdown has no
+// compatibility mousedown to move focus, so there only that explicit blur
+// does. The blur handler sees the card still selected: blur comes first.
+test.describe('blur before deselect', () => {
+  const edited = boardDoc('Edit', 1, [
+    cardDoc('c1', 1, 100, 200, 'One!'),
+    cardDoc('c2', 2, 500, 200, 'Two'),
+    cardDoc('c3', 3, 100, 450, 'Three'),
+  ]);
+
+  async function editTitle(tb: Tether) {
+    await bootBoard(tb, three);
+    await tb.typeTitle('c1', '!');
+    await expect(tb.title('c1')).toBeFocused();
+    await expect(tb.card('c1')).toHaveClass(/\bselected\b/);
+    await tb.page.evaluate(() => {
+      const w = window as unknown as { __blur: boolean[] };
+      w.__blur = [];
+      const t = document.getElementById('title-c1') as HTMLElement;
+      t.addEventListener('blur', () =>
+        w.__blur.push((t.closest('.card') as HTMLElement).classList.contains('selected')),
+      );
+    });
+  }
+  const blurSawSelected = (tb: Tether) =>
+    tb.page.evaluate(() => (window as unknown as { __blur: boolean[] }).__blur);
+
+  test('a mouse press on the background commits the title and blurs it first', async ({ tb }) => {
+    await editTitle(tb);
+    await clickCanvas(tb, { x: 900, y: 650 });
+    await expect(tb.card('c1')).not.toHaveClass(/\bselected\b/);
+    await expect(tb.title('c1')).not.toBeFocused();
+    expect(await blurSawSelected(tb)).toEqual([true]);
+    await tb.expectSaved(BOARD, edited);
+  });
+
+  test('a touch press on the background blurs the title too', async ({ tb, page }) => {
+    await editTitle(tb);
+    const finger = await touchDown(tb, { x: 900, y: 650 });
+    // Before the finger is lifted no mouse event exists to take focus away.
+    await expect(tb.card('c1')).not.toHaveClass(/\bselected\b/);
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    expect(await blurSawSelected(tb)).toEqual([true]);
+    await finger.lift();
+    await tb.expectSaved(BOARD, edited);
+  });
+});

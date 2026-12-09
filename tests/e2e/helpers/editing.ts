@@ -194,3 +194,21 @@ export async function addTag(tb: Tether, cardId: string): Promise<void> {
   await tb.card(cardId).locator('.tag-add').click();
   await expect(tb.page.locator('#tag-pop')).toBeVisible();
 }
+
+// ---------------------------------------------------------------- touch
+
+/** A finger put down on the page (CDP touch input: a `pointerdown` with
+ * pointerType "touch" and, until the finger is lifted, no compatibility mouse
+ * events, so nothing but the page's own code moves focus). */
+export async function touchDown(tb: Tether, p: Point): Promise<{ lift(): Promise<void> }> {
+  const cdp = await tb.page.context().newCDPSession(tb.page);
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ id: 1, x: p.x, y: p.y }],
+  });
+  return {
+    lift: async () => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    },
+  };
+}

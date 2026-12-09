@@ -3,7 +3,9 @@
 // v1 stores `JSON.stringify(view)`, so the key order of the live object is
 // part of what is saved: a view restored from storage keeps its order, one
 // made by fitAll gets k,x,y.
+import type { CDPSession, Page } from '@playwright/test';
 import { boardDoc, cardDoc, expect, KEYS, test, type Tether } from './fixtures';
+import { addTag, bootBoard } from './helpers/editing';
 
 const doc = boardDoc('View', 1, [cardDoc('v1', 1, 100, 200, 'One')]);
 
@@ -38,4 +40,197 @@ test('zooming a restored k,x,y view keeps that order', async ({ tb, page }) => {
   await page.locator('#zoom-in').click();
   const after = await storedView(tb, before);
   expect(after).toBe('{"k":1.2,"x":-116,"y":-48}');
+});
+
+// ---------------------------------------------------------------- canvas input
+// Wheel, background drag and two-finger pinch (v1 "canvas: pan, pinch, wheel,
+// create"). The board is seeded with the view at the origin, so the numbers
+// below are exact for the pinned 1280x720 viewport.
+
+const ORIGIN = '{"x":0,"y":0,"k":1}';
+const canvasBoard = boardDoc('Canvas', 1, [cardDoc('c1', 1, 100, 200, 'One')]);
+
+const bootCanvas = (tb: Tether) => bootBoard(tb, canvasBoard);
+
+const worldTransform = (tb: Tether) =>
+  tb.page.locator('#world').evaluate((el) => (el as HTMLElement).style.transform);
+
+/** Records, after v1's own handler ran, whether each wheel event was cancelled
+ * (a cancelled wheel cannot scroll the page). */
+async function trackWheel(tb: Tether): Promise<() => Promise<boolean[]>> {
+  await tb.page.evaluate(() => {
+    const w = window as unknown as { __wheel: boolean[] };
+    w.__wheel = [];
+    window.addEventListener('wheel', (e) => w.__wheel.push(e.defaultPrevented), { passive: true });
+  });
+  return () => tb.page.evaluate(() => (window as unknown as { __wheel: boolean[] }).__wheel);
+}
+
+/** Lets queued touch pointer events (delivered on a frame) reach the page. */
+const nextFrames = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        ),
+      ),
+  );
+
+test.describe('wheel', () => {
+  test('a plain wheel pans by -deltaX/-deltaY and cancels the scroll', async ({ tb, page }) => {
+    await bootCanvas(tb);
+    const prevented = await trackWheel(tb);
+    await page.mouse.move(800, 500);
+    await page.mouse.wheel(30, 50);
+    expect(await storedView(tb, ORIGIN)).toBe('{"x":-30,"y":-50,"k":1}');
+    expect(await worldTransform(tb)).toBe('translate(-30px, -50px) scale(1)');
+    await expect(page.locator('#zoom-level')).toHaveText('100%');
+    expect(await prevented()).toEqual([true]);
+  });
+
+  for (const mod of ['Control', 'Meta'] as const) {
+    test(`${mod}-wheel zooms around the cursor`, async ({ tb, page }) => {
+      await bootCanvas(tb);
+      const prevented = await trackWheel(tb);
+      await page.mouse.move(400, 300);
+      await page.keyboard.down(mod);
+      await page.mouse.wheel(0, -100);
+      await page.keyboard.up(mod);
+      // v1's float arithmetic, step for step.
+      const k = Math.min(2.5, Math.max(0.2, 1 * Math.exp(100 * 0.0045)));
+      const want = { x: 400 - (400 - 0) * (k / 1), y: 300 - (300 - 0) * (k / 1), k };
+      expect(await storedView(tb, ORIGIN)).toBe(JSON.stringify(want));
+      // The style serialises the numbers rounded.
+      expect(await worldTransform(tb)).toBe('translate(-227.325px, -170.494px) scale(1.56831)');
+      expect(want.k).toBeCloseTo(1.56831, 5);
+      await expect(page.locator('#zoom-level')).toHaveText('157%');
+      expect(await prevented()).toEqual([true]);
+    });
+  }
+
+  test('over a card textarea a plain wheel does nothing, a ctrl-wheel zooms', async ({
+    tb,
+    page,
+  }) => {
+    await bootCanvas(tb);
+    const prevented = await trackWheel(tb);
+    const box = await tb.title('c1').boundingBox();
+    if (!box) throw new Error('no title box');
+    // Whole pixels: a wheel event's client position is an integer.
+    const at = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.wheel(0, 120);
+    expect(await worldTransform(tb)).toBe('translate(0px, 0px) scale(1)');
+    expect(await prevented()).toEqual([false]);
+
+    // A pan on the empty canvas is then the only change that gets saved.
+    await page.mouse.move(900, 600);
+    await page.mouse.wheel(10, 20);
+    const panned = '{"x":-10,"y":-20,"k":1}';
+    expect(await storedView(tb, ORIGIN)).toBe(panned);
+
+    await page.mouse.move(at.x, at.y);
+    await page.keyboard.down('Control');
+    await page.mouse.wheel(0, -100);
+    await page.keyboard.up('Control');
+    const k = Math.min(2.5, Math.max(0.2, 1 * Math.exp(100 * 0.0045)));
+    const want = { x: at.x - (at.x + 10) * (k / 1), y: at.y - (at.y + 20) * (k / 1), k };
+    expect(await storedView(tb, panned)).toBe(JSON.stringify(want));
+    expect(await prevented()).toEqual([false, true, true]);
+  });
+
+  test('while a tag is edited the popover moves with the canvas', async ({ tb, page }) => {
+    await bootCanvas(tb);
+    await addTag(tb, 'c1');
+    const pop = page.locator('#tag-pop');
+    const place = () =>
+      pop.evaluate((el) => ({
+        left: parseFloat((el as HTMLElement).style.left),
+        top: parseFloat((el as HTMLElement).style.top),
+      }));
+    const before = await place();
+    await page.mouse.move(900, 600);
+    await page.mouse.wheel(40, -30); // the canvas moves by (-40, +30)
+    await expect(pop).toBeVisible();
+    const after = await place();
+    expect(after.left).toBeCloseTo(before.left - 40, 2);
+    expect(after.top).toBeCloseTo(before.top + 30, 2);
+    expect(await worldTransform(tb)).toBe('translate(-40px, 30px) scale(1)');
+  });
+});
+
+test.describe('background drag', () => {
+  test('moves the view with the drag, and #viewport is .panning only during it', async ({
+    tb,
+    page,
+  }) => {
+    await bootCanvas(tb);
+    const viewport = page.locator('#viewport');
+    await expect(viewport).not.toHaveClass(/\bpanning\b/);
+    await page.mouse.move(900, 500);
+    await page.mouse.down();
+    await expect(viewport).toHaveClass(/\bpanning\b/);
+    await page.mouse.move(950, 470, { steps: 5 });
+    await expect(viewport).toHaveClass(/\bpanning\b/);
+    expect(await worldTransform(tb)).toBe('translate(50px, -30px) scale(1)');
+    await page.mouse.up();
+    await expect(viewport).not.toHaveClass(/\bpanning\b/);
+    expect(await storedView(tb, ORIGIN)).toBe('{"x":50,"y":-30,"k":1}');
+    // Moving after the release changes nothing.
+    await page.mouse.move(700, 100);
+    expect(await worldTransform(tb)).toBe('translate(50px, -30px) scale(1)');
+  });
+});
+
+test.describe('pinch', () => {
+  type Finger = { id: number; x: number; y: number };
+  const send = (
+    cdp: CDPSession,
+    type: 'touchStart' | 'touchMove' | 'touchEnd',
+    touchPoints: Finger[],
+  ) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+
+  test('k follows the finger distance around the midpoint; pan stops with the second finger', async ({
+    tb,
+    page,
+  }) => {
+    await bootCanvas(tb);
+    const cdp = await page.context().newCDPSession(page);
+    const viewport = page.locator('#viewport');
+
+    // One finger pans.
+    const f1 = { id: 1, x: 500, y: 400 };
+    await send(cdp, 'touchStart', [f1]);
+    await expect(viewport).toHaveClass(/\bpanning\b/);
+    const a = { ...f1, x: 520 };
+    await send(cdp, 'touchMove', [a]);
+    await expect.poll(() => worldTransform(tb)).toBe('translate(20px, 0px) scale(1)');
+
+    // A second finger starts a pinch: k doubles when the distance does
+    // (200 -> 400), anchored at the midpoint (720, 400).
+    const b = { id: 2, x: 720, y: 400 };
+    await send(cdp, 'touchStart', [a, b]);
+    await send(cdp, 'touchMove', [a, { ...b, x: 920 }]);
+    // Touch moves reach the page on the next frame.
+    await expect.poll(() => worldTransform(tb)).toBe('translate(-680px, -400px) scale(2)');
+    await expect(page.locator('#zoom-level')).toHaveText('200%');
+
+    // Back to 200 apart: k is back to 1, anchored at (620, 400).
+    await send(cdp, 'touchMove', [a, b]);
+    await expect.poll(() => worldTransform(tb)).toBe('translate(-30px, 0px) scale(1)');
+
+    // The saved view is the pinch's end state, not the earlier pan.
+    expect(await storedView(tb, ORIGIN)).toBe('{"x":-30,"y":0,"k":1}');
+
+    // Lifting one finger ends the pinch and no pan takes over: the finger left
+    // down moves nothing. #viewport stays .panning until the last one is up.
+    await send(cdp, 'touchEnd', [b]);
+    await send(cdp, 'touchMove', [{ ...b, x: 760, y: 450 }]);
+    await nextFrames(page);
+    expect(await worldTransform(tb)).toBe('translate(-30px, 0px) scale(1)');
+    await expect(viewport).toHaveClass(/\bpanning\b/);
+    await send(cdp, 'touchEnd', []);
+    await expect(viewport).not.toHaveClass(/\bpanning\b/);
+  });
 });

@@ -16,6 +16,7 @@ import {
   linkPoint,
   linkTool,
   selectLink,
+  touchDown,
 } from './helpers/editing';
 
 const A = cardDoc('A', 1, 80, 150, 'A');
@@ -271,6 +272,30 @@ test.describe('labels', () => {
     await tb.expectSaved(BOARD, board([ab()]));
     expect((await tb.fake.writes()).length).toBe(2);
   });
+
+  // The background pointerdown blurs the focused label input first, which
+  // commits the label; a touch press has no mousedown to do it.
+  for (const how of ['mouse', 'touch'] as const) {
+    test(`a ${how} press on the background commits a label being typed`, async ({ tb, page }) => {
+      await bootBoard(tb, board([ab()]));
+      const input = page.locator('#link-label-input');
+      await selectLink(tb, 'l1');
+      await linkTool(tb, 'label');
+      await page.keyboard.type('Yes');
+      await expect(input).toBeFocused();
+      if (how === 'mouse') await clickCanvas(tb, { x: 900, y: 650 });
+      else {
+        const finger = await touchDown(tb, { x: 900, y: 650 });
+        await expect(input).toBeHidden();
+        expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+        await finger.lift();
+      }
+      await expect(input).toBeHidden();
+      await expect(linkLabel(tb, 'l1')).toHaveText('Yes');
+      await expect(page.locator('#link-tools')).not.toHaveClass(/\bshow\b/);
+      await tb.expectSaved(BOARD, board([ab('forward', { label: 'Yes' })]));
+    });
+  }
 
   test('labels are cut to 60 characters', async ({ tb, page }) => {
     await bootBoard(tb, board([ab()]));

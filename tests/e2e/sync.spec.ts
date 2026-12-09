@@ -69,6 +69,29 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       await expect(tb.status).toHaveText(STATUS.saved);
     });
 
+    test('a remote deletion of a card removes its element at once, never as .leaving', async ({
+      tb,
+      page,
+    }) => {
+      const fake = await bootShared(tb);
+      await fake.remoteSet(
+        'boards/shared',
+        boardDoc('Shared (renamed)', 1, [cardDoc('c1', 1, 0, 0, 'One')]),
+      );
+      // The clock is paused, so a delayed removal (a `leaving` class, then a
+      // timeout) would still show here. Read once, with no retrying: the name
+      // is rendered in the same task that applied the body.
+      await expect(tb.boardName).toHaveText('Shared (renamed)');
+      const dom = await page.evaluate(() => ({
+        ids: [...document.querySelectorAll('#cards .card')].map(
+          (el) => (el as HTMLElement).dataset.id,
+        ),
+        leaving: document.querySelectorAll('#cards .leaving').length,
+        c2: document.getElementById('title-c2'),
+      }));
+      expect(dom).toEqual({ ids: ['c1'], leaving: 0, c2: null });
+    });
+
     test('a remote write while typing is deferred until focus leaves, then applied', async ({
       tb,
     }) => {
