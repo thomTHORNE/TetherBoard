@@ -9,6 +9,7 @@
 // (Without a stored view v1 fits it in a later animation frame, after the
 // board shows.) v1 centres a new image card (w 480, height 480·h/w) on the
 // point, 40 px up.
+import { crc32 } from 'node:zlib';
 import { boardDoc, cardDoc, expect, FIXED_NOW, KEYS, STATUS, test } from './fixtures';
 import {
   assetSeed,
@@ -22,6 +23,7 @@ import {
   imgSrc,
   makePng,
   NOTE_SVG,
+  type TestFile,
   NOTES_TXT,
   noisePng,
   pasteFiles,
@@ -31,6 +33,46 @@ import {
   viewSeed,
   WIDE_PNG,
 } from './helpers/media';
+
+/** The PNG padded with one ancillary chunk (before IEND) to exactly `size`
+ * bytes; the pixels are untouched. */
+function padPng(f: TestFile, size: number): TestFile {
+  const iend = f.buffer.length - 12;
+  const data = size - f.buffer.length - 12;
+  if (data < 0) throw new Error('png already larger than ' + size);
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data);
+  const body = Buffer.concat([Buffer.from('prVt', 'latin1'), Buffer.alloc(data, 0x61)]);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(body));
+  const buffer = Buffer.concat([
+    f.buffer.subarray(0, iend),
+    len,
+    body,
+    crc,
+    f.buffer.subarray(iend),
+  ]);
+  return { ...f, buffer };
+}
+
+/** The JPEG padded with COM segments (right after SOI) to exactly `size` bytes. */
+function padJpeg(f: TestFile, size: number): TestFile {
+  let rem = size - f.buffer.length;
+  if (rem < 0) throw new Error('jpeg already larger than ' + size);
+  const parts: Buffer[] = [f.buffer.subarray(0, 2)];
+  while (rem > 0) {
+    let n = Math.min(rem, 65537); // marker 2 + length 2 + up to 65533 data
+    if (rem - n > 0 && rem - n < 4) n -= 4;
+    const seg = Buffer.alloc(n, 0x61);
+    seg[0] = 0xff;
+    seg[1] = 0xfe;
+    seg.writeUInt16BE(n - 2, 2);
+    parts.push(seg);
+    rem -= n;
+  }
+  parts.push(f.buffer.subarray(2));
+  return { ...f, buffer: Buffer.concat(parts) };
+}
 
 const TOAST = {
   notImage: 'That file isn’t an image.',
@@ -124,6 +166,62 @@ test.describe('db mode: images go to the assets capability', () => {
     );
     await expectImageShown(tb, id, 160, 90);
     expect(await fake.assetBase64('asset-1')).toBe(WIDE_PNG.buffer.toString('base64'));
+  });
+
+  test('paste before the pointer ever moved over the canvas: centred in the view', async ({
+    tb,
+  }) => {
+    const fake = await tb.boot({ localStorage: VIEW, claude: { db: { docs: dbPics } } });
+    await tb.expectEditable();
+    await pasteFiles(tb, [WIDE_PNG]);
+    const id = tb.ids[0];
+    // View centre (640, 360) is world (132, 60): x = 132 - 240, y = 60 - 135 - 40.
+    await tb.expectSaved(
+      'b1',
+      boardDoc('Pics', 1, [imageCard(id, 1, -108, -115, 'asset-1', 160, 90)]),
+    );
+    expect(await fake.assetBase64('asset-1')).toBe(WIDE_PNG.buffer.toString('base64'));
+  });
+
+  test('paste when the pointer was last seen outside the canvas: centred in the view', async ({
+    tb,
+    page,
+  }) => {
+    await tb.boot({ localStorage: VIEW, claude: { db: { docs: dbPics } } });
+    await tb.expectEditable();
+    await page.mouse.move(1000, 600); // over the canvas: remembered
+    await page.setViewportSize({ width: 800, height: 600 }); // now outside it
+    await pasteFiles(tb, [WIDE_PNG]);
+    const id = tb.ids[0];
+    // View centre (400, 300) is world (-108, 0): x = -108 - 240, y = 0 - 135 - 40.
+    await tb.expectSaved(
+      'b1',
+      boardDoc('Pics', 1, [imageCard(id, 1, -348, -175, 'asset-1', 160, 90)]),
+    );
+  });
+
+  test('dragleave clears the drop highlight only when it comes from the canvas itself', async ({
+    tb,
+    page,
+  }) => {
+    await tb.boot({ localStorage: VIEW, claude: { db: { docs: dbPics } } });
+    await tb.expectEditable();
+    const state = await page.evaluate(() => {
+      const vp = document.getElementById('viewport') as HTMLElement;
+      const dt = new DataTransfer();
+      dt.items.add(new File(['x'], 'a.png', { type: 'image/png' }));
+      const init = { dataTransfer: dt, bubbles: true, cancelable: true };
+      const has = (): boolean => vp.classList.contains('drop-image');
+      vp.dispatchEvent(new DragEvent('dragover', init));
+      const lit = has();
+      (document.getElementById('world') as HTMLElement).dispatchEvent(
+        new DragEvent('dragleave', init),
+      );
+      const afterChild = has();
+      vp.dispatchEvent(new DragEvent('dragleave', init));
+      return [lit, afterChild, has()];
+    });
+    expect(state).toEqual([true, true, false]);
   });
 
   test('paste while typing in a card is left to the text field: nothing is added', async ({
@@ -548,6 +646,67 @@ test.describe('resizing image cards', () => {
     });
   });
 });
+
+// prepareImage keeps a PNG/JPEG/WebP/GIF as is when it is within the width
+// limit and `file.size <= 400000` (local) / `<= 1500000` (db); one byte more
+// is redrawn and encoded as WebP. The files are padded to exact sizes.
+const BOUNDS = [
+  { mode: 'local', limit: 400_000 },
+  { mode: 'db', limit: 1_500_000 },
+] as const;
+const PADDED = [
+  {
+    kind: 'PNG',
+    make: (n: number) => padPng(solidPng('a.png', 160, 90), n),
+    w: 160,
+    h: 90,
+    y: -115,
+  },
+  { kind: 'JPEG', make: (n: number) => padJpeg(TALL_JPG, n), w: 90, h: 160, y: -406 },
+] as const;
+
+for (const { mode, limit } of BOUNDS) {
+  test.describe(`${mode} mode: the ${limit}-byte threshold`, () => {
+    for (const p of PADDED) {
+      for (const over of [false, true]) {
+        const size = limit + (over ? 1 : 0);
+        test(`${p.kind} of ${size} bytes is ${over ? 're-encoded to WebP' : 'stored as is'}`, async ({
+          tb,
+        }) => {
+          const file = p.make(size);
+          expect(file.buffer.length).toBe(size);
+          const fake =
+            mode === 'db'
+              ? await tb.boot({ localStorage: VIEW, claude: { db: { docs: dbPics } } })
+              : await tb.boot({ claude: { absent: true }, localStorage: localPics });
+          await chooseImages(tb, [file]);
+          const [key, id] = mode === 'db' ? ['asset-1', tb.ids[0]] : [tb.ids[0], tb.ids[1]];
+          await tb.expectSaved(
+            'b1',
+            boardDoc('Pics', 1, [
+              imageCard(id, 1, -108, p.y, (mode === 'db' ? '' : 'local:') + key, p.w, p.h),
+            ]),
+          );
+          // Same dimensions either way. The re-encoded bytes are not pinned
+          // (only type), the kept ones are compared whole.
+          if (mode === 'db') {
+            const [a] = await fake.assets();
+            if (over) expect(a.contentType).toBe('image/webp');
+            else {
+              expect(a).toEqual({ id: key, contentType: file.mimeType, sizeBytes: size });
+              expect(await fake.assetBase64(key)).toBe(file.buffer.toString('base64'));
+            }
+          } else {
+            const v = (await tb.localItem('tether-img-' + key)) ?? '';
+            if (over) expect(v.slice(0, 23)).toBe('data:image/webp;base64,');
+            else expect(v).toBe(dataUrl(file));
+          }
+          await expectImageShown(tb, id, p.w, p.h);
+        });
+      }
+    }
+  });
+}
 
 test('a new image card records the time it was added nowhere: createdAt is the board’s', async ({
   tb,
