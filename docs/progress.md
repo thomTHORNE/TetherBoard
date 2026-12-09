@@ -2,18 +2,18 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas` merged; next `tags`
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags` merged; next `selection`
 **Development branch:** `claude/relaxed-goodall-85ynsf` (from 2026-12-09, second session; `claude/cool-darwin-pgo7s4` holds the history up to `e961b36`)
 
 ## How to continue (handoff, 2026-12-09)
 
 A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
-**State (updated after `canvas`):** nothing in flight. No agents running, no worktrees. `npm run check`: 1,684 unit, 536 e2e and 22 harness tests; dist 186,129 of 202,810 bytes. One full-check e2e run had a 1 px flake in `images.spec.ts` (see the `canvas` Log entry).
+**State (updated after `tags`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 560 e2e and 22 harness tests; dist 187,381 of 202,810 bytes.
 
-**Next step:** extract `features/tags` (§5.10). Bridged legacy calls per §6.2: `updateCardEl`, `renderLinks`, `scheduleSave`, `maybeApplyPending` (the first two are already bridge entries). As for canvas, the brief must name where each listener group sits in legacy and require init calls at those positions, and list the timing and key-order risks from §5.10.
+**Next step:** extract `features/selection` (§5.5). Bridged legacy calls per §6.2: `refreshHighlights`, `setAnnotating`. As for canvas and tags, the brief names where each listener group and load-time step sits in legacy and requires init calls at those positions, and lists the §5.5 risks. Afterwards: review, then a scenario-writer round for surviving mutants (started from the extraction commit), then merge.
 
-Then continue the Phase 4 order in `modules.md` §6: selection → history UI → images → io → tidy → links → frames → pins → cards → boards → persistence → global + `main.ts`.
+Then continue the Phase 4 order in `modules.md` §6: history UI → images → io → tidy → links → frames → pins → cards → boards → persistence → global + `main.ts`.
 
 Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a scenario-writer round for the reviewer's surviving mutants before the merge. Run the new specs against both the extraction branch and v1, then merge tests and extraction together.
 
@@ -248,6 +248,13 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - `npm run check`: unit, build, dist checks green; e2e 535 passed, 1 failed: `images.spec.ts:129` (paste while typing) saved y -144 instead of -145. It passed 10/10 alone on both projects. The paste position is the middle of the clicked title, whose height can differ by a pixel; the paste listener and `lastClient` are untouched legacy code. Treated as a pre-existing flaky test (follow-up), not weakened.
 - New v1 quirks (preserved): `restoreView` accepts saved values that are only number-coercible (`"10"`, `null`, `true`, `[5]`) and keeps extra keys; with a string `x`/`y`, panning concatenates. After a pinch, the remaining finger doesn't pan, and `.panning` stays until the last pointer lifts.
 
+### 2026-12-09: Phase 4 `features/tags` merged
+
+- Extractor: `src/features/tags/tags.ts` (`initTags`, `openTagPop`, `closeTagPop`, `placePop`, `closeTagPopOnOutsidePress`; `updateTag` is module-private, as it has no outside callers yet). `initTags()` at v1's position builds swatches, custom colour and type buttons and registers the 9 popover listeners in v1's order. The document capture pointerdown stays in legacy (it also serves the board panel) and calls `closeTagPopOnOutsidePress` first. Canvas imports `placePop` directly (bridge entry removed); `scheduleSave`, `maybeApplyPending` added to the bridge. dist 186,129 → 187,381 bytes.
+- Review: APPROVE; one minor comment fix made by the orchestrator (a script-dispatched non-Element pointerdown on `document` now runs the board-panel half, where v1 threw before it; unreachable from the browser). Mutants: bridge `scheduleSave` no-op killed; resize without `placePop` **survived**; placePop without flip-above **survived**; author's `#tag-remove` calling `renderFilter` **survived**.
+- Scenario-writer, started from the extraction commit: 12 tests in `tags.spec.ts` (resize, flip above, right-edge clamp, stale filter count after Remove, parked remote update on Done/Remove/outside press under both confirm orders). All three survivors killed.
+- New v1 quirks (preserved): the chip selector uses the unescaped tag id (an id with `"` or `\` makes placement throw); `#tag-remove` skips `renderFilter`, so `#filter-count` stays stale while `.match` is updated by `updateCardEl`; `maybeApplyPending()` in `#tag-remove` is dead (the `scheduleSave()` before it sets `dirty`), and a parked remote body loses to the local Remove write, while Done and outside press apply it.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -273,6 +280,9 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | canvas review | `modules.md` §5.3 doesn't list `initZoomControls()`. | cartographer |
 | canvas | `.gitignore` `node_modules/` doesn't match the agents' `node_modules` symlink, so `check-scope` reports it; use `node_modules`. | scaffolder |
 | canvas | `deleteBoard` removes the saved view with a raw `localStorage.removeItem`; add `lsRemove` to `util/storage.ts` with boards. Legacy's `geometry` header now covers only `pinRect`. | extractor (boards) |
+| tags | `modules.md` §5.10 doesn't list `closeTagPopOnOutsidePress`; the shared document pointerdown moves with the board panel or `features/global`. | cartographer |
+| tags | Dead `maybeApplyPending()` in `#tag-remove`: kept for parity; remove after the refactor, with approval. | user decision |
+| tags | `tags.spec.ts` is ~470 lines; consider splitting placement/sync tests out. | scenario-writer, optional |
 
 ## Open questions
 
