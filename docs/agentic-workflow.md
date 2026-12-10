@@ -20,7 +20,7 @@ Defined in `.claude/agents/`. A role may change only the paths `.claude/role-sco
 1. Tests first: test-writer and/or scenario-writer, in a worktree.
 2. developer, in a worktree, starting from the tests.
 3. reviewer on the combined diff. Fix rounds until APPROVE.
-4. The orchestrator runs the scope check and `npm run check`, commits with an `Agent-Role: <role>` trailer, and pushes.
+4. The orchestrator runs the scope check and `npm run check`, commits with an `Agent-Role: <role>` trailer, pushes, and opens or updates the pull request into `main` (`CLAUDE.md`, Pull requests).
 
 Run agents one at a time. Agents work in their own worktree and **do not commit**. Give each Playwright run its own port with `PW_DIST_PORT` when agents could overlap.
 

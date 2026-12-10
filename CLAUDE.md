@@ -38,8 +38,9 @@ You may *propose* the agentic workflow when there is a concrete reason, for exam
 3. Make the smallest code change that fixes it. Remove the `// v1-quirk:` marker.
 4. Run only the affected test files (see Checks). Never weaken, skip or delete a test to make it pass; ask the user instead.
 5. Move the bug's row to **Fixed** in `docs/bugs.md` (with the commit). A new bug you notice gets the next number under **Open, found later**: note it, don't fix it.
-6. Commit and push. CI runs the full suite on the push.
-7. Reply briefly: what behaviour changed, which tests changed, anything noticed but left alone.
+6. Commit and push to the session's branch. CI runs the full suite on the push.
+7. Open a pull request into `main` (see Pull requests).
+8. Reply briefly with the PR link: what behaviour changed, which tests changed, anything noticed but left alone.
 
 Ask the user instead of guessing when the intended behaviour is unclear, a fix needs a format change, or it grows past one module.
 
@@ -55,6 +56,14 @@ Locally, keep output short and run only what the change touches:
 - Run the whole `npm run check` only when the change touches tooling, the build or many areas.
 
 **Screenshots** are compared only in CI (fonts render differently elsewhere; locally `toHaveScreenshot` passes without comparing). Baselines change only for an approved visual change: copy the `*-actual.png` files from the `test-results` artifact a failing CI run uploads over `tests/e2e/__screenshots__/`, after looking at the diffs.
+
+## Pull requests (mandatory)
+
+Every session that changes the repository ends with an open pull request from its branch into `main`; this is standing permission to open it, in every session and either workflow. Never push to `main` directly, and never merge: the user reviews and merges.
+
+- One PR per branch. If the branch already has an open PR, push to it and update its description instead of opening another.
+- Open it with `gh api repos/{owner}/{repo}/pulls -f base=main -f head=<branch> -f title=... -f body=...`. The title follows the commit convention.
+- The body says what changed and why, the bug numbers fixed, which tests changed and why, and the local checks run. Then subscribe to the PR's activity and fix CI failures on the branch.
 
 ## Commits
 
