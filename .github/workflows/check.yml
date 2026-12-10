@@ -10,13 +10,25 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # The screenshot tests compare pixel for pixel and fonts render differently
+    # from machine to machine, so CI runs in Playwright's image (pinned to the
+    # @playwright/test version) and the baselines are recorded in it too.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
+      - run: node --version
       - run: npm ci
-      # CI has no pre-installed browser; install the one @playwright/test pins.
-      - run: npx playwright install --with-deps chromium
       - run: npm run check
+      # On failure, keep what Playwright rendered (actual, expected and diff
+      # images), so a screenshot baseline can be checked and re-recorded from it.
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            test-results/
+            tests/support/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
