@@ -11,7 +11,7 @@ A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.
 
 **State (updated after `global` + `main.ts`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 714 e2e and 22 harness tests; dist 190,535 of 202,810 bytes. No legacy code is left.
 
-**Next step:** Phase 5 (`docs/refactor-plan.md`). (1) Scaffolder: turn off `allowJs`; drop the `src/legacy/` entries from `eslint.config.js` and `.prettierignore`; `.gitignore` `node_modules` without the slash; `tsconfigRootDir` in ESLint; the other scaffolder follow-ups. (2) Cartographer: bring `modules.md` in line with the code (all the cartographer follow-ups) and update `legacy/` mentions in `CLAUDE.md` and `.claude/agents/*.md` (orchestrator for files outside its scope). (3) Doc-writer: `docs/board-format.md` and a JSON Schema from the types. (4) Reviewer: one whole-codebase pass. (5) Final parity run; compare the build with the published artifact. Re-enabling minification and the size budget is a separate user decision. **Checkpoint: the user approves before the new version is published to the artifact.**
+**Next step:** Phase 5 (`docs/refactor-plan.md`), remaining: (1) extractor, comments only: the missing `v1-quirk` markers (Follow-ups); (2) doc-writer: `docs/board-format.md` and a JSON Schema from the types; (3) reviewer: one whole-codebase pass; (4) final parity run, and compare the build with the published artifact. Re-enabling minification and the size budget is a separate user decision. **Checkpoint: the user approves before the new version is published to the artifact.**
 
 After Phase 5: the approved post-refactor bug fixes (#7, #3, #8, #12 first) and the bugs found during the refactor, each with the user's approval.
 
@@ -340,51 +340,41 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Scenario-writer, started from the reviewed commit: 3 tests in `links.spec.ts` (presses on a link label or a link-tools button, which stop propagation, still close an open tag popover or board panel) and 2 in `cards.spec.ts` (Ctrl+Alt+A selects all; `#empty-new` adds a card). All three survivors killed. `--repeat-each=2` clean.
 - Check: `npm run check` green: 1,684 unit, 714 e2e, 22 harness; dist 190,535 bytes.
 
+### 2026-12-10: Phase 5 started: toolchain clean-up, docs as built
+
+- Scaffolder: `allowJs` off; `src/legacy/` dropped from the ESLint and Prettier ignores, so all of `src/` is linted and format-checked; `.gitignore` `node_modules` (no slash) so agents' symlinks don't trip `check-scope`; ESLint `tsconfigRootDir` plus `.claude/worktrees/` ignored, so lint works while an agent worktree exists; `external-urls.mjs` also catches bracket properties, attribute maps and `data`/`ping`, and skips a localhost base in `new URL()` (self-test: 33 external fixtures, 2 clean inputs). Orchestrator self-review: `dist/index.html` byte-identical (same SHA-256), static checks and unit tests green; e2e not re-run since the build output is unchanged.
+- Orchestrator: `CLAUDE.md` layout and the extractor/reviewer role files no longer describe `src/legacy/` as current.
+- Cartographer: `modules.md` rewritten as built (layout, APIs, init functions and what they register, imports and the one 14-feature cycle that runs nothing at load, §6 marked done, §9 real homes). §8 split: 8.1 bugs 1-18, 8.2 bugs 19-49 found during Phases 2-4, each with v1 lines, its code marker and the user impact. Eleven of them (20, 23, 25, 26, 27 partly, 35, 37, 39, 41, 42, 43) have no `v1-quirk` marker in the code yet. Orchestrator spot-checked §8.2 and two API claims against the code.
+
 ## Follow-ups
 
 | From | Item | Owner |
 |---|---|---|
-| scaffold review | `external-urls.mjs`: catch `img['src'] =`, `{ src: '…' }` attribute maps, `data`/`ping` attributes; don't flag `new URL(rel, 'http://localhost')`. | scaffolder, when next touched |
 | harness review | `init-script.ts:25` silently drops a failed save of the fake's state (sessionStorage quota with many images); report it via `reportError`. | harness-builder |
 | harness review | README calls "unconfirmed writes are lost on unload" platform fact; mark it an assumption. | harness-builder |
 | harness | Fake has no control for going offline mid-session. Add if a Phase 2 scenario needs it. | harness-builder |
 | geometry review | `src/schema/clean.ts` has its own `SIDES`; import geometry's instead. | extractor, when next touched |
 | geometry, store | The four frame adapters became a private `hasCard` in frames and `FRAME_W`/`FRAME_H` moved there. One `(id) => !!cardById(id)` is left in `tidy-ui.ts` (`restoreTidy`); a shared `hasCard` selector in store could replace both (API change). | extractor, when next touched |
-| orchestrator | ESLint fails in the main checkout while an agent worktree sits under `.claude/worktrees/` (multiple tsconfig roots). Workaround: move worktrees to `/home/user/tb-worktrees/` before `npm run check`. Real fix: set `tsconfigRootDir` in `eslint.config.js`. | scaffolder, when next touched |
-| graph, filter | `modules.md` §1 proposes `lineage.ts`/`ends.ts` and `filter/tags.ts`/`number.ts`; §3.3 and the code use one `graph.ts`. Make §1 match. | cartographer |
 | tidy review | `layoutBoard` is now used only by tests; production uses `layoutLinks`. Consider one export (link-ordered sides) and drop `layoutBoard`. API change, needs approval. | orchestrator |
-| store | `modules.md` §1 lists `store/selectors.ts` (selectors are in `store.ts`); §4 type names differ from `claude.d.ts` (`DB`/`Assets`/`Downloads`); §4 says the `drop*` variables are always set together (not true for point/client). | cartographer |
-| filter UI review | ESLint and Prettier ignore all of `src/legacy/`, so `bridge.ts` isn't linted. Narrow both ignores to `src/legacy/app.js`. | scaffolder |
-| filter UI | `shell.ts` has a private copy of `query`; import `src/util/dom.ts` instead. `modules.md` §5.18 says `$<T>(selector)`; the code has `query(selector, type)`. | extractor (when shell is next touched); cartographer |
 | scaffold | `SIZE_BUDGET` in `tests/build/check-dist.mjs` duplicates `CLAUDE.md`; keep in sync. | orchestrator |
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
 | scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |
 | canvas | `images.spec.ts:129` flaked once under full-suite load (1 px): click the title at an explicit offset instead of its middle, so the paste position doesn't depend on the title's height. | scenario-writer |
-| canvas review | `modules.md` §5.3 doesn't list `initZoomControls()`. | cartographer |
-| canvas | `.gitignore` `node_modules/` doesn't match the agents' `node_modules` symlink, so `check-scope` reports it; use `node_modules`. | scaffolder |
 | canvas | `deleteBoard` removes the saved view with a raw `localStorage.removeItem`; add `lsRemove` to `util/storage.ts` with boards. Legacy's `geometry` header now covers only `pinRect`. | extractor (boards) |
-| tags | `modules.md` §5.10 doesn't list `closeTagPopOnOutsidePress`; the shared document pointerdown moves with the board panel or `features/global`. | cartographer |
 | tags | Dead `maybeApplyPending()` in `#tag-remove`: kept for parity; remove after the refactor, with approval. | user decision |
 | tags | `tags.spec.ts` is ~470 lines; consider splitting placement/sync tests out. | scenario-writer, optional |
-| selection | `modules.md` §8 could list the marquee/`maybeApplyPending` quirk; the comment above `bindLegacy` explains only the first two entries. | cartographer; orchestrator |
 | history UI | No test for undo clearing a link-hover highlight (the toolbar under the pointer re-fires `pointerenter`; timing-dependent). `histBusy` ignores `pinDrag`, as in v1; untested. | scenario-writer, optional |
-| history UI | `modules.md` §5.12 could name the file `history-ui.ts`. | cartographer |
-| images | `modules.md` §5.9 doesn't list `initCleanImages()`; §5.18 doesn't mention `src/util/id.ts`. | cartographer |
-| io | `modules.md` §5.15/§6.2: images and io import each other. The io failure-path render-sequence test depends on the fake's snapshot timing; revisit if the fake changes. | cartographer; scenario-writer |
 | tidy UI | A non-drifting manual clock in the harness would allow literal mid-animation positions. Watch "Undo in the toast keeps links deleted…" for flakiness (one unexplained failure while iterating). | harness-builder, if needed; orchestrator |
-| global | Phase 5: turn off `allowJs`; drop `src/legacy/` from `eslint.config.js` and `.prettierignore`. | scaffolder |
-| global | `legacy/` mentions in `CLAUDE.md` (layout, Status), `.claude/agents/{extractor,reviewer,scaffolder}.md`; `modules.md` §5.17 (four exports), §1, §6.2. | orchestrator; cartographer |
-| persistence | `modules.md` §5.2: no `initPersistence`, `pickInitialBoard` private, `startDb(database: DB)`; §1/§6.2 and lines ~27, 51, 653 still describe `legacy/bridge.ts` (deleted); §8: add the uncleared 10 s timer quirk. | cartographer |
+| filter UI | `shell.ts` has a private copy of `query`; import `src/util/dom.ts` instead. | extractor |
+| io | The io failure-path render-sequence test depends on the fake's snapshot timing; revisit if the fake changes. | scenario-writer |
+| Phase 5 | Add `v1-quirk` markers for bugs 20, 23, 25, 26, 27 (`h` < 0.5), 35, 37, 39, 41, 42, 43 (modules.md §8.2 names the spots). | extractor |
+| Phase 5 | `updateTag` (tags) and several other functions are exported but used only inside their module (modules.md §5 lists them); narrowing exports is an API change. | user decision |
+| Phase 5 | `v1-map.md` §4 rows for v1 2229/2233 name `features/pins` as the home of the pin-hover listeners; they live in cards. | cartographer, optional |
 | persistence | `view.spec.ts` lines ~86, 103, 131, 179 use the same first-changed `storedView` pattern that raced in the pinch test; switch them to polling for the exact value. | scenario-writer |
 | persistence | `entriesFromLocal` (sync) is still used only by tests; drop it or use it after the refactor. | user decision |
-| boards | `modules.md` §5.14: export `placeBoardPanel`; one `initBoards`; `flushNow` is a bridge entry; `sleep` is in `util/async.ts`. §5.18: add `util/async.ts`, `lsRemove`. | cartographer |
 | boards | Global listeners still read legacy's `boardBtn`/`boardPanel`; an `isBoardPanelOpen()` or `closeBoardPanelOnOutsidePress(target)` in boards could replace them (API change). | extractor (global) |
-| cards | `modules.md` §5.4: add the pin-hover listeners and `#cards` `click` to `initCards`; `#new-card`/`#empty-new` stay with `features/global`; four entries left the bridge; cards imports pins, links, frames, selection, tags and some import it back. | cartographer |
 | cards | `links.ts:615` comment says "updateCardEl's markup"; should say `createCardEl`. | extractor, when links is next touched |
 | cards | New v1 bug: a pin note over 500 characters is shown in full while typing, then silently cut after blur. Fix after the refactor, with approval. | user decision |
-| pins | `modules.md` §5.8: drop `initPins` (none exists; the `#cards` pin-hover listeners move with cards, §5.4); `autosize` is a bridge entry; `flashPin`/`setAnnotating`/`pinRect` left it; pins↔links and pins↔selection import each other with nothing used at load. | cartographer |
-| frames | `modules.md` §5.7: add `closeBoardPanel` as a bridge entry, say `initFrames` registers the Alt capture listeners, and that `startFrameDrag`, `FRAME_W`/`FRAME_H` are private. | cartographer |
-| links | `modules.md` §5.6: `dragLine`'s `capEl` is `HTMLElement` and `fromSide` `Side | null | undefined`; `renderFrames`/`pinRect` are bridge entries. Add the delete-during-connect bug to §8. | cartographer |
 | links | Assert toolbar/hover state after a hide with a synchronous read (the browser re-hovers the link underneath). A `clearLinks()` in links could take over the link half of `clearCanvas` (API change). Legacy `interacting()` checks the label input by id. | scenario-writer; extractor (persistence) |
 | links | New v1 bug: Delete/Ctrl+Z during a connect drag can create a link to a deleted card, breaking every later render until reload. Fix after the refactor, with approval. | user decision |
 
