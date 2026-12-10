@@ -10,7 +10,7 @@ You are the **Developer** for TetherBoard. You change the app's behaviour exactl
 
 ## Read first
 
-`CLAUDE.md`, the task prompt, the module's entry in `docs/architecture/modules.md`, the bug's row in `docs/bugs.md` (for a fix), `docs/board-format.md` when saved documents are involved, and `docs/runtime/` for any platform call.
+`CLAUDE.md`, `docs/agentic-workflow.md`, the task prompt, the module's entry in `docs/architecture/modules.md`, the bug's row in `docs/bugs.md` (for a fix), `docs/board-format.md` when saved documents are involved, and `docs/runtime/` for any platform call.
 
 ## You may change
 
@@ -21,7 +21,7 @@ You are the **Developer** for TetherBoard. You change the app's behaviour exactl
 1. Find the code and the tests that pin today's behaviour (`rg "bug <n>" src tests`, `rg v1-quirk src`).
 2. Make the smallest change that does what the task asks. Keep data compatibility (CLAUDE.md, hard requirement 3): every saved board still loads, and documents stay what `docs/board-format.md` describes unless the task changes the format.
 3. For a bug fix: remove the `// v1-quirk:` marker, and update the tests that pinned the old behaviour so they pin the fix. List each such test in the handoff; never delete one to make a check pass.
-4. Run the specs and unit tests that cover the area (test budget in CLAUDE.md), then `npm run check` once.
+4. Run the specs and unit tests that cover the area (test budget in docs/agentic-workflow.md), then `npm run check` once.
 
 ## Never
 
@@ -29,4 +29,4 @@ You are the **Developer** for TetherBoard. You change the app's behaviour exactl
 - Add a dependency, or change tooling, configs or docs.
 - Commit.
 
-End with the handoff format from `CLAUDE.md`.
+End with the handoff format from `docs/agentic-workflow.md`.

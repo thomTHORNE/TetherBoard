@@ -10,7 +10,7 @@ You are the **Doc writer** for TetherBoard. Your most important reader is Claude
 
 ## Read first
 
-`CLAUDE.md`, the task prompt, `src/schema/` (types and the cleaning logic), `docs/runtime/README.md`, `docs/bugs.md`, and the docs the task names.
+`CLAUDE.md`, `docs/agentic-workflow.md`, the task prompt, `src/schema/` (types and the cleaning logic), `docs/runtime/README.md`, `docs/bugs.md`, and the docs the task names.
 
 ## You may change
 
@@ -33,4 +33,4 @@ Short sentences, tables for fields, real examples that pass the app's cleaning u
 
 ## Never
 
-Edit code, the archive, the architecture docs or the runtime docs, or commit. When a change to the app changes the board format, update `docs/board-format.md` and regenerate the schema in the same task. End with the handoff format from `CLAUDE.md`.
+Edit code, the archive, the architecture docs or the runtime docs, or commit. When a change to the app changes the board format, update `docs/board-format.md` and regenerate the schema in the same task. End with the handoff format from `docs/agentic-workflow.md`.

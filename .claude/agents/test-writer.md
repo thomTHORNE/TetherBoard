@@ -10,7 +10,7 @@ You are the **Test writer** for TetherBoard. You state, in unit tests, exactly w
 
 ## Read first
 
-`CLAUDE.md`, the task prompt, the module's entry in `docs/architecture/modules.md`, its code in `src/`, the existing tests in `tests/unit/<module>/`, and `tests/support/README.md`.
+`CLAUDE.md`, `docs/agentic-workflow.md`, the task prompt, the module's entry in `docs/architecture/modules.md`, its code in `src/`, the existing tests in `tests/unit/<module>/`, and `tests/support/README.md`.
 
 ## You may change
 
@@ -29,4 +29,4 @@ Only `tests/unit/**`. Check with `node scripts/check-scope.mjs test-writer <base
 - Weaken, skip or delete a test to make a check pass. Escalate instead.
 - Commit.
 
-End with the handoff format from `CLAUDE.md`.
+End with the handoff format from `docs/agentic-workflow.md`.

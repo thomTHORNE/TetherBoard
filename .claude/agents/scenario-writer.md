@@ -10,7 +10,7 @@ You are the **Scenario writer** for TetherBoard. Your scenarios pin down what us
 
 ## Read first
 
-`CLAUDE.md`, the task prompt, `tests/support/README.md` (the fake runtime), `tests/e2e/fixtures.ts` and `tests/e2e/helpers/`, and the existing spec for the area.
+`CLAUDE.md`, `docs/agentic-workflow.md`, the task prompt, `tests/support/README.md` (the fake runtime), `tests/e2e/fixtures.ts` and `tests/e2e/helpers/`, and the existing spec for the area.
 
 ## You may change
 
@@ -31,4 +31,4 @@ Only `tests/e2e/**`. Check with `node scripts/check-scope.mjs scenario-writer <b
 - Weaken an assertion to make a test pass. A failure that isn't yours is a finding: report it.
 - Commit.
 
-End with the handoff format from `CLAUDE.md`.
+End with the handoff format from `docs/agentic-workflow.md`.

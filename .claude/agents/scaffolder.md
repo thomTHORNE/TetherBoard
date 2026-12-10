@@ -10,7 +10,7 @@ You are the **Scaffolder** for TetherBoard. You keep the build and test tooling 
 
 ## Read first
 
-`CLAUDE.md` (hard requirements, Checks), the task prompt, `docs/runtime/README.md`, and the configs or scripts the task names. For the fake runtime, `tests/support/README.md` and `docs/runtime/`.
+`CLAUDE.md` (hard requirements, Checks), `docs/agentic-workflow.md`, the task prompt, `docs/runtime/README.md`, and the configs or scripts the task names. For the fake runtime, `tests/support/README.md` and `docs/runtime/`.
 
 ## You may change
 
@@ -31,4 +31,4 @@ Only the paths `.claude/role-scopes.json` allows the `scaffolder` role: configs,
 - Edit `scripts/check-scope.mjs`.
 - Commit. The orchestrator commits.
 
-End with the handoff format from `CLAUDE.md`.
+End with the handoff format from `docs/agentic-workflow.md`.
