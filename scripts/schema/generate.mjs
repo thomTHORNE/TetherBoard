@@ -23,39 +23,39 @@ const ENTRY = 'BoardDoc';
 const LIMITS = {
   // body.ts nameOf (trim, 'Untitled board' if blank, cut to 80); bodyOf: +createdAt || 0.
   'BoardDoc.name': { minLength: 1, maxLength: 80 },
-  // clean.ts:120 max(0, floor(+seq || 0)), then raised to the highest num.
+  // clean() max(0, floor(+seq || 0)), then raised to the highest num.
   'Board.seq': { type: 'integer', minimum: 0 },
-  // clean.ts:41-42 Math.round(+v || 0).
+  // clean() Math.round(+v || 0).
   'Card.x': { type: 'integer' },
   'Card.y': { type: 'integer' },
-  // clean.ts:67-68 round(min(image ? 1400 : 720, max(200, w))), only if w > 0.
+  // clean() round(min(image ? 1400 : 720, max(200, w))), only if w > 0.
   // The maximum depends on image, so it lives in CARD_RULES below.
   'Card.w': { type: 'integer', minimum: 200 },
-  // clean.ts:71 round(h), only if h > 0; no other limit.
+  // clean() round(h), only if h > 0; no other limit.
   'Card.h': { type: 'integer', minimum: 1 },
-  // clean.ts:72, 124-131 floor(num), first card with a number keeps it.
+  // clean() floor(num), first card with a number keeps it.
   'Card.num': { type: 'integer', minimum: 1 },
-  // clean.ts:81, 108 max(0, floor(mseq)), at least the highest pin n.
+  // clean() max(0, floor(mseq)), at least the highest pin n.
   'Card.mseq': { type: 'integer', minimum: 0 },
-  // clean.ts:56 /^#[0-9a-f]{6}$/i, else #7d7a75.
+  // clean() /^#[0-9a-f]{6}$/i, else #7d7a75.
   'Tag.color': { pattern: '^#[0-9a-fA-F]{6}$' },
-  // clean.ts:75-77 asset.slice(0, 200), w and h max(0, round(v)).
+  // clean() asset.slice(0, 200), w and h max(0, round(v)).
   'CardImage.asset': { minLength: 1, maxLength: 200 },
   'CardImage.w': { type: 'integer', minimum: 0 },
   'CardImage.h': { type: 'integer', minimum: 0 },
-  // clean.ts:86, 100-107 floor(n); positive and unique per card after cleaning.
+  // clean() floor(n); positive and unique per card after cleaning.
   'Pin.n': { type: 'integer', minimum: 1 },
-  // clean.ts:79, 87-88 clamped to [0, 1].
+  // clean() clamped to [0, 1].
   'Pin.x': { minimum: 0, maximum: 1 },
   'Pin.y': { minimum: 0, maximum: 1 },
-  // clean.ts:90 String(note).slice(0, 500).
+  // clean() String(note).slice(0, 500).
   'Pin.note': { maxLength: 500 },
-  // clean.ts:93-95 only with both w and h > 0; at least 0.01, at most 1 (and 1 - x).
+  // clean() only with both w and h > 0; at least 0.01, at most 1 (and 1 - x).
   'Pin.w': { minimum: 0.01, maximum: 1 },
   'Pin.h': { minimum: 0.01, maximum: 1 },
-  // clean.ts:160 trimmed, non-blank, cut to 60.
+  // clean() trimmed, non-blank, cut to 60.
   'Link.label': { minLength: 1, maxLength: 60 },
-  // clean.ts:140-143 title cut to 80; x, y rounded; w >= 160, h >= 100.
+  // clean() title cut to 80; x, y rounded; w >= 160, h >= 100.
   'Frame.title': { maxLength: 80 },
   'Frame.x': { type: 'integer' },
   'Frame.y': { type: 'integer' },
@@ -65,7 +65,7 @@ const LIMITS = {
 
 // Cross-field rules on Card that per-property limits cannot say.
 const CARD_RULES = {
-  // clean.ts:67-68 the 720 cap applies unless the card has an image (1400).
+  // clean() the 720 cap applies unless the card has an image (1400).
   allOf: [
     {
       if: { required: ['image'] },
@@ -73,7 +73,7 @@ const CARD_RULES = {
       else: { properties: { w: { maximum: 720 } } },
     },
   ],
-  // clean.ts:73-81 marks and mseq exist only with a valid image; otherwise dropped.
+  // clean() marks and mseq exist only with a valid image; otherwise dropped.
   dependentRequired: { marks: ['image'], mseq: ['image'] },
 };
 

@@ -13,7 +13,7 @@ Needs Node 22.13 or newer.
 
 ```sh
 npm ci              # install (npm install also works)
-npm run check       # every check: reference, types, lint, unit, build, dist, e2e, harness
+npm run check       # every check: reference, types, lint, schema, unit, build, dist, e2e, harness
 npm run build       # writes dist/index.html, the one-file app
 ```
 

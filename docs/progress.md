@@ -369,7 +369,6 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | scaffold | Re-enable minification/DCE after the refactor, as a separately approved task. | user decision |
 | scaffold | Take `index.html` and `src/styles/app.css` out of `.prettierignore` when v1's markup or CSS is first edited. | extractor |
 | canvas | `images.spec.ts:129` flaked once under full-suite load (1 px): click the title at an explicit offset instead of its middle, so the paste position doesn't depend on the title's height. | scenario-writer |
-| canvas | `deleteBoard` removes the saved view with a raw `localStorage.removeItem`; add `lsRemove` to `util/storage.ts` with boards. Legacy's `geometry` header now covers only `pinRect`. | extractor (boards) |
 | tags | Dead `maybeApplyPending()` in `#tag-remove`: kept for parity; remove after the refactor, with approval. | user decision |
 | tags | `tags.spec.ts` is ~470 lines; consider splitting placement/sync tests out. | scenario-writer, optional |
 | history UI | No test for undo clearing a link-hover highlight (the toolbar under the pointer re-fires `pointerenter`; timing-dependent). `histBusy` ignores `pinDrag`, as in v1; untested. | scenario-writer, optional |
@@ -381,10 +380,10 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | Phase 5 | `v1-map.md` §4 rows for v1 2229/2233 name `features/pins` as the home of the pin-hover listeners; they live in cards. | cartographer, optional |
 | persistence | `view.spec.ts` lines ~86, 103, 131, 179 use the same first-changed `storedView` pattern that raced in the pinch test; switch them to polling for the exact value. | scenario-writer |
 | persistence | `entriesFromLocal` (sync) is still used only by tests; drop it or use it after the refactor. | user decision |
-| boards | Global listeners still read legacy's `boardBtn`/`boardPanel`; an `isBoardPanelOpen()` or `closeBoardPanelOnOutsidePress(target)` in boards could replace them (API change). | extractor (global) |
+| boards | `features/global` reads `#board-btn`/`#board-panel` itself; an `isBoardPanelOpen()` or `closeBoardPanelOnOutsidePress(target)` in boards could replace that (API change). | user decision |
 | cards | `links.ts:615` comment says "updateCardEl's markup"; should say `createCardEl`. | extractor, when links is next touched |
 | cards | New v1 bug: a pin note over 500 characters is shown in full while typing, then silently cut after blur. Fix after the refactor, with approval. | user decision |
-| links | Assert toolbar/hover state after a hide with a synchronous read (the browser re-hovers the link underneath). A `clearLinks()` in links could take over the link half of `clearCanvas` (API change). Legacy `interacting()` checks the label input by id. | scenario-writer; extractor (persistence) |
+| links | Assert toolbar/hover state after a hide with a synchronous read (the browser re-hovers the link underneath). A `clearLinks()` in links could take over the link half of `clearCanvas` (API change). Persistence's `interacting()` checks the label input by id. | scenario-writer; extractor (persistence) |
 | links | New v1 bug: Delete/Ctrl+Z during a connect drag can create a link to a deleted card, breaking every later render until reload. Fix after the refactor, with approval. | user decision |
 
 ## Open questions

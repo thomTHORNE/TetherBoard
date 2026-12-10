@@ -7,8 +7,9 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findExternalUrls } from './external-urls.mjs';
 
-// 115% of reference/v1.html (176,357 bytes) until Phase 5 turns minification
-// back on (user decision, 2026-12-09). Keep in sync with CLAUDE.md.
+// 115% of reference/v1.html (176,357 bytes) while minification stays off
+// (user decision, 2026-12-09; re-enabling it is a separate decision). Keep in
+// sync with CLAUDE.md.
 export const SIZE_BUDGET = 202_810;
 const ENTRY = 'index.html';
 

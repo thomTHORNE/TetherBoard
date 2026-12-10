@@ -16,7 +16,7 @@ v1 is being refactored into typed modules. **Until the refactor is finished, beh
 - Progress log, current phase, open decisions: `docs/progress.md`
 - Platform API (authoritative): `docs/runtime/`
 
-## Layout (target; created during Phase 1)
+## Layout
 
 ```
 reference/v1.html          frozen v1 production file, the oracle. NEVER edit.
@@ -24,18 +24,19 @@ reference/v1.sha256        its checksum, verified by scripts/verify-reference.mj
 src/
   main.ts                  boot only (v1's script lived in legacy/app.js until Phase 4 ended)
   types/claude.d.ts        window.claude API subset the app uses
-  schema/ geometry/ history/ tidy/ filter/ sync/   pure logic, no DOM
+  schema/ geometry/ graph/ history/ tidy/ filter/ sync/   pure logic, no DOM
   store/                   the one place shared mutable state lives
   features/<feature>/      DOM + interaction code (cards, links, frames, pins, ...)
+  util/                    small DOM, storage, id, text and async helpers
   styles/
 tests/
   support/                 fake window.claude, v1 oracle loader
   unit/                    Vitest, including differential tests against v1
   e2e/                     Playwright parity scenarios (v1 vs dist)
-docs/                      plan, progress, architecture map, board format
+docs/                      plan, progress, architecture map, board format and schema
 .claude/agents/            single-purpose agent definitions
 .claude/role-scopes.json   which paths each agent role may change
-scripts/                   check-scope, verify-reference, build checks
+scripts/                   check-scope, verify-reference, schema generator
 ```
 
 ## Code rules
@@ -67,8 +68,9 @@ Every task must pass the checks before handoff. Once the scaffold exists, `npm r
 6. `build`: Vite single-file build
 7. `check:dist`: exactly one output file, no external URLs in `src`/`href`/`url()`/`import`, size within budget
 8. `test:e2e`: Playwright parity against v1
+9. `test:harness`: self-tests of the fake runtime and the v1 oracle loader
 
-**Size budget:** `dist/index.html` ≤ 202,810 bytes (115% of v1's 176,357) until Phase 5 turns minification back on; then it tightens again.
+**Size budget:** `dist/index.html` ≤ 202,810 bytes (115% of v1's 176,357) while minification stays off; it tightens again if the user decides to turn minification back on.
 
 Before the scaffold exists, the only check is `node scripts/verify-reference.mjs`.
 
