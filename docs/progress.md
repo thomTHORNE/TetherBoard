@@ -2,16 +2,16 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 5 (finish). Phase 4 complete: every feature extracted, `src/legacy/` deleted, `main.ts` is boot only.
+**Current phase:** 5 (finish): all work done; waiting at the checkpoint for the user's approval to publish.
 **Development branch:** `claude/cool-darwin-pgo7s4` (again from 2026-12-10, by the user's decision; the second session worked on `claude/relaxed-goodall-85ynsf`, which was fast-forwarded into it at `9ebfb29`)
 
 ## How to continue (handoff, 2026-12-09)
 
 A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
-**State (updated after `global` + `main.ts`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 714 e2e and 22 harness tests; dist 190,535 of 202,810 bytes. No legacy code is left.
+**State (end of Phase 5 work):** nothing in flight. No agents running, no worktrees. `npm run check` green at `5601215`: 1,683 unit, 718 e2e, 22 harness tests; schema up to date; dist 190,064 of 202,810 bytes.
 
-**Next step:** Phase 5 (`docs/refactor-plan.md`), remaining: (4) final parity run, and compare the build with the published artifact. Re-enabling minification and the size budget is a separate user decision. **Checkpoint: the user approves before the new version is published to the artifact.**
+**Next step:** the Phase 5 checkpoint. The user approves (or not) publishing `dist/index.html` to the artifact "Tether Board" (slug `2c627e7f-d1b2-4c99-bba4-25abfc466e7c`). The published version `1796625964-c330` is `reference/v1.html` with `<!DOCTYPE html>` added as line 1 (3,032 lines; spot-checked start, middle and end); dist has no doctype, like v1, so publish it with the same first line. The e2e parity runs compare v1 and dist without a doctype (quirks mode) while the published page runs in standards mode; a doctype parity smoke run before publishing is optional. After publishing: the post-refactor bug fixes, each with the user's approval (#7, #3, #8, #12 first; #50 suggested), and the open user decisions in Follow-ups (minification, narrowing exports).
 
 After Phase 5: the approved post-refactor bug fixes (#7, #3, #8, #12 first) and the bugs found during the refactor, each with the user's approval.
 
@@ -365,6 +365,11 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
   - Test-writer: `makeRng`, `deepFreeze`, `errorName`, `useV1` shared in `tests/unit/shared`; genuine variants stay local; seeds unchanged (orchestrator diffed `makeRng`: same draws); 1,684 -> 1,683 unit tests (five self-tests of removed copies became four shared ones).
   - Cartographer: modules.md reflects the clean-ups; §8 "Marked in code" cites file + function instead of lines (§8.1 gained the column); every §8 bug has a marker.
   - Orchestrator: `CLAUDE.md` layout/checks/budget wording, README, generator comments, stale follow-ups.
+
+### 2026-12-10: Phase 5 final parity run
+
+- `npm run check` at `5601215`: green (1,683 unit, 718 e2e, 22 harness; dist 190,064 bytes).
+- Published artifact "Tether Board", version `1796625964-c330` (2026-12-07): 3,032 lines = `reference/v1.html` (3,031) plus `<!DOCTYPE html>` as line 1; start, a middle slice (v1 1500-1503) and the end match. The build therefore replaces exactly the oracle the tests compare against.
 
 ## Follow-ups
 
