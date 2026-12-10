@@ -5,9 +5,10 @@
 import type { Card, Frame, Point, Rect } from '../../schema/types';
 import { CARD_W } from '../../schema/constants';
 import { frameAt, frameRect } from '../../geometry/frames';
+import type { RectOf } from '../../geometry/measure';
 import type { FrameDrop } from '../../store/store';
 import { cardById, frameById, frameOfCard, hasCard, store } from '../../store/store';
-import { rectOf, toWorld } from '../canvas/canvas';
+import { measuredRectOf, rectOf, toWorld } from '../canvas/canvas';
 import { setSelected, startMarquee } from '../selection/selection';
 import { closeTagPop } from '../tags/tags';
 import { renderLinks } from '../links/links';
@@ -86,7 +87,7 @@ function sizeTitle(input: HTMLInputElement): void {
  * target and the cards in a frame. Outside a drag or drop it stores each
  * frame's fitted box in the board (so the saved document follows the cards).
  */
-export function renderFrames(): void {
+export function renderFrames(rect: RectOf = measuredRectOf()): void {
   const ids = new Set(store.state.frames.map((fr) => fr.id));
   store.frameEls.forEach((el, id) => {
     if (!ids.has(id)) {
@@ -100,7 +101,7 @@ export function renderFrames(): void {
     // A home frame keeps its dragged cards (it grows to fit) unless Alt takes them out.
     const r = frameRect(
       fr,
-      rectOf,
+      rect,
       hasCard,
       fd && (fd.alt || !fd.homes.has(fr.id)) ? fd.exclude : null,
       fd && fd.start.get(fr.id),

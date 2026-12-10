@@ -4,6 +4,7 @@
 // section 5.8). Marker positions are fractions of the image box, so they
 // follow the card at any width.
 import type { Card, Pin, PinRect, PinRef } from '../../schema/types';
+import type { PinRectOf } from '../../geometry/measure';
 import { cardById, pinOf, store } from '../../store/store';
 import { addLink, dragLine, refreshHighlights, renderLinks } from '../links/links';
 import { setSelected } from '../selection/selection';
@@ -400,14 +401,47 @@ export function pinRect(cardId: string, pinId: string): PinRect | null {
     el = store.cardEls.get(cardId),
     m = pinOf(cardId, pinId);
   if (!c || !el || !m) return null;
+  const box = measureBox(el);
+  return box && pinInBox(c, m, box);
+}
+
+type BoxSize = { left: number; top: number; w: number; h: number };
+
+/** The card's image box, relative to the card, or null without a visible one. */
+function measureBox(el: HTMLElement): BoxSize | null {
   const box = el.querySelector<HTMLElement>('.img-box');
   if (!box || box.hidden) return null;
-  const bx = c.x + box.offsetLeft,
-    by = c.y + box.offsetTop,
-    bw = box.offsetWidth,
-    bh = box.offsetHeight;
+  return { left: box.offsetLeft, top: box.offsetTop, w: box.offsetWidth, h: box.offsetHeight };
+}
+
+function pinInBox(c: Card, m: Pin, box: BoxSize): PinRect {
+  const bx = c.x + box.left,
+    by = c.y + box.top,
+    bw = box.w,
+    bh = box.h;
   return m.w
     ? // A box pin has h whenever it has w (see placePinEl).
       { x: bx + m.x * bw, y: by + m.y * bh, w: m.w * bw, h: (m.h as number) * bh, box: true }
     : { x: bx + m.x * bw, y: by + m.y * bh, w: 0, h: 0, box: false };
+}
+
+/**
+ * A `pinRect` that measures every image box now, once, and then answers from
+ * those sizes, for the same reason as canvas's `measuredRectOf`.
+ */
+export function measuredPinRect(): PinRectOf {
+  const boxes = new Map<string, BoxSize | null>();
+  store.state.cards.forEach((c) => {
+    const el = c.image ? store.cardEls.get(c.id) : undefined;
+    if (el) boxes.set(c.id, measureBox(el));
+  });
+  return (cardId, pinId) => {
+    const c = cardById(cardId),
+      el = store.cardEls.get(cardId),
+      m = pinOf(cardId, pinId);
+    if (!c || !el || !m) return null;
+    // A card measured as image-less has no box, as pinRect would find.
+    const box = boxes.has(cardId) ? boxes.get(cardId) : measureBox(el);
+    return box ? pinInBox(c, m, box) : null;
+  };
 }

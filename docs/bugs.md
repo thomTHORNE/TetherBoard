@@ -78,4 +78,6 @@ None yet.
 
 ## Fixed
 
-None yet.
+| # | Bug | Fixed by |
+|---|---|---|
+| 51 | Found 2026-12-10, not from v1's map. Every keystroke in a card and every drag move redrew all links and frames, reading each card's size right after writing a position, so the browser laid out the whole page about once per frame and per link end: about 120 layouts per drag move on a board of 80 cards, 8 frames and 120 links, and about 55 ms of work per move at 300 cards. Large boards stuttered. | `fix(links): measure cards once per redraw (bug 51)`. `renderLinks` and `renderFrames` measure every card (and image box) once before writing; `tests/e2e/perf.spec.ts` bounds the layouts per drag move and per key. |

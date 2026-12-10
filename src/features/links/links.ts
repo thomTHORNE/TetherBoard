@@ -9,10 +9,10 @@ import { curve, pointNearEnd } from '../../geometry/curve';
 import { lineageLinks, sameEnds } from '../../graph/graph';
 import type { Connecting } from '../../store/store';
 import { cardById, store } from '../../store/store';
-import { flyTo, rectOf, toWorld, viewOfCard } from '../canvas/canvas';
+import { flyTo, measuredRectOf, rectOf, toWorld, viewOfCard } from '../canvas/canvas';
 import { setSelected } from '../selection/selection';
 import { renderFrames } from '../frames/frames';
-import { pinRect } from '../pins/pins';
+import { measuredPinRect, pinRect } from '../pins/pins';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
@@ -296,6 +296,9 @@ export function linkHighlighted(l: Link): boolean {
 /** Draws every link (creating and removing elements as needed), then the frames, then the highlights. */
 export function renderLinks(): void {
   const { backSvg, frontSvg, labelsLayer } = els();
+  // Measured before the first write below, so the page is laid out once.
+  const rect = measuredRectOf(),
+    pin = measuredPinRect();
   const ids = new Set(store.state.links.map((l) => l.id));
   // Jump buttons already placed this render, by the anchor point their line leaves.
   const placed = new Map<string, Point[]>();
@@ -349,7 +352,7 @@ export function renderLinks(): void {
       });
       store.linkEls.set(l.id, g);
     }
-    const geo = linkGeom(l, rectOf, pinRect);
+    const geo = linkGeom(l, rect, pin);
     g.geo = geo;
     [g.base, g.hit, g.top].forEach((p) => p.setAttribute('d', geo.d));
     g.lab.hidden = !l.label;
@@ -382,7 +385,7 @@ export function renderLinks(): void {
   });
   // Frames size themselves around their cards, so they follow the links;
   // highlights come last, once every link has its geometry.
-  renderFrames();
+  renderFrames(rect);
   refreshHighlights();
 }
 
