@@ -1,0 +1,130 @@
+// Global: the listeners that belong to no single feature, the document's
+// capture-phase outside press, the two "new card" buttons, the window keyboard
+// shortcuts and the window resize (docs/architecture/modules.md section 5.17).
+// Each is its own init so main.ts can register them at v1's positions: the
+// outside press right after the tag popover (v1 2384), the buttons around the
+// image and zoom inits (v1 2836-2865), keydown and resize last (v1 2866-2886).
+import { cardById, store } from '../../store/store';
+import { closeTagPop, closeTagPopOnOutsidePress, placePop } from '../tags/tags';
+import { closeBoardPanel, placeBoardPanel } from '../boards/boards';
+import { paintMulti, setMulti, setSelected } from '../selection/selection';
+import { redo, undo } from '../history/history-ui';
+import { deleteLink } from '../links/links';
+import { addFrame, deleteFrame } from '../frames/frames';
+import { deletePin, setAnnotating } from '../pins/pins';
+import { addCardAtCenter, deleteCard } from '../cards/cards';
+import { query } from '../../util/dom';
+
+/**
+ * One capture listener on `document`, tags first, then the board panel: a
+ * press outside either closes it before any element handler runs (v1-map T18).
+ */
+export function initOutsidePress(): void {
+  const boardBtn = query('#board-btn', HTMLButtonElement);
+  const boardPanel = query('#board-panel', HTMLElement);
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      closeTagPopOnOutsidePress(e.target);
+      const target = e.target as Node | null; // a document listener only sees Node targets; v1 passed it unchecked, so no narrowing
+      if (!boardPanel.hidden && !boardPanel.contains(target) && !boardBtn.contains(target))
+        closeBoardPanel();
+    },
+    true,
+  );
+}
+
+/** The toolbar's "New card" button. */
+export function initNewCardButton(): void {
+  query('#new-card', HTMLButtonElement).addEventListener('click', addCardAtCenter);
+}
+
+/** The empty board's "Add first card" button. */
+export function initEmptyNewButton(): void {
+  query('#empty-new', HTMLButtonElement).addEventListener('click', addCardAtCenter);
+}
+
+/** The window keyboard shortcuts (v1-map section 4.4), then the window resize. */
+export function initGlobal(): void {
+  const boardPanel = query('#board-panel', HTMLElement);
+  window.addEventListener('keydown', (e) => {
+    const a = document.activeElement;
+    const typing = a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT');
+    if (e.key === 'Escape') {
+      if (store.editingTag) closeTagPop();
+      else if (!boardPanel.hidden) closeBoardPanel();
+      else if (store.annotating && !typing) setAnnotating(null);
+      else if (store.selected || store.multi.size) setSelected(null);
+      return;
+    }
+    if (typing || store.readOnly || !store.loaded) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z')) {
+      e.preventDefault();
+      if (e.shiftKey) redo();
+      else undo();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'y' || e.key === 'Y')) {
+      e.preventDefault();
+      redo();
+      return;
+    }
+    if (
+      (e.key === 'Delete' || e.key === 'Backspace') &&
+      store.annotating &&
+      store.selPin &&
+      store.selPin.card === store.annotating
+    ) {
+      e.preventDefault();
+      deletePin(store.selPin.card, store.selPin.pin);
+      return;
+    }
+    // The branches from here on are not exclusive: v1 has no `return` after
+    // Delete, so one keydown can run several of them (none overlap in practice).
+    if ((e.key === 'Delete' || e.key === 'Backspace') && (store.selected || store.multi.size)) {
+      e.preventDefault();
+      if (store.multi.size) {
+        const ids = [...store.multi];
+        store.multi.clear();
+        paintMulti();
+        ids.forEach(deleteCard);
+      }
+      // With `multi` empty the outer test guarantees a selection.
+      else if (store.selected!.type === 'card') deleteCard(store.selected!.id);
+      else if (store.selected!.type === 'frame') deleteFrame(store.selected!.id);
+      else deleteLink(store.selected!.id);
+    }
+    // v1-quirk: unlike undo/redo, select-all does not test `!altKey`, so
+    // Ctrl+Alt+A also selects every card.
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
+      e.preventDefault();
+      if (store.state.cards.length) setMulti(store.state.cards.map((c) => c.id));
+    }
+    if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      addCardAtCenter();
+    }
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      addFrame();
+    }
+    if (
+      (e.key === 'm' || e.key === 'M') &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      store.selected &&
+      store.selected.type === 'card'
+    ) {
+      const c = cardById(store.selected.id);
+      if (c && c.image) {
+        e.preventDefault();
+        setAnnotating(store.annotating === c.id ? null : c.id);
+      }
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (store.editingTag) placePop();
+    if (!boardPanel.hidden) placeBoardPanel();
+  });
+}

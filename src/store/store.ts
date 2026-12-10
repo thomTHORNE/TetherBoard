@@ -1,7 +1,7 @@
 // The one home of the app's shared mutable state (docs/architecture/modules.md
 // §4): v1's top-level `let`s that more than one feature reads, plus selectors
-// over them. Each field keeps v1's initial value; the legacy code reads and
-// writes `store.<field>` where v1 used the bare binding, so a reassignment
+// over them. Each field keeps v1's initial value; features read and
+// write `store.<field>` where v1 used the bare binding, so a reassignment
 // (`store.multi = new Set(...)`) and an in-place change (`store.multi.clear()`)
 // stay what they were in v1. Selectors read `store` when called.
 import type { DB, Assets, Downloads } from '../types/claude';

@@ -1,6 +1,6 @@
 // The desktop capability: the dock icon inside the desktop app, and the
 // "Install app" / "Open app" button (#install-app) in a browser that can
-// install it (docs/architecture/modules.md §5.16). Calls nothing in legacy.
+// install it (docs/architecture/modules.md §5.16). Calls no other feature.
 import type { Desktop, DesktopInstallState } from '../../types/claude';
 import { query } from '../../util/dom';
 
@@ -54,7 +54,7 @@ export function drawAppIcon(): string {
 
 /**
  * Inside the desktop app, sets the dock icon; in a browser that can install
- * the app, offers #install-app. Legacy starts it at load without awaiting it,
+ * the app, offers #install-app. `main.ts` starts it at load without awaiting it,
  * so `use('desktop')` is asked before the other capabilities.
  */
 export async function setupDesktop(): Promise<void> {

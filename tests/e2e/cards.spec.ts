@@ -159,6 +159,23 @@ test.describe('create', () => {
     await expect(tb.cards).toHaveCount(1);
   });
 
+  test('the empty board button adds a selected card with its title focused', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, boardDoc('Edit', 1));
+    await expect(page.locator('#empty')).toBeVisible();
+    await page.locator('#empty-new').click();
+    const id = tb.ids[0];
+    await expect(tb.cards).toHaveCount(1);
+    await expect(tb.card(id)).toHaveClass(/\bselected\b/);
+    await expect(tb.title(id)).toBeFocused();
+    await expect(tb.card(id).locator('.card-num')).toHaveText('#1');
+    await expect(page.locator('#empty')).toBeHidden();
+    // Viewport centre (640, 360) minus (132, 50), no card there yet.
+    await tb.expectSaved(BOARD, boardDoc('Edit', 1, [cardDoc(id, 1, 508, 310)]));
+  });
+
   test('N adds a card at the centre, offset by 18 px per card already there', async ({
     tb,
     page,
@@ -539,6 +556,15 @@ test.describe('selection', () => {
     await clickCanvas(tb, { x: 900, y: 600 });
     await expect(page.locator('#cards .card.multi')).toHaveCount(0);
     await expect(page.locator('#cards .card.selected')).toHaveCount(0);
+  });
+
+  test('Ctrl+Alt+A also selects every card (v1 quirk: no altKey test)', async ({ tb, page }) => {
+    await bootBoard(tb, three);
+    await page.keyboard.press('ControlOrMeta+Alt+a');
+    await expect(page.locator('#cards .card.multi')).toHaveCount(3);
+    for (const id of ['c1', 'c2', 'c3']) await expect(tb.card(id)).toHaveClass(/\bmulti\b/);
+    await tb.waitForSaved();
+    expect(await tb.fake.writes()).toEqual([]);
   });
 
   test('group drag moves every selected card; a click without moving collapses', async ({

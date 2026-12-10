@@ -1,10 +1,106 @@
 // Boot only. The stylesheet is imported first; the build puts it back in
 // <head> where v1's <style> was (see vite.config.ts).
 import './styles/app.css';
-// v1's script, moved as-is. v1 ran it as a classic <script>, the last element
-// of <body>, while document.readyState was still 'loading'. As a module it is
+// Boot runs v1's load-time sequence (docs/architecture/v1-map.md section 5) in
+// v1's order. v1 ran its script as a classic <script>, the last element of
+// <body>, while document.readyState was still 'loading'. As a module this is
 // deferred and runs at 'interactive', just before DOMContentLoaded. Every
-// element v1 queries already exists in both cases, and v1 never reads readyState,
-// document.currentScript or DOMContentLoaded, so nothing it does changes.
-// It now runs in strict mode; it creates no implicit globals.
-import './legacy/app.js';
+// element v1 queries already exists in both cases, and v1 never reads
+// readyState, document.currentScript or DOMContentLoaded, so nothing changes.
+// It runs in strict mode; it creates no implicit globals. v1's script was one
+// IIFE; module scope is already private, so its body runs unwrapped, in the
+// same order.
+import { CARD_W } from './schema/constants';
+import { store } from './store/store';
+import { initFilter } from './features/filter/filter-ui';
+import { setupDesktop } from './features/desktop/desktop';
+import { applyView, initCanvas, initZoomControls, syncAll } from './features/canvas/canvas';
+import { initTags } from './features/tags/tags';
+import { initHistory } from './features/history/history-ui';
+import { initCleanImages, initImages } from './features/images/images';
+import { initIo } from './features/io/io';
+import { initTidy } from './features/tidy/tidy-ui';
+import { initLinks } from './features/links/links';
+import { initFrames } from './features/frames/frames';
+import { initCards } from './features/cards/cards';
+import { initBoards } from './features/boards/boards';
+import { startDb, startLocal } from './features/persistence/persistence';
+import {
+  initEmptyNewButton,
+  initGlobal,
+  initNewCardButton,
+  initOutsidePress,
+} from './features/global/global';
+import { query } from './util/dom';
+
+const viewport = query('#viewport', HTMLElement);
+
+/* ---------- frames ---------- */
+initFrames();
+
+/* ---------- links ---------- */
+initLinks();
+
+/* ---------- tidy (auto-arrange) ---------- */
+initTidy();
+
+/* ---------- cards: drag, resize, delegated events ---------- */
+initCards();
+
+/* ---------- tag popover ---------- */
+initTags();
+initOutsidePress();
+
+/* ---------- history ---------- */
+initHistory();
+
+/* ---------- tag filter ---------- */
+initFilter();
+
+/* ---------- boards ---------- */
+initBoards();
+
+/* ---------- export / import ---------- */
+initIo();
+initCleanImages();
+
+/* ---------- canvas: pan, pinch, wheel, create ---------- */
+initCanvas();
+
+/* ---------- toolbar + keys ---------- */
+initNewCardButton();
+initImages();
+initEmptyNewButton();
+initZoomControls();
+initGlobal();
+
+/* ---------- desktop app ---------- */
+setupDesktop();
+
+/* ---------- boot ---------- */
+store.view = { x: viewport.clientWidth / 2 - CARD_W / 2, y: viewport.clientHeight / 2 - 80, k: 1 };
+applyView();
+syncAll();
+if (window.claude && typeof window.claude.use === 'function') {
+  window.claude
+    .use('downloads')
+    .then((d) => {
+      store.downloadsCap = d || null;
+    })
+    .catch(() => {});
+  window.claude
+    .use('assets')
+    .then((a) => {
+      store.assetsCap = a || null;
+    })
+    .catch(() => {});
+  window.claude
+    .use('db')
+    .then((database) => {
+      if (database) startDb(database);
+      else startLocal();
+    })
+    .catch(() => startLocal());
+} else {
+  startLocal();
+}

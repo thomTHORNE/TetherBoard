@@ -164,8 +164,8 @@ export function updateTag(patch: Partial<Pick<Tag, 'prop' | 'label' | 'color'>>)
 
 /**
  * The tag half of the document's capture-phase pointerdown: a press outside
- * the popover and outside every tag chip closes it. Legacy calls this from the
- * listener it shares with the board panel.
+ * the popover and outside every tag chip closes it. `initOutsidePress` (features/global)
+ * calls this from the listener it shares with the board panel.
  */
 export function closeTagPopOnOutsidePress(target: EventTarget | null): void {
   if (!store.editingTag) return;

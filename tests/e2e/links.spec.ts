@@ -7,6 +7,7 @@
 import { boardDoc, cardDoc, expect, test, type Tether } from './fixtures';
 import { frameDoc, linkDoc, type Dir, type Side } from './helpers/docs';
 import {
+  addTag,
   BOARD,
   bootBoard,
   clickCanvas,
@@ -606,4 +607,49 @@ test('v1 bug: a link to a card deleted mid-drag breaks every later renderLinks, 
     (await tb.savedBoards())[BOARD],
     boardDoc('Links', 1, [B, grown], { frames: [frame] }),
   );
+});
+
+// v1 closes the tag popover and the board panel from a capture-phase listener
+// on `document`, so a press on an element that stops `pointerdown` still closes
+// them (v1-map T18).
+test.describe('popups close on presses that stop propagation', () => {
+  // C to D lies low on the page, clear of the board panel in the top-left.
+  const labelled = () =>
+    board([linkDoc('l1', 'C', 'D', 'forward', { as: 'right', bs: 'left', label: 'Yes' })]);
+
+  test('a press on a link label closes the tag popover and selects the link', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, labelled());
+    await addTag(tb, 'A');
+    await linkLabel(tb, 'l1').click();
+    await expect(page.locator('#tag-pop')).toBeHidden();
+    await expect(page.locator('#link-tools')).toHaveClass(/\bshow\b/);
+    await expect(page.locator('#link-tools')).toHaveAttribute('data-link', 'l1');
+    // The blank tag is cleaned up and nothing is written.
+    await expect(tb.card('A').locator('.tags .tag')).toHaveCount(0);
+    await tb.waitForSaved();
+    expect(await tb.fake.writes()).toEqual([]);
+  });
+
+  test('a press on a link label closes the board panel', async ({ tb, page }) => {
+    await bootBoard(tb, labelled());
+    await tb.openBoardPanel();
+    await linkLabel(tb, 'l1').click();
+    await expect(tb.boardPanel).toBeHidden();
+    await expect(page.locator('#board-btn')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#link-tools')).toHaveClass(/\bshow\b/);
+    expect(await tb.fake.writes()).toEqual([]);
+  });
+
+  test('a press on a link toolbar button closes the board panel', async ({ tb, page }) => {
+    await bootBoard(tb, labelled());
+    await selectLink(tb, 'l1');
+    await tb.openBoardPanel();
+    await linkTool(tb, 'label');
+    await expect(tb.boardPanel).toBeHidden();
+    await expect(page.locator('#link-label-input')).toBeFocused();
+    expect(await tb.fake.writes()).toEqual([]);
+  });
 });

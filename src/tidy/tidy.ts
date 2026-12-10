@@ -29,9 +29,10 @@ export interface TidySnapshot {
 }
 
 /**
- * The layout, with the sides per link. The caller (legacy tidyBoard) writes
- * the sides into each link object, as v1 did: `sides` in layoutBoard is keyed
- * by link id, which cannot tell apart two links sharing one id.
+ * The layout, with the sides per link. The caller (tidyBoard in
+ * src/features/tidy/tidy-ui.ts) writes the sides into each link object, as v1
+ * did: `sides` in layoutBoard is keyed by link id, which cannot tell apart two
+ * links sharing one id.
  */
 export function layoutLinks(
   cards: readonly TidyCard[],
