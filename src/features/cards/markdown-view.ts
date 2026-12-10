@@ -1,7 +1,7 @@
 // The formatted view of a card description: builds the elements for the
 // blocks src/markdown/markdown.ts parsed. Every piece of the user's text goes
 // in as a text node, so a description never becomes markup.
-import type { MdBlock, MdInline, MdItem } from '../../markdown/markdown';
+import type { MdBlock, MdInline, MdItem, MdList } from '../../markdown/markdown';
 
 // The card checkbox's tick (cards' createCardEl); fixed markup, no user text.
 const TICK = '<svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>';
@@ -44,8 +44,10 @@ function lines(parent: HTMLElement, ls: MdInline[][]): HTMLElement {
 
 function item(it: MdItem, readOnly: boolean): HTMLLIElement {
   const li = document.createElement('li');
+  const subs = (it.sub ?? []).map((l) => list(l, readOnly));
   if (it.task === undefined) {
     inline(li, it.c);
+    li.append(...subs);
     return li;
   }
   li.className = 'md-task-item' + (it.task ? ' done' : '');
@@ -60,8 +62,44 @@ function item(it: MdItem, readOnly: boolean): HTMLLIElement {
   box.innerHTML = TICK;
   const span = document.createElement('span');
   inline(span, it.c);
-  li.append(box, span);
+  // The box and its text sit on one row; nested lists go below it.
+  const row = document.createElement('div');
+  row.className = 'md-task-row';
+  row.append(box, span);
+  li.append(row, ...subs);
   return li;
+}
+
+function list(l: MdList, readOnly: boolean): HTMLElement {
+  const el = document.createElement(l.t);
+  if (l.t === 'ol' && l.start !== 1) (el as HTMLOListElement).start = l.start;
+  if (l.items.some((i) => i.task !== undefined)) el.className = 'md-tasks';
+  l.items.forEach((i) => el.appendChild(item(i, readOnly)));
+  return el;
+}
+
+function table(b: Extract<MdBlock, { t: 'table' }>): HTMLElement {
+  const t = document.createElement('table');
+  const row = (cs: MdInline[][], tag: 'th' | 'td'): HTMLTableRowElement => {
+    const tr = document.createElement('tr');
+    cs.forEach((c, k) => {
+      const cell = document.createElement(tag);
+      const a = b.align[k];
+      if (a) cell.style.textAlign = a;
+      inline(cell, c);
+      tr.appendChild(cell);
+    });
+    return tr;
+  };
+  const head = document.createElement('thead');
+  head.appendChild(row(b.head, 'th'));
+  t.appendChild(head);
+  if (b.rows.length) {
+    const body = document.createElement('tbody');
+    b.rows.forEach((r) => body.appendChild(row(r, 'td')));
+    t.appendChild(body);
+  }
+  return t;
 }
 
 /** Replaces the view's content with the blocks; checklist boxes are disabled when read-only. */
@@ -70,11 +108,16 @@ export function renderMarkdown(box: HTMLElement, blocks: MdBlock[], readOnly: bo
     ...blocks.map((b) => {
       if (b.t === 'p' || b.t === 'quote')
         return lines(document.createElement(b.t === 'p' ? 'p' : 'blockquote'), b.lines);
-      const list = document.createElement(b.t);
-      if (b.t === 'ol' && b.start !== 1) (list as HTMLOListElement).start = b.start;
-      if (b.items.some((i) => i.task !== undefined)) list.className = 'md-tasks';
-      b.items.forEach((i) => list.appendChild(item(i, readOnly)));
-      return list;
+      if (b.t === 'h') {
+        // Headings are compact card headings, not page headings: h4-h6 keep
+        // them out of the page's outline.
+        const h = document.createElement(`h${b.level + 3}`);
+        h.className = 'md-h' + b.level;
+        inline(h, b.c);
+        return h;
+      }
+      if (b.t === 'table') return table(b);
+      return list(b, readOnly);
     }),
   );
 }

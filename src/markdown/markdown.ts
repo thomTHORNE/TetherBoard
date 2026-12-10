@@ -19,48 +19,159 @@ export interface MdItem {
   task?: boolean;
   /** The item's line in the source, counted from 0 (for toggling a checklist box). */
   line: number;
+  /** Lists nested under the item (indented below it). Absent when it has none. */
+  sub?: MdList[];
 }
+
+export type MdList = { t: 'ul'; items: MdItem[] } | { t: 'ol'; start: number; items: MdItem[] };
+
+export type MdAlign = 'left' | 'center' | 'right' | null;
 
 export type MdBlock =
   | { t: 'p'; lines: MdInline[][] }
   | { t: 'quote'; lines: MdInline[][] }
-  | { t: 'ul'; items: MdItem[] }
-  | { t: 'ol'; start: number; items: MdItem[] };
+  | { t: 'h'; level: 1 | 2 | 3; c: MdInline[] }
+  | { t: 'table'; align: MdAlign[]; head: MdInline[][]; rows: MdInline[][][] }
+  | MdList;
 
-const BULLET = /^ {0,3}[-*+]\s+(.*)$/;
-const NUMBER = /^ {0,3}(\d{1,9})[.)]\s+(.*)$/;
+const ITEM = /^([ \t]*)(?:([-*+])|(\d{1,9})[.)])\s+(.*)$/;
 const QUOTE = /^ {0,3}>\s?(.*)$/;
+const HEADING = /^ {0,3}(#{1,3})\s+(.*?)(?:\s+#+)?$/;
 const TASK = /^\[([ xX])\](?:\s+(.*))?$/;
+const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
 const URL_AT = /^https?:\/\/[^\s<>]+/;
 const WORD = /[\p{L}\p{N}]/u;
 
-/** The description as blocks: paragraphs, quotes, bullet, numbered and checklist items. */
+/** Indent width, a tab counting as four spaces. */
+const width = (ws: string): number => [...ws].reduce((n, c) => n + (c === '\t' ? 4 : 1), 0);
+
+/** A table row's cells: split on unescaped pipes, without the outer ones. */
+function cells(line: string): string[] {
+  let t = line.trim();
+  if (t.startsWith('|')) t = t.slice(1);
+  if (t.endsWith('|') && !t.endsWith('\\|')) t = t.slice(0, -1);
+  const out: string[] = [];
+  let cur = '';
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === '\\' && t[i + 1] === '|') {
+      cur += '|';
+      i++;
+    } else if (t[i] === '|') {
+      out.push(cur.trim());
+      cur = '';
+    } else cur += t[i];
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+/** Whether lines i and i+1 start a table: a row with a pipe, then a rule with as many columns. */
+function tableAt(lines: string[], i: number): boolean {
+  const head = lines[i],
+    rule = lines[i + 1];
+  return (
+    head.includes('|') &&
+    rule !== undefined &&
+    rule.includes('|') &&
+    TABLE_RULE.test(rule) &&
+    cells(rule).length === cells(head).length
+  );
+}
+
+/**
+ * The description as blocks: headings (#, ##, ###), paragraphs, quotes,
+ * tables, and bullet, numbered and checklist lists, nested by indenting an
+ * item two or more spaces under the one above.
+ */
 export function parseMarkdown(src: string): MdBlock[] {
+  const lines = src.split('\n').map((l) => l.replace(/\s+$/, ''));
   const blocks: MdBlock[] = [];
-  let open: MdBlock | null = null;
-  src.split('\n').forEach((raw, line) => {
-    const text = raw.replace(/\s+$/, '');
+  // The paragraph or quote that the next text line joins.
+  let open: { t: 'p' | 'quote'; lines: MdInline[][] } | null = null;
+  // The open lists, outermost first, each with the indent of its markers.
+  let stack: { indent: number; list: MdList }[] = [];
+  const close = (): void => {
+    open = null;
+    stack = [];
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const text = lines[i];
     if (!text) {
+      close();
+      continue;
+    }
+    const h = HEADING.exec(text);
+    if (h) {
+      close();
+      blocks.push({ t: 'h', level: h[1].length as 1 | 2 | 3, c: parseInline(h[2]) });
+      continue;
+    }
+    if (tableAt(lines, i)) {
+      close();
+      const n = cells(text).length;
+      const fit = (row: string[]): MdInline[][] =>
+        Array.from({ length: n }, (_, k) => parseInline(row[k] ?? ''));
+      const align = cells(lines[i + 1]).map((c): MdAlign => {
+        const l = c.startsWith(':'),
+          r = c.endsWith(':');
+        return l && r ? 'center' : r ? 'right' : l ? 'left' : null;
+      });
+      const rows: MdInline[][][] = [];
+      i += 2;
+      while (i < lines.length && lines[i] && lines[i].includes('|'))
+        rows.push(fit(cells(lines[i++])));
+      i--;
+      blocks.push({ t: 'table', align, head: fit(cells(text)), rows });
+      continue;
+    }
+    const m = ITEM.exec(text);
+    const indent = m ? width(m[1]) : 0;
+    // A top-level list starts at most three spaces in; deeper only under an item.
+    if (m && (stack.length > 0 || indent <= 3)) {
       open = null;
-      return;
-    }
-    const b = BULLET.exec(text),
-      n = b ? null : NUMBER.exec(text),
-      q = b || n ? null : QUOTE.exec(text);
-    if (b || n) {
-      const body = b ? b[1] : n![2];
-      const task = b ? TASK.exec(body) : null;
+      const kind = m[2] ? 'ul' : 'ol';
+      const task = m[2] ? TASK.exec(m[4]) : null;
       const item: MdItem = task
-        ? { c: parseInline(task[2] ?? ''), task: task[1] !== ' ', line }
-        : { c: parseInline(body), line };
-      const kind = b ? 'ul' : 'ol';
-      if (open && open.t === kind) open.items.push(item);
-      else {
-        open = b ? { t: 'ul', items: [item] } : { t: 'ol', start: Number(n![1]), items: [item] };
-        blocks.push(open);
+        ? { c: parseInline(task[2] ?? ''), task: task[1] !== ' ', line: i }
+        : { c: parseInline(m[4]), line: i };
+      const fresh = (): MdList =>
+        kind === 'ul'
+          ? { t: 'ul', items: [item] }
+          : { t: 'ol', start: Number(m[3]), items: [item] };
+      for (;;) {
+        const top = stack[stack.length - 1];
+        if (!top) {
+          const list = fresh();
+          blocks.push(list);
+          stack = [{ indent, list }];
+          break;
+        }
+        if (indent >= top.indent + 2) {
+          // Nested under the last item of the list above.
+          const parent = top.list.items[top.list.items.length - 1];
+          const list = fresh();
+          (parent.sub ??= []).push(list);
+          stack.push({ indent, list });
+          break;
+        }
+        if (indent > top.indent - 2) {
+          if (top.list.t === kind) top.list.items.push(item);
+          else {
+            // The other kind of list at the same level starts a sibling list.
+            const list = fresh();
+            const up = stack[stack.length - 2];
+            if (up) up.list.items[up.list.items.length - 1].sub!.push(list);
+            else blocks.push(list);
+            stack[stack.length - 1] = { indent, list };
+          }
+          break;
+        }
+        stack.pop();
       }
-      return;
+      continue;
     }
+    stack = [];
+    const q = QUOTE.exec(text);
     const kind = q ? 'quote' : 'p';
     const body = parseInline(q ? q[1] : text);
     if (open && open.t === kind) open.lines.push(body);
@@ -69,7 +180,7 @@ export function parseMarkdown(src: string): MdBlock[] {
       blocks.push(block);
       open = block;
     }
-  });
+  }
   return blocks;
 }
 

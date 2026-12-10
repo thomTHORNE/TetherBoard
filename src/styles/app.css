@@ -261,8 +261,22 @@ textarea:focus { outline: none; background: var(--hover); box-shadow: 0 0 0 3px 
 }
 .desc-view a { color: var(--accent); text-decoration: none; }
 .desc-view a:hover { text-decoration: underline; }
-.md-task-item { display: flex; gap: 6px; align-items: flex-start; }
-.md-task-item.done > span { color: var(--faint); text-decoration: line-through; }
+.md-task-row { display: flex; gap: 6px; align-items: flex-start; }
+.md-task-item.done > .md-task-row > span { color: var(--faint); text-decoration: line-through; }
+.desc-view li > ul, .desc-view li > ol { margin: 0; }
+/* Lists under a checklist item start under its text, past the box. */
+.desc-view .md-task-item > ul, .desc-view .md-task-item > ol { margin-left: 19px; }
+/* A plain item among checklist items lines up with their text. */
+.desc-view .md-tasks > li:not(.md-task-item) { padding-left: 19px; }
+.desc-view .md-h1, .desc-view .md-h2, .desc-view .md-h3 { color: var(--fg); font-weight: 600; line-height: 1.35; }
+.desc-view .md-h1 { font-size: 15.5px; }
+.desc-view .md-h2 { font-size: 14.5px; }
+.desc-view .md-h3 { font-size: 13.5px; }
+.desc-view > * + .md-h1, .desc-view > * + .md-h2, .desc-view > * + .md-h3 { margin-top: .6em; }
+.desc-view table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.4; }
+.desc-view th, .desc-view td { padding: 3px 6px; text-align: left; vertical-align: top; box-shadow: inset 0 -1px 0 var(--line); }
+.desc-view th { color: var(--fg); font-weight: 600; box-shadow: inset 0 -1px 0 var(--line-strong); }
+.desc-view th:first-child, .desc-view td:first-child { padding-left: 0; }
 .md-task {
   flex: none; width: 13px; height: 13px; margin-top: 3.5px; padding: 0; border-radius: 3px; border: 1.5px solid var(--muted);
   background: transparent; display: grid; place-items: center; cursor: pointer;

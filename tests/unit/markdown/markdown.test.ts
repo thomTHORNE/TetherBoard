@@ -137,3 +137,165 @@ describe('parseMarkdown', () => {
     expect(parseMarkdown(' \n\n  ')).toEqual([]);
   });
 });
+
+describe('headings', () => {
+  it('#, ## and ### are headings, with inline formatting and without closing hashes', () => {
+    expect(parseMarkdown('# Goals\n## Next *steps* ##\n### Small')).toEqual([
+      { t: 'h', level: 1, c: [text('Goals')] },
+      { t: 'h', level: 2, c: [text('Next '), { t: 'i', c: [text('steps')] }] },
+      { t: 'h', level: 3, c: [text('Small')] },
+    ]);
+  });
+
+  it('a heading ends the paragraph above it', () => {
+    expect(parseMarkdown('intro\n# Title\nbody')).toEqual([
+      { t: 'p', lines: [[text('intro')]] },
+      { t: 'h', level: 1, c: [text('Title')] },
+      { t: 'p', lines: [[text('body')]] },
+    ]);
+  });
+
+  it('a hash without a space, four or more hashes, and a bare # stay text', () => {
+    expect(parseMarkdown('#3 is next\n#tag\n#### deep\n#')).toEqual([
+      { t: 'p', lines: [[text('#3 is next')], [text('#tag')], [text('#### deep')], [text('#')]] },
+    ]);
+  });
+});
+
+describe('nested lists', () => {
+  it('an item indented two or more spaces nests under the item above, any depth', () => {
+    expect(parseMarkdown('- a\n  - b\n    - c\n- d')).toEqual([
+      {
+        t: 'ul',
+        items: [
+          {
+            c: [text('a')],
+            line: 0,
+            sub: [
+              {
+                t: 'ul',
+                items: [
+                  {
+                    c: [text('b')],
+                    line: 1,
+                    sub: [{ t: 'ul', items: [{ c: [text('c')], line: 2 }] }],
+                  },
+                ],
+              },
+            ],
+          },
+          { c: [text('d')], line: 3 },
+        ],
+      },
+    ]);
+  });
+
+  it('nested levels mix numbers, bullets and checklists; a tab counts as four spaces', () => {
+    expect(parseMarkdown('1. plan\n\t- [ ] draft\n\t- [x] review\n2. ship')).toEqual([
+      {
+        t: 'ol',
+        start: 1,
+        items: [
+          {
+            c: [text('plan')],
+            line: 0,
+            sub: [
+              {
+                t: 'ul',
+                items: [
+                  { c: [text('draft')], task: false, line: 1 },
+                  { c: [text('review')], task: true, line: 2 },
+                ],
+              },
+            ],
+          },
+          { c: [text('ship')], line: 3 },
+        ],
+      },
+    ]);
+  });
+
+  it('a different kind of list at the same nested level is a sibling list', () => {
+    expect(parseMarkdown('- a\n  - b\n  1. c')).toEqual([
+      {
+        t: 'ul',
+        items: [
+          {
+            c: [text('a')],
+            line: 0,
+            sub: [
+              { t: 'ul', items: [{ c: [text('b')], line: 1 }] },
+              { t: 'ol', start: 1, items: [{ c: [text('c')], line: 2 }] },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('one space of indent is still the same level; four spaces with no list above is text', () => {
+    expect(parseMarkdown('- a\n - b')).toEqual([
+      {
+        t: 'ul',
+        items: [
+          { c: [text('a')], line: 0 },
+          { c: [text('b')], line: 1 },
+        ],
+      },
+    ]);
+    expect(parseMarkdown('    - code-like')).toEqual([
+      { t: 'p', lines: [[text('    - code-like')]] },
+    ]);
+  });
+});
+
+describe('tables', () => {
+  it('a header row, a rule with alignment, and body rows', () => {
+    expect(
+      parseMarkdown(
+        '| Who | Done |  Score |\n|:---|:---:|---:|\n| Ana | **yes** | 3 |\n| Bo | no | 10 |',
+      ),
+    ).toEqual([
+      {
+        t: 'table',
+        align: ['left', 'center', 'right'],
+        head: [[text('Who')], [text('Done')], [text('Score')]],
+        rows: [
+          [[text('Ana')], [{ t: 'b', c: [text('yes')] }], [text('3')]],
+          [[text('Bo')], [text('no')], [text('10')]],
+        ],
+      },
+    ]);
+  });
+
+  it('outer pipes are optional; short rows are padded, long rows cut, \\| is a literal pipe', () => {
+    expect(parseMarkdown('a | b\n--- | ---\n1 |\n1 | 2 | 3\nx \\| y | z')).toEqual([
+      {
+        t: 'table',
+        align: [null, null],
+        head: [[text('a')], [text('b')]],
+        rows: [
+          [[text('1')], []],
+          [[text('1')], [text('2')]],
+          [[text('x | y')], [text('z')]],
+        ],
+      },
+    ]);
+  });
+
+  it('the table ends at a blank line or a line without a pipe', () => {
+    expect(parseMarkdown('|a|\n|-|\n|1|\nafter')).toEqual([
+      { t: 'table', align: [null], head: [[text('a')]], rows: [[[text('1')]]] },
+      { t: 'p', lines: [[text('after')]] },
+    ]);
+  });
+
+  it('a pipe without a matching rule line below is plain text', () => {
+    expect(parseMarkdown('Yes | No\nmaybe')).toEqual([
+      { t: 'p', lines: [[text('Yes | No')], [text('maybe')]] },
+    ]);
+    expect(parseMarkdown('a | b\n---')).toEqual([
+      { t: 'p', lines: [[text('a | b')], [text('---')]] },
+    ]);
+  });
+});

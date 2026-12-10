@@ -71,8 +71,59 @@ export function toggleTask(src: string, line: number): string {
   const lines = src.split('\n');
   const l = lines[line];
   if (l === undefined) return src;
-  const m = /^(\s{0,3}[-*+]\s+\[)([ xX])(\])/.exec(l);
+  const m = /^([ \t]*[-*+]\s+\[)([ xX])(\])/.exec(l);
   if (!m) return src;
   lines[line] = m[1] + (m[2] === ' ' ? 'x' : ' ') + m[3] + l.slice(m[0].length);
   return lines.join('\n');
+}
+
+const ITEM_LINE = /^[ \t]*(?:[-*+]|\d{1,9}[.)])\s/;
+
+/**
+ * Tab on list lines: indents every list line the selection touches by two
+ * spaces (nesting it under the item above), or with `out` takes up to two
+ * spaces (or a tab) away. Returns null when the selection touches no list
+ * line, so Tab moves focus as it always does.
+ */
+export function indentItems(
+  value: string,
+  start: number,
+  end: number,
+  out: boolean,
+): TextEdit | null {
+  const from = value.lastIndexOf('\n', start - 1) + 1;
+  let to = value.indexOf('\n', end > start && value[end - 1] === '\n' ? end - 1 : end);
+  if (to === -1) to = value.length;
+  const lines = value.slice(from, to).split('\n');
+  if (!lines.some((l) => ITEM_LINE.test(l))) return null;
+  let selStart = start,
+    selEnd = end,
+    at = from,
+    shift = 0;
+  // A caret on a line moves with the line's own change and every change
+  // above it, but never to before the line's new start.
+  const move = (p: number, l: string, d: number): number | null =>
+    p >= at && p <= at + l.length ? Math.max(at + shift, p + shift + d) : null;
+  const next = lines.map((l) => {
+    let d = 0;
+    let line = l;
+    if (ITEM_LINE.test(l)) {
+      if (!out) {
+        line = '  ' + l;
+        d = 2;
+      } else {
+        const cut = l.startsWith('\t') ? 1 : (/^ {1,2}/.exec(l) ?? [''])[0].length;
+        line = l.slice(cut);
+        d = -cut;
+      }
+    }
+    selStart = move(start, l, d) ?? selStart;
+    selEnd = move(end, l, d) ?? selEnd;
+    shift += d;
+    at += l.length + 1;
+    return line;
+  });
+  // A selection ending past the last line (just after its newline) moves with all of them.
+  if (end > to) selEnd = end + shift;
+  return { from, to, insert: next.join('\n'), selStart, selEnd };
 }
