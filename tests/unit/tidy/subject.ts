@@ -1,6 +1,6 @@
-// The module under test, in one place (modules.md section 3.6). If the
-// extractor splits it into layout.ts and undo.ts (the section 1 tree), only
-// this file changes.
+// The module under test, in one place (modules.md section 3.6). It is built
+// as the single file src/tidy/tidy.ts, not split into layout.ts and undo.ts as
+// the section 1 tree proposed.
 export {
   GX,
   GY,

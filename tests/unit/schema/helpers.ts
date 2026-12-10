@@ -1,28 +1,13 @@
-// Shared helpers for the schema tests: the v1 oracle hook, strict comparison,
-// a seeded random generator and a generator of messy board input.
+// Shared helpers for the schema tests: strict comparison and a generator of
+// messy board input (the oracle hook and seeded generator come from
+// ../shared/helpers).
 //
 // Why a strict comparison: JSON.stringify is the first check (key order is
 // persisted behaviour), but it hides -0, NaN versus null and undefined-valued
 // keys, so `shape()` is checked as well.
-import { afterAll, beforeAll, expect } from 'vitest';
-import { loadV1Oracle, type V1Oracle } from '../../support/v1-oracle';
-
-/** One shared oracle per test file. The seven schema functions are pure, so
- * a fresh window per test would only cost time. */
-export function useV1(): () => V1Oracle {
-  let v1: V1Oracle | null = null;
-  beforeAll(async () => {
-    v1 = await loadV1Oracle();
-  });
-  afterAll(async () => {
-    await v1?.close();
-    v1 = null;
-  });
-  return () => {
-    if (!v1) throw new Error('the v1 oracle is not loaded yet');
-    return v1;
-  };
-}
+import { expect } from 'vitest';
+import { deepFreeze, type Rng } from '../shared/helpers';
+export { useV1, deepFreeze, type Rng, makeRng } from '../shared/helpers';
 
 /**
  * An exact encoding of a value: -0 is "-0", NaN and undefined are spelled
@@ -71,14 +56,7 @@ export function canon(v: unknown): string {
   });
 }
 
-export function deepFreeze<T>(v: T): T {
-  if (v && typeof v === 'object' && !Object.isFrozen(v)) {
-    Object.freeze(v);
-    for (const k of Object.keys(v)) deepFreeze((v as Record<string, unknown>)[k]);
-  }
-  return v;
-}
-
+// Not shared: it keeps only the shape text of the value, and reads the error name inline.
 /** What a call did: its result as a `shape`, or the name of what it threw.
  * The name is read without `instanceof`: v1 runs in a vm context, a separate
  * realm, so its TypeError is not an `Error` of this realm. */
@@ -146,30 +124,6 @@ export function compareCleanMade(
 // ---------------------------------------------------------------------------
 // Seeded randomness (mulberry32). No dependency, fixed seeds, so a failure
 // reproduces with the same index.
-
-export type Rng = {
-  next(): number;
-  int(n: number): number;
-  chance(p: number): boolean;
-  pick<T>(items: readonly T[]): T;
-};
-
-export function makeRng(seed: number): Rng {
-  let a = seed >>> 0;
-  const next = (): number => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return {
-    next,
-    int: (n) => Math.floor(next() * n),
-    chance: (p) => next() < p,
-    pick: (items) => items[Math.floor(next() * items.length)] as never,
-  };
-}
 
 const TYPE_NAMES = [
   'Goal',

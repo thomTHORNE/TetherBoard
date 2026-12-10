@@ -1,28 +1,14 @@
 // Shared helpers for the filter tests: the v1 oracle hook, strict comparison,
-// the v1 scene setup and a seeded generator of messy boards. Copied from the
-// graph tests (this folder does not import from other test folders).
+// the v1 scene setup and a seeded generator of messy boards. The oracle hook, generator and small
+// utilities come from ../shared/helpers and are re-exported here.
 //
 // Why a strict comparison: JSON.stringify is the first check, but it hides
 // -0, NaN versus null and undefined-valued keys, so `shape()` is used too.
-import { afterAll, beforeAll, expect } from 'vitest';
-import { loadV1Oracle, type V1Oracle } from '../../support/v1-oracle';
+import { expect } from 'vitest';
+import type { V1Oracle } from '../../support/v1-oracle';
 import { boardTags, filterOptions, matchesFilter, numQuery } from './subject';
-
-/** One shared oracle per test file. Each test sets the v1 state it needs. */
-export function useV1(): () => V1Oracle {
-  let v1: V1Oracle | null = null;
-  beforeAll(async () => {
-    v1 = await loadV1Oracle();
-  });
-  afterAll(async () => {
-    await v1?.close();
-    v1 = null;
-  });
-  return () => {
-    if (!v1) throw new Error('the v1 oracle is not loaded yet');
-    return v1;
-  };
-}
+import { errorName, type Rng, makeRng } from '../shared/helpers';
+export { useV1, errorName, deepFreeze, type Rng, makeRng } from '../shared/helpers';
 
 /**
  * An exact encoding of a value: -0 is "-0", NaN and undefined are spelled
@@ -58,17 +44,10 @@ export function shape(v: unknown): string {
     .join(',')}}`;
 }
 
-/** The name of what was thrown, read without `instanceof`: v1 runs in a vm
- * context, a separate realm, so its TypeError is not an `Error` of this one. */
-export function errorName(e: unknown): string {
-  return e !== null && typeof e === 'object' && 'name' in e
-    ? String((e as { name: unknown }).name)
-    : typeof e;
-}
-
 /** What a call returned (as exact shape text and as JSON text) or the name of what it threw. */
 export type Outcome = { ok: unknown; shape: string; json: string } | { threw: string };
 
+// Not shared: unlike the other areas' outcome it also keeps the JSON text of the value.
 export function outcome(run: () => unknown): Outcome {
   try {
     const value = run();
@@ -83,41 +62,9 @@ export function comparable(o: Outcome): string {
   return 'threw' in o ? `threw ${o.threw}` : `${o.shape}\n${o.json}`;
 }
 
-export function deepFreeze<T>(v: T): T {
-  if (v && typeof v === 'object' && !Object.isFrozen(v)) {
-    Object.freeze(v);
-    for (const k of Object.keys(v)) deepFreeze((v as Record<string, unknown>)[k]);
-  }
-  return v;
-}
-
 // ---------------------------------------------------------------------------
 // Seeded randomness (mulberry32). No dependency, fixed seeds, so a failure
 // reproduces with the same case index.
-
-export type Rng = {
-  next(): number;
-  int(n: number): number;
-  chance(p: number): boolean;
-  pick<T>(items: readonly T[]): T;
-};
-
-export function makeRng(seed: number): Rng {
-  let a = seed >>> 0;
-  const next = (): number => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return {
-    next,
-    int: (n) => Math.floor(next() * n),
-    chance: (p) => next() < p,
-    pick: (items) => items[Math.floor(next() * items.length)] as never,
-  };
-}
 
 // ---------------------------------------------------------------------------
 // The v1 scene. v1's four functions take no arguments; they read module state:

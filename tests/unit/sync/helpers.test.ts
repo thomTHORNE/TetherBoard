@@ -2,7 +2,7 @@
 // were loose, every differential test would pass too easily.
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { comparable, deepFreeze, errorName, makeRng, outcome, shape } from './helpers';
+import { comparable, errorName, outcome, shape } from './helpers';
 import { makeStubDb, snap } from './rig';
 
 describe('shape', () => {
@@ -60,27 +60,7 @@ describe('outcome', () => {
   });
 });
 
-describe('deepFreeze, makeRng, snap and the stub database', () => {
-  it('freezes deeply', () => {
-    const o = deepFreeze({ a: { b: [1, { c: 2 }] } });
-    expect(Object.isFrozen(o.a.b[1])).toBe(true);
-  });
-
-  it('the same seed gives the same sequence, and different seeds differ', () => {
-    const a = makeRng(7);
-    const b = makeRng(7);
-    expect(Array.from({ length: 5 }, () => a.next())).toEqual(
-      Array.from({ length: 5 }, () => b.next()),
-    );
-    expect(makeRng(8).next()).not.toBe(makeRng(7).next());
-    const r = makeRng(3);
-    for (let i = 0; i < 200; i++) {
-      const x = r.range(2, 5);
-      expect(x >= 2 && x <= 5).toBe(true);
-    }
-    expect(makeRng(1).shuffle([1, 2, 3, 4, 5, 6]).sort()).toEqual([1, 2, 3, 4, 5, 6]);
-  });
-
+describe('snap and the stub database', () => {
   it('snap sets `empty` from the docs unless told otherwise', () => {
     expect(snap([]).empty).toBe(true);
     expect(snap([{ id: 'a', data: 1 }]).empty).toBe(false);

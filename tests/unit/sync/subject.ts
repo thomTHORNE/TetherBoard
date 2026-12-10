@@ -1,6 +1,6 @@
-// The module under test, in one place (modules.md section 3.7). If the
-// extractor splits it into several files (the section 1 tree), only this file
-// changes.
+// The module under test, in one place (modules.md section 3.7). It is built
+// as the single file src/sync/sync.ts, not split into several as the section 1
+// tree proposed.
 export {
   classifyWriteError,
   retryDelay,

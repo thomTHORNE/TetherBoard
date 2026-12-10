@@ -1,14 +1,16 @@
 // Shared helpers for the history tests: the v1 oracle with a JSON.parse spy,
 // strict comparison, a seeded generator, the v1 scene setup and a generator of
-// small, valid boards and edits. Copied in part from the filter tests (this
-// folder does not import from other test folders). Nothing here imports the
-// module under test; that is rig.ts.
+// small, valid boards and edits. The generator and the error-name reader come
+// from ../shared/helpers. Nothing here imports the module under test; that is
+// rig.ts.
 //
 // Why a strict comparison: stacks are arrays of JSON text, so a plain
 // toEqual would do, but `shape()` also works across realms (v1's arrays come
 // from the oracle's window) and tells null from the text "null".
 import { afterAll, beforeAll } from 'vitest';
 import { loadV1Oracle, type V1Oracle } from '../../support/v1-oracle';
+import { errorName, type Rng } from '../shared/helpers';
+export { errorName, deepFreeze, type Rng, makeRng } from '../shared/helpers';
 
 /** The oracle and the texts v1 passed to JSON.parse since the test last cleared the list. */
 export type Harness = { v1: V1Oracle; parsed: string[] };
@@ -114,17 +116,10 @@ export function shape(v: unknown): string {
     .join(',')}}`;
 }
 
-/** The name of what was thrown, read without `instanceof`: v1 runs in a vm
- * context, a separate realm, so its TypeError is not an `Error` of this one. */
-export function errorName(e: unknown): string {
-  return e !== null && typeof e === 'object' && 'name' in e
-    ? String((e as { name: unknown }).name)
-    : typeof e;
-}
-
 /** What a call returned (as exact shape text) or the name of what it threw. */
 export type Outcome = { ok: unknown; shape: string } | { threw: string };
 
+// Not shared: it builds on this area's `shape` (Map and Set handling differs by area).
 export function outcome(run: () => unknown): Outcome {
   try {
     const value = run();
@@ -138,41 +133,9 @@ export function outcome(run: () => unknown): Outcome {
 export const comparable = (o: Outcome): string =>
   'threw' in o ? `threw ${o.threw}` : `ok ${o.shape}`;
 
-export function deepFreeze<T>(v: T): T {
-  if (v && typeof v === 'object' && !Object.isFrozen(v)) {
-    Object.freeze(v);
-    for (const k of Object.keys(v)) deepFreeze((v as Record<string, unknown>)[k]);
-  }
-  return v;
-}
-
 // ---------------------------------------------------------------------------
 // Seeded randomness (mulberry32). No dependency, fixed seeds, so a failure
 // reproduces with the same index.
-
-export type Rng = {
-  next(): number;
-  int(n: number): number;
-  chance(p: number): boolean;
-  pick<T>(items: readonly T[]): T;
-};
-
-export function makeRng(seed: number): Rng {
-  let a = seed >>> 0;
-  const next = (): number => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return {
-    next,
-    int: (n) => Math.floor(next() * n),
-    chance: (p) => next() < p,
-    pick: (items) => items[Math.floor(next() * items.length)] as never,
-  };
-}
 
 // ---------------------------------------------------------------------------
 // Small, valid boards and edits, the kind a user makes. They are plain JSON in

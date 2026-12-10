@@ -8,7 +8,6 @@ import {
   deepFreeze,
   editBoard,
   emptyBoard,
-  errorName,
   genSmallBoard,
   makeRng,
   nthBoard,
@@ -52,22 +51,9 @@ describe('shape, outcome and comparable', () => {
     );
   });
 
-  it('read an error name across realms (an oracle TypeError is not an Error here)', () => {
-    const foreign = vm.runInNewContext('try { null.x } catch (e) { e }') as unknown;
-    expect(foreign instanceof Error).toBe(false);
-    expect(errorName(foreign)).toBe('TypeError');
-    expect(errorName('str')).toBe('string');
-    expect(errorName(null)).toBe('object');
-  });
-
   it('treat a foreign array like a local one', () => {
     const foreign = vm.runInNewContext('["a", ["b"]]') as unknown;
     expect(shape(foreign)).toBe(shape(['a', ['b']]));
-  });
-
-  it('deepFreeze freezes nested values', () => {
-    const v = deepFreeze({ a: [{ b: 1 }] });
-    expect(Object.isFrozen(v.a[0])).toBe(true);
   });
 });
 
@@ -204,20 +190,5 @@ describe('the board generators', () => {
     }
     expect(kinds.has('object')).toBe(true);
     expect(kinds.size).toBeGreaterThan(2);
-  });
-});
-
-describe('makeRng', () => {
-  it('is deterministic and covers its range', () => {
-    const a = makeRng(5);
-    const b = makeRng(5);
-    const seen = new Set<number>();
-    for (let i = 0; i < 200; i++) {
-      const x = a.int(10);
-      expect(x).toBe(b.int(10));
-      seen.add(x);
-    }
-    expect(seen.size).toBe(10);
-    expect(makeRng(1).next()).not.toBe(makeRng(2).next());
   });
 });
