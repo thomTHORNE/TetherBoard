@@ -5,8 +5,8 @@ playwright-report/
 package-lock.json
 # Frozen oracle; never edited.
 reference/
-# v1's script and stylesheet, moved as-is; not reformatted during the refactor.
-src/legacy/
+.claude/worktrees/
+# v1's stylesheet, moved as-is.
 src/styles/app.css
 # v1's markup, moved as-is.
 index.html

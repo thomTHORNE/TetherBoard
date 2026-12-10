@@ -8,12 +8,12 @@ export default tseslint.config(
       'coverage/',
       'test-results/',
       'playwright-report/',
-      // v1's script, moved as-is; linted once it is split into typed modules.
-      'src/legacy/',
+      '.claude/worktrees/',
     ],
   },
   ...tseslint.configs.recommended,
   {
+    languageOptions: { parserOptions: { tsconfigRootDir: import.meta.dirname } },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/ban-ts-comment': [

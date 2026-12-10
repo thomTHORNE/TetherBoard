@@ -18,3 +18,8 @@ const u = new URL(location.href);
 const link = URL.createObjectURL(new Blob(['x']));
 // Prose such as "import file" or "fetch the board" must not count.
 </script>
+<script>
+const rel = new URL('/x', 'http://localhost');
+const m = h('img', { src: '/_blob/1', alt: 'x' });
+img['src'] = '/_blob/2';
+</script>

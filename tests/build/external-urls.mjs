@@ -7,7 +7,8 @@
 // entities decoded (`https&#58;//…`), and with both.
 
 // Attributes and properties that load or navigate to a URL.
-const URL_ATTRS = 'src|href|xlink:href|srcset|imagesrcset|poster|action|formaction|background';
+const URL_ATTRS =
+  'src|href|xlink:href|srcset|imagesrcset|poster|action|formaction|background|data|ping';
 
 /**
  * A URL is external when it names another origin: a scheme the browser fetches
@@ -80,6 +81,16 @@ const RULES = [
     (m) => (/srcset/i.test(m[1]) ? srcsetUrls(m[3]) : [m[3]]),
   ],
   [
+    'bracket property',
+    new RegExp(`\\[\\s*(["'\`])(${URL_ATTRS})\\1\\s*\\]\\s*=\\s*(["'\`])([\\s\\S]*?)\\3`, 'gi'),
+    (m) => (/srcset/i.test(m[2]) ? srcsetUrls(m[4]) : [m[4]]),
+  ],
+  [
+    'attribute map',
+    new RegExp(`[{,]\\s*(["'\`]?)(${URL_ATTRS})\\1\\s*:\\s*(["'\`])([\\s\\S]*?)\\3`, 'gi'),
+    (m) => (/srcset/i.test(m[2]) ? srcsetUrls(m[4]) : [m[4]]),
+  ],
+  [
     'unquoted attribute',
     new RegExp(`(?:^|[^\\w-])(${URL_ATTRS})\\s*=\\s*([^\\s"'\`>]+)`, 'gi'),
     (m) => [m[2]],
@@ -111,7 +122,12 @@ const RULES = [
   ],
   ['dynamic import()', /\bimport\s*\(\s*(["'`])([\s\S]*?)\1/g, (m) => [m[2]]],
   ['fetch()', /\bfetch\s*\(\s*(["'`])([\s\S]*?)\1/g, (m) => [m[2]]],
-  ['new URL()', /\bnew\s+URL\s*\(([^)]*)\)/g, (m) => literalsIn(m[1])],
+  [
+    'new URL()',
+    /\bnew\s+URL\s*\(([^)]*)\)/g,
+    // A literal localhost base only anchors a relative URL; it is never fetched.
+    (m) => literalsIn(m[1]).filter((u, i) => !(i > 0 && /^https?:\/\/localhost\/?$/i.test(u))),
+  ],
 ];
 
 /**

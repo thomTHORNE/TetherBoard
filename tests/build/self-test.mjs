@@ -43,6 +43,11 @@ const EXPECTED = {
   'js-fetch.html': 'fetch()',
   'js-new-url.html': 'new URL()',
   'js-new-url-base.html': 'new URL()',
+  'bracket-property.html': 'bracket property',
+  'attribute-map.html': 'attribute map',
+  'attribute-map-quoted-key.html': 'attribute map',
+  'data-attribute.html': 'attribute or property',
+  'ping-attribute.html': 'attribute or property',
 };
 
 const failures = [];
