@@ -2,18 +2,18 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io`, `tidy` UI, `links`, `frames`, `pins` merged; next `cards`
-**Development branch:** `claude/relaxed-goodall-85ynsf` (from 2026-12-09, second session; `claude/cool-darwin-pgo7s4` holds the history up to `e961b36`)
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io`, `tidy` UI, `links`, `frames`, `pins`, `cards` merged; next `boards`
+**Development branch:** `claude/cool-darwin-pgo7s4` (again from 2026-12-10, by the user's decision; the second session worked on `claude/relaxed-goodall-85ynsf`, which was fast-forwarded into it at `9ebfb29`)
 
 ## How to continue (handoff, 2026-12-09)
 
 A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
-**State (updated after `pins`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 694 e2e and 22 harness tests; dist 190,378 of 202,810 bytes.
+**State (updated after `cards`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 694 e2e and 22 harness tests; dist 190,293 of 202,810 bytes.
 
-**Next step:** extract `features/cards` (§5.4), the largest remaining feature: card elements, `updateCardEl`, add/delete, card drag, group drag, resize, `copyRef`, `goToCard`, and the delegated card listeners (including the `#cards` pin-hover `pointerover`/`pointerleave` that pins left in legacy). Bridge entries `goToCard`, `updateCardEl`, `addCard`, `autosize` leave the bridge when cards owns them. Consider splitting it into two tasks (card elements + add/delete first, then drag/resize + listeners) if the brief gets too large; either way the brief lists every card listener group's position, the ten-step `pointerdown` order (v1-map §4.3) and the §5.4 risks. Then review, a scenario-writer round for surviving mutants (started from the extraction commit), merge. Capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "Tests  |passed|failed|index.html OK" log`.
+**Next step:** extract `features/boards` (§5.14): the board panel (`renderBoardUI`, `placeBoardPanel`, `openBoardPanel`, `closeBoardPanel`), `openBoard`, `createBoard`, `renameBoard`, `deleteBoard`, the `hashchange` listener and the board-panel half of the shared capture `pointerdown`. Bridge entries `openBoard`, `renderBoardUI`, `closeBoardPanel` leave the bridge when boards owns them. Add `lsRemove` to `util/storage.ts` for `deleteBoard` (canvas follow-up). Then review, a scenario-writer round for surviving mutants (started from the extraction commit), merge. Capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "Tests  |passed|failed|index.html OK" log`.
 
-Then continue the Phase 4 order in `modules.md` §6: boards → persistence → global + `main.ts`.
+Then continue the Phase 4 order in `modules.md` §6: persistence → global + `main.ts`.
 
 Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a scenario-writer round for the reviewer's surviving mutants before the merge. Run the new specs against both the extraction branch and v1, then merge tests and extraction together.
 
@@ -312,6 +312,13 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Scenario-writer, started from the extraction commit: 4 tests in `pins.spec.ts` (saved pin/box coordinates at four decimals, read from v1; leaving a note for the card title clears `.hot` and relights the card's other links; Shift+click selects an image card without raising it, then M raises it; losing write permission while annotating rebuilds the note textareas). All four mutants killed.
 - Check: `npm run check` green: 1,684 unit, 694 e2e, 22 harness; dist 190,378 bytes.
 
+### 2026-12-10: Phase 4 `features/cards` merged
+
+- Session: the third orchestrator session continued on `claude/cool-darwin-pgo7s4` after fast-forwarding it to the second session's `9ebfb29`.
+- Extractor: `src/features/cards/cards.ts` (§5.4 API, all 15 functions exported; callers use most of them). One `initCards()` at v1's `#cards` `pointerdown` position (after `initTidy()`, before `initTags()`) registers pointerdown, dblclick, input, keydown, focusout, focusin, the pin-hover pointerover/pointerleave and click in v1's order; only function declarations lay between v1's listener groups (2228-2257). `goToCard`, `updateCardEl`, `addCard`, `autosize` left the bridge (canvas, filter-ui, frames, pins, tags import cards). `#new-card`/`#empty-new` clicks and the global keydown stay in legacy at v1's positions (they go with `features/global`; plan deviation from §5.4, no behaviour impact). `instanceof HTMLTextAreaElement`/`instanceof Element` replace `tagName`/`closest` checks with the same accepted targets. New v1 quirk marked: a pin note is saved cut to 500 characters but its textarea has no maxlength, so the extra text shows until a render after blur and is then lost silently. dist 190,378 -> 190,293 bytes.
+- Review: APPROVE WITH NITS (both documentation: list the quirk, note the deviation). Mutants: `initCards` without the pin-hover `pointerleave` (wiring) killed; pointerdown steps 6/7 swapped killed; resize `up` without the `offsetHeight` raise killed. No scenario-writer round needed.
+- Check: `npm run check` green: 1,684 unit, 694 e2e, 22 harness; dist 190,293 bytes.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -346,6 +353,9 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | images | `modules.md` §5.9 doesn't list `initCleanImages()`; §5.18 doesn't mention `src/util/id.ts`. | cartographer |
 | io | `modules.md` §5.15/§6.2: images and io import each other. The io failure-path render-sequence test depends on the fake's snapshot timing; revisit if the fake changes. | cartographer; scenario-writer |
 | tidy UI | A non-drifting manual clock in the harness would allow literal mid-animation positions. Watch "Undo in the toast keeps links deleted…" for flakiness (one unexplained failure while iterating). | harness-builder, if needed; orchestrator |
+| cards | `modules.md` §5.4: add the pin-hover listeners and `#cards` `click` to `initCards`; `#new-card`/`#empty-new` stay with `features/global`; four entries left the bridge; cards imports pins, links, frames, selection, tags and some import it back. | cartographer |
+| cards | `links.ts:615` comment says "updateCardEl's markup"; should say `createCardEl`. | extractor, when links is next touched |
+| cards | New v1 bug: a pin note over 500 characters is shown in full while typing, then silently cut after blur. Fix after the refactor, with approval. | user decision |
 | pins | `modules.md` §5.8: drop `initPins` (none exists; the `#cards` pin-hover listeners move with cards, §5.4); `autosize` is a bridge entry; `flashPin`/`setAnnotating`/`pinRect` left it; pins↔links and pins↔selection import each other with nothing used at load. | cartographer |
 | frames | `modules.md` §5.7: add `closeBoardPanel` as a bridge entry, say `initFrames` registers the Alt capture listeners, and that `startFrameDrag`, `FRAME_W`/`FRAME_H` are private. | cartographer |
 | links | `modules.md` §5.6: `dragLine`'s `capEl` is `HTMLElement` and `fromSide` `Side | null | undefined`; `renderFrames`/`pinRect` are bridge entries. Add the delete-during-connect bug to §8. | cartographer |
