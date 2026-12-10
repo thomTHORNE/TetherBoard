@@ -214,6 +214,35 @@ test.describe('adding pins', () => {
     tb.expectDoc(await fake.serverDoc('boards/b1'), board(marks));
   });
 
+  // The pointer-up handler rounds x, y, w and h to 1e-4. Fractions are taken
+  // at non-round points, so the saved literals below are what v1 writes.
+  test('a point pin and a box pin are saved rounded to four decimals', async ({ tb, page }) => {
+    await bootMarks(tb, board([]));
+    await annotate(tb);
+    const [p1, p2] = tb.ids;
+
+    const a = await boxPoint(tb, 'i1', 0.00231, 0.00417);
+    await page.mouse.click(a.x, a.y);
+    await expect(noteText(tb, p1!)).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await drag(
+      tb,
+      await boxPoint(tb, 'i1', 0.30517, 0.40731),
+      await boxPoint(tb, 'i1', 0.50871, 0.70163),
+    );
+    await expect(noteText(tb, p2!)).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await tb.expectSaved(
+      'b1',
+      board([
+        mark(p1!, 1, 0.0023, 0.0042),
+        mark(p2!, 2, 0.3052, 0.4073, '', { w: 0.2035, h: 0.2943 }),
+      ]),
+    );
+  });
+
   test('numbers are never reused: after deleting #2 the next pin is #4; Delete removes the selected pin', async ({
     tb,
     page,
@@ -261,6 +290,68 @@ test.describe('adding pins', () => {
     await noteText(tb, 'p1').fill('x'.repeat(600));
     await tb.expectSaved('b1', board([mark('p1', 1, 0.25, 0.5, 'x'.repeat(500))]));
     await expect(noteText(tb, 'p1')).toHaveValue('x'.repeat(600)); // the field keeps it all
+  });
+});
+
+test.describe('annotate and stacking', () => {
+  // Shift+click selects a lone card without raising it (pressing it would),
+  // so M is the only thing that can bring the image card above c2.
+  test('starting annotate mode raises the card above one that was raised later', async ({
+    tb,
+    page,
+  }) => {
+    const over = cardDoc('c2', 2, 300, 40, 'Kitchen');
+    const fake = await tb.boot({
+      localStorage: viewSeed('b1', { x: 60, y: 120, k: 1 }),
+      claude: {
+        db: { docs: { 'boards/b1': boardDoc('Marks', 1, [i1([]), over]) } },
+        assets: { items: [assetSeed('asset-1', WIDE_PNG)] },
+      },
+    });
+    await expectImageShown(tb, 'i1', 160, 90);
+    const z = (id: string) =>
+      tb
+        .card(id)
+        .evaluate((el) => Number.parseInt(getComputedStyle(el).zIndex, 10) || 0 /* auto */);
+
+    await tb.selectCard('c2'); // pressing c2 raises it
+    await page.mouse.click(1200, 650); // empty canvas: nothing selected
+    await expect(page.locator('#cards .card.selected')).toHaveCount(0);
+    await page.keyboard.down('Shift');
+    await tb.selectCard('i1');
+    await page.keyboard.up('Shift');
+    await expect(tb.card('i1')).toHaveClass(/\bselected\b/);
+    expect(await z('i1')).toBeLessThan(await z('c2'));
+
+    await page.keyboard.press('m');
+    await expect(tb.card('i1')).toHaveClass(/\bannotating\b/);
+    expect(await z('i1')).toBeGreaterThan(await z('c2'));
+    expect(await fake.writes()).toEqual([]);
+  });
+
+  // setReadOnly ends annotate mode, which re-renders the card; the notes'
+  // signature includes the read-only flag, so v1 rebuilds the note rows (new
+  // textareas, focus lost) instead of keeping the focused one.
+  test('losing write permission while annotating rebuilds the note fields', async ({ tb }) => {
+    const marks = [mark('p1', 1, 0.25, 0.5, 'Door')];
+    const fake = await bootMarks(tb, board(marks));
+    await annotate(tb);
+    await noteText(tb, 'p1').evaluate((el) => {
+      (el as HTMLTextAreaElement & { tag?: string }).tag = 'first';
+    });
+    await fake.failNext({ op: 'db.set', code: 'revoked' });
+    await noteText(tb, 'p1').fill('Door!');
+    await tb.expectViewOnly();
+    await expect(tb.card('i1')).not.toHaveClass(/\bannotating\b/);
+    expect(
+      await noteText(tb, 'p1').evaluate((el) => ({
+        tag: (el as HTMLTextAreaElement & { tag?: string }).tag ?? null,
+        readOnly: (el as HTMLTextAreaElement).readOnly,
+        focused: document.activeElement === el,
+        value: (el as HTMLTextAreaElement).value,
+      })),
+    ).toEqual({ tag: null, readOnly: true, focused: false, value: 'Door!' });
+    tb.expectDoc(await fake.serverDoc('boards/b1'), board(marks));
   });
 });
 
@@ -399,6 +490,42 @@ test.describe('notes', () => {
     await expect(pin(tb, 'i1', 'p1')).not.toHaveClass(/\bflash\b/);
     await expect(pin(tb, 'i1', 'p2')).not.toHaveClass(/\bflash\b/, { timeout: 3_000 });
     expect(await fake.writes()).toEqual([]);
+  });
+});
+
+test.describe('hover', () => {
+  // Hovering a note lights its pin and, through hoverPin, only the links
+  // that end at that pin. Moving to the card's title clears the hot pin, and
+  // the card's own hover then lights every link of the card again.
+  test('moving from a note to the card title clears the hot pin and relights the card links', async ({
+    tb,
+  }) => {
+    const two = [mark('p1', 1, 0.25, 0.5), mark('p2', 2, 0.5, 0.25, '', { w: 0.25, h: 0.5 })];
+    await bootMarks(
+      tb,
+      board(two, {
+        links: [
+          { id: 'l1', a: 'i1', b: 'c2', dir: 'forward', as: 'right', bs: 'left', am: 'p1' },
+          { id: 'l2', a: 'c2', b: 'i1', dir: 'forward', as: 'top', bs: 'top', bm: 'p2' },
+        ],
+      }),
+    );
+    const lit = (n: number) =>
+      tb.page
+        .locator('#links-front .link-front')
+        .nth(n)
+        .evaluate((el) => el.classList.contains('on'));
+    const hot = () => tb.card('i1').locator('.hot').count();
+
+    await note(tb, 'i1', 'p1').hover();
+    expect(await hot()).toBe(2);
+    expect(await note(tb, 'i1', 'p1').evaluate((el) => el.classList.contains('hot'))).toBe(true);
+    expect(await pin(tb, 'i1', 'p1').evaluate((el) => el.classList.contains('hot'))).toBe(true);
+    expect([await lit(0), await lit(1)]).toEqual([true, false]);
+
+    await tb.card('i1').locator('.title').hover();
+    expect(await hot()).toBe(0);
+    expect([await lit(0), await lit(1)]).toEqual([true, true]);
   });
 });
 
