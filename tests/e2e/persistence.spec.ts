@@ -314,7 +314,7 @@ test.describe('save errors', () => {
     });
   }
 
-  // modules.md §8 bug 3: a document over 256 KiB is rejected with
+  // bugs.md bug 3: a document over 256 KiB is rejected with
   // invalid_argument, which v1 treats like lost permission (view-only)
   // instead of "Board is too large to save".
   test('a board over 256 KiB goes view-only (bug 3)', async ({ tb }) => {
@@ -327,7 +327,7 @@ test.describe('save errors', () => {
     tb.expectDoc(await fake.serverDoc('boards/alpha'), alpha);
   });
 
-  // Suspected v1 bug #19 (logged by the orchestrator; not in modules.md §8
+  // Suspected v1 bug #19 (logged by the orchestrator; not in bugs.md
   // yet): the first save of a never-saved board fails at commit, the store
   // rolls the pending document back, and the snapshot handler takes the board
   // for one deleted by another viewer. v1 drops it, edits included, and opens

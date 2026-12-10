@@ -64,7 +64,7 @@ export function clean(src: unknown): Board {
     if (+(c.w as number) > 0)
       card.w = Math.round(Math.min(c.image ? IMG_MAX_W : MAX_W, Math.max(MIN_W, +(c.w as number))));
     // v1-quirk: an h in (0, 0.5) rounds to 0 and is kept as 0; the next pass
-    // drops it, so the saved text changes shape on the second save (modules.md §8, bug 27).
+    // drops it, so the saved text changes shape on the second save (bugs.md bug 27).
     if (+(c.h as number) > 0) card.h = Math.round(+(c.h as number));
     if (+(c.num as number) > 0) card.num = Math.floor(+(c.num as number));
     if (isTruthy(c.image) && typeof c.image.asset === 'string' && c.image.asset) {

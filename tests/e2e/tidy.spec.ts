@@ -1,6 +1,6 @@
 // Tidy: arrange the cards in columns along the links, the toast, and undoing
 // a tidy from the toast or with Ctrl+Z, including the toast's Undo after a
-// board switch (v1-map §2.9; modules.md §5.13, §8 bug 2).
+// board switch (v1-map §2.9; modules.md §5.13; bugs.md bug 2).
 //
 // Boards are seeded with the view at the origin (helpers/editing.ts). Cards
 // are 264 × 105 px; C has a two-line description (126 px).
@@ -122,7 +122,7 @@ test('the toast’s Undo after switching boards deletes the other board’s link
   await tb.waitForSaved();
   await tb.switchBoard('Other');
   await expect(tb.boardName).toHaveText('Other');
-  // v1-quirk (modules.md §8 bug 2): openBoard neither hides the toast nor
+  // v1-quirk (bugs.md bug 2): openBoard neither hides the toast nor
   // forgets the tidy. Its Undo keeps only snapshot links that exist now:
   // none on this board, so every link here is deleted and saved.
   await expect(page.locator('#toast')).toBeVisible();

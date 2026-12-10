@@ -34,7 +34,7 @@ export function syncHistUI(): void {
   undoBtn.disabled =
     store.readOnly || !store.loaded || !(store.history.undo.length || store.histTimer);
   // v1-quirk: a new edit leaves the redo stack alone until its checkpoint runs
-  // (500 ms later), so Redo looks enabled meanwhile (modules.md §8, bug 26).
+  // (500 ms later), so Redo looks enabled meanwhile (bugs.md bug 26).
   redoBtn.disabled = store.readOnly || !store.loaded || !store.history.redo.length;
 }
 

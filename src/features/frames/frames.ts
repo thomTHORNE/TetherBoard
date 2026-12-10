@@ -403,7 +403,7 @@ export function initFrames(): void {
       return;
     }
     // v1-quirk: Shift-pointerdown on a frame starts a marquee and returns, so a
-    // frame can't be Shift-selected or dragged (modules.md §8, bug 39).
+    // frame can't be Shift-selected or dragged (bugs.md bug 39).
     if (e.shiftKey && !store.readOnly && e.button === 0) {
       startMarquee(e);
       return;

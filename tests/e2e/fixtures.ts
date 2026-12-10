@@ -40,7 +40,7 @@
 // - `boardDoc` / `cardDoc` build documents in v1's key order (v1-map §6.1).
 //   `cardDoc` covers w/h and image/marks/mseq too, for cards whose `num` was
 //   valid in the source; clean() appends a newly assigned `num` last instead
-//   (modules.md §8 bug 8), which these builders don't model.
+//   (bugs.md bug 8), which these builders don't model.
 // - Never sleep: wait on the fake's write records, `#status` or element state.
 //
 // Guards (automatic)

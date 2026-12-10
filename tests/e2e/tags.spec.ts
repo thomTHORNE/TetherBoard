@@ -1,6 +1,6 @@
 // Tags: type tags (fixed colours, one per card), custom tags with colours,
 // editing a label, removing, the blank-tag cleanup, and how clean() treats
-// seeded type-like tags (v1-map §2.12, §6.1; modules.md §5.10, §8 bugs 6, 7).
+// seeded type-like tags (v1-map §2.12, §6.1; modules.md §5.10; bugs.md bugs 6, 7).
 // Also checks that the shared document builders (helpers/docs.ts) are fixed
 // points of clean().
 import { test as base } from '@playwright/test';
@@ -125,7 +125,7 @@ test.describe('type tags', () => {
   });
 
   test('a seeded card keeps only its first type-like tag (bug #7)', async ({ tb }) => {
-    // v1-quirk (modules.md §8 bug 7): clean() drops every type-like tag after
+    // v1-quirk (bugs.md bug 7): clean() drops every type-like tag after
     // the first, whether it says prop 'type' or has no prop and a type name.
     const raw = {
       id: 't1',
@@ -241,7 +241,7 @@ test.describe('blank tags', () => {
     await bootBoard(tb, board());
     await addTag(tb, 't2');
     const blank = tb.ids[0];
-    // v1-quirk (modules.md §8 bug 6): clicking another tag chip opens it
+    // v1-quirk (bugs.md bug 6): clicking another tag chip opens it
     // without closing the blank one, so the cleanup never runs.
     await tagChip(tb, 't2', 'k2').click();
     await expect(page.locator('#tag-label')).toHaveValue('ux');

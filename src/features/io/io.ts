@@ -161,7 +161,7 @@ async function importBoards(input: HTMLInputElement): Promise<void> {
     let name = nameOf(src);
     // v1-quirk: the cut to 80 comes after the suffix, so it can leave a broken
     // suffix (' (imp') or give the taken name again; a non-record entry becomes
-    // "Untitled board" (modules.md §8, bug 42).
+    // "Untitled board" (bugs.md bug 42).
     if (names.has(name)) name = (name + ' (imported)').slice(0, 80);
     names.add(name);
     // + i keeps the imported boards in file order in the board list.

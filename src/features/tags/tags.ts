@@ -114,7 +114,7 @@ function focusLabel(): void {
 export function openTagPop(cardId: string, tagId: string): void {
   if (store.readOnly) return;
   // v1-quirk: replaces a tag being edited without closing it, so a blank new
-  // tag is not removed when another chip is clicked (section 8, bug 6).
+  // tag is not removed when another chip is clicked (bugs.md, bug 6).
   store.editingTag = { cardId, tagId };
   const ct = currentTag();
   if (!ct || !ct.tag) {
@@ -289,7 +289,7 @@ export function initTags(): void {
     // count and the cards' match highlight stay stale until the next render.
     scheduleSave();
     // v1-quirk: dead call: scheduleSave() has just set `dirty`, so a parked remote
-    // body is not applied and loses to this Remove write (modules.md §8, bug 37).
+    // body is not applied and loses to this Remove write (bugs.md bug 37).
     maybeApplyPending();
   });
   // Presses inside the popover don't reach the board's pointerdown handlers.

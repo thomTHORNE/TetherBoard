@@ -388,7 +388,7 @@ export function initImages(): void {
   });
   // The last pointer position over the canvas: a pasted image goes there.
   // v1-quirk: the viewport covers the whole window, so moving onto the toolbar
-  // keeps the last canvas position and a later paste lands there (modules.md §8, bug 41).
+  // keeps the last canvas position and a later paste lands there (bugs.md bug 41).
   vp.addEventListener('pointermove', (e) => {
     store.lastClient = { x: e.clientX, y: e.clientY };
   });

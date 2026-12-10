@@ -436,7 +436,7 @@ export function addLink(
   // that read-only mode already blocks.
   // v1-quirk: no test that a and b still exist. Delete during a connect drag
   // lets this link to a deleted card; every later renderLinks then throws
-  // (modules.md §8, bug 43).
+  // (bugs.md bug 43).
   if (a === b || store.state.links.some((l) => sameEnds(l, a, b, am, bm))) return;
   const link: Link = { id: uid(), a, b, dir: 'forward' };
   if (as) link.as = as;

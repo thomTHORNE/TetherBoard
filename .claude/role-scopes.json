@@ -7,6 +7,40 @@
         "**"
       ]
     },
+    "developer": {
+      "allow": [
+        "src/**",
+        "index.html"
+      ],
+      "deny": [
+        "src/types/claude.d.ts"
+      ]
+    },
+    "test-writer": {
+      "allow": [
+        "tests/unit/**"
+      ]
+    },
+    "scenario-writer": {
+      "allow": [
+        "tests/e2e/**"
+      ]
+    },
+    "reviewer": {
+      "allow": []
+    },
+    "doc-writer": {
+      "allow": [
+        "docs/**",
+        "README.md",
+        "scripts/schema/**"
+      ],
+      "deny": [
+        "docs/archive/**",
+        "docs/architecture/**",
+        "docs/runtime/**"
+      ]
+    },
     "scaffolder": {
       "allow": [
         "package.json",
@@ -25,37 +59,11 @@
         "src/**",
         "scripts/**",
         "tests/build/**",
-        "tests/e2e/smoke.spec.ts"
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/**"
       ],
       "deny": [
-        "scripts/check-scope.mjs",
-        "src/types/claude.d.ts"
-      ]
-    },
-    "scenario-writer": {
-      "allow": [
-        "tests/e2e/**"
-      ]
-    },
-    "test-writer": {
-      "allow": [
-        "tests/unit/**"
-      ]
-    },
-    "reviewer": {
-      "allow": []
-    },
-    "doc-writer": {
-      "allow": [
-        "docs/**",
-        "README.md",
-        "scripts/schema/**"
-      ],
-      "deny": [
-        "docs/archive/**",
-        "docs/progress.md",
-        "docs/architecture/**",
-        "docs/runtime/**"
+        "scripts/check-scope.mjs"
       ]
     }
   }

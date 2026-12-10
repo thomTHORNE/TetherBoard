@@ -1,7 +1,7 @@
 // Frames: add (F with a selection, the toolbar button), title, growing with
 // their cards, dragging a frame with its cards, dropping cards in and taking
 // them out (Alt-drop, the "take out" button and its toast), delete
-// (v1-map §2.7; modules.md §5.7, §8 bug 16).
+// (v1-map §2.7; modules.md §5.7; bugs.md bug 16).
 //
 // Boards are seeded with the view at the origin (helpers/editing.ts): card
 // coordinates are client coordinates. Cards are 264 × 105 px; a frame with
@@ -305,7 +305,7 @@ test.describe('drop in and take out', () => {
     // the whole multi-selection.
     await tb.card('c2').locator('.card-out').focus();
     await page.keyboard.press('Enter');
-    // v1-quirk (modules.md §8 bug 16): c3 was in no frame, yet the toast
+    // v1-quirk (bugs.md bug 16): c3 was in no frame, yet the toast
     // counts it.
     await expect(page.locator('#toast-text')).toHaveText('Took 2 cards out of their frames');
     await expect(page.locator('#cards .card.multi')).toHaveCount(2);

@@ -278,7 +278,7 @@ export function restoreTidy(
 ): { target: Map<string, Point>; links: Link[] } {
   const target = new Map(snap.pos.map((p): [string, Point] => [p.id, { x: p.x, y: p.y }]));
   const keep = new Set(links.map((l) => l.id));
-  // v1-quirk (modules.md section 8, bug 2): only snapshot links whose id still
+  // v1-quirk (bugs.md bug 2): only snapshot links whose id still
   // exists come back, so links made after the tidy are dropped, edits to kept
   // links are reverted, and after switching boards every link goes.
   return {

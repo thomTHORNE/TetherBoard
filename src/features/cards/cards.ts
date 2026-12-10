@@ -431,7 +431,7 @@ export function startResize(
     if (moved) {
       // v1-quirk: the final height is whatever the content measures after the
       // last move, so it depends on how many moves there were (one move: 168 px,
-      // twelve: 155 px); a fast and a slow resize end differently (modules.md §8, bug 25).
+      // twelve: 155 px); a fast and a slow resize end differently (bugs.md bug 25).
       if (card.h && el.offsetHeight > card.h + 1) card.h = el.offsetHeight;
       store.resizingId = null;
       refreshHighlights();
@@ -592,7 +592,7 @@ function onDblClick(e: MouseEvent): void {
   const ibox = target.closest('.img-box');
   // v1-quirk: in Chromium this branch is never reached for a real double-click:
   // the pointer capture of the card drag retargets the dblclick, so annotate
-  // mode opens only from the Annotate button or the M key (modules.md §8, bug 20).
+  // mode opens only from the Annotate button or the M key (bugs.md bug 20).
   if (ibox && !store.readOnly && !target.closest('button')) {
     const cid = (ibox.closest('.card') as HTMLElement).dataset.id as string;
     if (store.annotating !== cid) setAnnotating(cid);

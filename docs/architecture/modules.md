@@ -1,22 +1,19 @@
-# Modules as built, extraction order, risks
+# Modules as built
 
-Companion to `v1-map.md`, which has every function's reads, writes, calls and DOM. Line numbers are v1 line numbers; code in `src/` is named by file and function, never by line, so the references don't drift when code moves.
+How `src/` is organised: the layout, the shared types, each module's job, the store, and the risks that cut across modules. Code is named by file and function, never by line. Known bugs are in `docs/bugs.md`.
 
-**Status (Phase 5).** Every module below exists. This file was written as a proposal in Phase 1 and was brought in line with the code after Phase 4; where the two differed, the code won. A transitional `src/legacy/app.js` (v1's script, shrinking with each extraction) and `src/legacy/bridge.ts` (a typed table of legacy functions that extracted modules still called) existed during Phase 4 and are gone; nothing imports `legacy/`.
+**History.** This file began as the refactor's module proposal. The full version, with the extraction order, the "v1 test setup" notes and the v1 function → module table, is archived as `docs/archive/modules-at-refactor.md`; v1's own map is `docs/archive/v1-map.md`. "v1" below means the original single-file app (the `v1` tag), whose behaviour the refactor kept.
 
-**Home and pure core.** Every v1 function has exactly one **home**: the module where a function of that name lives after extraction (§9 lists all 175). Some homes are DOM wrappers whose logic moved into a pure module as a new function (the **pure core**); §9 names it. A pure module touches no DOM, holds no module-level state, and takes everything it reads as arguments; differential tests compare it with the v1 function given the closure state listed in "v1 test setup".
+**Pure core.** A pure module touches no DOM, holds no module-level state, and takes everything it reads as arguments. Shared mutable state lives only in `src/store/`.
 
 Contents
 
 1. Layout, with adjustments
 2. Shared types (schema)
-3. Pure modules (Phase 3)
+3. Pure modules
 4. Store
-5. Feature modules (Phase 4) and `main.ts`
-6. Extraction order
-7. Cross-cutting risks
-8. Suspected v1 bugs
-9. Function → module table
+5. Feature modules and `main.ts`
+6. Cross-cutting risks
 
 ---
 
@@ -53,7 +50,7 @@ src/
 | `src/graph/graph.ts` | `lineageLinks` (1706) and `sameEnds` (1754) are link-graph rules, not geometry or layout. Both are pure (or pure once `links` is an argument). One file (the proposed `lineage.ts`/`ends.ts` split was not made). |
 | `src/filter/`, `src/tidy/`, `src/sync/`, `src/store/` | One file each (`filter.ts`, `tidy.ts`, `sync.ts`, `store.ts`), not the proposed `tags.ts`/`number.ts`, `layout.ts`/`undo.ts`, four sync files, or a separate `selectors.ts`: the selectors live in `store.ts`. |
 | `features/filter`, `features/history`, `features/tidy` | The UI halves are named `filter-ui.ts`, `history-ui.ts`, `tidy-ui.ts` so that they don't share a file name with the pure module of the same name. |
-| `src/legacy/bridge.ts` (removed) | The feature layer is one strongly connected import graph (§6.2), so while v1's script was still a single file an extracted feature had to call functions that were not yet extracted. Legacy registered them once at boot (`bindLegacy({...})`); each extraction removed entries; the persistence extraction emptied the table and deleted it. |
+| `src/legacy/bridge.ts` (removed) | The feature layer is one strongly connected import graph (archived `modules-at-refactor.md` §6.2), so while v1's script was still a single file an extracted feature had to call functions that were not yet extracted. Legacy registered them once at boot (`bindLegacy({...})`); each extraction removed entries; the persistence extraction emptied the table and deleted it. |
 | `schema/keys.ts` | Storage keys and the `boards` collection name are behaviour (`CLAUDE.md` → Hard requirements); one home avoids drift. |
 | `features/shell`, `features/persistence`, `features/canvas`, `features/global` | Names for the parts of v1 that are not a single board object: status/toast, the save/sync engine, the viewport, and global listeners. |
 | `rectOf` in `features/canvas` (not cards) | Tidy, selection, links, frames and canvas itself call it (8 call sites outside cards). Putting it next to `syncAll` (which owns `cardEls` lifetimes) removes those modules' dependency on cards. |
@@ -137,7 +134,7 @@ export type Fields = { readonly [key: string]: unknown };
 
 ---
 
-## 3. Pure modules (Phase 3)
+## 3. Pure modules
 
 ### 3.1 `schema`
 
@@ -166,7 +163,6 @@ export function bodyOf(name: string, createdAt: unknown, s: unknown): string;
 export function remoteBody(d: unknown): string;
 ```
 
-- **v1 test setup:** none; all seven read only arguments and constants. Compare `JSON.stringify` output (key order is behaviour), never deep equality. Generators should cover: frozen inputs; non-array `cards`/`links`/`frames`; non-object items; duplicate ids; numeric strings, `NaN`, negatives, `true`, `'12px'` in numeric fields; image cards with missing, zero, fractional and duplicate `num` (key order differs); tags without `prop` whose label is a type name, a second type-like tag, `prop:'type'` with unknown label, upper-case colours, invalid colours; pins with `n` duplicates, `x` near 1 with box size, `w` without `h`; frames sharing cards; links to missing cards, self-links, invalid `dir`/sides, blank and 61-char labels, `am`/`bm` to missing pins and to pins on the other card; `bodyOf` with `createdAt` `undefined`/`'5'`.
 - **Risks:** key order of `num` (729, 752–753) and of every object literal; `+v || 0` coercions (`'' → 0`, `'3' → 3`, `true → 1`, `NaN → 0`); `Math.round(-0.4)` is `-0` and `JSON.stringify(-0)` is `"0"`; "fixing" the second-type-tag drop or adding id dedupe; strict-TS narrowing that changes truthiness (`c && typeof c.id === 'string'`, `t.prop !== 'custom' && !!known`); `typeOf(label)` uses `String(label || '')`.
 
 ### 3.2 `geometry`
@@ -197,7 +193,6 @@ export function zoomViewAt(view: View, origin: Point, cx: number, cy: number, fa
 export function fitViewToRects(rects: readonly Rect[], width: number, height: number, maxK: number): View; // non-empty rects; returns { k, x, y }
 ```
 
-- **v1 test setup:** `facing`, `sidePoint`, `curve`, `nearestSide`, `pinAnchor`: none. `ensureSides`, `linkGeom`, `frameRect`, `frameAt` read `state.cards` (via `cardById`), `cardEls` (via `rectOf`), `state.frames` (`frameAt`) and `dropStart` (`frameRect` with `exclude`). Keep `cardEls` empty (do not call `syncAll`/`updateCardEl`) so v1 `rectOf` returns `{x, y, w: c.w || 264, h: 90}`, and pass the same function on the new side; in jsdom a rendered card measures 0×0. `pinRect` returns `null` without a laid-out `.img-box`, so pin-anchored geometry needs stubbed `offset*` values on both sides. `toWorld`/`zoomAt`/`fitAll` read `view` and `#viewport` (`getBoundingClientRect()` is all zeros in jsdom; `fitAll` also needs `clientWidth/clientHeight` defined).
 - **Risks:** tie-breaks (`facing` uses `>`, `nearestSide` uses `<` in `SIDES` order); `pinAnchor`'s `|| 1`; number-to-string in the path `d` (template literals); `ensureSides` filling only missing sides; `frameRect` returning the very `dropStart` object; `zoomAt` mutates `view` in place while `fitAll`/`restoreView` replace it, so the persisted JSON key order is `x,y,k` or `k,x,y` (v1-map §6.2): the canvas wrapper must assign in place after `zoomViewAt` and replace after `fitViewToRects`; `fitAll`'s empty-board branch (`{x, y, k}`, −60) stays in the canvas wrapper.
 
 ### 3.3 `graph`
@@ -210,7 +205,6 @@ export function lineageLinks(links: readonly Link[], start: string): Set<string>
 export function sameEnds(l: Link, a: string, b: string, am?: string | null, bm?: string | null): boolean;
 ```
 
-- **v1 test setup:** `lineageLinks` reads `state.links`; `sameEnds` none.
 - **Risks:** `(l.am || null) === (am || null)` normalisation (empty string counts as no pin); `both`/`none` links traversed in both directions.
 
 ### 3.4 `filter`
@@ -225,7 +219,6 @@ export function filterOptions(cards: readonly Card[], keys: ReadonlySet<string>,
 export function numQuery(input: string, cards: readonly Card[]): { card: Card; pin: Pin | null } | null;
 ```
 
-- **v1 test setup:** `matchesFilter` reads `filterKeys`; `boardTags` reads `state.cards`; `filterOptions` reads `#filter-input` value, `filterKeys`, `state.cards`; `numQuery` reads `#filter-input` value and `state.cards`. `filterKeys` is only rebuilt by `renderFilter` (from `filterTags`), so set `filterTags` and call `renderFilter`, or set `filterKeys` directly.
 - **Risks:** `localeCompare` (same engine on both sides); first colour wins per key; blank labels skipped; `#007` matches card 7; `#5.` does not match.
 
 ### 3.5 `history`
@@ -245,7 +238,6 @@ export function undoStep(h: HistoryState): string | null;          // redo.push(
 export function redoStep(h: HistoryState): string | null;          // undo.push(snap); return redo.pop()
 ```
 
-- **v1 test setup:** `snapState` reads `state`. `histPush` reads/writes `undoStack`, `redoStack`. `histCheckpoint` reads `histSnap`, `state`, clears `histTimer`, calls `syncHistUI` (reads `readOnly`, `loaded`; needs `#undo`/`#redo`). `undo`/`redo` need `loaded = true`, `readOnly = false`, all drag flags null, and run `histApply` (→ `syncAll`, `scheduleSave`, which is a no-op while `currentId` is `null`). Compare `undoStack`, `redoStack`, `histSnap` and `snapState()` after each step.
 - **Risks:** after applying a snapshot v1 sets `histSnap = snapState()` **after** `syncAll` (2435), which can differ from the applied string (T9 in v1-map), so `features/history` must recompute it, not reuse the popped string; `histRemote` does not clear the pending timer; the `keep = redoStack` restore (2446–2448); the undo button is enabled while a checkpoint is pending.
 
 ### 3.6 `tidy`
@@ -272,7 +264,6 @@ export function restoreTidy(snap: TidySnapshot, links: readonly Link[], hasCard:
 export function easeOutCubic(t: number): number;                                                // 1 − (1 − t)^3
 ```
 
-- **v1 test setup:** `tidyBoard` needs `readOnly = false`, `loaded = true`, ≥ 2 cards in `state.cards`, `state.links`, `editingTag = null`, empty `cardEls` (dims = `c.w || 264` × 90). Make `window.matchMedia('(prefers-reduced-motion: reduce)').matches` true so `animateCards` finishes in one rAF step, run the pending rAF, then read `state.cards[].x/.y` (exactly the targets at t = 1), `state.links[].as/.bs` and `tidyUndo`. The `done` callback also calls `fitAll(1)` (define viewport size) and `showToast`.
 - **Risks:** `Map` insertion order and sort comparators (ties fall back to engine-stable sort order); `Math.max(0, ...[])` for roots; iteration counts (4 barycentre sweeps; 6 down/up + 1 down); `Math.round` placement; side rules use column then centre-y (`<=`); `restoreTidy` drops links created after the tidy (bug 2 in §8: preserve).
 
 ### 3.7 `sync`
@@ -301,7 +292,6 @@ export function parseLocalStore(raw: string | null, legacyRaw: string | null): L
 export function entriesFromLocal(store: LocalStore): Map<string, BoardEntry>;
 ```
 
-- **v1 test setup:** the snapshot logic is an anonymous closure inside `startDb` and the local logic is inside `startLocal`, so differential tests go through boot with the fake runtime: seed `localStorage`, or push snapshots (`fromCache`, `hasPendingWrites`, `empty`, docs), then compare `boards`, `currentId`, `state`, `pendingRemote`, `lastSavedJson`, `#status`. `pickInitialBoard` reads `location.hash`, `tether-last-board` and `boards`. `handleWriteError` is observable through `#status`, `readOnly`, and the retry timer.
 - **Risks:** `hasPendingWrites` skips the whole snapshot for the current board; unsaved boards survive snapshots; `!loaded && fromCache && empty` is ignored but a cached non-empty snapshot loads; `typeof store.boards !== 'object'` accepts arrays and `null` (bug 9: v1 then throws; preserve unless the user decides otherwise); `_prev` (2989–2992) was dead and was dropped; the migration only runs for ≥ 1 card and is not written until the next save.
 
 ---
@@ -357,7 +347,7 @@ Private feature state stays in its feature (only one module reads it): `hotPinEl
 
 ---
 
-## 5. Feature modules (Phase 4)
+## 5. Feature modules
 
 Each feature that has load-time work exports an `initX()` that registers its listeners (v1-map §3/§4) and the functions other modules call; `main.ts` calls the inits in v1's order (§5.19). None is pure. "State" lists store fields read (R) and written (W).
 
@@ -675,74 +665,7 @@ Boot only; v1's script ran as one IIFE at module scope now (same statement order
 
 ---
 
-## 6. Extraction order
-
-Kept as history: this is the order proposed in Phase 1 (approved 2026-12-08) and **the order in which the modules were extracted**; Phase 3 and Phase 4 matched it row for row (`docs/progress.md` Log).
-
-### 6.1 Phase 3 (pure): `schema → geometry → graph → filter → history → tidy → sync` (done)
-
-The plan's order was confirmed except that `filter` moved before `history`/`tidy` and the new `graph` was added after `geometry`. `graph`, `filter`, `history` and `tidy` do not depend on each other (table), so any order among them was safe; the proposed one put the smallest, most closure-free extractions first while the differential harness matured.
-
-| # | Module | Depends on (pure) | v1 closure state the v1 side reads | Reason for position | Status |
-|---|---|---|---|---|---|
-| 1 | schema | — | none | Zero dependencies; `clean`/`tagKey`/`nameOf`/`bodyOf` are used by history (`snapState`), filter, sync and store; defines the shared types. | done |
-| 2 | geometry | schema types | `state.cards`, `cardEls`, `dropStart`, `state.frames` (only for `ensureSides`, `linkGeom`, `frameRect`, `frameAt`) | Five of its functions are already closure-free in v1; consumed by links, frames, canvas, selection. | done |
-| 3 | graph | schema types | `state.links` | Two small functions, one already pure. | done |
-| 4 | filter | schema (`tagKey`) | `state.cards`, `filterKeys`, `#filter-input` value | Four small functions, no timing. Plan had it fifth; nothing depends on it being later. | done |
-| 5 | history | schema (`clean`) | `state`, `undoStack`, `redoStack`, `histSnap`, `histTimer`, `readOnly`, `loaded` | Small core, but the split from timers and the post-render `histSnap` (§3.5) needs care. | done |
-| 6 | tidy | schema/geometry types | `state.cards`, `state.links`, `cardEls`, `readOnly`, `loaded`, rAF, `matchMedia` | Largest pure algorithm (≈ 90 lines) with the most numeric surface; benefits from a mature harness. | done |
-| 7 | sync | schema (`nameOf`, `remoteBody`, `bodyOf`), types | `boards`, `currentId`, `lastSavedJson`, `dirty`, `writing`, `pendingRemote`, `loaded`, `localStorage`, `location.hash` | Its v1 logic lives in anonymous closures (`startDb`, `startLocal`), so tests must drive boot through the fake runtime; touches the most timing-sensitive code. Last. | done |
-
-### 6.2 Phase 4 (store and features) (done)
-
-Dependencies as built: the feature imports of the code at `95fea21` (the proposal's table was named-function calls between feature homes; the as-built imports are the same relation, with `rectOf` in canvas and the bridge gone). Each row is a feature's own imports of other features; pure modules, `store` and `util` are imported freely and are not listed.
-
-| Feature | Imports features |
-|---|---|
-| shell | — |
-| desktop | — |
-| filter-ui | pins, cards |
-| io | images, boards, persistence |
-| canvas | filter-ui, tags, selection, links, cards |
-| selection | canvas, links, pins |
-| tags | filter-ui, links, cards, persistence |
-| images | canvas, shell, io, persistence |
-| boards | canvas, tags, history-ui, shell, persistence |
-| history-ui | canvas, shell, tags, links, persistence |
-| links | canvas, selection, frames, pins, persistence |
-| pins | links, selection, images, cards, persistence |
-| tidy-ui | canvas, shell, tags, links, persistence |
-| persistence | shell, canvas, tags, pins, history-ui, boards |
-| frames | canvas, selection, tags, links, tidy-ui, shell, cards, boards, persistence |
-| cards | canvas, links, frames, pins, selection, tags, shell, boards, persistence |
-| global | tags, boards, selection, history-ui, links, frames, pins, cards |
-
-Every feature except shell, desktop and global is in one import cycle (14 features; `global` is imported only by `main.ts`), and nothing is used at module load, so the cycle is harmless. It is why no order avoided calls from extracted code into code that was still in the legacy file: each extraction took as many of its callees out first, and the remaining calls went through `legacy/bridge.ts` (§1). The bridge column records what each extraction still bridged; the table is history.
-
-| # | Module | Bridged to legacy when extracted (named functions; listeners added a few more) | Reason |
-|---|---|---|---|
-| 1 | store | — | Every feature reads state through it; afterwards legacy read `store.*` too. |
-| 2 | shell | none | Leaf. Used by 7 features. |
-| 3 | filter (UI) | `goToCard`, `flashPin` (first bridge entries) | Proposed as a leaf; its `#n` jump calls both. |
-| 4 | desktop | none | Isolated capability. |
-| 5 | canvas | `updateCardEl`, `renderLinks`, `setSelected`, `startMarquee`, `addCard`, `placePop` | Owns `rectOf`, `toWorld`, `syncAll`, used by 9 features. |
-| 6 | tags | `scheduleSave`, `maybeApplyPending` added; `placePop` left | Only 4 callees, 2 of them extracted. |
-| 7 | selection | `refreshHighlights`, `setAnnotating` added; `setSelected`, `startMarquee` left | Small; used by cards, frames, pins, links, canvas listeners. |
-| 8 | history (UI) | `endLabelEdit` added | Canvas, shell, tags already out. |
-| 9 | images | `ioNote` added | Canvas, shell already out. |
-| 10 | io | `writeBoard`, `handleWriteError`, `openBoard`, `renderBoardUI` added; `ioNote` left | Images already out; images and io import each other. |
-| 11 | tidy | none added | Canvas, shell, tags already out. |
-| 12 | links | `renderFrames`, `pinRect` added; `renderLinks`, `refreshHighlights`, `endLabelEdit` left | Canvas out; links is called by 8 features, so it should leave legacy before them. |
-| 13 | frames | `closeBoardPanel` added; `renderFrames` left | Links, selection, tidy, canvas, shell out. |
-| 14 | pins | `autosize` added; `flashPin`, `setAnnotating`, `pinRect` left | Images, links, selection out. |
-| 15 | cards | `goToCard`, `updateCardEl`, `addCard`, `autosize` left | All other render features out. |
-| 16 | boards | `flushNow` added; `openBoard`, `renderBoardUI`, `closeBoardPanel` left | Only persistence left. |
-| 17 | persistence | table emptied; `bindLegacy` and `legacy/bridge.ts` deleted | Highest timing risk (v1-map §7); e2e is the safety net. |
-| 18 | global + `main.ts` boot | none | Calls almost every feature; `legacy/app.js` deleted after this. |
-
----
-
-## 7. Cross-cutting risks
+## 6. Cross-cutting risks
 
 | Risk | Where | Why it matters |
 |---|---|---|
@@ -755,257 +678,3 @@ Every feature except shell, desktop and global is in one import cycle (14 featur
 | Load order | v1-map §7 T14 | DOM handles must exist before the first `syncAll`. As built, handles are looked up lazily, except in `filter-ui` and `tags`, whose `initFilter()`/`initTags()` must run before the first `syncAll` (through `renderFilter`) or popover use (`main.ts` order, §5.19). |
 | `jsdom` layout | `rectOf`, `pinRect`, `fitAll`, `toWorld` | Differential tests see 0×0 elements; keep `cardEls` empty or stub sizes. |
 | Expando state | v1-map §1.1 table | Typed code will want to replace these; any replacement must keep the same lifetimes (per element, per board, per page). |
-
----
-
-## 8. Suspected v1 bugs
-
-Not fixed, not to be fixed during the refactor. Each needs a `// v1-quirk:` marker when its code is extracted.
-
-### 8.1 Found by the Phase 1 map (1–18)
-
-Markers in code: most carry `(bug N)` or `(modules.md section 8, bug N)` in the comment (`rg "bug [0-9]" src`). The last column names the file and function holding the `// v1-quirk:` comment (`rg v1-quirk src`).
-
-| # | Lines | Suspected bug | Why | Marked in code |
-|---|---|---|---|---|
-| 1 | 1783–1787 | Reversing a link swaps `a/b` and `as/bs` but not `am/bm`. | After reversing a pin-anchored link, `am` names a pin on the new `b` card: `linkGeom` falls back to a side (`pinOf(l.a, l.am)` is `null`), and the next `clean()` drops `am`/`bm` (`hasPin` fails, 768–769). The pin attachment is lost. | `features/links/links.ts` `initLinks` (the Reverse button) |
-| 2 | 1971–1979, 2652–2671, 1985–1986 | "Undo" in the tidy toast after switching boards deletes the new board's links. | `openBoard` resets neither `tidyUndo` nor the toast (still visible up to 9 s). `undoTidy` keeps only snapshot links whose ids exist now (1975–1976), which is none on another board, then saves. The same applies after a `hashchange` or a remote reopen. On the same board it also drops links created after the tidy and reverts label/direction edits made since. | `tidy/tidy.ts` `restoreTidy`; `features/boards/boards.ts` `openBoard` |
-| 3 | 820 | A board over 256 KiB goes view-only instead of showing "Board is too large to save". | Per `docs/runtime/claude-db.d.ts` (47–52) an over-size document fails with `invalid_argument`, which v1 groups with permission loss; the `quota_exceeded` branch (821) covers only store caps. | `sync/sync.ts` `classifyWriteError` |
-| 4 | 704, 797 | Local mode reports "Saved in this browser" when the save failed. | `lsSet` swallows `QuotaExceededError`; `writeBoard` resolves; images live in the same storage (1170), so a full quota is reachable. | `util/storage.ts` `lsSet` |
-| 5 | 845, 1464, 1624–1627 | A frame title being typed is not protected from remote updates. | `interacting()` ignores focus on `.frame-title` (it is outside `#cards`), although `#frames` `focusout` calls `maybeApplyPending` (1632) as if it were. A remote apply replaces the frame; the next keystroke writes the whole input over the remote title, or, without another keystroke, the typed text is lost on the next render. | `features/persistence/persistence.ts` `interacting`; `features/frames/frames.ts` `renderFrames`, `initFrames` (the `#frames` `focusout`) |
-| 6 | 2168, 2276, 2343–2346, 2384–2385 | A new, still-empty tag is left on the card when the user clicks another tag chip. | Clicks on any `.tag` skip `closeTagPop`, and `openTagPop` replaces `editingTag` directly, so the blank-tag cleanup (2357–2359) never runs; the blank tag is saved as an "Untitled" custom tag with the next save. | `features/tags/tags.ts` `openTagPop` |
-| 7 | 723–725 | `clean()` deletes every type-like tag after the first. | A second tag with `prop:'type'` and a known label, or with no `prop` and a type-name label, matches neither branch and is dropped, so a board written by Claude with tags like "Risk" and "Goal" loses one. | `schema/clean.ts` `clean` |
-| 8 | 729, 752–753, 3005–3008 | `clean()` is not idempotent as a string, so some remote bodies are re-applied on every snapshot. | For an image card whose `num` is missing or duplicated, `remoteBody(d)` puts `num` last but `currentBody()` (a second `clean`) puts it before `image`, so `json !== lastSavedJson` stays true: every later snapshot re-applies (or parks in `pendingRemote`) the same body until the board is saved, which can briefly revert a local edit after it is written. | `sync/sync.ts` `remoteAction`; `schema/clean.ts` `clean` |
-| 9 | 2960, 2968 | `{"boards": null}` in `tether-boards-v2` crashes boot. | `typeof null === 'object'` passes the guard; `Object.keys(null)` throws, `finishLoad` never runs; inside Claude the `.catch(() => startLocal())` (3026) throws again. | `features/persistence/persistence.ts` `startLocal`; `sync/sync.ts` `parseLocalStore` |
-| 10 | 727 | Width cap for image cards applies to cards whose image was dropped. | The cap tests raw `c.image`, not the cleaned `card.image`, so such a card keeps a width up to 1400 (resize later clamps to 720). | `schema/clean.ts` `clean` |
-| 11 | 737 | A box pin near the right/bottom edge can extend past the image. | The 0.01 minimum is applied after clamping to `1 − x`. | `schema/clean.ts` `clean` |
-| 12 | 713, 720, 735, 756, 762 | Duplicate ids are not removed by `clean()`. | Two cards with one id share one element in `cardEls`; `cardById` returns the first; links and frames reference both. | `schema/clean.ts` `clean`; `store/store.ts` `cardById`; `tidy/tidy.ts` `layoutLinks` |
-| 13 | 856 | `applyRemote` does not prune `multi`, `hoverCard` or `hoverLink`. | After a remote deletion, Delete, F (frame) or drag on the multi-selection act on ids that no longer exist; `addFrame` stores them until the next `clean()`. | `features/persistence/persistence.ts` `applyRemote`; `features/frames/frames.ts` `addFrame` |
-| 14 | 2690, 2696 | Deleting the current board discards unsaved edits even if the delete fails. | `dirty = false` and the timer is cleared before the delete call; on failure the board stays but the edits are never written. | `features/boards/boards.ts` `deleteBoard` |
-| 15 | 1797 | `editLinkLabel` sets `selected` without `setSelected`. | A multi-selection is not cleared and card `.selected` classes are not repainted, so a link and a card multi-selection can be active together. | `features/links/links.ts` `editLinkLabel` |
-| 16 | 1549–1550 | "Took N cards out of their frames" counts cards that were not in a frame. | `n = ids.length` includes multi-selected cards without a frame. | `features/frames/frames.ts` `takeOutOfFrame` |
-| 17 | 812–815, 822 | Repeated write failures can stack retry timers. | Each failed `flush` schedules a retry, and `finally` may start another `flush` at once when `again` is set. | `features/persistence/persistence.ts` `flush` |
-| 18 | 894 | A stored view with `k` outside [0.2, 2.5] is accepted. | `restoreView` checks only `k > 0`; zooming then clamps from there. | `features/canvas/canvas.ts` `isSavedView` (used by `restoreView`) |
-
-### 8.2 Found while testing and extracting (19–50)
-
-Recorded in `docs/progress.md` (Log, Phases 2–4); none is fixed. "Marked in code" names the file and function holding the `// v1-quirk:` comment (`rg v1-quirk src`), so it survives code moving; **not marked** means that function carries no `v1-quirk` comment for that part. "v1 lines" are in `reference/v1.html`.
-
-| # | v1 lines | Quirk | Marked in code | User impact |
-|---|---|---|---|---|
-| 19 | 2984–2994, 2998–3001 | If the first save of a never-saved board is rejected at commit, the board and its edits are discarded and an empty "Untitled board" opens, while the status keeps saying "Not saved, retrying". The snapshot that lists the unsaved board turns it into a saved entry, so the rollback reads as a remote deletion. Likely trigger: `revoked`/`not_granted`/`invalid_argument` at commit; depends on the fake's rollback assumption. | `sync/sync.ts` `mergeSnapshot` | A new board and its first edits vanish when the first write fails. |
-| 20 | 2200–2203 | Double-clicking an image never enters annotate mode in Chromium (pointer capture from the card drag retargets the `dblclick`). | `features/cards/cards.ts` `onDblClick` | Annotate mode is reached only with the Annotate button or the M key. |
-| 21 | 1244–1271, 2408 | "Clean up images" within about 500 ms of deleting an image card deletes an asset Undo still needs: the last checkpoint (`history.snap`) is not scanned. | `features/images/images.ts` `cleanImages` | Undo of an image-card delete can bring back a card with a missing picture. |
-| 22 | 1191–1215 | An SVG upload failure toast shows the browser's numeric `DOMException` code. | `features/images/images.ts` `addImageFiles` | The toast reads "Couldn't add that image (<number>)". |
-| 23 | 829–836, 2946–2951 | The Image button is enabled whenever the board is editable, with or without asset access. | `features/persistence/persistence.ts` `setReadOnly`, `finishLoad` | Choosing a file then fails with a toast. |
-| 24 | 1821–1829 | A double-click on a link label lands on the link toolbar's "Arrow style" button (the first press selects the link and shows the toolbar at the label's midpoint), so it changes the arrow instead of editing the label. | `features/links/links.ts` `initLinks` (the label `dblclick`) | Labels can't be edited by double-clicking the label itself. |
-| 25 | 2072–2100 | A card resize's final height depends on the number of pointer moves (one move: 168 px, 12 moves: 155 px). | `features/cards/cards.ts` `startResize` | A fast resize and a slow one end at different heights. |
-| 26 | 2394–2397, 2408–2414 | Redo looks enabled for 500 ms after a new edit, until the checkpoint clears the redo stack. | `features/history/history-ui.ts` `syncHistUI` | Redo is clickable for half a second when it is about to be cleared (see 31). |
-| 27 | 709–773 | `clean()` edge cases: `clean(0n)` throws (`src && src.seq` keeps a falsy `src`); a tag colour given as an array or object whose text is a colour passes the check and is stored as it is; a card `h` below 0.5 is kept as 0 and dropped by the next pass. | `schema/clean.ts` `clean` (the three cases) | Only boards written by hand or by Claude; the saved text can change shape on the second save. |
-| 28 | 872–890, 1362, 1392–1420 | Geometry edge cases: a link to a missing card throws in `ensureSides`/`linkGeom` (see 43); a NaN zoom factor gives `k = NaN`; `fitAll` on one zero-size card in a 180 px viewport gives a NaN zoom. | `geometry/view.ts` `zoomViewAt`, `fitViewToRects`; the throw: `features/canvas/canvas.ts` `rectOf` (marker) and the doc comment on `RectOf` in `geometry/measure.ts` (not a marker) | Unreachable in normal use; the throw is the visible part of 43. |
-| 29 | 1706–1765 | `lineageLinks` treats only `null` as "no next card" (a missing end is followed as `undefined`, a `null` end never); any `dir` but `both`/`none` is one-way; `sameEnds` folds every falsy pin id to "no pin". | `graph/graph.ts` `lineageLinks` (`dir`, `null`), `sameEnds` | Highlights and duplicate checks are odd only for malformed links. |
-| 30 | 683, 2466–2510 | Filter edge cases: `#7.0` looks up pin 0 and gives nothing without it; `matchesFilter` matches a blank-label tag that `boardTags` hides; `boardTags`' comparator is inconsistent for two non-`type` props (engine-defined order); non-string labels throw. | `filter/filter.ts` `numQuery` (`#7.0`), `boardTags` (comparator); the blank-label match is a plain comment in `matchesFilter`; **not marked:** non-string labels throw | The menu order of custom tags can differ between engines. |
-| 31 | 2403–2460 | History edge cases: `histPush` shifts once (`if`, not `while`); `''` is a real snapshot; `redo()` after an unsaved edit does nothing (its checkpoint clears redo); `redo()` pushes onto undo without the cap (unreachable). | `history/history.ts` `histPush` (the cap); a plain comment in `commit` (`''`) and a doc comment on `redoStep` (no cap); **not marked:** `redo` after an unsaved edit | Redo pressed within 500 ms of an edit does nothing. |
-| 32 | 1849–1950 | Tidy edge cases: a link to a missing card throws before tidy changes anything; with duplicate card ids only the first card's position is read. (The undo-tidy link loss is bug 2.) | `tidy/tidy.ts` `layoutLinks` | Tidy fails on a board with a dangling link. |
-| 33 | 2510, 2551 | ArrowDown in an empty filter menu leaves `filterActive` at -1 and the clamp keeps it there, so if options appear later no row is highlighted and Enter adds nothing. | `features/filter/filter-ui.ts` `renderFilterMenu` | Enter does nothing after a tag edit made while the menu was open. |
-| 34 | 891–897 | `restoreView` accepts saved values that only coerce to numbers (`"10"`, `null`, `true`, `[5]`) and keeps extra keys; with a string `x` or `y`, panning concatenates. (Bug 18 is the range facet.) | `features/canvas/canvas.ts` `isSavedView` | A damaged `tether-view-v2-*` entry can make the view jump until Fit. |
-| 35 | 2795–2819 | After a pinch, the remaining finger doesn't pan, and `.panning` stays until the last pointer lifts. | `features/canvas/canvas.ts` `endPointer` | On touch screens the canvas stays stuck after a pinch until every finger lifts. |
-| 36 | 2329–2338 | The chip selector for the popover uses the unescaped tag id; an id containing `"` or a backslash makes placement throw. | `features/tags/tags.ts` `placePop` | Hand-written ids only: the popover opens unplaced and its label isn't focused. |
-| 37 | 2377–2382 | `#tag-remove` skips `renderFilter`, so `#filter-count` stays stale while `.match` is updated; its `maybeApplyPending()` is dead (the `scheduleSave()` before it sets `dirty`), so a parked remote body loses to the local Remove write, while Done and outside press apply it. | `features/tags/tags.ts` `initTags` (the `#tag-remove` handler: the stale filter and the dead call) | Filter count off until the next render; a remote edit arriving meanwhile is overwritten. |
-| 38 | 2048–2071 | The marquee never calls `maybeApplyPending`; a body parked by a focused field is applied anyway by the focusout timer the marquee's `pointerdown` blur queues, and a body arriving mid-marquee is applied at once (a marquee is not "interacting"). | `features/selection/selection.ts` `startMarquee` | A remote edit may appear mid-drag, or stay parked until another interaction ends. |
-| 39 | 1610 | A Shift-`pointerdown` on a frame starts a marquee and never selects or drags the frame. | `features/frames/frames.ts` `initFrames` (the `#frames` `pointerdown`) | Frames can't be Shift-selected. |
-| 40 | 2427–2459 | A parked remote body applied inside undo/redo (via `closeTagPop(true)` or `endLabelEdit(false)` in `histApply`) pushes an undo entry and clears redo; `keep` restores redo but the pushed entry stays, so a later undo "goes back" to the board just left. | `features/history/history-ui.ts` `undo` (the `keep` restore) | A rare extra undo step after a remote edit during an undo. |
-| 41 | 2839, 2846–2849 | Moving the pointer from the canvas onto the toolbar keeps the last canvas position as `lastClient` (the viewport covers the window), so a later paste lands there. | `features/images/images.ts` `initImages` | A pasted image can land where the pointer last was over the canvas, not where the user now points. |
-| 42 | 2766–2772 | Import: a taken name cut to 80 can end in a broken suffix (`' (imp'`) or equal the taken name again; non-record entries become "Untitled board" then "Untitled board (imported)" boards; odd card `image` values are dropped by `clean()`. | `features/io/io.ts` `importBoards` | Imports of odd files create confusingly named or same-named boards. |
-| 43 | 1756–1765, 2139–2152, 1362 | **Delete during a connect drag.** Delete (and probably Ctrl+Z) still works while a link is dragged out: select A, drag A's anchor over B, press Delete, release: `addLink(A, B)` creates a link to the deleted card. Every later `renderLinks` throws in `linkGeom` before `renderFrames`, so frames stop following their cards until reload. The dangling link is dropped on save. | `features/links/links.ts` `addLink`, `dragLine`; `features/global/global.ts` `initGlobal` (Delete); the resulting `TypeError`: `features/canvas/canvas.ts` `rectOf` | The board display breaks until the page is reloaded. |
-| 44 | 1128–1136 | `setHotPin` compares card id and pin id concatenated, so two different pins whose ids glue to the same string count as unchanged and highlights aren't refreshed. | `features/pins/pins.ts` `setHotPin` | Hand-written ids only (`uid()` ids all have 10 characters). |
-| 45 | 736, 2214 | A pin note is saved cut to 500 characters, but its textarea has no `maxlength`: all typed text shows until a render after blur writes the cut note back. | `features/cards/cards.ts` `onInput` | Text past 500 characters is silently lost. |
-| 46 | 2652–2671 | `openBoard` clears `dirty` without a status update, so after a remote deletion of the open board with an unsaved edit pending, the status stays "Saving…". It also resets neither `tidyUndo` nor the toast (bug 2). | `features/boards/boards.ts` `openBoard` | A misleading status until the next save. |
-| 47 | 2696, 2772 | A failed board delete (and a failed import write) passes a no-op retry to `handleWriteError`: a transient failure shows "Not saved, retrying" while nothing retries, and the board stays listed. (Rename does retry: 2685.) | `features/boards/boards.ts` `deleteBoard`; `features/io/io.ts` `importBoards` | The user must repeat the delete or import by hand. |
-| 48 | 2979–2981 | The 10 s "can't reach saved boards" timer in `startDb` is not cleared when `db.collection()` throws, so local mode shows "May be out of date" 10 s after boot. | `features/persistence/persistence.ts` `startDb` | A spurious warning in the local fallback. |
-| 49 | 2879 | Ctrl+Alt+A selects every card: select-all has no `!e.altKey` test, unlike undo/redo and N/F/M. | `features/global/global.ts` `initGlobal` (Ctrl+A) | AltGr combinations that Windows reports as Ctrl+Alt can select everything when no field is focused. |
-| 50 | 786-860, 3004-3008 | A remote body parked while a card field has focus and nothing is unsaved is not cleared when the user then types and their save is confirmed (with `set()` resolving before the snapshot, the snapshot equals `lastSavedJson` and returns `none`). On blur `maybeApplyPending` applies the stale body over the newer typing; nothing is written then, but the next edit saves it. With the snapshot first, the page's own snapshot replaces the parked body and nothing is lost. | `features/persistence/persistence.ts` `maybeApplyPending` | The user's typed text is replaced by an older remote version on blur and saved with their next edit (Ctrl+Z recovers it). Pinned by `sync.spec.ts` "a body parked before typing...". |
-
----
-
-## 9. Function → module table
-
-All 175 named functions and arrow-function constants of v1, each with exactly one home, as built. Constants, DOM handles and state go where §3–§5 list them; the helpers added after v1 (`hasCard` in `store`, `isRecord` in `util/guards`, `lsRemove`, the pure cores) are not v1 functions and have no row; listeners go where v1-map §4 lists them (the two pin-hover listeners the map assigns to pins are `features/cards`'). "private" means the function is not exported from its home file. Files: `features/filter`, `features/history` and `features/tidy` are the UI halves (`filter-ui.ts`, `history-ui.ts`, `tidy-ui.ts`); the pure halves are `src/filter/filter.ts`, `src/history/history.ts`, `src/tidy/tidy.ts`.
-
-| Line | Function | Home | Pure core / change of inputs / notes |
-|---|---|---|---|
-| 666 | `$` | util/dom | now `query(selector, Type)`: throws on a missing element; v1 returned `null` |
-| 679 | `typeOf` | schema |  |
-| 680 | `cardType` | schema |  |
-| 681 | `tagKey` | schema |  |
-| 683 | `matchesFilter` | filter | takes `keys` instead of reading `filterKeys` |
-| 701 | `uid` | util/id |  |
-| 702 | `cardById` | store |  |
-| 703 | `lsGet` | util/storage |  |
-| 704 | `lsSet` | util/storage |  |
-| 705 | `sleep` | util/async |  |
-| 706 | `nameOf` | schema |  |
-| 709 | `clean` | schema |  |
-| 774 | `bodyOf` | schema |  |
-| 775 | `currentBody` | store |  |
-| 776 | `remoteBody` | schema |  |
-| 777 | `sortedBoards` | store | comparator → `sync.compareBoards` |
-| 780 | `setStatus` | features/shell |  |
-| 781 | `savedStatus` | features/shell |  |
-| 786 | `scheduleSave` | features/persistence |  |
-| 794 | `writeBoard` | features/persistence |  |
-| 801 | `flush` | features/persistence |  |
-| 818 | `handleWriteError` | features/persistence | code → action in `sync.classifyWriteError`, delay in `sync.retryDelay` |
-| 824 | `flushNow` | features/persistence |  |
-| 829 | `setReadOnly` | features/persistence |  |
-| 845 | `interacting` | features/persistence |  |
-| 846 | `maybeApplyPending` | features/persistence |  |
-| 851 | `applyRemote` | features/persistence |  |
-| 863 | `applyView` | features/canvas |  |
-| 872 | `toWorld` | features/canvas | math → `geometry.screenToWorld` |
-| 873 | `zoomAt` | features/canvas | math → `geometry.zoomViewAt` |
-| 882 | `fitAll` | features/canvas | math → `geometry.fitViewToRects` |
-| 891 | `restoreView` | features/canvas |  |
-| 899 | `autosize` | features/cards |  |
-| 907 | `toggleDesc` | features/cards |  |
-| 914 | `createCardEl` | features/cards |  |
-| 948 | `renderTags` | features/cards |  |
-| 977 | `sizeCardEl` | features/cards |  |
-| 983 | `clamp` | features/pins | private |
-| 984 | `cssId` | features/pins | private |
-| 985 | `assetUrl` | features/images |  |
-| 990 | `pinOf` | store |  |
-| 991 | `pinEl` | features/pins | private |
-| 999 | `placePinEl` | features/pins | private |
-| 1003 | `noteEl` | features/pins | private |
-| 1012 | `renderImage` | features/pins |  |
-| 1047 | `paintPins` | features/pins |  |
-| 1050 | `setAnnotating` | features/pins |  |
-| 1057 | `newPin` | features/pins |  |
-| 1064 | `deletePin` | features/pins |  |
-| 1072 | `focusNote` | features/pins |  |
-| 1077 | `flashPin` | features/pins |  |
-| 1083 | `startAnnotate` | features/pins |  |
-| 1123 | `startPinConnect` | features/pins |  |
-| 1128 | `setHotPin` | features/pins |  |
-| 1138 | `blobToDataUrl` | features/images |  |
-| 1144 | `dataUrlToBlob` | features/images |  |
-| 1150 | `prepareImage` | features/images |  |
-| 1163 | `storeImage` | features/images |  |
-| 1174 | `localImageBytes` | features/images | private |
-| 1179 | `addImageCard` | features/images |  |
-| 1191 | `addImageFiles` | features/images |  |
-| 1217 | `collectImages` | features/images |  |
-| 1229 | `importImages` | features/images |  |
-| 1244 | `cleanImages` | features/images |  |
-| 1273 | `updateCardEl` | features/cards |  |
-| 1294 | `clearCanvas` | features/canvas |  |
-| 1302 | `syncAll` | features/canvas |  |
-| 1312 | `addCard` | features/cards |  |
-| 1324 | `addCardAtCenter` | features/cards |  |
-| 1330 | `deleteCard` | features/cards |  |
-| 1343 | `paintMulti` | features/selection |  |
-| 1344 | `setMulti` | features/selection |  |
-| 1352 | `setSelected` | features/selection |  |
-| 1362 | `rectOf` | features/canvas | DOM measurement; passed to geometry as `RectOf` |
-| 1366 | `facing` | geometry |  |
-| 1371 | `sidePoint` | geometry |  |
-| 1377 | `curve` | geometry |  |
-| 1387 | `nearestSide` | geometry |  |
-| 1392 | `ensureSides` | geometry | takes `rectOf` |
-| 1398 | `pinRect` | features/pins | DOM measurement; passed to geometry as `PinRectOf` |
-| 1405 | `pinAnchor` | geometry |  |
-| 1410 | `linkGeom` | geometry | takes `rectOf`, `pinRect` |
-| 1426 | `frameById` | store |  |
-| 1427 | `frameOfCard` | store |  |
-| 1428 | `frameRect` | geometry | takes `rectOf`, `hasCard`, `startRect` instead of reading `dropStart` |
-| 1435 | `frameAt` | geometry | takes frames and a rect function |
-| 1443 | `createFrameEl` | features/frames | private |
-| 1453 | `sizeTitle` | features/frames | private |
-| 1454 | `renderFrames` | features/frames |  |
-| 1472 | `beginFrameDrop` | features/frames |  |
-| 1478 | `dropDestination` | features/frames | private |
-| 1482 | `tipLine` | features/frames | private |
-| 1486 | `paintFrameDrop` | features/frames | private |
-| 1503 | `trackFrameDrop` | features/frames |  |
-| 1510 | `onDropKey` | features/frames | private |
-| 1518 | `endFrameDrop` | features/frames |  |
-| 1534 | `takeOutOfFrame` | features/frames |  |
-| 1552 | `addFrame` | features/frames |  |
-| 1568 | `deleteFrame` | features/frames |  |
-| 1575 | `startFrameDrag` | features/frames | private |
-| 1640 | `svgEl` | features/links | private |
-| 1641 | `makeMarker` | features/links | private |
-| 1653 | `setAttr` | features/links | private |
-| 1654 | `linkHighlighted` | features/links |  |
-| 1662 | `renderLinks` | features/links |  |
-| 1702 | `chainFocus` | features/links |  |
-| 1706 | `lineageLinks` | graph | takes `links` |
-| 1726 | `refreshHighlights` | features/links |  |
-| 1754 | `sameEnds` | graph |  |
-| 1756 | `addLink` | features/links |  |
-| 1767 | `deleteLink` | features/links |  |
-| 1794 | `editLinkLabel` | features/links |  |
-| 1804 | `endLabelEdit` | features/links |  |
-| 1849 | `tidyBoard` | features/tidy (tidy-ui.ts) | layout (1853–1942) → `tidy.layoutLinks` (`layoutBoard` is its test-only wrapper); snapshot → `tidy.tidySnapshot` |
-| 1951 | `animateCards` | features/tidy (tidy-ui.ts) | easing → `tidy.easeOutCubic` |
-| 1971 | `undoTidy` | features/tidy (tidy-ui.ts) | link filter → `tidy.restoreTidy` |
-| 1981 | `showToast` | features/shell |  |
-| 1988 | `hideToast` | features/shell |  |
-| 1993 | `startCardDrag` | features/cards |  |
-| 2017 | `startGroupDrag` | features/cards |  |
-| 2048 | `startMarquee` | features/selection |  |
-| 2072 | `startResize` | features/cards |  |
-| 2101 | `dragLine` | features/links |  |
-| 2157 | `startConnect` | features/links |  |
-| 2234 | `copyRef` | features/cards |  |
-| 2248 | `goToCard` | features/cards |  |
-| 2299 | `syncPopMode` | features/tags | private |
-| 2324 | `currentTag` | features/tags | private |
-| 2329 | `placePop` | features/tags |  |
-| 2339 | `syncPopSwatches` | features/tags | private |
-| 2343 | `openTagPop` | features/tags |  |
-| 2354 | `closeTagPop` | features/tags |  |
-| 2366 | `updateTag` | features/tags |  |
-| 2393 | `snapState` | history | takes the board |
-| 2394 | `syncHistUI` | features/history (history-ui.ts) |  |
-| 2398 | `histReset` | features/history (history-ui.ts) | stacks → `history.resetHistory` |
-| 2403 | `histPush` | history | operates on a `HistoryState` |
-| 2408 | `histCheckpoint` | features/history (history-ui.ts) | commit → `history.commit` |
-| 2415 | `histTouch` | features/history (history-ui.ts) |  |
-| 2421 | `histRemote` | features/history (history-ui.ts) | commit → `history.commit` |
-| 2427 | `histApply` | features/history (history-ui.ts) | private |
-| 2439 | `histBusy` | features/history (history-ui.ts) | private |
-| 2440 | `undo` | features/history (history-ui.ts) | stack move → `history.undoStep` |
-| 2450 | `redo` | features/history (history-ui.ts) | stack move → `history.redoStep` |
-| 2466 | `boardTags` | filter | takes `cards` |
-| 2476 | `renderFilter` | features/filter (filter-ui.ts) |  |
-| 2497 | `filterOptions` | filter | takes `cards`, `keys`, input text |
-| 2501 | `numQuery` | filter | takes input text, `cards` |
-| 2508 | `renderFilterMenu` | features/filter (filter-ui.ts) | private |
-| 2537 | `openFilterMenu` | features/filter (filter-ui.ts) | private |
-| 2538 | `closeFilterMenu` | features/filter (filter-ui.ts) | private |
-| 2539 | `addFilter` | features/filter (filter-ui.ts) |  |
-| 2545 | `removeFilter` | features/filter (filter-ui.ts) |  |
-| 2570 | `cardCount` | store |  |
-| 2571 | `plural` | util/text |  |
-| 2573 | `renderBoardUI` | features/boards |  |
-| 2626 | `placeBoardPanel` | features/boards |  |
-| 2631 | `openBoardPanel` | features/boards |  |
-| 2637 | `closeBoardPanel` | features/boards |  |
-| 2652 | `openBoard` | features/boards |  |
-| 2672 | `createBoard` | features/boards |  |
-| 2677 | `renameBoard` | features/boards |  |
-| 2687 | `deleteBoard` | features/boards |  |
-| 2710 | `ioNote` | features/io |  |
-| 2711 | `snapshotAll` | features/io |  |
-| 2787 | `isBackground` | features/canvas |  |
-| 2815 | `endPointer` | features/canvas | private |
-| 2851 | `hasFiles` | features/images | private |
-| 2861 | `zoomCenter` | features/canvas |  |
-| 2889 | `drawAppIcon` | features/desktop |  |
-| 2904 | `setupDesktop` | features/desktop |  |
-| 2937 | `pickInitialBoard` | sync | takes hash, last id and boards as arguments; `features/persistence` has a private zero-argument wrapper |
-| 2945 | `finishLoad` | features/persistence |  |
-| 2956 | `startLocal` | features/persistence | parsing/migration → `sync.parseLocalStore`; the entry-by-entry fill stays (`sync.entriesFromLocal` is test-only) |
-| 2974 | `startDb` | features/persistence | snapshot logic → `sync.skipSnapshot`, `sync.mergeSnapshot`, `sync.remoteAction` |

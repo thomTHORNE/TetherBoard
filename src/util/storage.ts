@@ -15,7 +15,7 @@ export function lsSet(key: string, value: string): void {
     localStorage.setItem(key, value);
   } catch {
     // v1-quirk: a full quota is swallowed here, so local mode still reports
-    // "Saved in this browser" for a board that was not written (modules.md section 8, bug 4).
+    // "Saved in this browser" for a board that was not written (bugs.md bug 4).
   }
 }
 

@@ -400,7 +400,7 @@ test.describe('moving and resizing pins', () => {
     );
   });
 
-  // modules.md §8 bug 11: clean() applies the 0.01 minimum after clamping the
+  // bugs.md bug 11: clean() applies the 0.01 minimum after clamping the
   // size to 1 - x, so a box pin at x 0.995 is 0.01 wide and ends past the
   // image's right edge.
   test('a box pin at the right edge keeps a 1% width that runs past the image (bug 11)', async ({
@@ -618,7 +618,7 @@ test.describe('connections at pins', () => {
     await expect(tb.page.locator('#links-back .link-hit')).toHaveCount(1);
   });
 
-  // modules.md §8 bug 1: Reverse swaps a/b and as/bs but not am/bm, so `am`
+  // bugs.md bug 1: Reverse swaps a/b and as/bs but not am/bm, so `am`
   // now names a pin on the wrong card and clean() drops it: the pin end is
   // lost.
   test('reversing a pin connection drops the pin end (bug 1)', async ({ tb, page }) => {

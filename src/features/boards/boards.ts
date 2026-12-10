@@ -225,7 +225,7 @@ export async function openBoard(id: string): Promise<void> {
   // v1-quirk: `dirty` is cleared without a status update, so after a remote
   // deletion of a board with an unsaved edit the status stays "Saving\u2026".
   // `tidyUndo` and the tidy toast are not reset either, so the toast's Undo
-  // on the new board drops its links (modules.md section 8, bug 2).
+  // on the new board drops its links (bugs.md bug 2).
   store.dirty = false;
   store.pendingRemote = null;
   store.selected = null;
@@ -299,7 +299,7 @@ export async function deleteBoard(id: string): Promise<void> {
   if (id === store.currentId) {
     // v1-quirk: the pending save is dropped before the delete is tried, so if
     // the delete fails the board stays with its unsaved edits never written
-    // (modules.md section 8, bug 14).
+    // (bugs.md bug 14).
     clearTimeout(store.saveTimer ?? undefined);
     store.dirty = false;
     while (store.writing) await sleep(40);

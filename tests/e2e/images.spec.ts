@@ -540,7 +540,7 @@ test.describe('local mode: images go to localStorage', () => {
     expect(await tb.localItem(KEYS.boards)).toBe(JSON.stringify({ boards: { b1: pics } }));
   });
 
-  // modules.md §8 bug 4: lsSet swallows the quota error, so a board save that
+  // bugs.md bug 4: lsSet swallows the quota error, so a board save that
   // didn't happen still reports "Saved in this browser".
   test('storage full: a board edit is not stored but shows as saved (bug 4)', async ({ tb }) => {
     const seeded = boardDoc('Pics', 1, [cardDoc('c1', 1, 0, 0, 'Hi')]);
@@ -593,7 +593,7 @@ test.describe('resizing image cards', () => {
     expect(await fake.writes()).toHaveLength(1);
   });
 
-  // modules.md §8 bug 10: clean() caps the width at 1400 when the raw card has
+  // bugs.md bug 10: clean() caps the width at 1400 when the raw card has
   // an `image` member, even one it then drops. The card shows 1000 px wide;
   // the next save cleans the cleaned state (no image), capping it at 720.
   test('a card whose image was dropped keeps an image-card width until saved (bug 10)', async ({

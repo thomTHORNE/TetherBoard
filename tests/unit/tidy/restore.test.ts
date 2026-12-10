@@ -58,7 +58,7 @@ describe('undoTidy: nothing changed since the tidy', () => {
 });
 
 describe('undoTidy: the board changed since the tidy', () => {
-  // v1-quirk (modules.md section 8, bug 2): undoTidy puts back the snapshot's
+  // v1-quirk (bugs.md bug 2): undoTidy puts back the snapshot's
   // links, keeping only those whose id still exists. A link created after the
   // tidy is not in the snapshot, so Undo deletes it.
   it('a link made after the tidy is dropped', () => {
@@ -189,7 +189,7 @@ describe('undoTidy: the board changed since the tidy', () => {
     expect(run.linksAfter[0]).toMatchObject({ id: 'l1', a: 'A', b: 'B' });
   });
 
-  // v1-quirk (modules.md section 8, bug 2, board switch): the toast outlives a
+  // v1-quirk (bugs.md bug 2, board switch): the toast outlives a
   // board switch and tidyUndo is never reset, so Undo then works on the new board.
   it('another board whose links have other ids: every link is dropped, the new board loses all its links', () => {
     const run = checkRestore(

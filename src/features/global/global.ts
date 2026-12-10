@@ -82,7 +82,7 @@ export function initGlobal(): void {
     // The branches from here on are not exclusive: v1 has no `return` after
     // Delete, so one keydown can run several of them (none overlap in practice).
     // v1-quirk: no test for a connect drag in progress, so Delete removes the
-    // card being connected from or to (modules.md §8, bug 43; see addLink).
+    // card being connected from or to (bugs.md bug 43; see addLink).
     if ((e.key === 'Delete' || e.key === 'Backspace') && (store.selected || store.multi.size)) {
       e.preventDefault();
       if (store.multi.size) {

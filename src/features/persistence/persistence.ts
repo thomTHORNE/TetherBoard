@@ -114,7 +114,7 @@ export async function flush(): Promise<void> {
   } catch (err) {
     // v1-quirk: the retry timer is armed even when `again` starts another
     // flush in `finally` below, so repeated failures can stack retry timers
-    // (modules.md section 8, bug 17).
+    // (bugs.md bug 17).
     handleWriteError(err, () => {
       if (store.dirty) flush();
     });
@@ -155,7 +155,7 @@ export function setReadOnly(on: boolean): void {
   query('#add-frame', HTMLButtonElement).disabled = on || !store.loaded;
   // v1-quirk: only readOnly and loaded are tested, not asset access, so the Image
   // button is enabled without it and choosing a file ends in a toast
-  // (modules.md §8, bug 23; finishLoad does the same).
+  // (bugs.md bug 23; finishLoad does the same).
   query('#add-image', HTMLButtonElement).disabled = on || !store.loaded;
   query('#clean-images', HTMLButtonElement).hidden = on;
   if (on && store.annotating) setAnnotating(null);
@@ -185,7 +185,7 @@ export function setReadOnly(on: boolean): void {
  */
 export function interacting(): boolean {
   // v1-quirk: focus on a frame title (outside #cards) does not count, so a
-  // remote update can replace a title being typed (modules.md section 8, bug 5).
+  // remote update can replace a title being typed (bugs.md bug 5).
   return !!(
     store.dragCardId ||
     store.frameDragId ||
@@ -208,7 +208,7 @@ export function maybeApplyPending(): void {
   // user's own last save. Parked while a card field had focus, it survives the
   // user's confirmed save when set() resolves before the snapshot, and is
   // applied here on blur over the newer typing; the next edit saves it
-  // (modules.md section 8, bug 50).
+  // (bugs.md bug 50).
   applyRemote(data);
 }
 
@@ -225,7 +225,7 @@ export function applyRemote(data: unknown): void {
   store.lastSavedJson = currentBody();
   // v1-quirk: only `selected` is checked against the new board; `multi`,
   // `hoverCard` and `hoverLink` can keep ids that no longer exist
-  // (modules.md section 8, bug 13).
+  // (bugs.md bug 13).
   const sel = store.selected;
   if (
     sel &&
@@ -253,7 +253,7 @@ export async function finishLoad(): Promise<void> {
   query('#tidy', HTMLButtonElement).disabled = store.readOnly;
   query('#add-frame', HTMLButtonElement).disabled = store.readOnly;
   // v1-quirk: enabled whenever the board is editable, with or without asset
-  // access (modules.md §8, bug 23; see setReadOnly).
+  // access (bugs.md bug 23; see setReadOnly).
   query('#add-image', HTMLButtonElement).disabled = store.readOnly;
   syncHistUI();
   const id = pickInitialBoard();

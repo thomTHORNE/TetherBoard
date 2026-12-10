@@ -230,7 +230,7 @@ Key order: `id, title, x, y, w, h, cards`.
 | Numbers out of range (`w`, frame size, pin `x`/`y`, ...) | Clamps them. |
 | Non-integers where an integer is expected | Rounds (or floors for `num`, `n`, `seq`, `mseq`). |
 
-Known v1 behaviours that matter for hand-written boards. They are recorded in `docs/architecture/modules.md` section 8 and are preserved, not fixed.
+Known v1 behaviours that matter for hand-written boards. They are recorded in `docs/bugs.md` and stay as described until one is fixed.
 
 - Duplicate ids are not removed (bug 12). Don't write them.
 - Only the first type tag survives (bug 7).

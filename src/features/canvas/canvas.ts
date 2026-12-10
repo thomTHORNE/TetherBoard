@@ -132,7 +132,7 @@ export function restoreView(): void {
 // v1-quirk: the predicate says View, but a value that only coerces to a finite
 // number (a numeric string, null, true, '', [5]) passes and is kept as is, and
 // so are extra keys. Later arithmetic coerces it, except that a pan adds to a
-// string x or y by concatenation. A k outside [0.2, 2.5] passes too (section 8, bug 18).
+// string x or y by concatenation. A k outside [0.2, 2.5] passes too (bugs.md, bug 18).
 function isSavedView(v: unknown): v is View {
   if (typeof v !== 'object' || v === null) return false;
   return (
@@ -228,7 +228,7 @@ function endPointer(e: PointerEvent): void {
   pointers.delete(e.pointerId);
   // v1-quirk: after a pinch the remaining finger neither pans (pan was nulled
   // when the second finger went down) nor clears `.panning`, which stays until
-  // the last pointer lifts (modules.md §8, bug 35).
+  // the last pointer lifts (bugs.md bug 35).
   if (pointers.size < 2) pinch = null;
   if (pointers.size === 0) {
     pan = null;

@@ -1,5 +1,7 @@
 # Progress log
 
+> Archived 2026-12-10 when the refactor ended. Frozen; current work is tracked in `docs/bugs.md` and the git log.
+
 Maintained by the orchestrator. Newest entries at the bottom.
 
 **Current phase:** refactor complete and published (2026-12-10). Next: post-refactor bug fixes, each with the user's approval.
