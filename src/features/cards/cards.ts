@@ -27,7 +27,13 @@ import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 import { parseMarkdown } from '../../markdown/markdown';
-import { continueList, insertLink, toggleTask, wrapSelection } from '../../markdown/edit';
+import {
+  continueList,
+  indentItems,
+  insertLink,
+  toggleTask,
+  wrapSelection,
+} from '../../markdown/edit';
 import type { TextEdit } from '../../markdown/edit';
 import { renderMarkdown } from './markdown-view';
 
@@ -707,6 +713,8 @@ function onKeyDown(e: KeyboardEvent): void {
     else if (mod && key === 'k') edit = insertLink(v, a, b);
     else if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey)
       edit = continueList(v, a, b);
+    // Tab nests list items; anywhere else it moves focus as usual (null).
+    else if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey) edit = indentItems(v, a, b, e.shiftKey);
     if (edit) {
       e.preventDefault();
       applyEdit(ta, edit);

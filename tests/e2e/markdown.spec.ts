@@ -184,3 +184,69 @@ test('a remote change to a description redraws it', async ({ tb }) => {
   await tb.fake.remoteSet('boards/' + BOARD, board(card('**after**')));
   await expect(view(tb).locator('strong')).toHaveText('after');
 });
+
+test('headings draw as compact card headings; #3 and #tag stay text', async ({ tb }) => {
+  await bootBoard(tb, board(card('# Goals\n## Next\n### Small\n#3 and #tag')));
+  const v = view(tb);
+  await expect(v.locator('.md-h1')).toHaveText('Goals');
+  await expect(v.locator('.md-h2')).toHaveText('Next');
+  await expect(v.locator('.md-h3')).toHaveText('Small');
+  // Card headings stay out of the page outline's top levels.
+  await expect(v.locator('h1, h2, h3')).toHaveCount(0);
+  await expect(v.locator('p')).toHaveText('#3 and #tag');
+});
+
+test('a pipe table draws with its header, alignment and formatted cells', async ({ tb }) => {
+  await bootBoard(tb, board(card('| Who | Due |\n|:---|---:|\n| **Ana** | Fri |\n| Bo | Mon |')));
+  const t = view(tb).locator('table');
+  await expect(t.locator('th')).toHaveText(['Who', 'Due']);
+  await expect(t.locator('tbody tr')).toHaveCount(2);
+  await expect(t.locator('tbody td').first().locator('strong')).toHaveText('Ana');
+  await expect(t.locator('th').nth(1)).toHaveCSS('text-align', 'right');
+  // It fits the card: no wider than the view.
+  const [tw, vw] = await Promise.all([
+    t.evaluate((e) => e.scrollWidth),
+    view(tb).evaluate((e) => e.clientWidth),
+  ]);
+  expect(tw).toBeLessThanOrEqual(vw);
+});
+
+test('nested lists draw nested, and a nested checklist box ticks its own line', async ({ tb }) => {
+  const d = '1. Prepare\n   - [ ] draft\n   - [ ] email\n2. Release';
+  await bootBoard(tb, board(card(d)));
+  const v = view(tb);
+  await expect(v.locator('ol > li')).toHaveCount(2);
+  await expect(v.locator('ol > li').first().locator('ul .md-task')).toHaveCount(2);
+  await v.locator('.md-task').nth(1).click();
+  await tb.expectSaved(
+    BOARD,
+    board(card('1. Prepare\n   - [ ] draft\n   - [x] email\n2. Release')),
+  );
+});
+
+test('Tab nests a list item and Shift+Tab takes it back out', async ({ tb, page }) => {
+  await bootBoard(tb, board(card('- a\n- b')));
+  await edit(tb);
+  await page.keyboard.press('Tab');
+  await expect(field(tb)).toHaveValue('- a\n  - b');
+  await expect(field(tb)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('c');
+  await expect(field(tb)).toHaveValue('- a\n  - b\n  - c');
+  await page.keyboard.press('Shift+Tab');
+  await expect(field(tb)).toHaveValue('- a\n  - b\n- c');
+  await tb.leaveField();
+  await tb.expectSaved(BOARD, board(card('- a\n  - b\n- c')));
+  await expect(view(tb).locator('ul ul li')).toHaveText('b');
+});
+
+test('on a line that is not a list item, Tab leaves the description as it always did', async ({
+  tb,
+  page,
+}) => {
+  await bootBoard(tb, board(card('plain')));
+  await edit(tb);
+  await page.keyboard.press('Tab');
+  await expect(field(tb)).not.toBeFocused();
+  await expect(field(tb)).toHaveValue('plain');
+});

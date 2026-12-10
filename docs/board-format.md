@@ -95,13 +95,16 @@ A card's `desc` is stored as plain text and shown formatted. Only this dialect i
 | `**bold**`, `*italic*` or `_italic_`, `~~strike~~` | Emphasis. A mark only counts when it is closed, starts a word and is followed by text: `2*3*4` and `snake_case` stay as typed. |
 | `` `code` `` | Code, literal inside. |
 | `[text](https://…)`, or a bare `https://…` | A link that opens in a new tab. Only `http` and `https` addresses link. |
+| `# Heading`, `## Heading`, `### Heading` | Compact card headings in three sizes. A `#` with no space after it (`#3`, `#tag`) and `####` stay as typed. |
 | `- item` (or `*`, `+`), `1. item` (or `1)`) | Bullet and numbered lists. A numbered list starts at its first number. |
+| An item indented 2+ spaces (or a tab) under another | A nested list, any depth; levels can mix bullets, numbers and checklists. |
+| `\| A \| B \|` then `\|---\|:---:\|` then rows | A table: header row, a rule line (`:---` left, `:---:` centre, `---:` right), then one row per line with a pipe. Outer pipes are optional; a backslash before a pipe makes it a literal pipe. |
 | `- [ ] item`, `- [x] item` | A checklist. The viewer can tick a box, which rewrites that line's `[ ]` / `[x]`. |
 | `> text` | A quote. |
 | A newline / a blank line | A line break / a new paragraph. |
 | `\*` | A literal `*` (any mark can be escaped). |
 
-Headings, tables, images, nested lists and HTML are not drawn: HTML still shows as literal text.
+Images and HTML are not drawn: HTML still shows as literal text.
 
 ### Card types and colours
 

@@ -1,6 +1,12 @@
 // Editing helpers for markdown descriptions.
 import { describe, expect, it } from 'vitest';
-import { continueList, insertLink, toggleTask, wrapSelection } from '../../../src/markdown/edit';
+import {
+  continueList,
+  indentItems,
+  insertLink,
+  toggleTask,
+  wrapSelection,
+} from '../../../src/markdown/edit';
 import type { TextEdit } from '../../../src/markdown/edit';
 
 /** The text after the edit, with the selection marked as [ ]. */
@@ -63,5 +69,36 @@ describe('toggleTask', () => {
   it('leaves other lines and out-of-range lines unchanged', () => {
     expect(toggleTask('plain\n- [ ] a', 0)).toBe('plain\n- [ ] a');
     expect(toggleTask('- [ ] a', 5)).toBe('- [ ] a');
+  });
+});
+
+describe('toggleTask, nested', () => {
+  it('ticks a nested checklist box', () => {
+    expect(toggleTask('- a\n  - [ ] b', 1)).toBe('- a\n  - [x] b');
+    expect(toggleTask('\t- [x] c', 0)).toBe('\t- [ ] c');
+  });
+});
+
+describe('indentItems', () => {
+  it('Tab nests the list line the caret is on, and the caret moves with it', () => {
+    expect(apply('- a\n- b', indentItems('- a\n- b', 7, 7, false))).toBe('- a\n  - b[]');
+  });
+  it('Shift+Tab takes up to two spaces (or a tab) away', () => {
+    expect(apply('- a\n    - b', indentItems('- a\n    - b', 11, 11, true))).toBe('- a\n  - b[]');
+    expect(apply('\t- b', indentItems('\t- b', 4, 4, true))).toBe('- b[]');
+  });
+  it('indents every list line a selection touches, keeping the selection on them', () => {
+    const v = '- a\n- b\ntext\n- c';
+    expect(apply(v, indentItems(v, 4, v.length, false))).toBe('- a\n  [- b\ntext\n  - c]');
+  });
+  it('a caret inside the outdented spaces stays at the line start', () => {
+    expect(apply('  - b', indentItems('  - b', 1, 1, true))).toBe('[]- b');
+  });
+  it('a selection ending just after a newline moves with the lines above it', () => {
+    const v = '- a\n- b\nnext';
+    expect(apply(v, indentItems(v, 0, 8, false))).toBe('  [- a\n  - b\n]next');
+  });
+  it('outside lists Tab does nothing here', () => {
+    expect(indentItems('plain', 2, 2, false)).toBeNull();
   });
 });
