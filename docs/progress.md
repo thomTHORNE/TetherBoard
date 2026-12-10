@@ -2,7 +2,7 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 5 (finish): all work done; waiting at the checkpoint for the user's approval to publish.
+**Current phase:** refactor complete and published (2026-12-10). Next: post-refactor bug fixes, each with the user's approval.
 **Development branch:** `claude/cool-darwin-pgo7s4` (again from 2026-12-10, by the user's decision; the second session worked on `claude/relaxed-goodall-85ynsf`, which was fast-forwarded into it at `9ebfb29`)
 
 ## How to continue (handoff, 2026-12-09)
@@ -11,7 +11,7 @@ A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.
 
 **State (end of Phase 5 work):** nothing in flight. No agents running, no worktrees. `npm run check` green at `5601215`: 1,683 unit, 718 e2e, 22 harness tests; schema up to date; dist 190,064 of 202,810 bytes.
 
-**Next step:** the Phase 5 checkpoint. The user approves (or not) publishing `dist/index.html` to the artifact "Tether Board" (slug `2c627e7f-d1b2-4c99-bba4-25abfc466e7c`). The published version `1796625964-c330` is `reference/v1.html` with `<!DOCTYPE html>` added as line 1 (3,032 lines; spot-checked start, middle and end); dist has no doctype, like v1, so publish it with the same first line. The e2e parity runs compare v1 and dist without a doctype (quirks mode) while the published page runs in standards mode; a doctype parity smoke run before publishing is optional. After publishing: the post-refactor bug fixes, each with the user's approval (#7, #3, #8, #12 first; #50 suggested), and the open user decisions in Follow-ups (minification, narrowing exports).
+**Next step:** the post-refactor bug fixes, each approved by the user (#7, #3, #8, #12 first; #50 suggested), and the open user decisions in Follow-ups (minification, narrowing exports). To roll the artifact back to v1, republish version `1796625964-c330`'s file (`reference/v1.html` with `<!DOCTYPE html>` as line 1, SHA-256 `32f01b41...2179`).
 
 After Phase 5: the approved post-refactor bug fixes (#7, #3, #8, #12 first) and the bugs found during the refactor, each with the user's approval.
 
@@ -370,6 +370,11 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 
 - `npm run check` at `5601215`: green (1,683 unit, 718 e2e, 22 harness; dist 190,064 bytes).
 - Published artifact "Tether Board", version `1796625964-c330` (2026-12-07): 3,032 lines = `reference/v1.html` (3,031) plus `<!DOCTYPE html>` as line 1; start, a middle slice (v1 1500-1503) and the end match. The build therefore replaces exactly the oracle the tests compare against.
+
+### 2026-12-10: Published (Phase 5 checkpoint, user-approved replacement)
+
+- The user approved replacing the live artifact (they chose not to run the optional doctype smoke check first). Before publishing, the orchestrator confirmed the live file (version `1796625964-c330`, 176,373 bytes) is byte-for-byte `<!DOCTYPE html>\n` + `reference/v1.html` (SHA-256 `32f01b41...2179`).
+- Published `dist/index.html` from `25cd2bc` as version `1796898471-168b` of "Tether Board" (slug `2c627e7f-d1b2-4c99-bba4-25abfc466e7c`), with `<!DOCTYPE html>` as line 1, as v1 was published, and a `claude:search` meta after the `<title>` (the platform asks for it on every edit; inert for the app). 190,392 bytes. Contract kept at 0.2.103; the server prefers 0.2.109 (not changed). Previous version kept in the artifact's history for rollback.
 
 ## Follow-ups
 
