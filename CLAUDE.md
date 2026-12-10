@@ -12,7 +12,7 @@ An infinite-canvas thinking board (cards, links, frames, image pins, tags, multi
 
 - `src/`: `main.ts` (boot), `schema/ geometry/ graph/ history/ tidy/ filter/ sync/` (pure logic, no DOM), `store/` (the only shared mutable state), `features/<feature>/` (DOM and interaction), `util/`, `styles/`, `types/claude.d.ts`.
 - `tests/unit/` (Vitest, snapshot-based), `tests/e2e/` (Playwright against `dist` with the fake runtime in `tests/support/`), `tests/build/`.
-- `docs/bugs.md` (known bugs), `docs/architecture/modules.md` (modules as built), `docs/board-format.md`, `docs/runtime/`.
+- `docs/bugs.md` (known bugs), `docs/workflow-map.md` (the workflow each planned feature uses), `docs/architecture/modules.md` (modules as built), `docs/board-format.md`, `docs/runtime/`.
 
 **Don't read whole:** `**/__snapshots__/**` (megabytes), `docs/archive/**` (frozen refactor history), `docs/architecture/modules.md` (read only the module's section: `grep -n "^###"` it first), `dist/`.
 
@@ -27,9 +27,25 @@ An infinite-canvas thinking board (cards, links, frames, image pins, tags, multi
 
 ## Workflow
 
-**Light is the default.** Do the task yourself in this session. Never start the agentic workflow (subagents, a reviewer, mutation runs) unless the user's message says **"use agentic workflow"**.
+Three workflows. **Light is the default.**
 
-You may *propose* the agentic workflow when there is a concrete reason, for example a change to saving or sync (`src/sync/`, `src/features/persistence/`), to the board format (`src/schema/`), or to bugs 3, 14, 17, 19, 46–48 or 50, where a mistake can lose user data. State the reason in one or two sentences and ask. Continue in light mode unless the user approves; never start it on your own.
+| Workflow | Trigger | What runs | Rough cost |
+|---|---|---|---|
+| Light | none (default) | This session alone, steps below | 1× |
+| Medium | "use medium agentic workflow" | Light, plus one read-only `reviewer` agent (at most 3 mutants) before the PR | about 1.5× |
+| Full | "use full agentic workflow" | Test writers first, then `developer`, then `reviewer`, with this session orchestrating | about 3–5× |
+
+Medium and full are described in `docs/agentic-workflow.md`.
+
+**Which workflow a task uses**, first match wins:
+
+1. A trigger phrase in the user's message for this task.
+2. The task's row in `docs/workflow-map.md`, if its Status is **Agreed**: use that workflow without asking again.
+3. Light.
+
+**The workflow map is mandatory for features.** Before development of a feature starts, it has a row in `docs/workflow-map.md`. When a set of features is planned, add a row for each with a recommended workflow and a one-line reason, Status **Proposed**, and ask the user to agree. A row becomes **Agreed** only when the user agrees to it; from then on, use it without prompting. Never start a feature whose row is missing or only Proposed. Bug fixes from `docs/bugs.md` need no row and run light, unless the map lists them or the user says otherwise.
+
+Recommend, and you may *propose* for a bug fix, a heavier workflow only for a concrete reason: a change to saving or sync (`src/sync/`, `src/features/persistence/`), to the board format (`src/schema/`), to anything that writes into saved boards, or to bugs 3, 14, 17, 19, 46–48 or 50, where a mistake can lose user data. State the reason in one or two sentences. Never start medium or full on your own: an Agreed row or a trigger phrase is the user's approval. If a light task turns out to touch those areas, stop and propose a heavier one.
 
 ### Light workflow: one bug fix or feature per task
 
@@ -59,11 +75,11 @@ Locally, keep output short and run only what the change touches:
 
 ## Pull requests (mandatory)
 
-Every session that changes the repository ends with an open pull request from its branch into `main`; this is standing permission to open it, in every session and either workflow. Never push to `main` directly, and never merge: the user reviews and merges.
+Every session that changes the repository ends with an open pull request from its branch into `main`; this is standing permission to open it, in every session and every workflow. Never push to `main` directly, and never merge: the user reviews and merges.
 
 - One PR per branch. If the branch already has an open PR, push to it and update its description instead of opening another.
 - Open it with `gh api repos/{owner}/{repo}/pulls -f base=main -f head=<branch> -f title=... -f body=...`. The title follows the commit convention.
-- The body says what changed and why, the bug numbers fixed, which tests changed and why, and the local checks run. Then subscribe to the PR's activity and fix CI failures on the branch.
+- The body says what changed and why, the bug numbers fixed, which tests changed and why, the local checks run, and the workflow used (with the reviewer's verdict for medium and full). Then subscribe to the PR's activity and fix CI failures on the branch.
 
 ## Commits
 

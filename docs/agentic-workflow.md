@@ -1,6 +1,22 @@
-# Agentic workflow
+# Agentic workflows: medium and full
 
-Used **only** when the user's message says "use agentic workflow" (see `CLAUDE.md`, Workflow). Otherwise a task runs in the light workflow, in one session, with no agents.
+Two workflows use agents. A task uses one only when the user's message says **"use medium agentic workflow"** or **"use full agentic workflow"**, or when its row in `docs/workflow-map.md` is Agreed with that workflow (see `CLAUDE.md`, Workflow). Otherwise it runs in the light workflow, in one session, with no agents.
+
+| | Medium | Full |
+|---|---|---|
+| Tests written by | this session | `test-writer` / `scenario-writer`, before the code |
+| Code written by | this session | `developer` |
+| Review | `reviewer`, at most 3 mutants | `reviewer`, at most 3 mutants |
+| Scope check | not needed (one author) | per role |
+| Use for | changes that write into saved boards, where a second reader and proof that the tests bite pay off | board format, saving and sync, where tests written apart from the code also guard against a misread requirement |
+
+## Medium workflow
+
+1. Follow the light workflow (`CLAUDE.md`) up to and including the passing tests, without committing.
+2. Run `npm run check` once (`2>&1 | tail -15`), so the reviewer can trust the suite is green, then write a handoff in the format below (Handoff), as the author.
+3. Start one `reviewer` agent on the diff against the base commit, with the task as the user gave it and the handoff. It reviews read-only and runs at most 3 mutants.
+4. Fix what it reports, then send it the fixes to review again. Stop at APPROVE, or after two fix rounds: then report the open findings to the user instead of looping.
+5. Commit, push and open or update the pull request (`CLAUDE.md`, Pull requests). Put the reviewer's verdict and mutant table in the PR body.
 
 ## Roles
 
@@ -15,7 +31,7 @@ Defined in `.claude/agents/`. A role may change only the paths `.claude/role-sco
 | doc-writer | `docs/board-format.md`, the schema, the README |
 | scaffolder | Toolchain, CI, the fake runtime in `tests/support/`, `src/types/claude.d.ts` |
 
-## Loop (the main session is the orchestrator)
+## Full workflow (this session orchestrates)
 
 1. Tests first: test-writer and/or scenario-writer, in a worktree.
 2. developer, in a worktree, starting from the tests.
@@ -36,7 +52,7 @@ Stop and escalate instead of guessing when a check fails for a reason outside yo
 
 ## Handoff
 
-An agent's final message uses exactly these headings, kept short (one line per spec, a mutant table, the checks; no per-test listings):
+An agent's final message (and, in medium, the author's handoff to the reviewer) uses exactly these headings, kept short (one line per spec, a mutant table, the checks; no per-test listings):
 
 ```
 ## Summary
