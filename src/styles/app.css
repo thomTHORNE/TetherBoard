@@ -145,6 +145,18 @@ svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overfl
 #link-tools button:hover { color: var(--fg); background: var(--hover); }
 #link-tools button.danger:hover { color: var(--danger); background: var(--danger-soft); }
 #link-tools svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#link-jumps { position: absolute; left: 0; top: 0; z-index: 100000; }
+.link-jump {
+  position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: var(--pop); color: var(--link-hi); cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--link-hi), 0 1px 3px #0000001a;
+  opacity: 0; visibility: hidden; transform: scale(.6);
+  /* visibility goes last, so the pointer can still reach a button that is fading out (its hover keeps it). */
+  transition: opacity .14s var(--ease), transform .14s var(--ease), visibility 0s linear .14s, color .12s, background-color .12s, box-shadow .12s;
+}
+.link-jump.show { opacity: 1; visibility: visible; transform: scale(1); transition-delay: 0s; }
+.link-jump:hover { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent), 0 2px 6px #00000026; transform: scale(1.12); }
+.link-jump svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transform: rotate(var(--jump-angle, 0rad)); }
 .end-handle {
   position: absolute; z-index: 100001; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
   background: var(--accent); box-shadow: 0 0 0 2px var(--card); cursor: grab; opacity: 0; transform: scale(.5); pointer-events: none;

@@ -36,6 +36,8 @@ let viewSaveTimer: ReturnType<typeof setTimeout> | undefined;
 const pointers = new Map<number, Point>();
 let pan: { x: number; y: number; vx: number; vy: number } | null = null;
 let pinch: { d: number; k: number } | null = null;
+// The animation frame of a running flyTo; any other change of view stops it.
+let flight = 0;
 
 function els(): CanvasEls {
   cached ??= {
@@ -67,6 +69,59 @@ export function applyView(): void {
   }
 }
 
+/** Stops a running flyTo where it is. */
+function stopFlight(): void {
+  cancelAnimationFrame(flight);
+  flight = 0;
+}
+
+/**
+ * Moves the view to `target` in a short eased flight (at once under reduced
+ * motion). The world point at the viewport's centre and the zoom (in log
+ * space) are what interpolate, so the destination glides in without swinging.
+ */
+export function flyTo(target: View): void {
+  stopFlight();
+  const { viewport } = els();
+  const cx = viewport.clientWidth / 2,
+    cy = viewport.clientHeight / 2;
+  const from = { ...store.view };
+  const w0 = { x: (cx - from.x) / from.k, y: (cy - from.y) / from.k };
+  const w1 = { x: (cx - target.x) / target.k, y: (cy - target.y) / target.k };
+  const land = (): void => {
+    store.view = { ...target };
+    applyView();
+  };
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    land();
+    return;
+  }
+  const MS = 320;
+  const start = performance.now();
+  const step = (now: number): void => {
+    const t = Math.min(1, (now - start) / MS);
+    if (t >= 1) {
+      flight = 0;
+      land();
+      return;
+    }
+    const e = 1 - Math.pow(1 - t, 3);
+    const k = from.k * Math.pow(target.k / from.k, e);
+    const wx = w0.x + (w1.x - w0.x) * e,
+      wy = w0.y + (w1.y - w0.y) * e;
+    store.view = { k, x: cx - wx * k, y: cy - wy * k };
+    applyView();
+    flight = requestAnimationFrame(step);
+  };
+  flight = requestAnimationFrame(step);
+}
+
+/** The view that centres the card and zooms to it (at most 100%, as far out as it needs to fit). */
+export function viewOfCard(id: string): View {
+  const { viewport } = els();
+  return fitViewToRects([rectOf(id)], viewport.clientWidth, viewport.clientHeight, 1);
+}
+
 /** The world point under the client point (cx, cy). */
 export function toWorld(cx: number, cy: number): Point {
   const r = els().viewport.getBoundingClientRect();
@@ -74,6 +129,7 @@ export function toWorld(cx: number, cy: number): Point {
 }
 
 export function zoomAt(cx: number, cy: number, factor: number): void {
+  stopFlight();
   const r = els().viewport.getBoundingClientRect();
   const next = zoomViewAt(store.view, { x: r.left, y: r.top }, cx, cy, factor);
   // Assigned in place, not replaced: the persisted view keeps the live object's key order (x,y,k or k,x,y).
@@ -91,6 +147,7 @@ export function zoomCenter(factor: number): void {
 
 /** Fits every card into the viewport, zoom at most `maxK`; an empty board gets the default view. */
 export function fitAll(maxK = 1.1): void {
+  stopFlight();
   const { viewport } = els();
   if (!store.state.cards.length) {
     store.view = {
@@ -113,6 +170,7 @@ export function fitAll(maxK = 1.1): void {
 
 /** Restores the current board's saved view, or fits the board on the next frame. */
 export function restoreView(): void {
+  stopFlight();
   let saved: unknown = null;
   try {
     saved = JSON.parse(lsGet(VIEW_KEY + store.currentId) || 'null');
@@ -159,6 +217,8 @@ export function clearCanvas(): void {
     g.back.remove();
     g.front.remove();
     g.lab.remove();
+    g.ja.remove();
+    g.jb.remove();
   });
   store.linkEls.clear();
   store.frameEls.forEach((el) => el.remove());
@@ -255,6 +315,7 @@ export function initCanvas(): void {
       return;
     }
     if (store.selected || store.multi.size) setSelected(null);
+    stopFlight();
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     viewport.setPointerCapture(e.pointerId);
     // The pan and the pinch keep the view they started from.
@@ -295,6 +356,7 @@ export function initCanvas(): void {
       const t = e.target;
       if (t instanceof Element && t.closest('textarea') && !e.ctrlKey) return;
       e.preventDefault();
+      stopFlight();
       if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0045));
       else {
         store.view.x -= e.deltaX;

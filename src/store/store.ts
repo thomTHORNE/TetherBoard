@@ -76,6 +76,9 @@ export interface LinkEls {
   fa: SVGCircleElement;
   fb: SVGCircleElement;
   lab: HTMLSpanElement;
+  /** The jump buttons at the a and b ends; each flies to the card at the other end. */
+  ja: HTMLButtonElement;
+  jb: HTMLButtonElement;
   /** The geometry from the last render. */
   geo?: LinkGeometry;
 }
