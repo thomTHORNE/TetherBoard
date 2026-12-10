@@ -6,6 +6,7 @@ import type { Card, Point, Rect, View } from '../../schema/types';
 import { CARD_W } from '../../schema/constants';
 import { VIEW_KEY } from '../../schema/keys';
 import { fitViewToRects, screenToWorld, zoomViewAt } from '../../geometry/view';
+import type { RectOf } from '../../geometry/measure';
 import { cardById, store } from '../../store/store';
 import { renderFilter } from '../filter/filter-ui';
 import { placePop } from '../tags/tags';
@@ -272,6 +273,24 @@ export function rectOf(id: string): Rect {
     y: c.y,
     w: el ? el.offsetWidth : c.w || CARD_W,
     h: el ? el.offsetHeight : 90,
+  };
+}
+
+/**
+ * A `rectOf` that measures every rendered card now, once, and then answers
+ * from those sizes, with `rectOf`'s results (positions are still read live).
+ * A redraw writes positions between its reads, and each read after a write
+ * made the browser lay out the whole page again. Only for a redraw that
+ * changes no card's size, as drawing links and frames does not.
+ */
+export function measuredRectOf(): RectOf {
+  const sizes = new Map<string, { w: number; h: number }>();
+  store.cardEls.forEach((el, id) => sizes.set(id, { w: el.offsetWidth, h: el.offsetHeight }));
+  return (id) => {
+    // Unchecked as in rectOf: an unknown id throws the same TypeError.
+    const c = cardById(id) as Card,
+      s = sizes.get(id);
+    return { x: c.x, y: c.y, w: s ? s.w : c.w || CARD_W, h: s ? s.h : 90 };
   };
 }
 

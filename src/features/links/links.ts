@@ -7,12 +7,12 @@ import { ensureSides, linkGeom } from '../../geometry/links';
 import { facing, nearestSide, pinAnchor, SIDES, sidePoint } from '../../geometry/sides';
 import { curve, pointNearEnd } from '../../geometry/curve';
 import { lineageLinks, sameEnds } from '../../graph/graph';
-import type { Connecting } from '../../store/store';
+import type { Connecting, JumpAt } from '../../store/store';
 import { cardById, store } from '../../store/store';
-import { flyTo, rectOf, toWorld, viewOfCard } from '../canvas/canvas';
+import { flyTo, measuredRectOf, rectOf, toWorld, viewOfCard } from '../canvas/canvas';
 import { setSelected } from '../selection/selection';
 import { renderFrames } from '../frames/frames';
-import { pinRect } from '../pins/pins';
+import { measuredPinRect, pinRect } from '../pins/pins';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
@@ -293,9 +293,17 @@ export function linkHighlighted(l: Link): boolean {
   return !!focus && (l.a === focus || l.b === focus);
 }
 
-/** Draws every link (creating and removing elements as needed), then the frames, then the highlights. */
-export function renderLinks(): void {
+/**
+ * Draws every link (creating and removing elements as needed), then the frames, then the highlights.
+ * With `changed`, only links touching those cards are redrawn: the caller moved
+ * or resized just them, and added or removed no link. A link's geometry depends
+ * on its two cards alone, so the others keep theirs.
+ */
+export function renderLinks(changed?: ReadonlySet<string>): void {
   const { backSvg, frontSvg, labelsLayer } = els();
+  // Measured before the first write below, so the page is laid out once.
+  const rect = measuredRectOf(),
+    pin = measuredPinRect();
   const ids = new Set(store.state.links.map((l) => l.id));
   // Jump buttons already placed this render, by the anchor point their line leaves.
   const placed = new Map<string, Point[]>();
@@ -349,7 +357,18 @@ export function renderLinks(): void {
       });
       store.linkEls.set(l.id, g);
     }
-    const geo = linkGeom(l, rectOf, pinRect);
+    if (changed && g.geo && g.jumps && !changed.has(l.a) && !changed.has(l.b)) {
+      // Jump buttons sharing an anchor point push each other along their lines,
+      // so every link still takes its turn; one is moved only if its spot changed.
+      const { pa, pb } = g.geo;
+      const was = g.jumps;
+      const at: [JumpAt, JumpAt] = [jumpPoint(pa, pb, 'a', placed), jumpPoint(pa, pb, 'b', placed)];
+      if (!sameJump(at[0], was[0])) placeJump(g.ja, at[0], l.b);
+      if (!sameJump(at[1], was[1])) placeJump(g.jb, at[1], l.a);
+      g.jumps = at;
+      return;
+    }
+    const geo = linkGeom(l, rect, pin);
     g.geo = geo;
     [g.base, g.hit, g.top].forEach((p) => p.setAttribute('d', geo.d));
     g.lab.hidden = !l.label;
@@ -377,12 +396,15 @@ export function renderLinks(): void {
       c.setAttribute('cy', String(p.y));
       c.setAttribute('r', hidden ? '0' : '3');
     });
-    placeJump(g.ja, jumpPoint(geo.pa, geo.pb, 'a', placed), l.b);
-    placeJump(g.jb, jumpPoint(geo.pa, geo.pb, 'b', placed), l.a);
+    const ja = jumpPoint(geo.pa, geo.pb, 'a', placed),
+      jb = jumpPoint(geo.pa, geo.pb, 'b', placed);
+    placeJump(g.ja, ja, l.b);
+    placeJump(g.jb, jb, l.a);
+    g.jumps = [ja, jb];
   });
   // Frames size themselves around their cards, so they follow the links;
   // highlights come last, once every link has its geometry.
-  renderFrames();
+  renderFrames(rect);
   refreshHighlights();
 }
 
@@ -524,6 +546,10 @@ function jumpButton(linkId: string, end: End): HTMLButtonElement {
 }
 
 /** Puts a jump button on the line, its arrow along it, named for the card it goes to. */
+function sameJump(p: JumpAt, q: JumpAt): boolean {
+  return p.x === q.x && p.y === q.y && p.angle === q.angle;
+}
+
 function placeJump(
   b: HTMLButtonElement,
   at: { x: number; y: number; angle: number },

@@ -233,6 +233,9 @@ test.describe('db mode: images go to the assets capability', () => {
         db: { docs: { 'boards/b1': boardDoc('Pics', 1, [cardDoc('c1', 1, 0, 0, 'Hi')]) } },
       },
     });
+    // The card scales in from .97 for 0.2 s: clicked before that ends, the
+    // title's middle is up to half a pixel lower and the card lands at y -144.
+    await expect(tb.card('c1')).not.toHaveClass(/\benter\b/);
     await tb.title('c1').click();
     await pasteFiles(tb, [WIDE_PNG]);
     // Then paste again with nothing focused: this one is taken.
