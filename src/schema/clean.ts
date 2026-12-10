@@ -6,19 +6,16 @@
 // true to 1 and throws a TypeError on a BigInt or Symbol, where Number() would
 // not throw on a BigInt. Fields are read in v1's order, so when two fields
 // would throw, the same one throws first.
-import { IMG_MAX_W, MAX_W, MIN_W, PALETTE } from './constants';
+import { IMG_MAX_W, MAX_W, MIN_W, PALETTE, SIDES } from './constants';
 import { typeOf } from './tags';
-import type { Board, Card, Frame, Link, LinkDir, Pin, Side } from './types';
+import type { Board, Card, Fields, Frame, Link, LinkDir, Pin, Side } from './types';
 
-/** A view of any value to read fields from. */
-type Fields = { readonly [key: string]: unknown };
 type WithId = Fields & { readonly id: string };
 
 /** A card before the numbering pass: `num` may be missing or deleted, and where its key lands is behaviour. */
 type DraftCard = Omit<Card, 'num'> & { num?: number };
 
 const LINK_DIRS: readonly LinkDir[] = ['forward', 'both', 'none'];
-const SIDES: readonly Side[] = ['top', 'right', 'bottom', 'left'];
 
 // v1 tests plain truthiness before it reads a field (`v && v.k`). Reading a
 // field of a truthy primitive is legal and gives undefined, so this narrows

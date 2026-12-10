@@ -1,7 +1,5 @@
 import { clean } from './clean';
-
-/** A view of any value to read fields from; v1 reads fields off any truthy value. */
-type Fields = { readonly [key: string]: unknown };
+import type { Fields } from './types';
 
 /** A board's display name: trimmed, 'Untitled board' if blank, cut to 80 characters. */
 export function nameOf(d: unknown): string {

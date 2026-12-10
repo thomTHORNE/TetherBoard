@@ -1,7 +1,8 @@
+import { SIDES } from '../schema/constants';
 import type { Anchor, PinRect, Rect, Side } from '../schema/types';
 
-// Order is behaviour: nearestSide keeps the earlier side on a tie.
-export const SIDES: readonly Side[] = ['top', 'right', 'bottom', 'left'];
+// Order is behaviour (nearestSide keeps the earlier side on a tie); see schema/constants.
+export { SIDES };
 
 /** The side of `r` that faces the point (tx, ty). */
 export function facing(r: Rect, tx: number, ty: number): Side {

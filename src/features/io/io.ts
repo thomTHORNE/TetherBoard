@@ -10,6 +10,7 @@ import { openBoard, renderBoardUI } from '../boards/boards';
 import { handleWriteError, writeBoard } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
+import { isRecord } from '../../util/guards';
 import { plural } from '../../util/text';
 
 // Files bigger than this can't be a Tether export.
@@ -24,10 +25,6 @@ let ioMsgEl: HTMLElement | null = null;
 function ioMsg(): HTMLElement {
   ioMsgEl ??= query('#io-msg', HTMLElement);
   return ioMsgEl;
-}
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return !!v && typeof v === 'object';
 }
 
 /** Shows `text` in the export/import message line; `kind` 'error' styles it as an error. */

@@ -8,6 +8,7 @@
 import type { CollectionReference, DB, DbError } from '../../types/claude';
 import { BOARDS_COLLECTION, LAST_KEY, LOCAL_KEY, OLD_LOCAL_KEY } from '../../schema/keys';
 import { clean } from '../../schema/clean';
+import type { Fields } from '../../schema/types';
 import { nameOf } from '../../schema/body';
 import {
   classifyWriteError,
@@ -29,9 +30,6 @@ import { createBoard, openBoard, renderBoardUI } from '../boards/boards';
 import { query } from '../../util/dom';
 import { lsGet, lsSet } from '../../util/storage';
 import { sleep } from '../../util/async';
-
-/** A view of any value to read fields from; v1 reads fields off any truthy value. */
-type Fields = { readonly [key: string]: unknown };
 
 interface PersistenceEls {
   app: HTMLElement;

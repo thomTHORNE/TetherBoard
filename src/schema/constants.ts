@@ -1,3 +1,5 @@
+import type { Side } from './types';
+
 // Order is behaviour: a new tag's colour is PALETTE[tags.length % 9], and
 // PALETTE[0] is the colour clean() gives a tag with an invalid one.
 export const PALETTE: readonly string[] = [
@@ -11,6 +13,9 @@ export const PALETTE: readonly string[] = [
   '#c14c8a',
   '#cf5148',
 ];
+
+/** Sides of a card, in the order nearestSide breaks ties (the earlier side wins). */
+export const SIDES: readonly Side[] = ['top', 'right', 'bottom', 'left'];
 
 /** Card types as [name, colour]; order is the order of the type picker. */
 export const TYPES: readonly (readonly [name: string, color: string])[] = [

@@ -171,3 +171,6 @@ export interface ExportFile {
   /** Asset id → data URL. */
   images?: Record<string, string>;
 }
+
+/** A view of any value to read fields from; v1 reads fields off any truthy value. */
+export type Fields = { readonly [key: string]: unknown };

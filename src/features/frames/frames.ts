@@ -6,7 +6,7 @@ import type { Card, Frame, Point, Rect } from '../../schema/types';
 import { CARD_W } from '../../schema/constants';
 import { frameAt, frameRect } from '../../geometry/frames';
 import type { FrameDrop } from '../../store/store';
-import { cardById, frameById, frameOfCard, store } from '../../store/store';
+import { cardById, frameById, frameOfCard, hasCard, store } from '../../store/store';
 import { rectOf, toWorld } from '../canvas/canvas';
 import { setSelected, startMarquee } from '../selection/selection';
 import { closeTagPop } from '../tags/tags';
@@ -42,8 +42,6 @@ function els(): FramesEls {
   };
   return cached;
 }
-
-const hasCard = (id: string): boolean => !!cardById(id);
 
 /** The title input of a frame element (createFrameEl always makes one; v1 failed on first use otherwise). */
 function titleOf(el: Element): HTMLInputElement {

@@ -616,7 +616,7 @@ export function dragLine(
 /** Drags a new link out of a card's side anchor; dropped on another card, links the two. */
 export function startConnect(e: PointerEvent, fromId: string, anchorEl: HTMLElement): void {
   const raw = anchorEl.dataset.side;
-  // Every .anchor carries one of the four sides (updateCardEl's markup).
+  // Every .anchor carries one of the four sides (createCardEl's markup).
   const side = SIDES.find((s) => s === raw);
   dragLine(e, anchorEl, fromId, side, (target, targetSide, tpin) =>
     addLink(fromId, target, side, targetSide, null, tpin),

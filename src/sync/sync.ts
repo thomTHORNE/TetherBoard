@@ -4,10 +4,7 @@
 // stay with the caller, in v1's order.
 import { clean } from '../schema/clean';
 import { nameOf, remoteBody } from '../schema/body';
-import type { BoardEntry, LocalStore } from '../schema/types';
-
-/** A view of any value to read fields from; v1 reads fields off any truthy value. */
-type Fields = { readonly [key: string]: unknown };
+import type { BoardEntry, Fields, LocalStore } from '../schema/types';
 
 export type WriteErrorAction = 'read-only' | 'too-large' | 'retry';
 

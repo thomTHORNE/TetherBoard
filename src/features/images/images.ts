@@ -13,6 +13,7 @@ import { ioNote } from '../io/io';
 import { scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
+import { isRecord } from '../../util/guards';
 import { lsGet } from '../../util/storage';
 import { plural } from '../../util/text';
 
@@ -254,10 +255,6 @@ export async function collectImages(
     }
   }
   return { images: out, missing };
-}
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return !!v && typeof v === 'object';
 }
 
 /**

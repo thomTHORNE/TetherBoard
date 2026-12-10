@@ -3,7 +3,7 @@
 // take-out code also animates cards through animateCards.
 import type { Point, Size } from '../../schema/types';
 import { easeOutCubic, layoutLinks, restoreTidy, tidySnapshot } from '../../tidy/tidy';
-import { cardById, store } from '../../store/store';
+import { hasCard, store } from '../../store/store';
 import { fitAll, rectOf } from '../canvas/canvas';
 import { hideToast, showToast } from '../shell/shell';
 import { closeTagPop } from '../tags/tags';
@@ -86,7 +86,7 @@ export function undoTidy(): void {
   if (!store.tidyUndo || store.readOnly) return;
   const snap = store.tidyUndo;
   store.tidyUndo = null;
-  const restored = restoreTidy(snap, store.state.links, (id) => !!cardById(id));
+  const restored = restoreTidy(snap, store.state.links, hasCard);
   const target = restored.target;
   store.state.links = restored.links;
   hideToast();

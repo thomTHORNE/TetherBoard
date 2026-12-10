@@ -185,6 +185,10 @@ export function cardById(id: string): Card | undefined {
   return store.state.cards.find((c) => c.id === id);
 }
 
+export function hasCard(id: string): boolean {
+  return !!cardById(id);
+}
+
 export function frameById(id: string): Frame | undefined {
   return store.state.frames.find((fr) => fr.id === id);
 }
