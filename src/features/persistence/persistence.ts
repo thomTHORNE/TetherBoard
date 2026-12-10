@@ -166,9 +166,10 @@ export function setReadOnly(on: boolean): void {
   cardsLayer.querySelectorAll('textarea').forEach((t) => {
     t.readOnly = on;
   });
-  // Each card's `.check` is a button (cards' markup); the type argument only
-  // informs the checker, as v1 set `disabled` on whatever matched.
-  cardsLayer.querySelectorAll<HTMLButtonElement>('.check').forEach((b) => {
+  // Each card's `.check` and description checklist box `.md-task` is a button
+  // (cards' markup); the type argument only informs the checker, as v1 set
+  // `disabled` on whatever matched.
+  cardsLayer.querySelectorAll<HTMLButtonElement>('.check, .md-task').forEach((b) => {
     b.disabled = on;
   });
   if (on) {

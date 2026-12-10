@@ -26,6 +26,10 @@ import { closeBoardPanel } from '../boards/boards';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
+import { parseMarkdown } from '../../markdown/markdown';
+import { continueList, insertLink, toggleTask, wrapSelection } from '../../markdown/edit';
+import type { TextEdit } from '../../markdown/edit';
+import { renderMarkdown } from './markdown-view';
 
 interface CardsEls {
   viewport: HTMLElement;
@@ -39,6 +43,11 @@ interface CardsEls {
  */
 interface TagSigCache {
   _tagSig?: string;
+}
+
+/** The description text the formatted view last drew, kept on the view element (private feature state). */
+interface MdSrcCache {
+  _mdSrc?: string;
 }
 
 // v1 looked these up once at load; the markup is static, so looking them up
@@ -75,6 +84,47 @@ export function toggleDesc(el: HTMLElement, open: boolean): void {
   renderLinks();
 }
 
+/**
+ * Draws the description's formatted view (only when its text changed) and
+ * shows it in place of the textarea when there is text. A description being
+ * edited is left alone unless `blurred` (its focusout, where focus has not
+ * moved yet). Past three lines the view clamps the card, as the textarea does.
+ */
+function renderDesc(el: HTMLElement, card: Card, blurred = false): void {
+  // Every card element has both (createCardEl).
+  const desc = el.querySelector('.desc') as HTMLTextAreaElement,
+    view = el.querySelector('.desc-view') as HTMLElement & MdSrcCache;
+  if (!blurred && document.activeElement === desc) return;
+  el.classList.remove('desc-edit');
+  const md = card.desc.trim() !== '';
+  el.classList.toggle('md', md);
+  if (view._mdSrc !== card.desc) {
+    view._mdSrc = card.desc;
+    renderMarkdown(view, parseMarkdown(card.desc), store.readOnly);
+  }
+  if (md && view.offsetParent !== null) {
+    const lh = parseFloat(getComputedStyle(view).lineHeight) || 20;
+    el.classList.toggle('clamped', view.scrollHeight > lh * 3 + 2);
+  }
+}
+
+/** Swaps the formatted view for the textarea and puts the caret at the end of the text. */
+function editDesc(el: HTMLElement): void {
+  if (store.readOnly) return;
+  const desc = el.querySelector('.desc') as HTMLTextAreaElement;
+  el.classList.add('desc-edit');
+  autosize(desc);
+  desc.focus();
+  desc.setSelectionRange(desc.value.length, desc.value.length);
+}
+
+/** Applies a markdown editing helper's change to the description and saves it like typing. */
+function applyEdit(t: HTMLTextAreaElement, edit: TextEdit): void {
+  t.setRangeText(edit.insert, edit.from, edit.to);
+  t.setSelectionRange(edit.selStart, edit.selEnd);
+  t.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
 /** Creates the card's element in the card layer and registers it in `cardEls`. */
 export function createCardEl(card: Card): HTMLElement {
   const el = document.createElement('div');
@@ -93,6 +143,7 @@ export function createCardEl(card: Card): HTMLElement {
     '<div class="img-box" hidden><img alt=""><span class="img-msg">Image unavailable</span><div class="pins"></div>' +
     '<button class="annot-btn" type="button">Annotate</button><span class="annot-hint">Click: point \u00b7 Drag: box \u00b7 Esc: done</span></div>' +
     '<textarea class="desc" rows="1" placeholder="Add a description" aria-label="Card description"></textarea>' +
+    '<div class="desc-view" tabindex="0" aria-label="Card description"></div>' +
     '<button class="desc-more" type="button" aria-expanded="false"><span>Show more</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button>' +
     '<ol class="pin-notes"></ol>' +
     '<button class="notes-more" type="button"><span></span></button>' +
@@ -189,6 +240,7 @@ export function updateCardEl(card: Card): HTMLElement {
   if (document.activeElement !== desc && desc.value !== card.desc) desc.value = card.desc;
   autosize(title);
   autosize(desc);
+  renderDesc(el, card);
   el.classList.toggle('done', card.done);
   const numEl = el.querySelector('.card-num') as HTMLElement;
   if (numEl.textContent !== '#' + card.num) {
@@ -543,7 +595,7 @@ function onPointerDown(e: PointerEvent): void {
     startPinConnect(e, id, pinT);
     return;
   }
-  const onContent = !!target.closest('textarea, button, .resize');
+  const onContent = !!target.closest('textarea, button, .resize, .desc-view');
   if ((e.shiftKey || e.ctrlKey || e.metaKey) && !store.readOnly && e.button === 0 && !onContent) {
     e.preventDefault();
     const set = new Set<string>(
@@ -581,7 +633,7 @@ function onPointerDown(e: PointerEvent): void {
     startResize(e, id, el, handle);
     return;
   }
-  if (target.closest('textarea, button')) return;
+  if (target.closest('textarea, button, .desc-view')) return;
   if (document.activeElement && el.contains(document.activeElement))
     (document.activeElement as HTMLElement).blur();
   startCardDrag(e, id, el);
@@ -642,7 +694,23 @@ function onKeyDown(e: KeyboardEvent): void {
   const t = e.target as HTMLElement;
   if (t.classList.contains('title') && e.key === 'Enter') {
     e.preventDefault();
-    ((t.closest('.card') as HTMLElement).querySelector('.desc') as HTMLElement).focus();
+    editDesc(t.closest('.card') as HTMLElement);
+  }
+  if (t.classList.contains('desc') && !store.readOnly && !e.altKey && !e.isComposing) {
+    const ta = t as HTMLTextAreaElement;
+    const [a, b, v] = [ta.selectionStart, ta.selectionEnd, ta.value];
+    const mod = (e.ctrlKey || e.metaKey) && !e.shiftKey;
+    const key = e.key.toLowerCase();
+    const MARKS: Record<string, string> = { b: '**', i: '*', e: '`' };
+    let edit: TextEdit | null = null;
+    if (mod && MARKS[key]) edit = wrapSelection(v, a, b, MARKS[key]);
+    else if (mod && key === 'k') edit = insertLink(v, a, b);
+    else if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey)
+      edit = continueList(v, a, b);
+    if (edit) {
+      e.preventDefault();
+      applyEdit(ta, edit);
+    }
   }
   if (t.tagName === 'TEXTAREA' && e.key === 'Escape') {
     e.preventDefault();
@@ -679,6 +747,14 @@ function onClick(e: MouseEvent): void {
     return;
   }
   if (store.readOnly) return;
+  const task = target.closest<HTMLElement>('.md-task');
+  if (task) {
+    card.desc = toggleTask(card.desc, Number(task.dataset.line));
+    updateCardEl(card);
+    renderLinks();
+    scheduleSave();
+    return;
+  }
   if (target.closest('.check')) {
     card.done = !card.done;
     updateCardEl(card);
@@ -735,10 +811,19 @@ export function initCards(): void {
   cardsLayer.addEventListener('keydown', onKeyDown);
   cardsLayer.addEventListener('focusout', (e) => {
     setTimeout(maybeApplyPending, 0);
-    if ((e.target as Element).classList.contains('desc')) requestAnimationFrame(renderLinks);
+    const t = e.target as Element;
+    if (t.classList.contains('desc')) {
+      const el = t.closest('.card') as HTMLElement;
+      const card = cardById(el.dataset.id as string);
+      if (card) renderDesc(el, card, true);
+      requestAnimationFrame(renderLinks);
+    }
   });
   cardsLayer.addEventListener('focusin', (e) => {
-    if ((e.target as Element).classList.contains('desc')) requestAnimationFrame(renderLinks);
+    const t = e.target as Element;
+    // Focusing the formatted view (a click on it, or Tab) opens the text for editing.
+    if (t.classList.contains('desc-view')) editDesc(t.closest('.card') as HTMLElement);
+    if (t.classList.contains('desc')) requestAnimationFrame(renderLinks);
   });
   cardsLayer.addEventListener('pointerover', (e) => {
     // v1 tested for `closest`, which only elements have.
