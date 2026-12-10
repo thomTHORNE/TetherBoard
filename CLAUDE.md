@@ -62,10 +62,11 @@ Every task must pass the checks before handoff. Once the scaffold exists, `npm r
 1. `verify-reference`: `reference/v1.html` matches `reference/v1.sha256`
 2. `typecheck`: `tsc --noEmit`
 3. `lint`: ESLint + Prettier check
-4. `test:unit`: Vitest
-5. `build`: Vite single-file build
-6. `check:dist`: exactly one output file, no external URLs in `src`/`href`/`url()`/`import`, size within budget
-7. `test:e2e`: Playwright parity against v1
+4. `schema:check`: `docs/schema/board.schema.json` matches `src/schema/types.ts` (`node scripts/schema/generate.mjs --check`)
+5. `test:unit`: Vitest
+6. `build`: Vite single-file build
+7. `check:dist`: exactly one output file, no external URLs in `src`/`href`/`url()`/`import`, size within budget
+8. `test:e2e`: Playwright parity against v1
 
 **Size budget:** `dist/index.html` ≤ 202,810 bytes (115% of v1's 176,357) until Phase 5 turns minification back on; then it tightens again.
 

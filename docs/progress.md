@@ -11,7 +11,7 @@ A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.
 
 **State (updated after `global` + `main.ts`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 714 e2e and 22 harness tests; dist 190,535 of 202,810 bytes. No legacy code is left.
 
-**Next step:** Phase 5 (`docs/refactor-plan.md`), remaining: (2) doc-writer: `docs/board-format.md` and a JSON Schema from the types; (3) reviewer: one whole-codebase pass; (4) final parity run, and compare the build with the published artifact. Re-enabling minification and the size budget is a separate user decision. **Checkpoint: the user approves before the new version is published to the artifact.**
+**Next step:** Phase 5 (`docs/refactor-plan.md`), remaining: (a) scenario-writer: confirm the suspected stale-parked-body bug (Follow-ups) with a v1/dist parity test, then add it to modules.md §8.2; (3) reviewer: one whole-codebase pass; (4) final parity run, and compare the build with the published artifact. Re-enabling minification and the size budget is a separate user decision. **Checkpoint: the user approves before the new version is published to the artifact.**
 
 After Phase 5: the approved post-refactor bug fixes (#7, #3, #8, #12 first) and the bugs found during the refactor, each with the user's approval.
 
@@ -347,6 +347,13 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Cartographer: `modules.md` rewritten as built (layout, APIs, init functions and what they register, imports and the one 14-feature cycle that runs nothing at load, §6 marked done, §9 real homes). §8 split: 8.1 bugs 1-18, 8.2 bugs 19-49 found during Phases 2-4, each with v1 lines, its code marker and the user impact. Eleven of them (20, 23, 25, 26, 27 partly, 35, 37, 39, 41, 42, 43) have no `v1-quirk` marker in the code yet. Orchestrator spot-checked §8.2 and two API claims against the code.
 - Extractor (Sonnet): `v1-quirk` markers for bugs 20, 23, 25, 26, 27 (`h`), 35, 37, 39, 41, 42, 43 (each behaviour re-read in v1 first); `shell.ts` imports `query` from `util/dom` (identical copy removed). Orchestrator self-review: the diff is comments only apart from the import swap; dist 190,535 -> 190,198 bytes (the duplicate helper is gone). Orchestrator filled in modules.md §8.2's marker column.
 
+### 2026-12-10: Phase 5 board format, schema, README
+
+- Doc-writer (Sonnet): `docs/board-format.md` (paths and ids, every field with limits and what `clean()` does, card types and colours, writing while the app is open, the 256 KiB limit, `num`/`seq`, what is dropped silently, known bugs, two examples, the export file), `docs/schema/board.schema.json` generated from `src/schema/types.ts` by `scripts/schema/generate.mjs` (TypeScript compiler API, no new dependency; a `LIMITS` table cites `clean.ts`; `--check` mode), and a new `README.md`. Examples verified through `nameOf`/`clean()` and against the schema in a throwaway test.
+- Review: CHANGES REQUESTED. Blocking: section 7 said a remote write that meets an unsaved user edit is parked and applied later; in the code the user's save overwrites it (lost in every ordering), and the doc lacked guidance on avoiding lost writes. Plus 8 minor corrections (frames/link sides rewritten on the next save, image `w` cap on a truthy raw `image`, `update` on a missing document, delete undone by the next save, bug 27 re-applies on every snapshot, schema stricter than before but still not a `clean()` guarantee, README check list). Fix round by a fresh doc-writer applied all; the orchestrator re-read section 7.
+- Orchestrator: `npm run check` now runs `schema:check` after lint (`CLAUDE.md` checks list updated).
+- The reviewer suspects a new v1 bug: a parked remote body is not cleared when the user's own save makes it stale, so it is applied on blur over newer typing (`persistence.ts:205-209`, `sync.ts:120-128`, v1 3004-3008). Needs a parity test to confirm.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -367,6 +374,8 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | history UI | No test for undo clearing a link-hover highlight (the toolbar under the pointer re-fires `pointerenter`; timing-dependent). `histBusy` ignores `pinDrag`, as in v1; untested. | scenario-writer, optional |
 | tidy UI | A non-drifting manual clock in the harness would allow literal mid-animation positions. Watch "Undo in the toast keeps links deleted…" for flakiness (one unexplained failure while iterating). | harness-builder, if needed; orchestrator |
 | io | The io failure-path render-sequence test depends on the fake's snapshot timing; revisit if the fake changes. | scenario-writer |
+| Phase 5 | Suspected v1 bug: a parked remote body isn't cleared when the user's own save makes it stale; it is applied on blur over newer typing, and the next save keeps it. Confirm with a v1/dist parity test, then add to modules.md §8.2. | scenario-writer; cartographer |
+| Phase 5 | Board-format examples have no committed test; a unit test running them through `clean()` would keep the doc honest. | test-writer |
 | Phase 5 | `updateTag` (tags) and several other functions are exported but used only inside their module (modules.md §5 lists them); narrowing exports is an API change. | user decision |
 | Phase 5 | `v1-map.md` §4 rows for v1 2229/2233 name `features/pins` as the home of the pin-hover listeners; they live in cards. | cartographer, optional |
 | persistence | `view.spec.ts` lines ~86, 103, 131, 179 use the same first-changed `storedView` pattern that raced in the pinch test; switch them to polling for the exact value. | scenario-writer |

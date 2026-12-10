@@ -1,0 +1,398 @@
+# TetherBoard board format
+
+How to read and write a TetherBoard board document so that it loads correctly the first time. Written for Claude editing a board directly in the artifact `db` while the user may have the board open.
+
+Length limits below count UTF-16 code units (JavaScript `string.length`), not characters: an emoji counts as 2.
+
+Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `constants.ts`) and the sync code in `src/sync/` and `src/features/persistence/`. A machine-readable form of the canonical shape is [`docs/schema/board.schema.json`](schema/board.schema.json), generated from `types.ts`.
+
+## 1. The short version
+
+- One board is one document at `boards/<id>` in the artifact `db`. Collection `boards`, document id `<id>`.
+- Always write the whole document with `db.collection('boards').doc(id).set(body)`. Read it first, change a copy, write the copy back. See "Avoiding lost writes" in section 7 before you write a board the user may have open.
+- The app never rejects a document. It repairs it on load (`clean()`) and silently drops what it can't use. Check section 8 for what gets dropped.
+- Keep every card's `num` unique and `seq` at least as large as the biggest `num`.
+- Keep the document well under 256 KiB.
+- Text fields are data, never markup. HTML in a title or description shows as literal text.
+
+## 2. Where boards live
+
+| Thing | Value |
+|---|---|
+| Collection | `boards` (constant `BOARDS_COLLECTION`) |
+| Document path | `boards/<id>` |
+| Document body | a JSON object: the board (section 4) |
+| Board list | every document in the collection is one board, sorted by `createdAt` ascending, then by `name` |
+| Local fallback | outside Claude the same bodies are stored in `localStorage` key `tether-boards-v2` as `{"boards": {"<id>": <body>}}` |
+
+### Ids
+
+- The app makes ids with `uid()`: the first 10 characters of a UUID without dashes (for example `3f9a1c07be`). Where `crypto.randomUUID` is missing it uses a `Math.random` base-36 string, which can be shorter than 10 characters.
+- Use the same style for a new board id: 8 to 12 characters from `a-z0-9`.
+- The db accepts letters, digits and `_ - . ~ : @ +` in an id (at most 200 bytes). The app is only safe with `A-Z a-z 0-9 _ -`. A board is opened from the URL hash `#b-<id>` only when the id matches `[A-Za-z0-9_-]+`, and an import keeps an id only if it matches `[A-Za-z0-9_-]{1,64}`.
+- Ids of cards, pins, tags, frames and links are free-form strings, but use the same short alphanumeric style. A `"` or `\` in a tag id breaks the tag popover. Ids that run together when joined (for example pin `a` on card `bc` and pin `ab` on card `c`) confuse the pin highlight.
+- Ids must be unique inside a board (cards among cards, pins within one card, and so on). `clean()` does not remove duplicates, and duplicates misbehave: two cards with one id share one element on the canvas.
+- A board created by the migration from the old single-board format has the id `main`.
+
+### Creating, renaming, deleting
+
+- Create: `set` a new document. It appears in the user's board list at the next snapshot. The app does not switch to it by itself.
+- Rename: change `name` and `set` the document.
+- Delete: `doc(id).delete()`. If the user has that board open, the app opens another board (or creates a new empty one). A delete can be undone by the user's next save if their app has not received it yet.
+- The app never writes a board document until the user edits that board. Opening a board does not rewrite it.
+
+## 3. What the app does with what you write
+
+On load, on every remote change and on every save, the body goes through `clean(src)`. It builds a new object and never changes the source. The result is what the user sees and what the app writes back on its next save.
+
+- Wrong types are coerced, out-of-range numbers are clamped, and items that cannot be used are dropped. Nothing is reported to you.
+- Numbers are coerced like JavaScript's unary plus: `"12"` is 12, `""`, `null`, `NaN` and non-numeric text are 0. Strings are coerced with `String(v || '')`, so `null` and `0` become `''` and `5` becomes `"5"`.
+- Unknown keys are dropped. That includes your own notes or metadata on the board, a card or a link. They disappear at the user's next save.
+- `clean()` is not idempotent as text for some inputs (section 8). Write documents that are already clean and `clean()` returns them unchanged.
+- Key order is not important for loading. The examples use the app's order so that a document you write is close to what the app writes.
+
+## 4. Board (the document)
+
+| Field | Type | Meaning | Default and bad values |
+|---|---|---|---|
+| `name` | string | Board name shown in the board list. | Trimmed. Blank or missing becomes `Untitled board`. Cut to 80 characters. Non-strings go through `String()`. |
+| `createdAt` | number | Creation time in milliseconds since the epoch. Orders the board list (oldest first). | `+createdAt \|\| 0`. Missing or invalid is 0 (sorts first). Use `Date.now()` for a new board. |
+| `cards` | Card[] | The cards. | Not an array becomes `[]`. Items that are not objects with a string `id` are dropped. |
+| `seq` | integer | Counter for card numbers: the highest `num` ever handed out. | `max(0, floor(+seq \|\| 0))`, then raised to the highest card `num`. See section 7. |
+| `frames` | Frame[] | The frames (labelled groups). | Not an array becomes `[]`. Items without a string `id` are dropped. |
+| `links` | Link[] | The arrows between cards. | Not an array becomes `[]`. See Link for what is dropped. |
+
+## 5. Card, tag, image, pin
+
+### Card
+
+| Field | Type | Meaning | Default and bad values |
+|---|---|---|---|
+| `id` | string | Card id. | Required. A card without a string `id` is dropped. Duplicates are kept (do not write them). |
+| `x`, `y` | integer | Top-left corner in canvas units (pixels at zoom 1). May be negative. | `Math.round(+v \|\| 0)`. |
+| `title` | string | One-line heading. | `String(v \|\| '')`. No length limit of its own. |
+| `desc` | string | Body text. Newlines are kept. | `String(v \|\| '')`. No length limit of its own. |
+| `done` | boolean | The card's checkbox. | `!!v`. |
+| `tags` | Tag[] | Tags (section 5, Tag). | Not an array becomes `[]`. Items without a string `id` are dropped. |
+| `w` | integer, optional | Card width. Absent means 264. | Only kept if `+w > 0`. Then `round(min(cap, max(200, w)))` with cap 720, or 1400 when the card's raw `image` value is truthy (tested before the image is checked, so it applies even if the image is later dropped; `image: null` with `w: 1000` gives 720). |
+| `h` | integer, optional | Minimum height. Absent means the height follows the content. | Only kept if `+h > 0`, then `round(h)`. No minimum or maximum. A value below 0.5 is kept as 0 and dropped on the next pass. |
+| `num` | integer | The card's number, shown as `#N`. Users and Claude refer to cards by it. | Kept if `floor(+num) > 0` and no earlier card has it. Otherwise it is removed and the card gets `++seq`. Always present after cleaning. |
+| `image` | object, optional | A picture on the card. | Kept only if `image.asset` is a non-empty string. Otherwise `image`, `marks` and `mseq` are all dropped. |
+| `marks` | Pin[], with `image` | Pins on the picture. | Only exists with a valid `image`. Not an array becomes `[]`. Items without a string `id` are dropped. |
+| `mseq` | integer, with `image` | Counter for pin numbers. | `max(0, floor(+mseq \|\| 0))`, raised to the highest pin `n`. |
+
+Key order the app writes: `id, x, y, title, desc, done, tags, w, h, num, image, marks, mseq`. `w`, `h`, and the image keys are absent when unused.
+
+New cards the app creates get `num = max(seq, highest num) + 1` and `seq = num`.
+
+### Card types and colours
+
+A card's type is a tag with `prop: "type"`. There are eight fixed types. Names match case-insensitively after trimming, and the app rewrites them to the canonical name and colour.
+
+| Type (canonical label) | Colour |
+|---|---|
+| Goal | `#387dc9` |
+| Action | `#50946e` |
+| Open question | `#cf5148` |
+| Decision | `#9a6bb4` |
+| Assumption | `#cb9434` |
+| Risk | `#d27b2d` |
+| Context | `#7d7a75` |
+| Branch | `#c14c8a` |
+
+### Tag
+
+| Field | Type | Meaning | Default and bad values |
+|---|---|---|---|
+| `id` | string | Tag id. | Required. An item without a string `id` is dropped. |
+| `prop` | `"type"` or `"custom"` | Kind of tag. | See the rules below. Any other value is treated as missing. |
+| `label` | string | Tag text. | `String(v \|\| '')`. Blank labels are kept (the app shows an empty label as "Untitled"; spaces show as they are). No length limit. |
+| `color` | string | Chip colour as `#rrggbb`. | Must match `/^#[0-9a-f]{6}$/i` (case kept). Anything else becomes `#7d7a75`. |
+
+Rules, in order, for each tag:
+
+1. If the label names a card type (case-insensitive, trimmed) and the tag says `prop: "type"` or has no `prop` or an unknown `prop` (anything but `"custom"`), it wants to be a type tag.
+2. The first such tag on a card becomes `{id, prop: "type", label: <canonical name>, color: <type colour>}`. Your stored colour is ignored.
+3. Every further tag that wants to be a type tag is dropped, not kept as a custom tag. A card has at most one type. (Known v1 bug, not fixed: a board written with tags `Risk` and `Goal` on one card loses one of them.)
+4. Everything else becomes `{id, prop: "custom", label, color}`. That includes `prop: "type"` with a label that is not one of the eight, and a tag with `prop: "custom"` whose label is a type name.
+
+Custom tag colours the app offers, in order: `#7d7a75 #9f765a #d27b2d #cb9434 #50946e #387dc9 #9a6bb4 #c14c8a #cf5148`. Any `#rrggbb` is accepted.
+
+### Image (`card.image`)
+
+| Field | Type | Meaning | Default and bad values |
+|---|---|---|---|
+| `asset` | string | Id of the stored picture. | Required for the image to exist. Cut to 200 characters. |
+| `w`, `h` | integer | The picture's natural size in pixels. | `max(0, round(+v \|\| 0))`. |
+
+In the artifact `asset` is an id from the platform's asset store (`assets.upload`), shown from `/_blob/<id>`. In the localStorage fallback it is `local:<key>`, and the data URL sits in `localStorage` key `tether-img-<key>`. Claude cannot create assets through the `db`, so only reuse an `asset` id that already appears on a card. An id that doesn't exist shows a missing picture; the board still loads.
+
+### Pin (`card.marks[]`)
+
+A pin is a numbered marker on a card's picture. The UI calls them pins, the document calls them `marks`.
+
+| Field | Type | Meaning | Default and bad values |
+|---|---|---|---|
+| `id` | string | Pin id, unique on the card. | Required. Items without a string `id` are dropped. |
+| `n` | integer | The pin's number shown on the picture. | `floor(+n \|\| 0)`. The first pin with each positive `n` keeps it. Zero, negative and duplicate numbers get the next free number (`++mseq`) in array order. |
+| `x`, `y` | number | Position as a fraction of the picture, 0 to 1. | `+v \|\| 0`, clamped to [0, 1]. |
+| `note` | string | The pin's note. | `String(v \|\| '')`, cut to 500 characters. |
+| `w`, `h` | number, optional | Makes the pin a box of that size, as fractions. | Kept only if both are greater than 0. Then `max(0.01, min(clamp01(v), 1 - x))` (for `h`, `1 - y`). When `x` or `y` is above 0.99 the box can extend past the edge. |
+
+Key order: `id, n, x, y, note, w, h`.
+
+## 6. Link and frame
+
+### Link
+
+An arrow between two cards.
+
+| Field | Type | Meaning | Default and bad values |
+|---|---|---|---|
+| `id` | string | Link id. | Required. |
+| `a`, `b` | string | Ids of the start card and the end card. | Both must be the `id` of a card in this board and `a !== b`. Otherwise the link is dropped. |
+| `dir` | `"forward"`, `"both"` or `"none"` | Arrowheads: at `b`, at both ends, or none. | Anything else becomes `"none"`. The app creates links as `"forward"`. |
+| `as`, `bs` | `"top"`, `"right"`, `"bottom"`, `"left"`, optional | Side of card `a` / `b` where the line attaches. | Kept only if one of the four values. If absent, the app picks sides on the first render and saves them with the user's next edit. Sides are never re-picked. |
+| `label` | string, optional | Text on the line. | Kept only if it is a string with non-blank content. Trimmed and cut to 60 characters. |
+| `am`, `bm` | string, optional | Id of a pin on card `a` / `b` to attach to. | Kept only if a pin with that id exists on that card. Otherwise dropped. |
+
+Key order: `id, a, b, dir, as, bs, label, am, bm`. Duplicate links (same id or same ends) are kept.
+
+### Frame
+
+A labelled rectangle that groups cards.
+
+| Field | Type | Meaning | Default and bad values |
+|---|---|---|---|
+| `id` | string | Frame id. | Required. |
+| `title` | string | Frame title. | `String(v \|\| '')`, cut to 80 characters. |
+| `x`, `y` | integer | Top-left corner. | `Math.round(+v \|\| 0)`. |
+| `w`, `h` | integer | Size. | `max(160, round(+w \|\| 320))` and `max(100, round(+h \|\| 180))`. |
+| `cards` | string[] | Ids of the member cards. | Not an array becomes `[]`. Ids that are not cards of this board are dropped. A card in several frames stays only in the first frame that lists it. |
+
+While a frame has at least one member card, the app ignores the stored `x, y, w, h` and draws the frame around its cards (with padding). The stored geometry only matters for an empty frame. To put cards in a frame, list their ids in `cards`; do not try to place the frame by hand.
+
+Key order: `id, title, x, y, w, h, cards`.
+
+## 7. Writing safely while the app is open
+
+### Whole-document writes, last writer wins
+
+- `set(body)` replaces the whole document. The db has no transactions and no merge for arrays. The last write wins, whoever made it.
+- `update(fields)` merges top-level fields, rejects with `invalid_argument` when the document doesn't exist (it works only on an existing document), and replaces `cards`, `frames` and `links` as whole arrays. If you use it, always send `cards` and `seq` together. Prefer `set` with a full body.
+- Read the current document right before you change it, keep every field you don't touch, and write once. Do not build a board from an older copy of it.
+- Write one document at a time and wait for each write to finish before the next write to the same document.
+- The user's app saves 450 ms after each edit, and it writes the whole board from its own memory. Until the user's app has received your write, every edit the user makes on that board is saved over it. Delivery is usually immediate but can take about 30 seconds when the platform falls back to polling.
+
+**Avoiding lost writes.** The app has no lock, and you can't tell whether the user is editing. Before writing a board the user may have open, ask them to stop editing it or switch to another board, or put your changes on a new board. To confirm a write survived, wait a few seconds, read again and compare. If your change is missing, re-apply it to the fresh document and write again. Never write back your older copy: that erases the user's edit. Reading the document right after writing proves nothing, because your own write is what you read back.
+
+### What the app does when your write arrives
+
+- It compares your document (after `clean()`) with the last body it saved. If they match, nothing happens.
+- If the user is idle, the app replaces the open board with your version. The user can undo this with Ctrl+Z, and the undo is then saved over your write.
+- If the user has an unsaved edit (a change in the last half second or so) or a save in flight, your write is lost: the app saves its own copy of the board, made before your change, over your document. Your change may flash on screen and disappear. The user's unsaved edit is not saved and is lost when the page reloads.
+- If the user is only in the middle of something with nothing unsaved (a drag, resize, connect, an open tag editor, the cursor in a card field or the link label), the app parks your version (only the newest) and applies it when that ends. If they edit before it ends, their save replaces your document, and the parked copy can later replace their edit on screen and, at their next save, in the db.
+- A frame title being typed is not protected: your update can replace it.
+- If you delete the open board's document, the app opens another board and any unsaved edit on the deleted board is lost.
+- Before the app's first load, an empty snapshot served from cache is ignored (the server may still have boards).
+- If the user's own write fails with `invalid_argument` (this includes a document over the size limit), `revoked` or `not_granted`, the app turns read-only ("View only"). `quota_exceeded` shows "Board is too large to save". Other errors are retried every 1.5 to 3 seconds.
+
+### The 256 KiB limit
+
+- A document is at most 256 KiB serialized (262,144 bytes) and 32 levels deep. The platform enforces it. The app does not check the size before it writes.
+- A `set` over the limit fails with `invalid_argument`. If the user's save fails like that, the app goes view-only (known v1 bug: it should say "too large"). So don't push a board close to the limit. Stay under about 200,000 bytes.
+- Measure the real size: `new TextEncoder().encode(JSON.stringify(body)).length`.
+- Pictures are not inside the document (only the `asset` id is), so they don't count. Long `desc` texts and many cards do.
+
+### Keeping `num` and `seq` consistent
+
+- Every card needs its own positive integer `num`. Users and Claude cite cards as `#<num>`, so never renumber existing cards.
+- `seq` must be at least the largest `num` on the board. When you add a card: `seq = max(seq, largest num) + 1`, give the card `num = seq`, and write both in the same `set`.
+- Never reuse a number of a deleted card on purpose. `seq` only goes up.
+- Missing or duplicate `num` is repaired on load, but the repair is not stable for image cards: the app rewrites them in a different key order than it reads, so the same remote body can be re-applied on every snapshot (known v1 bug). Always write a unique `num` on every card, above all on image cards.
+- The same applies to pins: each pin has a unique positive `n` on its card, and `mseq` is at least the largest `n`.
+
+## 8. What is dropped or changed silently
+
+| You write | The app does |
+|---|---|
+| A card, tag, pin, frame or link without a string `id` | Drops it. |
+| A link with a missing card (`a` or `b` not a card id) or with `a === b` | Drops it (this also happens when the user deletes a card). |
+| Pin ids `am`/`bm` that don't exist on the linked card | Drops `am`/`bm`; the link stays and attaches by side. |
+| A second type tag on one card | Drops the second one. |
+| A card id listed by two frames | Keeps it in the first frame only. |
+| Unknown keys anywhere | Drops them at the next save. |
+| `image` without a non-empty string `asset` | Drops `image`, `marks` and `mseq`. |
+| `marks` or `mseq` on a card without a valid `image` | Drops them. |
+| A tag colour that isn't `#rrggbb` | Replaces it with `#7d7a75`. |
+| A type tag's own colour or label spelling | Replaces them with the canonical ones. |
+| Text longer than a limit, in UTF-16 code units (name 80, frame title 80, link label 60, pin note 500, asset 200) | Cuts it. |
+| Numbers out of range (`w`, frame size, pin `x`/`y`, ...) | Clamps them. |
+| Non-integers where an integer is expected | Rounds (or floors for `num`, `n`, `seq`, `mseq`). |
+
+Known v1 behaviours that matter for hand-written boards. They are recorded in `docs/architecture/modules.md` section 8 and are preserved, not fixed.
+
+- Duplicate ids are not removed (bug 12). Don't write them.
+- Only the first type tag survives (bug 7).
+- A card `h` between 0 and 0.5 changes on the second save, and like bug 8 it makes the app re-apply your document on every snapshot (bug 27).
+- An image card with a missing or duplicate `num` can make the app re-apply your document on every snapshot (bug 8).
+- A board over 256 KiB makes the user's app go view-only (bug 3).
+- A frame title being typed can be overwritten by a remote update (bug 5).
+- In the localStorage fallback, `{"boards": null}` in `tether-boards-v2` crashes startup (bug 9). Inside Claude this does not apply to `db` documents.
+- A tag id containing `"` or `\` breaks the tag popover (bug 36). Pin ids that run together when joined confuse pin highlighting (bug 44).
+
+## 9. Examples
+
+Both examples pass `clean()` unchanged, and loading does not rewrite them. The app's next save can still differ: rendering fits each frame that has cards to those cards and fills in missing link sides. They are formatted here for reading.
+
+### Minimal board
+
+An empty board is valid. This one has two cards and one link.
+
+```json
+{
+  "name": "Minimal",
+  "createdAt": 1765000000000,
+  "cards": [
+    {
+      "id": "c1",
+      "x": 0,
+      "y": 0,
+      "title": "Launch the site",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "num": 1
+    },
+    {
+      "id": "c2",
+      "x": 320,
+      "y": 0,
+      "title": "Write the copy",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "num": 2
+    }
+  ],
+  "seq": 2,
+  "frames": [],
+  "links": [{ "id": "l1", "a": "c1", "b": "c2", "dir": "forward" }]
+}
+```
+
+The smallest possible board is `{"name":"Empty","createdAt":1765000000000,"cards":[],"seq":0,"frames":[],"links":[]}`.
+
+### Richer board
+
+Type and custom tags, a done card, sized cards, an image card with a point pin and a box pin, a labelled link attached to a pin, a frame with two members, and a `seq` above every `num`.
+
+```json
+{
+  "name": "Pricing page review",
+  "createdAt": 1765000100000,
+  "cards": [
+    {
+      "id": "g1",
+      "x": 0,
+      "y": 0,
+      "title": "Ship the new pricing page",
+      "desc": "Target: end of the quarter.\nOwner: web team.",
+      "done": false,
+      "tags": [{ "id": "t1", "prop": "type", "label": "Goal", "color": "#387dc9" }],
+      "w": 320,
+      "num": 1
+    },
+    {
+      "id": "a1",
+      "x": 400,
+      "y": -60,
+      "title": "Draft three plan names",
+      "desc": "Use <b>plain</b> words. (Shown as literal text.)",
+      "done": true,
+      "tags": [
+        { "id": "t2", "prop": "type", "label": "Action", "color": "#50946e" },
+        { "id": "t3", "prop": "custom", "label": "copy", "color": "#9a6bb4" }
+      ],
+      "h": 140,
+      "num": 2
+    },
+    {
+      "id": "r1",
+      "x": 400,
+      "y": 160,
+      "title": "Annual toggle confuses people",
+      "desc": "See the screenshot.",
+      "done": false,
+      "tags": [{ "id": "t4", "prop": "type", "label": "Risk", "color": "#d27b2d" }],
+      "num": 3
+    },
+    {
+      "id": "i1",
+      "x": 800,
+      "y": 0,
+      "title": "Current page",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "w": 480,
+      "num": 4,
+      "image": { "asset": "a1b2c3d4e5", "w": 1200, "h": 800 },
+      "marks": [
+        { "id": "p1", "n": 1, "x": 0.25, "y": 0.4, "note": "Toggle is hidden here" },
+        {
+          "id": "p2",
+          "n": 2,
+          "x": 0.5,
+          "y": 0.1,
+          "note": "Headline too long",
+          "w": 0.4,
+          "h": 0.15
+        }
+      ],
+      "mseq": 2
+    }
+  ],
+  "seq": 4,
+  "frames": [
+    {
+      "id": "f1",
+      "title": "Copy",
+      "x": 380,
+      "y": -100,
+      "w": 340,
+      "h": 360,
+      "cards": ["a1", "r1"]
+    }
+  ],
+  "links": [
+    { "id": "l1", "a": "g1", "b": "a1", "dir": "forward", "as": "right", "bs": "left" },
+    {
+      "id": "l2",
+      "a": "r1",
+      "b": "i1",
+      "dir": "both",
+      "as": "right",
+      "bs": "left",
+      "label": "see pin 1",
+      "bm": "p1"
+    }
+  ]
+}
+```
+
+To add a card to this board: `seq` becomes 5, and the new card gets `"num": 5`.
+
+## 10. Export file
+
+The Export button writes one JSON file with every board, and Import reads it. It is not the db format, but each entry in `boards` is the document body plus an `id`.
+
+| Field | Meaning |
+|---|---|
+| `app` | `"tether-board"`. Import rejects files without it. |
+| `format` | `1`. |
+| `exportedAt` | ISO 8601 time. |
+| `boards` | Array of `{id, name, createdAt, cards, seq, frames, links}`. Import gives each board a new id unless the exported id is free and matches `[A-Za-z0-9_-]{1,64}`, and always sets a new `createdAt`. A name that is already taken gets ` (imported)` added. |
+| `images` | Optional map of asset id to data URL. |
+
+Import refuses files over 96 MiB and files with no boards.
