@@ -4,7 +4,8 @@
 //   c.x = Math.round(a.x + (b.x - a.x) * e);
 // Two checks: the expression itself at many t (exact, Object.is), and the
 // card x it makes at chosen t, where one card moves from x = 0 to a target of
-// 2^40, so its x shows e to about 12 digits (snapshots).
+// 2^40, so its x shows e to about 12 digits (snapshots). Raw Math.pow results
+// are not snapshotted: V8 versions differ in the last bit for some t.
 import { describe, expect, it } from 'vitest';
 import { useSnapshot } from '../shared/snapshot';
 import { makeRng, shape } from './helpers';
@@ -27,7 +28,6 @@ describe('easeOutCubic: v1’s expression', () => {
     for (let i = 0; i < 2000; i++) {
       const t = rng.next();
       expect(shape(easeOutCubic(t)), `t = ${t}`).toBe(shape(v1Ease(t)));
-      snap.add(easeOutCubic(t), i);
     }
   });
 
@@ -58,12 +58,10 @@ describe('easeOutCubic: v1’s expression', () => {
     ];
     for (const t of special) {
       expect(shape(easeOutCubic(t)), `t = ${t}`).toBe(shape(v1Ease(t)));
-      snap.add(easeOutCubic(t), String(t));
     }
     for (let i = 0; i < 500; i++) {
       const t = (rng.next() - 0.5) * 8;
       expect(shape(easeOutCubic(t)), `t = ${t}`).toBe(shape(v1Ease(t)));
-      snap.add(easeOutCubic(t), i);
     }
   });
 
