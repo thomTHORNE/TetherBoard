@@ -3,13 +3,11 @@
 // bindLegacy({...}), before any extracted module can call through it. Each
 // extraction removes entries; Phase 5 deletes the file. It is write-once
 // wiring, not shared state.
-import type { Card, Pin, PinRect } from '../schema/types';
+import type { Card } from '../schema/types';
 
 export interface LegacyBridge {
   /** Centres the view on the card and selects it (no-op if the card has no element). */
   goToCard(card: Card): void;
-  /** Flashes the pin's marker on the card's image. */
-  flashPin(card: Card, pin: Pin): void;
   /** Creates or updates the card's element and returns it. */
   updateCardEl(card: Card): HTMLElement;
   /** Adds an empty card at world (x, y), selects it and focuses its title. */
@@ -18,8 +16,6 @@ export interface LegacyBridge {
   scheduleSave(): void;
   /** Applies a parked remote update if nothing local is unsaved or in progress. */
   maybeApplyPending(): void;
-  /** Enters annotate mode on this card (null: leaves it) and selects the card if it is not already selected. */
-  setAnnotating(id: string | null): void;
   /** Stores the board body `json` under `id` (db or localStorage) and updates its board-list entry; rejects if the write fails. */
   writeBoard(id: string, json: string): Promise<void>;
   /** Reacts to a failed write: view-only, too large, or a status message and `retry` after a delay. */
@@ -30,8 +26,8 @@ export interface LegacyBridge {
   renderBoardUI(): void;
   /** Hides the board panel if it is open and ends any board-name edit. */
   closeBoardPanel(): void;
-  /** A pin's rectangle in world coordinates, or null when it can't be measured (no card, element, pin or visible image box). */
-  pinRect(cardId: string, pinId: string): PinRect | null;
+  /** Sizes a textarea to its content (no-op while hidden); a description also sets `.clamped` on its card past three lines. */
+  autosize(t: HTMLTextAreaElement): void;
 }
 
 function unbound(): never {
@@ -40,18 +36,16 @@ function unbound(): never {
 
 export const legacy: LegacyBridge = {
   goToCard: unbound,
-  flashPin: unbound,
   updateCardEl: unbound,
   addCard: unbound,
   scheduleSave: unbound,
   maybeApplyPending: unbound,
-  setAnnotating: unbound,
   writeBoard: unbound,
   handleWriteError: unbound,
   openBoard: unbound,
   renderBoardUI: unbound,
   closeBoardPanel: unbound,
-  pinRect: unbound,
+  autosize: unbound,
 };
 
 export function bindLegacy(fns: LegacyBridge): void {

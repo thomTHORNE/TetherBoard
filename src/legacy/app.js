@@ -13,11 +13,12 @@ import { applyView, clearCanvas, initCanvas, initZoomControls, restoreView, sync
 import { closeTagPop, closeTagPopOnOutsidePress, initTags, openTagPop, placePop } from '../features/tags/tags';
 import { paintMulti, setMulti, setSelected } from '../features/selection/selection';
 import { histCheckpoint, histRemote, histReset, histTouch, initHistory, redo, syncHistUI, undo } from '../features/history/history-ui';
-import { assetUrl, initCleanImages, initImages } from '../features/images/images';
+import { initCleanImages, initImages } from '../features/images/images';
 import { initIo } from '../features/io/io';
 import { initTidy } from '../features/tidy/tidy-ui';
-import { addLink, deleteLink, dragLine, initLinks, refreshHighlights, renderLinks, startConnect } from '../features/links/links';
+import { deleteLink, initLinks, refreshHighlights, renderLinks, startConnect } from '../features/links/links';
 import { addFrame, beginFrameDrop, deleteFrame, endFrameDrop, initFrames, takeOutOfFrame, trackFrameDrop } from '../features/frames/frames';
+import { deletePin, renderImage, setAnnotating, setHotPin, startAnnotate, startPinConnect } from '../features/pins/pins';
 import { bindLegacy } from './bridge';
 import { plural } from '../util/text';
 import { lsGet, lsSet } from '../util/storage';
@@ -191,156 +192,6 @@ import { uid } from '../util/id';
     el.style.width = (card.w || CARD_W) + 'px';
     el.style.minHeight = card.h ? card.h + 'px' : '';
   }
-  /* ---------- images + pins ---------- */
-  const PIN_DEL = '<svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3L3 9"/></svg>';
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const cssId = (v) => (window.CSS && CSS.escape ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&'));
-  function pinEl(m) {
-    const p = document.createElement('div');
-    p.className = 'pin ' + (m.w ? 'box' : 'pt'); p.dataset.pin = m.id;
-    placePinEl(p, m);
-    const n = document.createElement('span'); n.className = 'pin-n'; n.textContent = m.n; p.appendChild(n);
-    if (m.w) { const rs = document.createElement('span'); rs.className = 'pin-rs'; p.appendChild(rs); }
-    return p;
-  }
-  function placePinEl(p, m) {
-    p.style.left = (m.x * 100) + '%'; p.style.top = (m.y * 100) + '%';
-    if (m.w) { p.style.width = (m.w * 100) + '%'; p.style.height = (m.h * 100) + '%'; }
-  }
-  function noteEl(m) {
-    const li = document.createElement('li'); li.className = 'pn'; li.dataset.pin = m.id;
-    const n = document.createElement('button'); n.type = 'button'; n.className = 'pn-n'; n.title = 'Copy reference'; n.textContent = m.n;
-    const t = document.createElement('textarea'); t.className = 'pn-text'; t.rows = 1; t.placeholder = 'Describe this spot'; t.setAttribute('aria-label', 'Note ' + m.n);
-    if (store.readOnly) t.readOnly = true;
-    const d = document.createElement('button'); d.type = 'button'; d.className = 'pn-del'; d.title = 'Delete marker'; d.setAttribute('aria-label', 'Delete marker ' + m.n); d.innerHTML = PIN_DEL;
-    li.append(n, t, d);
-    return li;
-  }
-  function renderImage(el, card) {
-    const box = el.querySelector('.img-box'), notes = el.querySelector('.pin-notes');
-    const has = !!card.image;
-    box.hidden = !has;
-    el.classList.toggle('has-image', has);
-    if (!has) { if (notes.firstChild) { notes.textContent = ''; notes._sig = ''; } el.classList.remove('many-notes', 'annotating'); return; }
-    const img = box.querySelector('img');
-    if (img.dataset.asset !== card.image.asset) {
-      img.dataset.asset = card.image.asset;
-      box.classList.remove('broken');
-      img.onload = () => { box.classList.remove('broken'); renderLinks(); };
-      img.onerror = () => { box.classList.add('broken'); };
-      img.src = assetUrl(card.image.asset);
-    }
-    box.style.aspectRatio = card.image.w && card.image.h ? card.image.w + ' / ' + card.image.h : '16 / 9';
-    const isAnn = store.annotating === card.id;
-    el.classList.toggle('annotating', isAnn);
-    box.querySelector('.annot-btn').textContent = isAnn ? 'Done' : 'Annotate';
-    const marks = card.marks || [];
-    const pins = box.querySelector('.pins');
-    const sig = JSON.stringify(marks.map(m => [m.id, m.n, m.x, m.y, m.w || 0, m.h || 0]));
-    if (pins._sig !== sig) { pins._sig = sig; pins.textContent = ''; marks.forEach(m => pins.appendChild(pinEl(m))); }
-    const nsig = JSON.stringify(marks.map(m => m.id + ':' + m.n)) + store.readOnly;
-    if (notes._sig !== nsig) { notes._sig = nsig; notes.textContent = ''; marks.forEach(m => notes.appendChild(noteEl(m))); }
-    el.classList.toggle('many-notes', marks.length > 3);
-    [...notes.children].forEach((li, i) => {
-      const m = marks[i]; if (!m) return;
-      li.classList.toggle('extra', i >= 3);
-      const t = li.querySelector('.pn-text');
-      if (document.activeElement !== t && t.value !== m.note) t.value = m.note;
-      autosize(t);
-    });
-    el.querySelector('.notes-more span').textContent = el.classList.contains('notes-open') ? 'Show fewer notes' : 'Show all ' + marks.length + ' notes';
-    paintPins(el, card);
-  }
-  function paintPins(el, card) {
-    el.querySelectorAll('.pin').forEach(p => p.classList.toggle('sel', !!store.selPin && store.selPin.card === card.id && store.selPin.pin === p.dataset.pin));
-  }
-  function setAnnotating(id) {
-    const prev = store.annotating;
-    store.annotating = id; store.selPin = null;
-    [prev, id].forEach(cid => { const c = cid && cardById(cid), el = cid && store.cardEls.get(cid); if (c && el) renderImage(el, c); });
-    if (id && !(store.selected && store.selected.type === 'card' && store.selected.id === id)) setSelected({ type: 'card', id });
-    if (id) { const el = store.cardEls.get(id); if (el) el.style.zIndex = ++store.zTop; }
-  }
-  function newPin(card, x, y) {
-    card.marks = card.marks || [];
-    card.mseq = Math.max(+card.mseq || 0, ...card.marks.map(m => m.n)) + 1;
-    const m = { id: uid(), n: card.mseq, x: clamp(x, 0, 1), y: clamp(y, 0, 1), note: '' };
-    card.marks.push(m);
-    return m;
-  }
-  function deletePin(cardId, pinId) {
-    const card = cardById(cardId); if (!card || !card.marks || store.readOnly) return;
-    card.marks = card.marks.filter(m => m.id !== pinId);
-    store.state.links.forEach(l => { if (l.a === cardId && l.am === pinId) delete l.am; if (l.b === cardId && l.bm === pinId) delete l.bm; });
-    if (store.selPin && store.selPin.pin === pinId) store.selPin = null;
-    if (store.hoverPin && store.hoverPin.pin === pinId) store.hoverPin = null;
-    updateCardEl(card); renderLinks(); scheduleSave();
-  }
-  function focusNote(el, pinId) {
-    const li = el.querySelector('.pn[data-pin="' + cssId(pinId) + '"]'); if (!li) return;
-    if (li.classList.contains('extra')) { el.classList.add('notes-open'); const c = cardById(el.dataset.id); if (c) renderImage(el, c); }
-    requestAnimationFrame(() => { const t = li.querySelector('.pn-text'); if (t) t.focus(); renderLinks(); });
-  }
-  function flashPin(card, pin) {
-    const el = store.cardEls.get(card.id); if (!el) return;
-    const p = el.querySelector('.pin[data-pin="' + cssId(pin.id) + '"]'); if (!p) return;
-    p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash');
-    setTimeout(() => p.classList.remove('flash'), 1500);
-  }
-  function startAnnotate(e, id, el, pinT) {
-    e.preventDefault(); e.stopPropagation();
-    const card = cardById(id); if (!card) return;
-    const box = el.querySelector('.img-box'), r = box.getBoundingClientRect();
-    const fx = (cx) => clamp((cx - r.left) / r.width, 0, 1), fy = (cy) => clamp((cy - r.top) / r.height, 0, 1);
-    const sx = e.clientX, sy = e.clientY;
-    let moved = false, m = null, start = null, pel = null;
-    const kind = pinT ? (e.target.closest('.pin-rs') ? 'resize' : 'move') : 'new';
-    if (pinT) { m = pinOf(id, pinT.dataset.pin); if (!m) return; start = Object.assign({}, m); pel = pinT; store.selPin = { card: id, pin: m.id }; paintPins(el, card); }
-    box.setPointerCapture(e.pointerId);
-    const move = (ev) => {
-      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
-      if (!moved) { moved = true; store.pinDrag = true; }
-      const dx = (ev.clientX - sx) / r.width, dy = (ev.clientY - sy) / r.height;
-      if (kind === 'move') { m.x = clamp(start.x + dx, 0, 1 - (m.w || 0)); m.y = clamp(start.y + dy, 0, 1 - (m.h || 0)); }
-      else if (kind === 'resize') { m.w = clamp(start.w + dx, 0.02, 1 - m.x); m.h = clamp(start.h + dy, 0.02, 1 - m.y); }
-      else {
-        if (!m) { m = newPin(card, fx(sx), fy(sy)); m.w = 0.02; m.h = 0.02; store.selPin = { card: id, pin: m.id }; renderImage(el, card); }
-        m.x = Math.min(fx(sx), fx(ev.clientX)); m.y = Math.min(fy(sy), fy(ev.clientY));
-        m.w = Math.max(0.02, Math.abs(fx(ev.clientX) - fx(sx))); m.h = Math.max(0.02, Math.abs(fy(ev.clientY) - fy(sy)));
-        m.w = Math.min(m.w, 1 - m.x); m.h = Math.min(m.h, 1 - m.y);
-      }
-      pel = el.querySelector('.pin[data-pin="' + cssId(m.id) + '"]');
-      if (pel) placePinEl(pel, m);
-      renderLinks();
-    };
-    const up = () => {
-      box.removeEventListener('pointermove', move); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up);
-      store.pinDrag = false;
-      if (kind === 'new' && !moved) { m = newPin(card, fx(sx), fy(sy)); store.selPin = { card: id, pin: m.id }; }
-      if (m && (moved || kind === 'new')) {
-        m.x = Math.round(m.x * 10000) / 10000; m.y = Math.round(m.y * 10000) / 10000;
-        if (m.w) { m.w = Math.round(m.w * 10000) / 10000; m.h = Math.round(m.h * 10000) / 10000; }
-        updateCardEl(card); renderLinks(); scheduleSave();
-        if (kind === 'new') focusNote(el, m.id);
-      }
-      maybeApplyPending();
-    };
-    box.addEventListener('pointermove', move); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
-  }
-  function startPinConnect(e, cardId, pinT) {
-    const pid = pinT.dataset.pin;
-    dragLine(e, pinT, cardId, null, (target, side, tpin) => addLink(cardId, target, null, side, pid, tpin), pid);
-  }
-  let hotPinEls = [];
-  function setHotPin(cardEl, pinId) {
-    hotPinEls.forEach(x => x.classList.remove('hot')); hotPinEls = [];
-    const next = cardEl && pinId ? { card: cardEl.dataset.id, pin: pinId } : null;
-    if (next) { hotPinEls = [...cardEl.querySelectorAll('[data-pin="' + cssId(pinId) + '"]')]; hotPinEls.forEach(x => x.classList.add('hot')); }
-    const changed = (next && next.card + next.pin) !== (store.hoverPin && store.hoverPin.card + store.hoverPin.pin);
-    store.hoverPin = next;
-    if (changed) refreshHighlights();
-  }
-
   function updateCardEl(card) {
     const el = store.cardEls.get(card.id) || createCardEl(card);
     const pos = `translate(${card.x}px, ${card.y}px)`;
@@ -392,15 +243,6 @@ import { uid } from '../util/id';
     if (el) { store.cardEls.delete(id); el.classList.add('leaving'); setTimeout(() => el.remove(), 150); }
     syncAll();
     scheduleSave();
-  }
-
-  /* ---------- geometry ---------- */
-  function pinRect(cardId, pinId) {
-    const c = cardById(cardId), el = store.cardEls.get(cardId), m = pinOf(cardId, pinId);
-    if (!c || !el || !m) return null;
-    const box = el.querySelector('.img-box'); if (!box || box.hidden) return null;
-    const bx = c.x + box.offsetLeft, by = c.y + box.offsetTop, bw = box.offsetWidth, bh = box.offsetHeight;
-    return m.w ? { x: bx + m.x * bw, y: by + m.y * bh, w: m.w * bw, h: m.h * bh, box: true } : { x: bx + m.x * bw, y: by + m.y * bh, w: 0, h: 0, box: false };
   }
 
   /* ---------- frames ---------- */
@@ -624,13 +466,14 @@ import { uid } from '../util/id';
   initHistory();
 
   /* ---------- tag filter ---------- */
-  // goToCard and flashPin are function declarations (hoisted), so they can be
-  // bound here, before initFilter registers the listeners that call them. The
-  // same holds for openBoard and renderBoardUI below, which io calls, and for
-  // pinRect, which links calls, and closeBoardPanel, which frames calls
-  // (initLinks and initFrames, earlier, only make the markers and register
-  // listeners, so nothing reaches the bridge first).
-  bindLegacy({ goToCard, flashPin, updateCardEl, addCard, scheduleSave, maybeApplyPending, setAnnotating, writeBoard, handleWriteError, openBoard, renderBoardUI, closeBoardPanel, pinRect });
+  // goToCard is a function declaration (hoisted), so it can be bound here,
+  // before initFilter registers the listeners that call it. The same holds for
+  // openBoard and renderBoardUI below, which io calls, closeBoardPanel, which
+  // frames calls, and autosize, which pins calls (initLinks and initFrames,
+  // earlier, only make the markers and register listeners, and pins runs only
+  // from listeners and from updateCardEl, whose first call is the boot render
+  // at the end, so nothing reaches the bridge first).
+  bindLegacy({ goToCard, updateCardEl, addCard, scheduleSave, maybeApplyPending, writeBoard, handleWriteError, openBoard, renderBoardUI, closeBoardPanel, autosize });
   initFilter();
 
   /* ---------- boards ---------- */

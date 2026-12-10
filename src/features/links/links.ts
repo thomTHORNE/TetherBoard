@@ -3,7 +3,6 @@
 // connection (docs/architecture/modules.md section 5.6). The geometry is in
 // src/geometry/links.ts, the lineage walk in src/graph/graph.ts.
 import type { Curve, Link, LinkDir, Point, Side } from '../../schema/types';
-import type { PinRectOf } from '../../geometry/measure';
 import { ensureSides, linkGeom } from '../../geometry/links';
 import { facing, nearestSide, pinAnchor, SIDES, sidePoint } from '../../geometry/sides';
 import { curve } from '../../geometry/curve';
@@ -13,6 +12,7 @@ import { store } from '../../store/store';
 import { rectOf, toWorld } from '../canvas/canvas';
 import { setSelected } from '../selection/selection';
 import { renderFrames } from '../frames/frames';
+import { pinRect } from '../pins/pins';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
@@ -59,9 +59,6 @@ function els(): LinksEls {
   };
   return cached;
 }
-
-// Pin rectangles are still measured in legacy; read through the bridge at call time.
-const pinRect: PinRectOf = (cardId, pinId) => legacy.pinRect(cardId, pinId);
 
 function svgEl<K extends keyof SVGElementTagNameMap>(
   tag: K,

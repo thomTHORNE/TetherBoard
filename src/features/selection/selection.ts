@@ -1,11 +1,11 @@
 // Selection: the single selected card, frame or link, the multi-selection of
 // cards, and the shift-drag marquee that builds it (docs/architecture/modules.md
-// section 5.5). Annotate mode still lives in legacy.
+// section 5.5). Annotate mode is in src/features/pins.
 import type { Selection } from '../../schema/types';
 import { store } from '../../store/store';
 import { rectOf, toWorld } from '../canvas/canvas';
 import { refreshHighlights } from '../links/links';
-import { legacy } from '../../legacy/bridge';
+import { setAnnotating } from '../pins/pins';
 import { query } from '../../util/dom';
 
 interface SelectionEls {
@@ -53,7 +53,7 @@ export function setSelected(sel: Selection): void {
     paintMulti();
   }
   if (store.annotating && !(sel && sel.type === 'card' && sel.id === store.annotating))
-    legacy.setAnnotating(null);
+    setAnnotating(null);
   store.selected = sel;
   store.cardEls.forEach((el, id) =>
     el.classList.toggle('selected', !!sel && sel.type === 'card' && sel.id === id),
