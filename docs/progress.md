@@ -2,18 +2,18 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io`, `tidy` UI, `links`, `frames`, `pins`, `cards` merged; next `boards`
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io`, `tidy` UI, `links`, `frames`, `pins`, `cards`, `boards` merged; next `persistence`
 **Development branch:** `claude/cool-darwin-pgo7s4` (again from 2026-12-10, by the user's decision; the second session worked on `claude/relaxed-goodall-85ynsf`, which was fast-forwarded into it at `9ebfb29`)
 
 ## How to continue (handoff, 2026-12-09)
 
 A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
-**State (updated after `cards`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 694 e2e and 22 harness tests; dist 190,293 of 202,810 bytes.
+**State (updated after `boards`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 700 e2e and 22 harness tests; dist 190,632 of 202,810 bytes.
 
-**Next step:** extract `features/boards` (§5.14): the board panel (`renderBoardUI`, `placeBoardPanel`, `openBoardPanel`, `closeBoardPanel`), `openBoard`, `createBoard`, `renameBoard`, `deleteBoard`, the `hashchange` listener and the board-panel half of the shared capture `pointerdown`. Bridge entries `openBoard`, `renderBoardUI`, `closeBoardPanel` leave the bridge when boards owns them. Add `lsRemove` to `util/storage.ts` for `deleteBoard` (canvas follow-up). Then review, a scenario-writer round for surviving mutants (started from the extraction commit), merge. Capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "Tests  |passed|failed|index.html OK" log`.
+**Next step:** extract `features/persistence` (§5.2): status + save (`scheduleSave`, `writeBoard`, `flush`, `flushNow`, `handleWriteError`), `setReadOnly`, `maybeApplyPending`, `applyRemote`, and boot (`pickInitialBoard`, `finishLoad`, `startLocal`, `startDb`). Most remaining bridge entries leave with it. Switch the two legacy `'boards'` literals to `BOARDS_COLLECTION`; decide the `statusKind()` getter (shell follow-up) and `entriesFromLocal` (sync follow-up). Then review, a scenario-writer round for surviving mutants (started from the extraction commit, in a worktree outside the repo), merge. Capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "Tests  |passed|failed|index.html OK" log`.
 
-Then continue the Phase 4 order in `modules.md` §6: persistence → global + `main.ts`.
+Then the last Phase 4 step in `modules.md` §6: global + `main.ts`.
 
 Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a scenario-writer round for the reviewer's surviving mutants before the merge. Run the new specs against both the extraction branch and v1, then merge tests and extraction together.
 
@@ -319,6 +319,13 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Review: APPROVE WITH NITS (both documentation: list the quirk, note the deviation). Mutants: `initCards` without the pin-hover `pointerleave` (wiring) killed; pointerdown steps 6/7 swapped killed; resize `up` without the `offsetHeight` raise killed. No scenario-writer round needed.
 - Check: `npm run check` green: 1,684 unit, 694 e2e, 22 harness; dist 190,293 bytes.
 
+### 2026-12-10: Phase 4 `features/boards` merged
+
+- Extractor: `src/features/boards/boards.ts` (§5.14 API plus `placeBoardPanel`, which legacy's window `resize` uses). One `initBoards()` after `initFilter()`, before `initIo()`, registers `#board-btn` click, `#board-panel` keydown, `#board-new` submit, then window `hashchange`; between v1 2643 and 2779 only declarations, a `let`, a lookup and listeners on other targets lie, and no other `hashchange` listener exists. `openBoard`, `renderBoardUI`, `closeBoardPanel` left the bridge (io, frames, cards import boards); `flushNow` joined it. Boards writes `saveTimer`/`dirty`/`writing`/`sync`/`localStore` through store. `sleep` moved to `src/util/async.ts`; `lsRemove` added to `util/storage.ts`; `deleteBoard` uses `BOARDS_COLLECTION`. The shared capture `pointerdown`, global keydown and window resize stay in legacy (features/global). Quirks marked: `openBoard` clears `dirty` without a status update (status stays "Saving…" after a remote deletion with an unsaved edit) and doesn't reset the tidy undo (bug 2); `deleteBoard` drops pending edits before the delete is tried (bug 14) and passes a no-op retry, so a failed delete says "retrying" while nothing retries. dist 190,293 -> 190,632 bytes.
+- Review: APPROVE WITH NITS. Mutants: bridge `flushNow` as a no-op (wiring) killed; `deleteBoard` without the `writing` wait **survived**; `renderBoardUI` without the rename-focus early return **survived**.
+- Scenario-writer, started from the extraction commit (worktree outside the repo): 3 tests in `boards.spec.ts` (delete the open board while a write with a queued follow-up is in flight: writes are set, set, delete; a typed rename survives a save ending and a remote snapshot). Both survivors killed. `--repeat-each=2` clean.
+- Check: `npm run check` green: 1,684 unit, 700 e2e, 22 harness; dist 190,632 bytes.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -353,6 +360,8 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | images | `modules.md` §5.9 doesn't list `initCleanImages()`; §5.18 doesn't mention `src/util/id.ts`. | cartographer |
 | io | `modules.md` §5.15/§6.2: images and io import each other. The io failure-path render-sequence test depends on the fake's snapshot timing; revisit if the fake changes. | cartographer; scenario-writer |
 | tidy UI | A non-drifting manual clock in the harness would allow literal mid-animation positions. Watch "Undo in the toast keeps links deleted…" for flakiness (one unexplained failure while iterating). | harness-builder, if needed; orchestrator |
+| boards | `modules.md` §5.14: export `placeBoardPanel`; one `initBoards`; `flushNow` is a bridge entry; `sleep` is in `util/async.ts`. §5.18: add `util/async.ts`, `lsRemove`. | cartographer |
+| boards | Global listeners still read legacy's `boardBtn`/`boardPanel`; an `isBoardPanelOpen()` or `closeBoardPanelOnOutsidePress(target)` in boards could replace them (API change). | extractor (global) |
 | cards | `modules.md` §5.4: add the pin-hover listeners and `#cards` `click` to `initCards`; `#new-card`/`#empty-new` stay with `features/global`; four entries left the bridge; cards imports pins, links, frames, selection, tags and some import it back. | cartographer |
 | cards | `links.ts:615` comment says "updateCardEl's markup"; should say `createCardEl`. | extractor, when links is next touched |
 | cards | New v1 bug: a pin note over 500 characters is shown in full while typing, then silently cut after blur. Fix after the refactor, with approval. | user decision |
