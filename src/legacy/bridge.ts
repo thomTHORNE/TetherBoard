@@ -3,15 +3,8 @@
 // bindLegacy({...}), before any extracted module can call through it. Each
 // extraction removes entries; Phase 5 deletes the file. It is write-once
 // wiring, not shared state.
-import type { Card } from '../schema/types';
 
 export interface LegacyBridge {
-  /** Centres the view on the card and selects it (no-op if the card has no element). */
-  goToCard(card: Card): void;
-  /** Creates or updates the card's element and returns it. */
-  updateCardEl(card: Card): HTMLElement;
-  /** Adds an empty card at world (x, y), selects it and focuses its title. */
-  addCard(x: number, y: number): void;
   /** Touches history, marks the board dirty and writes it 450 ms after the last change (no-op when view-only or no board is open). */
   scheduleSave(): void;
   /** Applies a parked remote update if nothing local is unsaved or in progress. */
@@ -26,8 +19,6 @@ export interface LegacyBridge {
   renderBoardUI(): void;
   /** Hides the board panel if it is open and ends any board-name edit. */
   closeBoardPanel(): void;
-  /** Sizes a textarea to its content (no-op while hidden); a description also sets `.clamped` on its card past three lines. */
-  autosize(t: HTMLTextAreaElement): void;
 }
 
 function unbound(): never {
@@ -35,9 +26,6 @@ function unbound(): never {
 }
 
 export const legacy: LegacyBridge = {
-  goToCard: unbound,
-  updateCardEl: unbound,
-  addCard: unbound,
   scheduleSave: unbound,
   maybeApplyPending: unbound,
   writeBoard: unbound,
@@ -45,7 +33,6 @@ export const legacy: LegacyBridge = {
   openBoard: unbound,
   renderBoardUI: unbound,
   closeBoardPanel: unbound,
-  autosize: unbound,
 };
 
 export function bindLegacy(fns: LegacyBridge): void {

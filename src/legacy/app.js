@@ -1,24 +1,23 @@
-import { CARD_W, IMG_MAX_W, MAX_W, MIN_W, PALETTE } from '../schema/constants';
+import { CARD_W } from '../schema/constants';
 import { LAST_KEY, LOCAL_KEY, OLD_LOCAL_KEY, VIEW_KEY } from '../schema/keys';
-import { cardType } from '../schema/tags';
 import { clean } from '../schema/clean';
 import { bodyOf, nameOf } from '../schema/body';
-import { matchesFilter } from '../filter/filter';
 import { classifyWriteError, entryFromDoc, mergeSnapshot, parseLocalStore, pickInitialBoard as pickBoard, remoteAction, retryDelay, skipSnapshot } from '../sync/sync';
-import { cardById, cardCount, currentBody, frameById, pinOf, sortedBoards, store } from '../store/store';
-import { savedStatus, setStatus, showToast } from '../features/shell/shell';
+import { cardById, cardCount, currentBody, frameById, sortedBoards, store } from '../store/store';
+import { savedStatus, setStatus } from '../features/shell/shell';
 import { initFilter, renderFilter } from '../features/filter/filter-ui';
 import { setupDesktop } from '../features/desktop/desktop';
-import { applyView, clearCanvas, initCanvas, initZoomControls, restoreView, syncAll, toWorld } from '../features/canvas/canvas';
-import { closeTagPop, closeTagPopOnOutsidePress, initTags, openTagPop, placePop } from '../features/tags/tags';
+import { applyView, clearCanvas, initCanvas, initZoomControls, restoreView, syncAll } from '../features/canvas/canvas';
+import { closeTagPop, closeTagPopOnOutsidePress, initTags, placePop } from '../features/tags/tags';
 import { paintMulti, setMulti, setSelected } from '../features/selection/selection';
 import { histCheckpoint, histRemote, histReset, histTouch, initHistory, redo, syncHistUI, undo } from '../features/history/history-ui';
 import { initCleanImages, initImages } from '../features/images/images';
 import { initIo } from '../features/io/io';
 import { initTidy } from '../features/tidy/tidy-ui';
-import { deleteLink, initLinks, refreshHighlights, renderLinks, startConnect } from '../features/links/links';
-import { addFrame, beginFrameDrop, deleteFrame, endFrameDrop, initFrames, takeOutOfFrame, trackFrameDrop } from '../features/frames/frames';
-import { deletePin, renderImage, setAnnotating, setHotPin, startAnnotate, startPinConnect } from '../features/pins/pins';
+import { deleteLink, initLinks } from '../features/links/links';
+import { addFrame, deleteFrame, initFrames } from '../features/frames/frames';
+import { deletePin, setAnnotating } from '../features/pins/pins';
+import { addCardAtCenter, deleteCard, initCards } from '../features/cards/cards';
 import { bindLegacy } from './bridge';
 import { plural } from '../util/text';
 import { lsGet, lsSet } from '../util/storage';
@@ -109,142 +108,6 @@ import { uid } from '../util/id';
     renderBoardUI();
   }
 
-  /* ---------- cards ---------- */
-  function autosize(t) {
-    if (t.offsetParent === null) return;
-    t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px';
-    if (t.classList.contains('desc')) {
-      const lh = parseFloat(getComputedStyle(t).lineHeight) || 20;
-      t.closest('.card').classList.toggle('clamped', t.scrollHeight > lh * 3 + 2);
-    }
-  }
-  function toggleDesc(el, open) {
-    el.classList.toggle('desc-open', open);
-    const b = el.querySelector('.desc-more');
-    b.setAttribute('aria-expanded', String(open));
-    b.querySelector('span').textContent = open ? 'Show less' : 'Show more';
-    renderLinks();
-  }
-  function createCardEl(card) {
-    const el = document.createElement('div');
-    el.className = 'card enter';
-    el.dataset.id = card.id;
-    el.innerHTML =
-      '<div class="grip" aria-hidden="true"></div>' +
-      '<button class="card-num" type="button" title="Copy reference"></button>' +
-      '<div class="type-row"></div>' +
-      '<div class="card-head">' +
-        '<button class="check" type="button" role="checkbox" aria-checked="false" aria-label="Mark card as done"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></button>' +
-        '<textarea class="title" rows="1" placeholder="Untitled card" aria-label="Card title" spellcheck="false"></textarea>' +
-        '<button class="card-out" type="button" aria-label="Take out of frame" title="Take out of frame"><svg viewBox="0 0 16 16"><path d="M7 3.5H3.5v9h9V9M9.5 3h3.5v3.5M13 3L8 8"/></svg></button>' +
-        '<button class="card-del" type="button" aria-label="Delete card" title="Delete card"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg></button>' +
-      '</div>' +
-      '<div class="img-box" hidden><img alt=""><span class="img-msg">Image unavailable</span><div class="pins"></div>' +
-        '<button class="annot-btn" type="button">Annotate</button><span class="annot-hint">Click: point \u00b7 Drag: box \u00b7 Esc: done</span></div>' +
-      '<textarea class="desc" rows="1" placeholder="Add a description" aria-label="Card description"></textarea>' +
-      '<button class="desc-more" type="button" aria-expanded="false"><span>Show more</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button>' +
-      '<ol class="pin-notes"></ol>' +
-      '<button class="notes-more" type="button"><span></span></button>' +
-      '<div class="tags"></div>' +
-      '<span class="resize" title="Drag to resize, double-click to reset" aria-hidden="true"><svg viewBox="0 0 9 9"><path d="M8 2L2 8M8 5.5L5.5 8"/></svg></span>' +
-      '<span class="anchor" data-side="top"></span><span class="anchor" data-side="right"></span>' +
-      '<span class="anchor" data-side="bottom"></span><span class="anchor" data-side="left"></span>';
-    el.querySelector('.title').id = 'title-' + card.id;
-    el.querySelector('.desc').id = 'desc-' + card.id;
-    el.addEventListener('pointerenter', () => { store.hoverCard = card.id; refreshHighlights(); });
-    el.addEventListener('pointerleave', () => { if (store.hoverCard === card.id) { store.hoverCard = null; refreshHighlights(); } });
-    el.addEventListener('animationend', () => el.classList.remove('enter'));
-    if (store.readOnly) { el.querySelectorAll('textarea').forEach(t => t.readOnly = true); el.querySelector('.check').disabled = true; }
-    cardsLayer.appendChild(el);
-    store.cardEls.set(card.id, el);
-    return el;
-  }
-  function renderTags(el, card) {
-    const sig = JSON.stringify(card.tags) + store.readOnly;
-    if (el._tagSig === sig) return;
-    el._tagSig = sig;
-    const box = el.querySelector('.tags'), typeRow = el.querySelector('.type-row');
-    box.textContent = ''; typeRow.textContent = '';
-    card.tags.forEach(t => {
-      const b = document.createElement('button');
-      const isType = t.prop === 'type';
-      b.type = 'button'; b.className = isType ? 'tag type-tag' : 'tag'; b.dataset.tag = t.id;
-      b.style.setProperty('--tc', t.color);
-      b.title = (isType ? 'Type: ' : 'Custom: ') + (t.label || 'untitled');
-      b.setAttribute('aria-label', 'Edit tag ' + b.title);
-      const dot = document.createElement('span'); dot.className = 'tag-dot';
-      const lab = document.createElement('span'); lab.className = 'tag-label'; lab.textContent = t.label || 'Untitled';
-      if (isType && t.label === 'Branch') b.append(dot, lab); else b.append(lab);
-      (isType ? typeRow : box).appendChild(b);
-    });
-    const ty = cardType(card);
-    el.classList.toggle('branch', !!ty && ty.label === 'Branch');
-    el.classList.toggle('typed', !!ty);
-    if (ty) el.style.setProperty('--type-c', ty.color); else el.style.removeProperty('--type-c');
-    if (!store.readOnly) {
-      const add = document.createElement('button');
-      add.type = 'button'; add.className = 'tag-add'; add.textContent = '+ Tag';
-      add.setAttribute('aria-label', 'Add tag');
-      box.appendChild(add);
-    }
-  }
-  function sizeCardEl(el, card) {
-    el.style.width = (card.w || CARD_W) + 'px';
-    el.style.minHeight = card.h ? card.h + 'px' : '';
-  }
-  function updateCardEl(card) {
-    const el = store.cardEls.get(card.id) || createCardEl(card);
-    const pos = `translate(${card.x}px, ${card.y}px)`;
-    el.style.setProperty('--pos', pos);
-    el.style.transform = pos;
-    sizeCardEl(el, card);
-    const title = el.querySelector('.title'), desc = el.querySelector('.desc');
-    if (document.activeElement !== title && title.value !== card.title) title.value = card.title;
-    if (document.activeElement !== desc && desc.value !== card.desc) desc.value = card.desc;
-    autosize(title); autosize(desc);
-    el.classList.toggle('done', card.done);
-    const numEl = el.querySelector('.card-num');
-    if (numEl.textContent !== '#' + card.num) { numEl.textContent = '#' + card.num; numEl.setAttribute('aria-label', 'Copy reference #' + card.num); }
-    el.querySelector('.check').setAttribute('aria-checked', String(card.done));
-    el.classList.toggle('selected', !!store.selected && store.selected.type === 'card' && store.selected.id === card.id);
-    el.classList.toggle('multi', store.multi.has(card.id));
-    renderTags(el, card);
-    renderImage(el, card);
-    el.classList.toggle('match', matchesFilter(card, store.filterKeys));
-    return el;
-  }
-  function addCard(x, y) {
-    if (store.readOnly || !store.loaded) return;
-    store.state.seq = Math.max(+store.state.seq || 0, ...store.state.cards.map(c => c.num || 0)) + 1;
-    const card = { id: uid(), num: store.state.seq, x: Math.round(x), y: Math.round(y), title: '', desc: '', done: false, tags: [] };
-    store.state.cards.push(card);
-    store.selected = { type: 'card', id: card.id };
-    syncAll();
-    const el = store.cardEls.get(card.id);
-    el.style.zIndex = ++store.zTop;
-    requestAnimationFrame(() => el.querySelector('.title').focus());
-    scheduleSave();
-  }
-  function addCardAtCenter() {
-    const r = viewport.getBoundingClientRect();
-    const n = store.state.cards.length % 6;
-    const p = toWorld(r.left + r.width / 2, r.top + r.height / 2);
-    addCard(p.x - CARD_W / 2 + n * 18, p.y - 50 + n * 18);
-  }
-  function deleteCard(id) {
-    if (store.readOnly) return;
-    const el = store.cardEls.get(id);
-    store.state.cards = store.state.cards.filter(c => c.id !== id);
-    store.state.links = store.state.links.filter(l => l.a !== id && l.b !== id);
-    store.state.frames.forEach(fr => { fr.cards = fr.cards.filter(x => x !== id); });
-    if (store.selected && store.selected.id === id) store.selected = null;
-    if (store.hoverCard === id) store.hoverCard = null;
-    if (store.editingTag && store.editingTag.cardId === id) closeTagPop(true);
-    if (el) { store.cardEls.delete(id); el.classList.add('leaving'); setTimeout(() => el.remove(), 150); }
-    syncAll();
-    scheduleSave();
-  }
-
   /* ---------- frames ---------- */
   initFrames();
 
@@ -254,206 +117,8 @@ import { uid } from '../util/id';
   /* ---------- tidy (auto-arrange) ---------- */
   initTidy();
 
-  /* ---------- card drag + resize ---------- */
-  function startCardDrag(e, id, el) {
-    const card = cardById(id); if (!card) return;
-    const sx = e.clientX, sy = e.clientY, ox = card.x, oy = card.y;
-    let moved = false;
-    el.style.zIndex = ++store.zTop;
-    el.setPointerCapture(e.pointerId);
-    const move = (ev) => {
-      const dx = (ev.clientX - sx) / store.view.k, dy = (ev.clientY - sy) / store.view.k;
-      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 3) return;
-      if (!moved) { moved = true; store.dragCardId = id; el.classList.add('dragging'); beginFrameDrop([id]); }
-      card.x = Math.round(ox + dx); card.y = Math.round(oy + dy);
-      const pos = `translate(${card.x}px, ${card.y}px)`;
-      el.style.transform = pos; el.style.setProperty('--pos', pos);
-      trackFrameDrop(ev);
-      renderLinks();
-    };
-    const up = () => {
-      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
-      el.classList.remove('dragging');
-      if (moved) { store.dragCardId = null; endFrameDrop(); refreshHighlights(); scheduleSave(); }
-      maybeApplyPending();
-    };
-    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  }
-  function startGroupDrag(e, ids, el, collapseOnClick) {
-    const id = el.dataset.id;
-    const cards = ids.map(cardById).filter(Boolean);
-    const start = new Map(cards.map(c => [c.id, { x: c.x, y: c.y }]));
-    const sx = e.clientX, sy = e.clientY;
-    let moved = false;
-    cards.forEach(c => { const ce = store.cardEls.get(c.id); if (ce) ce.style.zIndex = ++store.zTop; });
-    el.setPointerCapture(e.pointerId);
-    const move = (ev) => {
-      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 3) return;
-      if (!moved) { moved = true; store.dragCardId = id; cards.forEach(c => { const ce = store.cardEls.get(c.id); if (ce) ce.classList.add('dragging'); }); beginFrameDrop(cards.map(c => c.id)); }
-      const dx = (ev.clientX - sx) / store.view.k, dy = (ev.clientY - sy) / store.view.k;
-      cards.forEach(c => {
-        const p = start.get(c.id);
-        c.x = Math.round(p.x + dx); c.y = Math.round(p.y + dy);
-        const ce = store.cardEls.get(c.id); if (!ce) return;
-        const pos = `translate(${c.x}px, ${c.y}px)`;
-        ce.style.transform = pos; ce.style.setProperty('--pos', pos);
-      });
-      trackFrameDrop(ev);
-      renderLinks();
-    };
-    const up = () => {
-      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
-      cards.forEach(c => { const ce = store.cardEls.get(c.id); if (ce) ce.classList.remove('dragging'); });
-      if (moved) { store.dragCardId = null; endFrameDrop(); refreshHighlights(); scheduleSave(); }
-      else if (collapseOnClick) setSelected({ type: 'card', id });
-      maybeApplyPending();
-    };
-    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  }
-  function startResize(e, id, el, handle) {
-    e.preventDefault(); e.stopPropagation();
-    const card = cardById(id); if (!card) return;
-    const sx = e.clientX, sy = e.clientY, w0 = el.offsetWidth, h0 = el.offsetHeight;
-    let moved = false;
-    el.style.zIndex = ++store.zTop;
-    handle.setPointerCapture(e.pointerId);
-    const move = (ev) => {
-      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 2) return;
-      if (!moved) { moved = true; store.resizingId = id; el.classList.add('resizing'); document.body.classList.add('resizing'); }
-      card.w = Math.round(Math.min(card.image ? IMG_MAX_W : MAX_W, Math.max(MIN_W, w0 + (ev.clientX - sx) / store.view.k)));
-      card.h = Math.round(Math.max(60, h0 + (ev.clientY - sy) / store.view.k));
-      sizeCardEl(el, card);
-      el.querySelectorAll('textarea').forEach(autosize);
-      renderLinks();
-    };
-    const up = () => {
-      handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up);
-      el.classList.remove('resizing'); document.body.classList.remove('resizing');
-      if (moved) {
-        if (card.h && el.offsetHeight > card.h + 1) card.h = el.offsetHeight;
-        store.resizingId = null; refreshHighlights(); scheduleSave();
-      }
-      maybeApplyPending();
-    };
-    handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
-  }
-
-  /* ---------- card events (delegated) ---------- */
-  cardsLayer.addEventListener('pointerdown', (e) => {
-    const el = e.target.closest('.card'); if (!el) return;
-    e.stopPropagation();
-    closeBoardPanel();
-    const id = el.dataset.id;
-    if (store.editingTag && !e.target.closest('.tag')) closeTagPop();
-    if (e.target.closest('.anchor')) { if (!store.readOnly && e.button === 0) startConnect(e, id, e.target.closest('.anchor')); return; }
-    const pinT = e.target.closest('.pin'), boxT = e.target.closest('.img-box');
-    if (!store.readOnly && e.button === 0 && store.annotating === id && boxT && !e.target.closest('button') && !e.shiftKey) {
-      if (!(store.selected && store.selected.type === 'card' && store.selected.id === id)) setSelected({ type: 'card', id });
-      startAnnotate(e, id, el, pinT); return;
-    }
-    if (pinT && !store.readOnly && e.button === 0 && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
-      if (!(store.selected && store.selected.type === 'card' && store.selected.id === id)) setSelected({ type: 'card', id });
-      startPinConnect(e, id, pinT); return;
-    }
-    const onContent = !!e.target.closest('textarea, button, .resize');
-    if ((e.shiftKey || e.ctrlKey || e.metaKey) && !store.readOnly && e.button === 0 && !onContent) {
-      e.preventDefault();
-      const set = new Set(store.multi.size ? store.multi : (store.selected && store.selected.type === 'card' ? [store.selected.id] : []));
-      if (set.has(id)) set.delete(id); else set.add(id);
-      if (!set.size) setSelected(null); else setMulti(set);
-      if (store.multi.size > 1 && store.multi.has(id)) startGroupDrag(e, [...store.multi], el, false);
-      return;
-    }
-    if (store.multi.size > 1 && store.multi.has(id) && !store.readOnly && e.button === 0 && !onContent) {
-      if (document.activeElement && cardsLayer.contains(document.activeElement)) document.activeElement.blur();
-      startGroupDrag(e, [...store.multi], el, true);
-      return;
-    }
-    if (!(store.selected && store.selected.type === 'card' && store.selected.id === id)) setSelected({ type: 'card', id });
-    if (store.readOnly || e.button !== 0) return;
-    if (e.target.closest('.resize')) { startResize(e, id, el, e.target.closest('.resize')); return; }
-    if (e.target.closest('textarea, button')) return;
-    if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
-    startCardDrag(e, id, el);
-  });
-  cardsLayer.addEventListener('dblclick', (e) => {
-    const ibox = e.target.closest('.img-box');
-    if (ibox && !store.readOnly && !e.target.closest('button')) { const cid = ibox.closest('.card').dataset.id; if (store.annotating !== cid) setAnnotating(cid); return; }
-    const handle = e.target.closest('.resize'); if (!handle || store.readOnly) return;
-    e.stopPropagation();
-    const card = cardById(handle.closest('.card').dataset.id); if (!card) return;
-    delete card.w; delete card.h;
-    updateCardEl(card); renderLinks(); scheduleSave();
-  });
-  cardsLayer.addEventListener('input', (e) => {
-    const t = e.target; if (t.tagName !== 'TEXTAREA') return;
-    const card = cardById(t.closest('.card').dataset.id); if (!card) return;
-    if (t.classList.contains('pn-text')) {
-      const m = pinOf(card.id, t.closest('.pn').dataset.pin); if (!m) return;
-      m.note = t.value.slice(0, 500); autosize(t); renderLinks(); scheduleSave(); return;
-    }
-    if (t.classList.contains('title')) card.title = t.value.replace(/\n/g, ' ');
-    else card.desc = t.value;
-    autosize(t);
-    renderLinks();
-    scheduleSave();
-  });
-  cardsLayer.addEventListener('keydown', (e) => {
-    if (e.target.classList.contains('title') && e.key === 'Enter') { e.preventDefault(); e.target.closest('.card').querySelector('.desc').focus(); }
-    if (e.target.tagName === 'TEXTAREA' && e.key === 'Escape') { e.preventDefault(); e.target.blur(); }
-    if (e.target.classList.contains('pn-text') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.blur(); }
-  });
-  cardsLayer.addEventListener('focusout', (e) => { setTimeout(maybeApplyPending, 0); if (e.target.classList.contains('desc')) requestAnimationFrame(renderLinks); });
-  cardsLayer.addEventListener('focusin', (e) => { if (e.target.classList.contains('desc')) requestAnimationFrame(renderLinks); });
-  cardsLayer.addEventListener('pointerover', (e) => {
-    const t = e.target.closest ? e.target.closest('[data-pin]') : null;
-    if (t) setHotPin(t.closest('.card'), t.dataset.pin); else if (store.hoverPin) setHotPin(null, null);
-  });
-  cardsLayer.addEventListener('pointerleave', () => { if (store.hoverPin) setHotPin(null, null); });
-  function copyRef(card, pin) {
-    const ref = '#' + card.num + (pin ? '.' + pin.n : '');
-    const t = document.createElement('textarea'); t.value = ref; t.style.position = 'fixed'; t.style.opacity = '0';
-    document.body.appendChild(t); t.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (x) { ok = false; }
-    t.remove();
-    if (ok) { showToast('Copied ' + ref, false); return; }
-    const blocked = () => showToast('Card ' + ref + ' (copy blocked here)', false);
-    if (!navigator.clipboard || !navigator.clipboard.writeText) { blocked(); return; }
-    let settled = false;
-    const late = setTimeout(() => { if (!settled) blocked(); }, 800);
-    navigator.clipboard.writeText(ref).then(() => { settled = true; clearTimeout(late); showToast('Copied ' + ref, false); }, () => { settled = true; clearTimeout(late); blocked(); });
-  }
-  function goToCard(card) {
-    const el = store.cardEls.get(card.id); if (!el) return;
-    const vr = viewport.getBoundingClientRect();
-    store.view.x = vr.width / 2 - (card.x + el.offsetWidth / 2) * store.view.k;
-    store.view.y = vr.height / 2 - (card.y + el.offsetHeight / 2) * store.view.k;
-    applyView();
-    setSelected({ type: 'card', id: card.id });
-    el.style.zIndex = ++store.zTop;
-  }
-  cardsLayer.addEventListener('click', (e) => {
-    const el = e.target.closest('.card'); if (!el) return;
-    const card = cardById(el.dataset.id); if (!card) return;
-    if (e.target.closest('.card-num')) { copyRef(card); return; }
-    if (e.target.closest('.desc-more')) { toggleDesc(el, !el.classList.contains('desc-open')); return; }
-    if (e.target.closest('.pn-n')) { copyRef(card, pinOf(card.id, e.target.closest('.pn').dataset.pin)); return; }
-    if (e.target.closest('.notes-more')) { el.classList.toggle('notes-open'); renderImage(el, card); renderLinks(); return; }
-    if (store.readOnly) return;
-    if (e.target.closest('.check')) { card.done = !card.done; updateCardEl(card); scheduleSave(); return; }
-    if (e.target.closest('.card-del')) { deleteCard(card.id); return; }
-    if (e.target.closest('.annot-btn')) { setAnnotating(store.annotating === card.id ? null : card.id); return; }
-    if (e.target.closest('.pn-del')) { deletePin(card.id, e.target.closest('.pn').dataset.pin); return; }
-    if (e.target.closest('.card-out')) { takeOutOfFrame(store.multi.has(card.id) ? [...store.multi] : [card.id]); return; }
-    if (e.target.closest('.tag-add')) {
-      const tag = { id: uid(), prop: cardType(card) ? 'custom' : 'type', label: '', color: PALETTE[card.tags.length % PALETTE.length] };
-      card.tags.push(tag); updateCardEl(card); renderLinks();
-      openTagPop(card.id, tag.id); return;
-    }
-    const chip = e.target.closest('.tag');
-    if (chip) openTagPop(card.id, chip.dataset.tag);
-  });
+  /* ---------- cards: drag, resize, delegated events ---------- */
+  initCards();
 
   /* ---------- tag popover ---------- */
   initTags();
@@ -466,14 +131,13 @@ import { uid } from '../util/id';
   initHistory();
 
   /* ---------- tag filter ---------- */
-  // goToCard is a function declaration (hoisted), so it can be bound here,
-  // before initFilter registers the listeners that call it. The same holds for
-  // openBoard and renderBoardUI below, which io calls, closeBoardPanel, which
-  // frames calls, and autosize, which pins calls (initLinks and initFrames,
-  // earlier, only make the markers and register listeners, and pins runs only
-  // from listeners and from updateCardEl, whose first call is the boot render
-  // at the end, so nothing reaches the bridge first).
-  bindLegacy({ goToCard, updateCardEl, addCard, scheduleSave, maybeApplyPending, writeBoard, handleWriteError, openBoard, renderBoardUI, closeBoardPanel, autosize });
+  // Every entry is a function declaration (hoisted), so openBoard and
+  // renderBoardUI below, which io calls, and closeBoardPanel, which frames and
+  // cards call, can be bound here. Nothing reaches the bridge first: initFrames,
+  // initLinks, initTidy, initCards, initTags and initHistory, earlier, only make
+  // elements and register listeners, and cards and pins render first in the
+  // boot syncAll at the end.
+  bindLegacy({ scheduleSave, maybeApplyPending, writeBoard, handleWriteError, openBoard, renderBoardUI, closeBoardPanel });
   initFilter();
 
   /* ---------- boards ---------- */

@@ -13,6 +13,7 @@ import { closeTagPop } from '../tags/tags';
 import { renderLinks } from '../links/links';
 import { animateCards } from '../tidy/tidy-ui';
 import { showToast } from '../shell/shell';
+import { addCard } from '../cards/cards';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
@@ -426,7 +427,7 @@ export function initFrames(): void {
     const fr = frameById(frameIdOf(el));
     if (!fr) return;
     const p = toWorld(e.clientX, e.clientY);
-    legacy.addCard(p.x - CARD_W / 2, p.y - 24);
+    addCard(p.x - CARD_W / 2, p.y - 24);
     const card: Card | undefined = store.state.cards[store.state.cards.length - 1];
     if (card) {
       fr.cards.push(card.id);

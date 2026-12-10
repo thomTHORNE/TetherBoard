@@ -7,6 +7,7 @@ import { typeOf } from '../../schema/tags';
 import { cardById, store } from '../../store/store';
 import { renderFilter } from '../filter/filter-ui';
 import { renderLinks } from '../links/links';
+import { updateCardEl } from '../cards/cards';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 
@@ -139,7 +140,7 @@ export function closeTagPop(skipSave?: boolean): void {
   if (ct && ct.tag && !ct.tag.label.trim()) {
     const id = ct.tag.id;
     ct.card.tags = ct.card.tags.filter((t) => t.id !== id);
-    legacy.updateCardEl(ct.card);
+    updateCardEl(ct.card);
     renderLinks();
   }
   store.editingTag = null;
@@ -155,7 +156,7 @@ export function updateTag(patch: Partial<Pick<Tag, 'prop' | 'label' | 'color'>>)
   if (!ct || !ct.tag) return;
   // In place: the tag keeps its key order in the saved board.
   Object.assign(ct.tag, patch);
-  legacy.updateCardEl(ct.card);
+  updateCardEl(ct.card);
   renderLinks();
   placePop();
   legacy.scheduleSave();
@@ -244,7 +245,7 @@ export function initTags(): void {
     // A card has one type: the edited tag becomes it and other type tags go.
     ct.card.tags = ct.card.tags.filter((x) => x.id === tag.id || x.prop !== 'type');
     Object.assign(tag, { prop: 'type', label: t.name, color: t.color });
-    legacy.updateCardEl(ct.card);
+    updateCardEl(ct.card);
     renderLinks();
     renderFilter();
     closeTagPop();
@@ -280,7 +281,7 @@ export function initTags(): void {
     // Unlike closeTagPop this needs no ct.tag: if the tag is already gone, the
     // filter keeps every tag and the card is still redrawn and saved.
     ct.card.tags = ct.card.tags.filter((t) => t.id !== editing.tagId);
-    legacy.updateCardEl(ct.card);
+    updateCardEl(ct.card);
     renderLinks();
     store.editingTag = null;
     pop.hidden = true;

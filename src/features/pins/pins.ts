@@ -8,6 +8,7 @@ import { cardById, pinOf, store } from '../../store/store';
 import { addLink, dragLine, refreshHighlights, renderLinks } from '../links/links';
 import { setSelected } from '../selection/selection';
 import { assetUrl } from '../images/images';
+import { autosize, updateCardEl } from '../cards/cards';
 import { legacy } from '../../legacy/bridge';
 import { uid } from '../../util/id';
 
@@ -149,7 +150,7 @@ export function renderImage(el: HTMLElement, card: Card): void {
     // Every note element has a textarea (noteEl).
     const t = li.querySelector('.pn-text') as HTMLTextAreaElement;
     if (document.activeElement !== t && t.value !== m.note) t.value = m.note;
-    legacy.autosize(t);
+    autosize(t);
   });
   (el.querySelector('.notes-more span') as HTMLElement).textContent = el.classList.contains(
     'notes-open',
@@ -212,7 +213,7 @@ export function deletePin(cardId: string, pinId: string): void {
   });
   if (store.selPin && store.selPin.pin === pinId) store.selPin = null;
   if (store.hoverPin && store.hoverPin.pin === pinId) store.hoverPin = null;
-  legacy.updateCardEl(card);
+  updateCardEl(card);
   renderLinks();
   legacy.scheduleSave();
 }
@@ -346,7 +347,7 @@ export function startAnnotate(
         // A box pin has h whenever it has w (see placePinEl).
         m.h = Math.round((m.h as number) * 10000) / 10000;
       }
-      legacy.updateCardEl(card);
+      updateCardEl(card);
       renderLinks();
       legacy.scheduleSave();
       if (kind === 'new') focusNote(el, m.id);

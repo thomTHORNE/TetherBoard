@@ -5,7 +5,7 @@ import type { TagProp } from '../../schema/types';
 import { boardTags, filterOptions, matchesFilter, numQuery } from '../../filter/filter';
 import { cardById, store } from '../../store/store';
 import { flashPin } from '../pins/pins';
-import { legacy } from '../../legacy/bridge';
+import { goToCard } from '../cards/cards';
 import { query } from '../../util/dom';
 import { plural } from '../../util/text';
 
@@ -200,7 +200,7 @@ export function initFilter(): void {
         input.value = '';
         closeFilterMenu();
         input.blur();
-        legacy.goToCard(target.card);
+        goToCard(target.card);
         if (target.pin) flashPin(target.card, target.pin);
       } else if (opts[filterActive]) addFilter(opts[filterActive].key);
     } else if (e.key === 'Backspace' && !input.value && store.filterTags.length) {

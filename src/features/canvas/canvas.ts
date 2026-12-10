@@ -11,7 +11,7 @@ import { renderFilter } from '../filter/filter-ui';
 import { placePop } from '../tags/tags';
 import { setSelected, startMarquee } from '../selection/selection';
 import { renderLinks } from '../links/links';
-import { legacy } from '../../legacy/bridge';
+import { addCard, updateCardEl } from '../cards/cards';
 import { query } from '../../util/dom';
 import { lsGet, lsSet } from '../../util/storage';
 
@@ -186,7 +186,7 @@ export function syncAll(): void {
     store.annotating = null;
     store.selPin = null;
   }
-  store.state.cards.forEach((c) => legacy.updateCardEl(c));
+  store.state.cards.forEach((c) => updateCardEl(c));
   renderLinks();
   renderFilter();
   els().emptyEl.hidden = !store.loaded || store.state.cards.length > 0;
@@ -282,7 +282,7 @@ export function initCanvas(): void {
   viewport.addEventListener('dblclick', (e) => {
     if (!isBackground(e.target) || store.readOnly || !store.loaded) return;
     const p = toWorld(e.clientX, e.clientY);
-    legacy.addCard(p.x - CARD_W / 2, p.y - 24);
+    addCard(p.x - CARD_W / 2, p.y - 24);
   });
   // Not passive: it cancels the browser's own scrolling and pinch zoom.
   viewport.addEventListener(
