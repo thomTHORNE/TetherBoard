@@ -31,9 +31,15 @@ import {
   initNewCardButton,
   initOutsidePress,
 } from './features/global/global';
+import { initTheme } from './features/theme/theme';
 import { query } from './util/dom';
 
 const viewport = query('#viewport', HTMLElement);
+
+/* ---------- theme ---------- */
+// New since v1, so it has no v1 position: first, so nothing is drawn in the
+// wrong theme. Its one listener is on #theme-btn, which nothing else listens to.
+initTheme();
 
 /* ---------- frames ---------- */
 initFrames();
