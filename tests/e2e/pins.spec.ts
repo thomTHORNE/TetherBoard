@@ -17,7 +17,7 @@ import {
   pin,
   pinBadgePoint,
   pinNumbers,
-  selectLink,
+  selectLinkAt,
   toastText,
   viewSeed,
   WIDE_PNG,
@@ -623,7 +623,7 @@ test.describe('connections at pins', () => {
   // lost.
   test('reversing a pin connection drops the pin end (bug 1)', async ({ tb, page }) => {
     await bootMarks(tb, board(two, { links: [pinned] }));
-    await selectLink(tb, 'l1', 0.8); // its middle is over card i1
+    await selectLinkAt(tb, 'l1', 0.8); // its middle is over card i1
     await page.locator('#link-tools button[data-act="reverse"]').click();
     await tb.expectSaved(
       'b1',

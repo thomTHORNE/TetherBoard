@@ -11,6 +11,7 @@
 // point, 40 px up.
 import { crc32 } from 'node:zlib';
 import { boardDoc, cardDoc, expect, FIXED_NOW, KEYS, STATUS, test } from './fixtures';
+import { toast } from './helpers/editing';
 import {
   assetSeed,
   cardImg,
@@ -28,7 +29,6 @@ import {
   noisePng,
   pasteFiles,
   TALL_JPG,
-  toast,
   toastText,
   viewSeed,
   WIDE_PNG,

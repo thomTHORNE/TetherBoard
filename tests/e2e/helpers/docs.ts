@@ -3,9 +3,8 @@
 // clean(): a document built from them loads and saves unchanged. Cards and
 // boards come from fixtures.ts (`cardDoc`, `boardDoc`). The fixed-point
 // property is checked against the v1 oracle in tags.spec.ts.
-import type { JsonObject } from '../fixtures';
+import type { JsonObject, Side } from '../fixtures';
 
-export type Side = 'top' | 'right' | 'bottom' | 'left';
 export type Dir = 'forward' | 'both' | 'none';
 
 /** v1's fixed type tags (TYPES, v1 678): canonical label → colour. */

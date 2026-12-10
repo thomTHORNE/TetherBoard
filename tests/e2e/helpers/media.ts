@@ -159,7 +159,6 @@ export async function dropFiles(
 
 // ---------------------------------------------------------------- what is shown
 
-export const toast = (tb: Tether): Locator => tb.page.locator('#toast');
 export const toastText = (tb: Tether): Locator => tb.page.locator('#toast-text');
 export const ioMsg = (tb: Tether): Locator => tb.page.locator('#io-msg');
 
@@ -244,7 +243,7 @@ export async function drag(
 // ---------------------------------------------------------------- links
 
 /** The client point at fraction `at` of a link's hit path (from end a). */
-export async function linkPoint(
+export async function linkPointAt(
   tb: Tether,
   linkId: string,
   at = 0.5,
@@ -260,8 +259,8 @@ export async function linkPoint(
 
 /** Clicks a connection at fraction `at` of its path (a point not under a
  * card: cards are drawn above connections) to select it; its toolbar appears. */
-export async function selectLink(tb: Tether, linkId: string, at = 0.5): Promise<void> {
-  const p = await linkPoint(tb, linkId, at);
+export async function selectLinkAt(tb: Tether, linkId: string, at = 0.5): Promise<void> {
+  const p = await linkPointAt(tb, linkId, at);
   await tb.page.mouse.click(p.x, p.y);
   await expect(tb.page.locator('#link-tools')).toHaveClass(/\bshow\b/);
 }

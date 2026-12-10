@@ -4,8 +4,8 @@
 //
 // Boards are seeded with the view at the origin (helpers/editing.ts): card
 // coordinates are client coordinates. Cards are 264 × 105 px.
-import { boardDoc, cardDoc, expect, test, type Tether } from './fixtures';
-import { frameDoc, linkDoc, type Dir, type Side } from './helpers/docs';
+import { boardDoc, cardDoc, expect, test, type Side, type Tether } from './fixtures';
+import { frameDoc, linkDoc, type Dir } from './helpers/docs';
 import {
   addTag,
   BOARD,
