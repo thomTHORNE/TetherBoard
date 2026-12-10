@@ -81,6 +81,15 @@ export interface LinkEls {
   jb: HTMLButtonElement;
   /** The geometry from the last render. */
   geo?: LinkGeometry;
+  /** Where the last render put the jump buttons at the a and b ends. */
+  jumps?: [JumpAt, JumpAt];
+}
+
+/** A jump button's position, and the angle its arrow points along. */
+export interface JumpAt {
+  x: number;
+  y: number;
+  angle: number;
 }
 
 export interface Store {

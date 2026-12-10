@@ -331,6 +331,7 @@ export function startCardDrag(e: PointerEvent, id: string, el: HTMLElement): voi
     ox = card.x,
     oy = card.y;
   let moved = false;
+  const only = new Set([id]);
   el.style.zIndex = String(++store.zTop);
   el.setPointerCapture(e.pointerId);
   const move = (ev: PointerEvent): void => {
@@ -349,7 +350,7 @@ export function startCardDrag(e: PointerEvent, id: string, el: HTMLElement): voi
     el.style.transform = pos;
     el.style.setProperty('--pos', pos);
     trackFrameDrop(ev);
-    renderLinks();
+    renderLinks(only);
   };
   const up = (): void => {
     el.removeEventListener('pointermove', move);
@@ -383,6 +384,7 @@ export function startGroupDrag(
   const id = el.dataset.id as string;
   const cards = ids.map((i) => cardById(i)).filter((c): c is Card => !!c);
   const start = new Map(cards.map((c): [string, Point] => [c.id, { x: c.x, y: c.y }]));
+  const moving = new Set(start.keys());
   const sx = e.clientX,
     sy = e.clientY;
   let moved = false;
@@ -416,7 +418,7 @@ export function startGroupDrag(
       ce.style.setProperty('--pos', pos);
     });
     trackFrameDrop(ev);
-    renderLinks();
+    renderLinks(moving);
   };
   const up = (): void => {
     el.removeEventListener('pointermove', move);
@@ -478,7 +480,7 @@ export function startResize(
     card.h = Math.round(Math.max(60, h0 + (ev.clientY - sy) / store.view.k));
     sizeCardEl(el, card);
     el.querySelectorAll('textarea').forEach(autosize);
-    renderLinks();
+    renderLinks(new Set([id]));
   };
   const up = (): void => {
     handle.removeEventListener('pointermove', move);
@@ -683,7 +685,7 @@ function onInput(e: Event): void {
     // writes the cut note back, so the rest is lost without warning.
     m.note = t.value.slice(0, 500);
     autosize(t);
-    renderLinks();
+    renderLinks(new Set([card.id]));
     scheduleSave();
     return;
   }
@@ -691,7 +693,8 @@ function onInput(e: Event): void {
   if (t.classList.contains('title')) card.title = t.value.replace(/\n/g, ' ');
   else card.desc = t.value;
   autosize(t);
-  renderLinks();
+  // Typing changes this card's size and title only.
+  renderLinks(new Set([card.id]));
   scheduleSave();
 }
 
@@ -824,14 +827,14 @@ export function initCards(): void {
       const el = t.closest('.card') as HTMLElement;
       const card = cardById(el.dataset.id as string);
       if (card) renderDesc(el, card, true);
-      requestAnimationFrame(renderLinks);
+      requestAnimationFrame(() => renderLinks());
     }
   });
   cardsLayer.addEventListener('focusin', (e) => {
     const t = e.target as Element;
     // Focusing the formatted view (a click on it, or Tab) opens the text for editing.
     if (t.classList.contains('desc-view')) editDesc(t.closest('.card') as HTMLElement);
-    if (t.classList.contains('desc')) requestAnimationFrame(renderLinks);
+    if (t.classList.contains('desc')) requestAnimationFrame(() => renderLinks());
   });
   cardsLayer.addEventListener('pointerover', (e) => {
     // v1 tested for `closest`, which only elements have.
