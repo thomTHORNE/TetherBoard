@@ -406,6 +406,9 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .btn:disabled { opacity: .45; cursor: default; }
 .btn.icon { width: 32px; padding: 0; justify-content: center; }
 .hist { display: inline-flex; gap: 2px; }
+#theme-btn .ti { display: none; color: var(--muted); }
+#theme-btn:hover .ti { color: var(--fg); }
+#theme-btn[data-mode="system"] .ti-system, #theme-btn[data-mode="light"] .ti-light, #theme-btn[data-mode="dark"] .ti-dark { display: block; }
 #board-btn { max-width: min(280px, 60vw); }
 #board-btn[aria-expanded="true"] { background: var(--hover); }
 #board-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
