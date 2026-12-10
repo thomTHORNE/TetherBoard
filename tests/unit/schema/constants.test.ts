@@ -1,9 +1,9 @@
-// Constants and storage keys must equal v1's values: they are persisted
-// behaviour (storage keys, db paths) or part of it (palette order picks the
-// colour of the next tag).
-import { readFileSync } from 'node:fs';
+// Constants and storage keys are persisted behaviour (storage keys, db paths)
+// or part of it (palette order picks the colour of the next tag): they keep the
+// values v1 had.
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { V1_REFERENCE_PATH } from '../../support/v1-oracle/source';
 import {
   CARD_W,
   IMG_MAX_W,
@@ -21,20 +21,20 @@ import {
   OLD_LOCAL_KEY,
   VIEW_KEY,
 } from '../../../src/schema/keys';
-import { expectSame, useV1 } from './helpers';
+import { useSnapshot } from '../shared/snapshot';
 
-const v1 = useV1();
+const snap = useSnapshot();
 
 describe('constants', () => {
-  it('PALETTE is v1 PALETTE: nine colours, same order', () => {
-    expectSame(PALETTE, v1().get('PALETTE'));
+  it('PALETTE: nine colours, in v1 order', () => {
+    snap.add(PALETTE);
     expect(PALETTE).toHaveLength(9);
     expect(PALETTE[0]).toBe('#7d7a75');
     for (const c of PALETTE) expect(c).toMatch(/^#[0-9a-f]{6}$/);
   });
 
-  it('TYPES is v1 TYPES: eight [name, colour] pairs, same order', () => {
-    expectSame(TYPES, v1().get('TYPES'));
+  it('TYPES: eight [name, colour] pairs, in v1 order', () => {
+    snap.add(TYPES);
     expect(TYPES.map(([name]: readonly [string, string]) => name)).toEqual([
       'Goal',
       'Action',
@@ -54,8 +54,7 @@ describe('constants', () => {
     ['MAX_W', MAX_W, 720],
     ['IMG_MAX_W', IMG_MAX_W, 1400],
     ['IMG_W', IMG_W, 480],
-  ])('%s equals v1 and the documented value', (name, actual, literal) => {
-    expect(actual).toBe(v1().get(name));
+  ])('%s is the documented value', (_name, actual, literal) => {
     expect(actual).toBe(literal);
   });
 });
@@ -67,16 +66,26 @@ describe('storage keys and db path', () => {
     ['VIEW_KEY', VIEW_KEY, 'tether-view-v2-'],
     ['LAST_KEY', LAST_KEY, 'tether-last-board'],
     ['IMG_KEY', IMG_KEY, 'tether-img-'],
-  ])('%s equals v1 and the documented value', (name, actual, literal) => {
-    expect(actual).toBe(v1().get(name));
+  ])('%s is the documented value', (_name, actual, literal) => {
     expect(actual).toBe(literal);
   });
 
   it('BOARDS_COLLECTION is the collection v1 opens (v1 has no constant for it)', () => {
     expect(BOARDS_COLLECTION).toBe('boards');
-    const source = readFileSync(V1_REFERENCE_PATH, 'utf8');
-    // Every v1 db call names the collection with this literal.
-    expect(source).toContain(".collection('boards')");
-    expect(source).not.toMatch(/\.collection\((?!'boards')/);
+    // Every db call in the app names the collection through the constant, so
+    // this one literal is the only place the path can drift.
+    const calls: string[] = [];
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name);
+        if (entry.isDirectory()) walk(path);
+        else if (path.endsWith('.ts') && !path.endsWith('.d.ts'))
+          for (const m of readFileSync(path, 'utf8').matchAll(/\.collection\(([^)]*)\)/g))
+            calls.push(m[1] as string);
+      }
+    };
+    walk(join(import.meta.dirname, '../../../src'));
+    expect(calls.length).toBeGreaterThan(0);
+    expect(new Set(calls)).toEqual(new Set(['BOARDS_COLLECTION']));
   });
 });

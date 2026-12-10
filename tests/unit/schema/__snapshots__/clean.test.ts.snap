@@ -1,0 +1,5014 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`-0 is preserved > a tiny positive card h and a -0 pin position, exactly 1`] = `
+"{
+  "id": "a",
+  "x": 0,
+  "y": 0,
+  "title": "",
+  "desc": "",
+  "done": false,
+  "tags": [],
+  "h": 0,
+  "image": {"asset": "x", "w": 0, "h": 0},
+  "marks": [{"id": "p", "n": 1, "x": 0, "y": 0, "note": ""}],
+  "mseq": 1,
+  "num": 1
+}"
+`;
+
+exports[`-0 is preserved > card and frame coordinates in (-0.5, 0) round to -0 1`] = `
+"{
+  "cards": [{"id": "a", "x": -0, "y": -0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}],
+  "seq": 1,
+  "frames": [{"id": "f", "title": "", "x": -0, "y": -0, "w": 320, "h": 180, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`-0 is preserved > image size in (-0.5, 0) becomes +0 (Math.max(0, -0) is +0) 1`] = `"{"asset": "x", "w": 0, "h": 0}"`;
+
+exports[`cards: image, marks, mseq > asset 201 characters is cut to 200 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "z" * 200, "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > asset 500 characters 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "z" * 200, "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > asset a number 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: image, marks, mseq > asset an array 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: image, marks, mseq > asset empty 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: image, marks, mseq > asset exactly 200 characters 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "z" * 200, "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > asset local:<key> 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "local:abc123", "w": 640, "h": 480}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > asset missing 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: image, marks, mseq > image a string or true or array 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > image extra fields are dropped 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 1, "h": 1}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > image missing 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: image, marks, mseq > image null, 0, "", false 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3},
+    {"id": "d", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 4}
+  ],
+  "seq": 4,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > image w/h -0.4 become +0 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > image w/h Infinity 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": Infinity, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > image w/h NaN, null, undefined 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > image w/h fractions round 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 641, "h": 479}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > image w/h missing 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > image w/h negative become 0 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > image w/h numbers 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 640, "h": 480}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > image w/h text 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 12, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > image without marks gets empty marks and mseq 0 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > marks null, string, object 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > marks with an invalid image are dropped 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: image, marks, mseq > marks without an image are dropped, with mseq 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: image, marks, mseq > mseq above all pins is kept 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "asset-1", "w": 0, "h": 0},
+      "marks": [{"id": "p", "n": 2, "x": 0, "y": 0, "note": ""}, {"id": "q", "n": 21, "x": 0, "y": 0, "note": ""}],
+      "mseq": 21,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > mseq below the highest pin n is raised 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "asset-1", "w": 0, "h": 0},
+      "marks": [{"id": "p", "n": 6, "x": 0, "y": 0, "note": ""}],
+      "mseq": 6,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > mseq is only a number on an image card; a plain card has none 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: image, marks, mseq > mseq variants 1`] = `
+"{
+  "cards": [
+    {"id": "c0", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1},
+    {"id": "c1", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 2},
+    {"id": "c2", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 3},
+    {"id": "c3", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 4},
+    {"id": "c4", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 5},
+    {"id": "c5", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 2, "num": 6},
+    {"id": "c6", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 5, "num": 7},
+    {"id": "c7", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 7, "num": 8},
+    {"id": "c8", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 8, "num": 9},
+    {"id": "c9", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 10},
+    {"id": "c10", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 11},
+    {"id": "c11", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": Infinity, "num": 12},
+    {"id": "c12", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 1, "num": 13},
+    {"id": "c13", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 9, "num": 14},
+    {"id": "c14", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 15}
+  ],
+  "seq": 15,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > box: Infinity 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": "", "w": 1, "h": 1}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > box: larger than 1 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": "", "w": 1, "h": 1}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > box: larger than the room left from x, y 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0.8, "y": 0.9, "note": "", "w": 0.19999999999999996, "h": 0.09999999999999998}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > box: only h 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > box: only w 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > box: smaller than 0.01 becomes 0.01 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": "", "w": 0.01, "h": 0.01}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > box: w and h NaN, null 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "b", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > box: w and h given 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0.1, "y": 0.2, "note": "", "w": 0.3, "h": 0.4}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > box: w and h text 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": "", "w": 0.3, "h": 0.4}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > box: w zero or negative 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "b", "n": 2, "x": 0, "y": 0, "note": ""}, {"id": "c", "n": 3, "x": 0, "y": 0, "note": ""}],
+      "mseq": 3,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > box: x near 1 leaves x + w over 1 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0.995, "y": 0.995, "note": "", "w": 0.01, "h": 0.01}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > box: x or y at 1 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 1, "y": 1, "note": "", "w": 0.01, "h": 0.01}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > box: x or y clamped before the room is computed 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 1, "y": 0, "note": "", "w": 0.01, "h": 0.5}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > defaults for a bare pin 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > distinct positive n kept 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 3, "x": 0, "y": 0, "note": ""}, {"id": "b", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "c", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 3,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > duplicate n: later ones renumbered after the highest 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 2, "x": 0, "y": 0, "note": ""}, {"id": "b", "n": 3, "x": 0, "y": 0, "note": ""}, {"id": "c", "n": 4, "x": 0, "y": 0, "note": ""}],
+      "mseq": 4,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > duplicate pin ids are kept 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > empty-string id is kept 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > extra fields are dropped 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > items that are not objects 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "x", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > items without a string id 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "x", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > key order of a pin is id, n, x, y, note, then w, h 1`] = `
+"0:
+  {
+    "cards": [
+      {
+        "id": "a",
+        "x": 0,
+        "y": 0,
+        "title": "",
+        "desc": "",
+        "done": false,
+        "tags": [],
+        "image": {"asset": "x", "w": 0, "h": 0},
+        "marks": [{"id": "p", "n": 1, "x": 0.1, "y": 0.1, "note": "n", "w": 0.2, "h": 0.2}],
+        "mseq": 1,
+        "num": 1
+      }
+    ],
+    "seq": 1,
+    "frames": [],
+    "links": []
+  }
+1:
+  {
+    "cards": [
+      {
+        "id": "a",
+        "x": 0,
+        "y": 0,
+        "title": "",
+        "desc": "",
+        "done": false,
+        "tags": [],
+        "image": {"asset": "x", "w": 0, "h": 0},
+        "marks": [{"id": "p", "n": 1, "x": 0, "y": 0, "note": ""}],
+        "mseq": 1,
+        "num": 1
+      }
+    ],
+    "seq": 1,
+    "frames": [],
+    "links": []
+  }"
+`;
+
+exports[`cards: image, marks, mseq > pins > n Infinity 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": Infinity, "x": 0, "y": 0, "note": ""}, {"id": "b", "n": Infinity, "x": 0, "y": 0, "note": ""}],
+      "mseq": Infinity,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > n fractions are floored: 0.5 becomes 0 (renumbered), 1.9 becomes 1 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 2, "x": 0, "y": 0, "note": ""}, {"id": "b", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "c", "n": 3, "x": 0, "y": 0, "note": ""}],
+      "mseq": 3,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > n huge 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1e+21, "x": 0, "y": 0, "note": ""}, {"id": "b", "n": 1e+21, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1e+21,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > n numeric strings 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 2, "x": 0, "y": 0, "note": ""}, {"id": "b", "n": 3, "x": 0, "y": 0, "note": ""}],
+      "mseq": 3,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > n true is 1 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "b", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > n zero, negative, NaN, text: renumbered in order 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [
+        {"id": "a", "n": 1, "x": 0, "y": 0, "note": ""},
+        {"id": "b", "n": 2, "x": 0, "y": 0, "note": ""},
+        {"id": "c", "n": 3, "x": 0, "y": 0, "note": ""},
+        {"id": "d", "n": 4, "x": 0, "y": 0, "note": ""},
+        {"id": "e", "n": 5, "x": 0, "y": 0, "note": ""},
+        {"id": "f", "n": 6, "x": 0, "y": 0, "note": ""}
+      ],
+      "mseq": 6,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > note 501 characters is cut 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": "n" * 500}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > note exactly 500 characters 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": "n" * 500}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > note falsy and odd values 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [
+        {"id": "a", "n": 1, "x": 0, "y": 0, "note": ""},
+        {"id": "b", "n": 2, "x": 0, "y": 0, "note": ""},
+        {"id": "c", "n": 3, "x": 0, "y": 0, "note": "5"},
+        {"id": "d", "n": 4, "x": 0, "y": 0, "note": "x"},
+        {"id": "e", "n": 5, "x": 0, "y": 0, "note": "[object Object]"}
+      ],
+      "mseq": 5,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > note kept 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": "hello"}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > renumbering continues from mseq 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "b", "n": 11, "x": 0, "y": 0, "note": ""}, {"id": "c", "n": 12, "x": 0, "y": 0, "note": ""}],
+      "mseq": 12,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > renumbering continues from the highest n when mseq is lower 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 7, "x": 0, "y": 0, "note": ""}, {"id": "b", "n": 8, "x": 0, "y": 0, "note": ""}],
+      "mseq": 8,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > renumbers duplicates and zeros after the highest kept n, in list order 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [
+        {"id": "a", "n": 4, "x": 0, "y": 0, "note": ""},
+        {"id": "b", "n": 5, "x": 0, "y": 0, "note": ""},
+        {"id": "c", "n": 6, "x": 0, "y": 0, "note": ""},
+        {"id": "d", "n": 1, "x": 0, "y": 0, "note": ""}
+      ],
+      "mseq": 6,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > x, y -0 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > x, y 0 and 1 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 1, "note": ""}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > x, y Infinity 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 1, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > x, y NaN, null, undefined, true, array 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "b", "n": 2, "x": 0, "y": 1, "note": ""}, {"id": "c", "n": 3, "x": 0.5, "y": 0, "note": ""}],
+      "mseq": 3,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > x, y clamped 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0, "y": 1, "note": ""}, {"id": "b", "n": 2, "x": 1, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > x, y inside 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0.25, "y": 0.75, "note": ""}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: image, marks, mseq > pins > x, y text 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "a", "n": 1, "x": 0.3, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > 0.5 floors to 0: treated as missing 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}],
+  "seq": 2,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > Infinity 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": Infinity}, {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": Infinity}],
+  "seq": Infinity,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > a duplicate keeps the first holder even when later in the list is lower 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 5},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 6}
+  ],
+  "seq": 6,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > a missing number takes seq+1 after all kept numbers are known 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 6},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 5},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 7}
+  ],
+  "seq": 7,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > array of one number 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 6}], "seq": 6, "frames": [], "links": []}"`;
+
+exports[`cards: num and seq > duplicate card ids with numbers 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}],
+  "seq": 2,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > duplicate numbers: later cards are renumbered 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 4}
+  ],
+  "seq": 4,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > duplicates that differ only by the fraction 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}, {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > fraction is floored 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}], "seq": 2, "frames": [], "links": []}"`;
+
+exports[`cards: num and seq > key order of num (persisted behaviour) > a plain card that needed a number: num last 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 300, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: num and seq > key order of num (persisted behaviour) > an image card that needed a number: num after mseq 1`] = `
+"0:
+  {
+    "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "x", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+    "seq": 1,
+    "frames": [],
+    "links": []
+  }
+1:
+  {
+    "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "x", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+    "seq": 1,
+    "frames": [],
+    "links": []
+  }
+2:
+  {
+    "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "x", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+    "seq": 1,
+    "frames": [],
+    "links": []
+  }"
+`;
+
+exports[`cards: num and seq > key order of num (persisted behaviour) > an image card whose number duplicates an earlier one: num after mseq 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "x", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 2}
+  ],
+  "seq": 2,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > key order of num (persisted behaviour) > cleaning the result again moves num before image (clean is not string-idempotent) 1`] = `
+"0:
+  {
+    "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "x", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+    "seq": 1,
+    "frames": [],
+    "links": []
+  }
+1:
+  {
+    "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1, "image": {"asset": "x", "w": 0, "h": 0}, "marks": [], "mseq": 0}],
+    "seq": 1,
+    "frames": [],
+    "links": []
+  }"
+`;
+
+exports[`cards: num and seq > key order of num (persisted behaviour) > with a number: after w/h and before image 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 300, "h": 100, "num": 3, "image": {"asset": "x", "w": 0, "h": 0}, "marks": [], "mseq": 1}],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > no numbers: numbered 1, 2, 3 in order 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > numbers kept 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > numbers renumbered in list order after the kept ones 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 6},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 5},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 7},
+    {"id": "d", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 8}
+  ],
+  "seq": 8,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > numeric string 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 4}, {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}],
+  "seq": 4,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > seq above every number: new numbers continue from seq 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 11}],
+  "seq": 11,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > seq below a number: seq is raised 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 8}, {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 9}],
+  "seq": 9,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: num and seq > true counts as 1 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: num and seq > zero, negative, NaN, text are missing 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3},
+    {"id": "d", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 4},
+    {"id": "e", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 5}
+  ],
+  "seq": 5,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > a Symbol colour throws (RegExp.test on a Symbol) 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`cards: tags > a dropped type tag does not block an unknown type-prop tag 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [{"id": "t1", "prop": "type", "label": "Goal", "color": "#387dc9"}, {"id": "t3", "prop": "custom", "label": "nope", "color": "#7d7a75"}],
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > a tag dropped for lacking an id does not count as the card type 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t2", "prop": "type", "label": "Risk", "color": "#d27b2d"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > an empty tag keeps defaults 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > blank label is kept (custom) 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [{"id": "t", "prop": "custom", "label": "   ", "color": "#7d7a75"}, {"id": "u", "prop": "custom", "label": "", "color": "#7d7a75"}],
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > a valid colour keeps its case; anything else becomes the first palette colour 1`] = `
+"0:
+  {
+    "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#ABCDEF"}], "num": 1}],
+    "seq": 1,
+    "frames": [],
+    "links": []
+  }
+1:
+  {
+    "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+    "seq": 1,
+    "frames": [],
+    "links": []
+  }
+2:
+  {
+    "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+    "seq": 1,
+    "frames": [],
+    "links": []
+  }"
+`;
+
+exports[`cards: tags > colour > custom tag colour " #abcdef" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "#000000" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#000000"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "#7d7a75" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "#12345g" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "#ABCDEF" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#ABCDEF"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "#AbCdEf" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#AbCdEf"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "#abc" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "#abcd" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "#abcdef " 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "#abcdef\\n" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "#abcdeff" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "#ffffff" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#ffffff"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "\\n#abcdef" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "abcdef" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "red" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour "rgb(0,0,0)" 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour ["#aa","bbcc"] 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour ["#aabbcc"] 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": ["#aabbcc"]}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour [] 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour {"toString":function} 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": {"toString": [Function]}}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour {} 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour 0 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour 5 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour null 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour true 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > colour > custom tag colour undefined 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > custom first, then type 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [{"id": "t1", "prop": "custom", "label": "Goal", "color": "#7d7a75"}, {"id": "t2", "prop": "type", "label": "Risk", "color": "#d27b2d"}],
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > duplicate tag ids are kept 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [{"id": "t", "prop": "custom", "label": "a", "color": "#7d7a75"}, {"id": "t", "prop": "custom", "label": "b", "color": "#7d7a75"}],
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > each type name 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [
+        {"id": "t0", "prop": "custom", "label": "Goal", "color": "#7d7a75"},
+        {"id": "t1", "prop": "custom", "label": "Action", "color": "#7d7a75"},
+        {"id": "t2", "prop": "custom", "label": "Open question", "color": "#7d7a75"},
+        {"id": "t3", "prop": "custom", "label": "Decision", "color": "#7d7a75"},
+        {"id": "t4", "prop": "custom", "label": "Assumption", "color": "#7d7a75"},
+        {"id": "t5", "prop": "custom", "label": "Risk", "color": "#7d7a75"},
+        {"id": "t6", "prop": "custom", "label": "Context", "color": "#7d7a75"},
+        {"id": "t7", "prop": "custom", "label": "Branch", "color": "#7d7a75"}
+      ],
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > extra tag fields are dropped 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > key order of a tag is id, prop, label, color 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#ABCDEF"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > label 0 is empty text 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > label array 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "a,b", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > label long 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "x" * 500, "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > label null, false, NaN 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [{"id": "t", "prop": "custom", "label": "", "color": "#7d7a75"}, {"id": "u", "prop": "custom", "label": "", "color": "#7d7a75"}, {"id": "v", "prop": "custom", "label": "", "color": "#7d7a75"}],
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > label number 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "5", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > label object 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "[object Object]", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > label padded is kept as is (custom) 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "  urgent  ", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > prop 5, unknown label is custom 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "zzz", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > prop Type (capital) is not "type": known label still becomes a type 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "type", "label": "Action", "color": "#50946e"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > prop custom, known label stays custom 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "Goal", "color": "#112233"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > prop missing, known label becomes a type 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "type", "label": "Risk", "color": "#d27b2d"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > prop missing, unknown label is custom 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "urgent", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > prop null, known label becomes a type 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "type", "label": "Branch", "color": "#c14c8a"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > prop odd (weird, Type, 5, empty), known label becomes a type 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t1", "prop": "type", "label": "Goal", "color": "#387dc9"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > prop type, canonical label 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "type", "label": "Goal", "color": "#387dc9"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > prop type, empty label becomes custom 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > prop type, no label becomes custom 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > prop type, other case and padding is normalised 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "type", "label": "Open question", "color": "#cf5148"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > prop type, unknown label becomes custom 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "custom", "label": "Whatever", "color": "#112233"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > second type tag is dropped 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t1", "prop": "type", "label": "Goal", "color": "#387dc9"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > second type tag, no prop, is dropped 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t1", "prop": "type", "label": "Goal", "color": "#387dc9"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > tag items that are not objects 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: tags > tags a string 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: tags > tags an object 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: tags > tags array-like 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: tags > tags missing 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: tags > tags null 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: tags > tags without a string id 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: tags > the type tag is not moved to the front 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [
+        {"id": "t1", "prop": "custom", "label": "x", "color": "#7d7a75"},
+        {"id": "t2", "prop": "type", "label": "Goal", "color": "#387dc9"},
+        {"id": "t3", "prop": "custom", "label": "y", "color": "#7d7a75"}
+      ],
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > three known type tags: only the first stays 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t1", "prop": "type", "label": "Context", "color": "#7d7a75"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > type tag colour is replaced by the type colour 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [{"id": "t", "prop": "type", "label": "Decision", "color": "#9a6bb4"}], "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: tags > type, then a known label with prop custom: both kept 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [{"id": "t1", "prop": "type", "label": "Goal", "color": "#387dc9"}, {"id": "t2", "prop": "custom", "label": "Risk", "color": "#7d7a75"}],
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: title, desc, done > an object with its own toString is turned into text through String() 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "custom", "desc": "1,2,3", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > keeps long text uncut and falsy values as empty text 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "x" * 2000, "desc": "", "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done " " 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": " ", "desc": " ", "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done "" 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done "<script>" 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "<script>", "desc": "<script>", "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done "text" 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "text", "desc": "text", "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "x" * 2000, "desc": "x" * 2000, "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done "ünï 😀" 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "ünï 😀", "desc": "ünï 😀", "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done ["a","b"] 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "a,b", "desc": "a,b", "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done [] 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done {"a":1} 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "[object Object]", "desc": "[object Object]", "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done {} 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "[object Object]", "desc": "[object Object]", "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done -0 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done 0 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done 1 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "1", "desc": "1", "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done 3.5 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "3.5", "desc": "3.5", "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done 5 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "5", "desc": "5", "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done NaN 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done false 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done null 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done true 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "true", "desc": "true", "done": true, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: title, desc, done > title, desc, done undefined 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > h has no minimum or maximum, and a tiny positive h rounds to 0 but stays 1`] = `
+"0: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "h": 5000, "num": 1}], "seq": 1, "frames": [], "links": []}
+1: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "h": 2, "num": 1}], "seq": 1, "frames": [], "links": []}
+2: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "h": 0, "num": 1}], "seq": 1, "frames": [], "links": []}
+3: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "h": 0, "num": 1}], "seq": 1, "frames": [], "links": []}
+4: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"
+`;
+
+exports[`cards: w and h > the image cap tests the raw image, even when the image is then dropped 1`] = `
+"0: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1000, "num": 1}], "seq": 1, "frames": [], "links": []}
+1: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1000, "num": 1}], "seq": 1, "frames": [], "links": []}
+2: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1000, "num": 1}], "seq": 1, "frames": [], "links": []}
+3: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1000, "num": 1}], "seq": 1, "frames": [], "links": []}
+4: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1000, "num": 1}], "seq": 1, "frames": [], "links": []}
+5: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1000, "num": 1}], "seq": 1, "frames": [], "links": []}"
+`;
+
+exports[`cards: w and h > w " 400 " on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 400, "h": 400, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w "" on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w "0" on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w "12px" on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w "300" on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 300, "h": 300, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w "abc" on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w [] on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w [500] on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 500, "h": 500, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w {} on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w -0 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w -5 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w -Infinity on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 0 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 0.4 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 0, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 1 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 1, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 1e+21 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1400, "h": 1e+21, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 100 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 100, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 199 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 199, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 199.5 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 200, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 200 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 200, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 200.4 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 200, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 264 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 264, "h": 264, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 300.5 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 301, "h": 301, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 719.5 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": 720, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 720 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": 720, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 720.4 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": 720, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 721 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 721, "h": 721, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 1000 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1000, "h": 1000, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 1399.5 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1400, "h": 1400, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 1400 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1400, "h": 1400, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 1401 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1400, "h": 1401, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w 5000 on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1400, "h": 5000, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w Infinity on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1400, "h": Infinity, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w NaN on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w and h " 400 " on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 400, "h": 400, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h "" on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h "0" on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h "12px" on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h "300" on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 300, "h": 300, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h "abc" on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h [] on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h [500] on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 500, "h": 500, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h {} on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h -0 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h -5 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h -Infinity on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 0 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 0.4 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 0, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 1 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 1, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 1e+21 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": 1e+21, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 100 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 100, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 199 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 199, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 199.5 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 200, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 200 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 200, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 200.4 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 200, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 264 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 264, "h": 264, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 300.5 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 301, "h": 301, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 719.5 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": 720, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 720 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": 720, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 720.4 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": 720, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 721 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": 721, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 1000 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": 1000, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 1399.5 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": 1400, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 1400 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": 1400, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 1401 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": 1401, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h 5000 on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": 5000, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h Infinity on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "h": Infinity, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h NaN on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h false on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h null on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h true on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 1, "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w and h undefined on a plain card 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: w and h > w false on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w is clamped to [200, 720], or [200, 1400] with an image 1`] = `
+"0: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "num": 1}], "seq": 1, "frames": [], "links": []}
+1: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "num": 1}], "seq": 1, "frames": [], "links": []}
+2:
+  {
+    "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 1400, "image": {"asset": "x", "w": 0, "h": 0}, "marks": [], "mseq": 0, "num": 1}],
+    "seq": 1,
+    "frames": [],
+    "links": []
+  }
+3: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}
+4: {"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"
+`;
+
+exports[`cards: w and h > w null on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w true on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "w": 200, "h": 1, "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: w and h > w undefined on an image card 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 10, "h": 10}, "marks": [], "mseq": 0, "num": 1}],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: which items are kept > a card that is an array with an id property 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: which items are kept > a sparse cards array skips the holes 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}],
+  "seq": 2,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: which items are kept > duplicate ids are not removed 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "1", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "a", "x": 0, "y": 0, "title": "2", "desc": "", "done": false, "tags": [], "num": 2}],
+  "seq": 2,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: which items are kept > empty-string id is kept 1`] = `"{"cards": [{"id": "", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: which items are kept > extra card fields are dropped 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: which items are kept > id undefined, null, number, boolean, object, array 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`cards: which items are kept > null, undefined, 0, strings, true, arrays 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`cards: which items are kept > objects without an id 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`cards: which items are kept > odd string ids are kept as they are 1`] = `
+"{
+  "cards": [
+    {"id": " a ", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "A", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "😀", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: which items are kept > order is kept 1`] = `
+"{
+  "cards": [
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`cards: x, y > missing coordinates become 0 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > rounds half up (Math.round) 1`] = `"{"cards": [{"id": "a", "x": 3, "y": -2, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y " 7 " 1`] = `"{"cards": [{"id": "a", "x": 7, "y": 7, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y "" 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y "-3" 1`] = `"{"cards": [{"id": "a", "x": -3, "y": -3, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y "0x10" 1`] = `"{"cards": [{"id": "a", "x": 16, "y": 16, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y "1e3" 1`] = `"{"cards": [{"id": "a", "x": 1000, "y": 1000, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y "12" 1`] = `"{"cards": [{"id": "a", "x": 12, "y": 12, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y "12px" 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y "abc" 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y [] 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y [1,2] 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y [3] 1`] = `"{"cards": [{"id": "a", "x": 3, "y": 3, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y {"a":1} 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y {} 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y -0 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y -0.4 1`] = `"{"cards": [{"id": "a", "x": -0, "y": -0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y -0.5 1`] = `"{"cards": [{"id": "a", "x": -0, "y": -0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y -1 1`] = `"{"cards": [{"id": "a", "x": -1, "y": -1, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y -1.5 1`] = `"{"cards": [{"id": "a", "x": -1, "y": -1, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y -2.5 1`] = `"{"cards": [{"id": "a", "x": -2, "y": -2, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y -Infinity 1`] = `"{"cards": [{"id": "a", "x": -Infinity, "y": -Infinity, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y 0 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y 0.4 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y 0.5 1`] = `"{"cards": [{"id": "a", "x": 1, "y": 1, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y 1 1`] = `"{"cards": [{"id": "a", "x": 1, "y": 1, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y 1.4 1`] = `"{"cards": [{"id": "a", "x": 1, "y": 1, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y 1.5 1`] = `"{"cards": [{"id": "a", "x": 2, "y": 2, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y 1e+21 1`] = `"{"cards": [{"id": "a", "x": 1e+21, "y": 1e+21, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y 2.5 1`] = `"{"cards": [{"id": "a", "x": 3, "y": 3, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y Infinity 1`] = `"{"cards": [{"id": "a", "x": Infinity, "y": Infinity, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y NaN 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y false 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y null 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y true 1`] = `"{"cards": [{"id": "a", "x": 1, "y": 1, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`cards: x, y > x and y undefined 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`frames > a card in two frames: the first frame wins 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f1", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["a", "b"]}, {"id": "f2", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["c"]}],
+  "links": []
+}"
+`;
+
+exports[`frames > a frame that lost all its cards stays 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f1", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["a"]}, {"id": "f2", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > a frame without a valid id does not claim cards 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f2", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["a"]}],
+  "links": []
+}"
+`;
+
+exports[`frames > cards null, string, object, number 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [
+    {"id": "f0", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f1", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f2", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f3", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []}
+  ],
+  "links": []
+}"
+`;
+
+exports[`frames > defaults for a bare frame 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > duplicate frame ids are kept 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["a"]}, {"id": "f", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["b"]}],
+  "links": []
+}"
+`;
+
+exports[`frames > empty-string id 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > extra fields are dropped 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > frame items that are not objects 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`frames > frame without a string id 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`frames > frames missing 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`frames > key order of a frame is id, title, x, y, w, h, cards 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "t", "x": 1, "y": 1, "w": 160, "h": 100, "cards": ["a"]}],
+  "links": []
+}"
+`;
+
+exports[`frames > member claims count even when the frame is later in the list than a dropped one 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f1", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["a"]}, {"id": "f2", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["b"]}],
+  "links": []
+}"
+`;
+
+exports[`frames > members kept in order 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["c", "a"]}],
+  "links": []
+}"
+`;
+
+exports[`frames > members that are not cards are dropped 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["a", "b"]}],
+  "links": []
+}"
+`;
+
+exports[`frames > members that are not strings are dropped 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["a"]}],
+  "links": []
+}"
+`;
+
+exports[`frames > members when a card id is duplicated 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}],
+  "seq": 2,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["a"]}],
+  "links": []
+}"
+`;
+
+exports[`frames > members when the board has no cards 1`] = `"{"cards": [], "seq": 0, "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []}], "links": []}"`;
+
+exports[`frames > the same member twice in one frame 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["a", "b"]}],
+  "links": []
+}"
+`;
+
+exports[`frames > title 81 characters is cut 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "t" * 80, "x": 0, "y": 0, "w": 320, "h": 180, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > title exactly 80 characters 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "t" * 80, "x": 0, "y": 0, "w": 320, "h": 180, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > title falsy and odd values 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [
+    {"id": "f0", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f1", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f2", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f3", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f4", "title": "5", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f5", "title": "true", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f6", "title": "a,b", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f7", "title": "[object Object]", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []}
+  ],
+  "links": []
+}"
+`;
+
+exports[`frames > title short 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "Plan", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > w 159.5 rounds to 160, h 99.4 rounds to 99 then raised 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 160, "h": 100, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > w below 160, h below 100 are raised 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 160, "h": 100, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > w, h Infinity 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": Infinity, "h": Infinity, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > w, h NaN, text, null 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [
+    {"id": "f0", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f1", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f2", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f3", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f4", "title": "", "x": 0, "y": 0, "w": 160, "h": 100, "cards": []},
+    {"id": "f5", "title": "", "x": 0, "y": 0, "w": 250, "h": 250, "cards": []},
+    {"id": "f6", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []}
+  ],
+  "links": []
+}"
+`;
+
+exports[`frames > w, h exactly at the minimum 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 160, "h": 100, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > w, h fractions 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 301, "h": 200, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > w, h given 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 500, "h": 400, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > w, h huge 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 1000000000, "h": 1000000000, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > w, h negative are raised, not defaulted 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 160, "h": 100, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > w, h numeric strings 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 500, "h": 400, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > w, h zero or missing use defaults 320 and 180 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [
+    {"id": "a", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "b", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "c", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []}
+  ],
+  "links": []
+}"
+`;
+
+exports[`frames > x, y -0.4 become -0 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": -0, "y": -0, "w": 320, "h": 180, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > x, y Infinity 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": Infinity, "y": -Infinity, "w": 320, "h": 180, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > x, y rounded 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [{"id": "f", "title": "", "x": 11, "y": -10, "w": 320, "h": 180, "cards": []}],
+  "links": []
+}"
+`;
+
+exports[`frames > x, y text, NaN, null, true 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [
+    {"id": "f0", "title": "", "x": 12, "y": 12, "w": 320, "h": 180, "cards": []},
+    {"id": "f1", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f2", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f3", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []},
+    {"id": "f4", "title": "", "x": 1, "y": 1, "w": 320, "h": 180, "cards": []},
+    {"id": "f5", "title": "", "x": 3, "y": 3, "w": 320, "h": 180, "cards": []},
+    {"id": "f6", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": []}
+  ],
+  "links": []
+}"
+`;
+
+exports[`items that are functions with a string id (only truthiness is tested) > in a card's marks 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p", "n": 2, "x": 0.5, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`items that are functions with a string id (only truthiness is tested) > in a card's tags 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [{"id": "t", "prop": "custom", "label": "x", "color": "#7d7a75"}, {"id": "u", "prop": "type", "label": "Goal", "color": "#387dc9"}],
+      "num": 1
+    }
+  ],
+  "seq": 1,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`items that are functions with a string id (only truthiness is tested) > in cards 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}],
+  "seq": 2,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`items that are functions with a string id (only truthiness is tested) > in frames 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}],
+  "seq": 1,
+  "frames": [{"id": "f", "title": "", "x": 0, "y": 0, "w": 320, "h": 180, "cards": ["a"]}],
+  "links": []
+}"
+`;
+
+exports[`items that are functions with a string id (only truthiness is tested) > in links 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}],
+  "seq": 2,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "both"}]
+}"
+`;
+
+exports[`links > a is not a card 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`links > a link between cards with pins that clean renumbered 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}
+  ],
+  "seq": 2,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none", "am": "p2"}]
+}"
+`;
+
+exports[`links > a missing 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`links > a, b not strings 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`links > am on a card whose image was dropped 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}],
+  "seq": 2,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none"}]
+}"
+`;
+
+exports[`links > am on a card without marks 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l2", "a": "c", "b": "a", "dir": "none", "bm": "p1"}]
+}"
+`;
+
+exports[`links > am on a, bm on b 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none", "am": "p1", "bm": "q1"}]
+}"
+`;
+
+exports[`links > am on the wrong card 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none"}]
+}"
+`;
+
+exports[`links > am only, bm only 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l1", "a": "a", "b": "b", "dir": "none", "am": "p2"}, {"id": "l2", "a": "a", "b": "b", "dir": "none", "bm": "q1"}]
+}"
+`;
+
+exports[`links > am points at a pin that clean dropped (no string id) 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}
+  ],
+  "seq": 2,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none"}, {"id": "m", "a": "a", "b": "b", "dir": "none", "am": "p1"}]
+}"
+`;
+
+exports[`links > am with duplicate card ids, pin on the last one 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none", "am": "p1"}]
+}"
+`;
+
+exports[`links > am with duplicate card ids: the last card with that id decides 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 1
+    },
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none"}]
+}"
+`;
+
+exports[`links > am, bm not strings 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [
+    {"id": "l0", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l1", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l2", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l3", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l4", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l5", "a": "a", "b": "b", "dir": "none"}
+  ]
+}"
+`;
+
+exports[`links > am, bm pin does not exist 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none"}]
+}"
+`;
+
+exports[`links > b is not a card 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`links > b missing 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`links > dir forward, both, none 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l0", "a": "a", "b": "b", "dir": "forward"}, {"id": "l1", "a": "a", "b": "b", "dir": "both"}, {"id": "l2", "a": "a", "b": "b", "dir": "none"}]
+}"
+`;
+
+exports[`links > dir missing, odd, wrong case, wrong type become none 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [
+    {"id": "l0", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l1", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l2", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l3", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l4", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l5", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l6", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l7", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l8", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l9", "a": "a", "b": "b", "dir": "none"}
+  ]
+}"
+`;
+
+exports[`links > duplicate ends are kept 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l1", "a": "a", "b": "b", "dir": "none"}, {"id": "l2", "a": "a", "b": "b", "dir": "none"}, {"id": "l3", "a": "b", "b": "a", "dir": "none"}]
+}"
+`;
+
+exports[`links > duplicate link ids are kept 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none"}, {"id": "l", "a": "b", "b": "c", "dir": "none"}]
+}"
+`;
+
+exports[`links > each side name 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [
+    {"id": "l0", "a": "a", "b": "b", "dir": "none", "as": "top", "bs": "top"},
+    {"id": "l1", "a": "a", "b": "b", "dir": "none", "as": "right", "bs": "right"},
+    {"id": "l2", "a": "a", "b": "b", "dir": "none", "as": "bottom", "bs": "bottom"},
+    {"id": "l3", "a": "a", "b": "b", "dir": "none", "as": "left", "bs": "left"}
+  ]
+}"
+`;
+
+exports[`links > empty-string id 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "", "a": "a", "b": "b", "dir": "none"}]
+}"
+`;
+
+exports[`links > extra fields are dropped 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none"}]
+}"
+`;
+
+exports[`links > key order of a link is id, a, b, dir, as, bs, label, am, bm 1`] = `
+"0:
+  {
+    "cards": [
+      {
+        "id": "a",
+        "x": 0,
+        "y": 0,
+        "title": "",
+        "desc": "",
+        "done": false,
+        "tags": [],
+        "image": {"asset": "x", "w": 0, "h": 0},
+        "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+        "mseq": 2,
+        "num": 1
+      },
+      {
+        "id": "b",
+        "x": 0,
+        "y": 0,
+        "title": "",
+        "desc": "",
+        "done": false,
+        "tags": [],
+        "image": {"asset": "y", "w": 0, "h": 0},
+        "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+        "mseq": 1,
+        "num": 2
+      },
+      {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+    ],
+    "seq": 3,
+    "frames": [],
+    "links": [{"id": "l", "a": "a", "b": "b", "dir": "both", "as": "top", "bs": "left", "label": "x", "am": "p1", "bm": "q1"}]
+  }
+1:
+  {
+    "cards": [
+      {
+        "id": "a",
+        "x": 0,
+        "y": 0,
+        "title": "",
+        "desc": "",
+        "done": false,
+        "tags": [],
+        "image": {"asset": "x", "w": 0, "h": 0},
+        "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+        "mseq": 2,
+        "num": 1
+      },
+      {
+        "id": "b",
+        "x": 0,
+        "y": 0,
+        "title": "",
+        "desc": "",
+        "done": false,
+        "tags": [],
+        "image": {"asset": "y", "w": 0, "h": 0},
+        "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+        "mseq": 1,
+        "num": 2
+      },
+      {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+    ],
+    "seq": 3,
+    "frames": [],
+    "links": [{"id": "l", "a": "a", "b": "b", "dir": "none"}]
+  }"
+`;
+
+exports[`links > label 61 characters is cut 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none", "label": "l" * 60}]
+}"
+`;
+
+exports[`links > label blank or empty is dropped 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l0", "a": "a", "b": "b", "dir": "none"}, {"id": "l1", "a": "a", "b": "b", "dir": "none"}, {"id": "l2", "a": "a", "b": "b", "dir": "none"}, {"id": "l3", "a": "a", "b": "b", "dir": "none"}]
+}"
+`;
+
+exports[`links > label exactly 60 characters 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none", "label": "l" * 60}]
+}"
+`;
+
+exports[`links > label kept 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none", "label": "depends on"}]
+}"
+`;
+
+exports[`links > label not a string is dropped 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [
+    {"id": "l0", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l1", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l2", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l3", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l4", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l5", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l6", "a": "a", "b": "b", "dir": "none"}
+  ]
+}"
+`;
+
+exports[`links > label trimmed 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none", "label": "spaced out"}]
+}"
+`;
+
+exports[`links > label trimmed first, then cut 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none", "label": "l" * 60}]
+}"
+`;
+
+exports[`links > link items that are not objects 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`links > link to a card that exists only by a dropped item 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`links > link without a string id 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`links > links between duplicate-id cards: ids exist, not self when a === b 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}],
+  "seq": 2,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`links > links missing 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`links > only as, only bs 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l1", "a": "a", "b": "b", "dir": "none", "as": "top"}, {"id": "l2", "a": "a", "b": "b", "dir": "none", "bs": "bottom"}]
+}"
+`;
+
+exports[`links > order is kept 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "z", "a": "c", "b": "a", "dir": "none"}, {"id": "y", "a": "a", "b": "b", "dir": "none"}]
+}"
+`;
+
+exports[`links > self link is dropped 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`links > sides invalid: case, empty, type 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [
+    {"id": "l0", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l1", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l2", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l3", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l4", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l5", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l6", "a": "a", "b": "b", "dir": "none"},
+    {"id": "l7", "a": "a", "b": "b", "dir": "none"}
+  ]
+}"
+`;
+
+exports[`links > sides missing 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none"}]
+}"
+`;
+
+exports[`links > sides valid 1`] = `
+"{
+  "cards": [
+    {
+      "id": "a",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "x", "w": 0, "h": 0},
+      "marks": [{"id": "p1", "n": 1, "x": 0, "y": 0, "note": ""}, {"id": "p2", "n": 2, "x": 0, "y": 0, "note": ""}],
+      "mseq": 2,
+      "num": 1
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 0,
+      "title": "",
+      "desc": "",
+      "done": false,
+      "tags": [],
+      "image": {"asset": "y", "w": 0, "h": 0},
+      "marks": [{"id": "q1", "n": 1, "x": 0, "y": 0, "note": ""}],
+      "mseq": 1,
+      "num": 2
+    },
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 3}
+  ],
+  "seq": 3,
+  "frames": [],
+  "links": [{"id": "l", "a": "a", "b": "b", "dir": "none", "as": "top", "bs": "left"}]
+}"
+`;
+
+exports[`seq > is floored and never negative 1`] = `
+"0: {"cards": [], "seq": 2, "frames": [], "links": []}
+1: {"cards": [], "seq": 0, "frames": [], "links": []}"
+`;
+
+exports[`seq > is incremented once per card that needs a number 1`] = `
+"{
+  "cards": [
+    {"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 6},
+    {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 7},
+    {"id": "c", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 5}
+  ],
+  "seq": 7,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`seq > is raised to the highest kept card number 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 9}, {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 4}],
+  "seq": 9,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`seq > seq " 6 " 1`] = `"{"cards": [], "seq": 6, "frames": [], "links": []}"`;
+
+exports[`seq > seq "" 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`seq > seq "0x10" 1`] = `"{"cards": [], "seq": 16, "frames": [], "links": []}"`;
+
+exports[`seq > seq "5" 1`] = `"{"cards": [], "seq": 5, "frames": [], "links": []}"`;
+
+exports[`seq > seq "7.9" 1`] = `"{"cards": [], "seq": 7, "frames": [], "links": []}"`;
+
+exports[`seq > seq "abc" 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`seq > seq [] 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`seq > seq [4] 1`] = `"{"cards": [], "seq": 4, "frames": [], "links": []}"`;
+
+exports[`seq > seq {} 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`seq > seq -0 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`seq > seq -3 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`seq > seq -Infinity 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`seq > seq 0 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`seq > seq 0.4 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`seq > seq 1 1`] = `"{"cards": [], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`seq > seq 1e+21 1`] = `"{"cards": [], "seq": 1e+21, "frames": [], "links": []}"`;
+
+exports[`seq > seq 2.9 1`] = `"{"cards": [], "seq": 2, "frames": [], "links": []}"`;
+
+exports[`seq > seq 5 1`] = `"{"cards": [], "seq": 5, "frames": [], "links": []}"`;
+
+exports[`seq > seq Infinity 1`] = `"{"cards": [], "seq": Infinity, "frames": [], "links": []}"`;
+
+exports[`seq > seq NaN 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`seq > seq false 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`seq > seq null 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`seq > seq true 1`] = `"{"cards": [], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`seq > seq undefined 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`throws where v1 threw > a BigInt as the whole input 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`throws where v1 threw > a BigInt card w 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`throws where v1 threw > a BigInt frame w 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`throws where v1 threw > a BigInt pin n 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`throws where v1 threw > a BigInt seq 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`throws where v1 threw > a BigInt x 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`throws where v1 threw > a Symbol title (String(Symbol) does not throw, so both return a result) 1`] = `"{"ok": {"cards": [{"id": "a", "x": 0, "y": 0, "title": "Symbol(t)", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}}"`;
+
+exports[`throws where v1 threw > a Symbol y 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`throws where v1 threw > an object whose valueOf throws 1`] = `"{"threw": "RangeError"}"`;
+
+exports[`throws where v1 threw > an object with no usable conversion 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`top level > 0 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > 5 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > a string 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > an array holding a board 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > an empty array 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > an empty object 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > cards a number 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > cards a string 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > cards an object 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > cards array-like 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > cards null 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > empty string 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > extra keys are dropped 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > frames an object 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`top level > input key order does not decide output key order 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 4}], "seq": 4, "frames": [], "links": []}"`;
+
+exports[`top level > links an object 1`] = `
+"{
+  "cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "b", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 2}],
+  "seq": 2,
+  "frames": [],
+  "links": []
+}"
+`;
+
+exports[`top level > links not an array, frames not an array 1`] = `"{"cards": [{"id": "a", "x": 0, "y": 0, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}"`;
+
+exports[`top level > null 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > output keys are cards, seq, frames, links 1`] = `"{"cards": [], "seq": 3, "frames": [], "links": []}"`;
+
+exports[`top level > true 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;
+
+exports[`top level > undefined 1`] = `"{"cards": [], "seq": 0, "frames": [], "links": []}"`;

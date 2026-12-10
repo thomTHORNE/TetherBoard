@@ -1,17 +1,18 @@
-// clean(): hand-picked differential cases, one group per rule of v1's
-// clean() (reference/v1.html 709-773, rules in docs/architecture/v1-map.md
-// 6.1). Every case runs against v1 on a plain and on a deep-frozen input;
-// results are compared as JSON text (key order) and as an exact shape (-0,
-// NaN, undefined-valued keys).
+// clean(): hand-picked cases, one group per rule of v1's clean()
+// (docs/architecture/v1-map.md 6.1). Every case runs on a plain and on a
+// deep-frozen input; the result is recorded in the test's snapshot (an exact
+// text: key order, -0, NaN, undefined-valued keys all show), and the frozen run
+// must give the same text.
 import { describe, expect, it } from 'vitest';
 import { clean as cleanImpl } from '../../../src/schema/clean';
-import { compareClean, compareCleanMade, expectSameOutcome, shape, useV1 } from './helpers';
+import { useSnapshot } from '../shared/snapshot';
+import { cleanChecked, cleanCheckedMade, outcome, shape } from './helpers';
 
 // Typed loosely on purpose: the tests feed it messy input and read the result
 // as plain data.
 const clean: (src: unknown) => unknown = cleanImpl;
 
-const v1 = useV1();
+const snap = useSnapshot();
 
 type Out = {
   cards: Record<string, unknown>[];
@@ -20,10 +21,11 @@ type Out = {
   links: Record<string, unknown>[];
 };
 
-/** Differential check of `input` on both a plain and a frozen copy; returns v1's result. */
+/** Cleans `input` on both a plain and a frozen copy, records the result; returns it. */
 function run(input: unknown): Out {
-  const plain = compareClean(clean, v1().fn.clean, input, false);
-  const frozen = compareClean(clean, v1().fn.clean, input, true);
+  const plain = cleanChecked(clean, input, false);
+  snap.add(plain);
+  const frozen = cleanChecked(clean, input, true);
   expect(shape(frozen)).toBe(shape(plain));
   return plain as Out;
 }
@@ -172,7 +174,8 @@ describe('cards: which items are kept', () => {
 
   it('a sparse cards array skips the holes', () => {
     const make = () => ({ cards: [, { id: 'a' }, , { id: 'b' }] });
-    const got = compareCleanMade(clean, v1().fn.clean, make) as Out;
+    const got = cleanCheckedMade(clean, make) as Out;
+    snap.add(got);
     expect(got.cards.map((c) => c.id)).toEqual(['a', 'b']);
   });
 });
@@ -275,7 +278,8 @@ describe('cards: title, desc, done', () => {
     const make = () => ({
       cards: [{ id: 'a', title: { toString: () => 'custom' }, desc: [1, [2, 3]] }],
     });
-    const got = compareCleanMade(clean, v1().fn.clean, make) as Out;
+    const got = cleanCheckedMade(clean, make) as Out;
+    snap.add(got);
     expect(got.cards[0]!.title).toBe('custom');
     expect(got.cards[0]!.desc).toBe('1,2,3');
   });
@@ -728,7 +732,7 @@ describe('cards: tags', () => {
     it.each(colors.map((c): [string, unknown] => [shape(c), c]))(
       'custom tag colour %s',
       (_n, color) => {
-        compareCleanMade(clean, v1().fn.clean, make(color));
+        snap.add(cleanCheckedMade(clean, make(color)));
       },
     );
 
@@ -744,14 +748,11 @@ describe('cards: tags', () => {
     });
   });
 
-  it('a Symbol colour throws like v1 (RegExp.test on a Symbol)', () => {
+  it('a Symbol colour throws (RegExp.test on a Symbol)', () => {
     const make = () => ({
       cards: [{ id: 'a', tags: [{ id: 't', label: 'x', color: Symbol('c') }] }],
     });
-    expectSameOutcome(
-      () => clean(make()),
-      () => v1().fn.clean(make()),
-    );
+    snap.add(outcome(() => clean(make())));
   });
 
   it('key order of a tag is id, prop, label, color', () => {
@@ -1432,26 +1433,19 @@ describe('links', () => {
   });
 });
 
-describe('-0 is preserved as v1 has it', () => {
+describe('-0 is preserved', () => {
   // Math.round(-0.4) is -0. JSON.stringify writes it as "0", so only an exact
   // check sees the difference.
-  it('card and frame coordinates in (-0.5, 0) round to -0, as in v1', () => {
+  it('card and frame coordinates in (-0.5, 0) round to -0', () => {
     const input = {
       cards: [{ id: 'a', x: -0.4, y: -0.1 }],
       frames: [{ id: 'f', x: -0.4, y: -0.49 }],
     };
     const got = clean(structuredClone(input)) as Out;
-    const want = v1().fn.clean(structuredClone(input)) as Out;
-    for (const [g, w] of [
-      [got.cards[0]!.x, want.cards[0]!.x],
-      [got.cards[0]!.y, want.cards[0]!.y],
-      [got.frames[0]!.x, want.frames[0]!.x],
-      [got.frames[0]!.y, want.frames[0]!.y],
-    ]) {
-      expect(Object.is(g, w)).toBe(true);
-      expect(Object.is(w, -0)).toBe(true);
+    snap.add(got);
+    for (const g of [got.cards[0]!.x, got.cards[0]!.y, got.frames[0]!.x, got.frames[0]!.y]) {
+      expect(Object.is(g, -0)).toBe(true);
     }
-    expect(JSON.stringify(got)).toBe(JSON.stringify(want));
     expect(JSON.stringify(got)).toContain('"x":0');
   });
 
@@ -1464,22 +1458,16 @@ describe('-0 is preserved as v1 has it', () => {
   it('image size in (-0.5, 0) becomes +0 (Math.max(0, -0) is +0)', () => {
     const input = { cards: [{ id: 'a', image: { asset: 'x', w: -0.4, h: -0.4 } }] };
     const got = (clean(structuredClone(input)) as Out).cards[0]!.image as { w: number; h: number };
-    const want = (v1().fn.clean(structuredClone(input)) as Out).cards[0]!.image as {
-      w: number;
-      h: number;
-    };
-    expect(Object.is(got.w, want.w)).toBe(true);
-    expect(Object.is(got.h, want.h)).toBe(true);
-    expect(Object.is(want.w, 0)).toBe(true);
+    snap.add(got);
+    expect(Object.is(got.w, 0)).toBe(true);
   });
 
-  it('a tiny positive card h and a -0 pin position match v1 exactly', () => {
+  it('a tiny positive card h and a -0 pin position, exactly', () => {
     const input = {
       cards: [{ id: 'a', h: 0.3, image: { asset: 'x' }, marks: [{ id: 'p', x: -0, y: -0.2 }] }],
     };
     const got = (clean(structuredClone(input)) as Out).cards[0]!;
-    const want = (v1().fn.clean(structuredClone(input)) as Out).cards[0]!;
-    expect(shape(got)).toBe(shape(want));
+    snap.add(got);
   });
 });
 
@@ -1545,7 +1533,7 @@ describe('never mutates its input', () => {
   });
 });
 
-describe('items that are functions with a string id (v1 only tests truthiness)', () => {
+describe('items that are functions with a string id (only truthiness is tested)', () => {
   // `c && typeof c.id === 'string'` keeps any truthy value with a string id,
   // not only plain objects.
   const fn = (props: Record<string, unknown>) => Object.assign(() => 0, props);
@@ -1573,7 +1561,8 @@ describe('items that are functions with a string id (v1 only tests truthiness)',
     ],
   ];
   it.each(makers)('%s', (_n, make) => {
-    const got = compareCleanMade(clean, v1().fn.clean, make) as Out;
+    const got = cleanCheckedMade(clean, make) as Out;
+    snap.add(got);
     // The function was kept, not dropped.
     expect(
       got.cards.length +
@@ -1585,7 +1574,7 @@ describe('items that are functions with a string id (v1 only tests truthiness)',
   });
 });
 
-describe('throws like v1 where v1 throws', () => {
+describe('throws where v1 threw', () => {
   const makers: [string, () => unknown][] = [
     ['a BigInt as the whole input', () => 0n],
     ['a BigInt x', () => ({ cards: [{ id: 'a', x: 1n }] })],
@@ -1622,9 +1611,6 @@ describe('throws like v1 where v1 throws', () => {
     ],
   ];
   it.each(makers)('%s', (_n, make) => {
-    expectSameOutcome(
-      () => clean(make()),
-      () => v1().fn.clean(make()),
-    );
+    snap.add(outcome(() => clean(make())));
   });
 });

@@ -1,18 +1,18 @@
-// Shared helpers for the schema tests: strict comparison and a generator of
-// messy board input (the oracle hook and seeded generator come from
-// ../shared/helpers).
+// Shared helpers for the schema tests: an exact text of a value, and a
+// generator of messy board input (the seeded generator comes from
+// ../shared/common, the snapshot recorder from ../shared/snapshot).
 //
-// Why a strict comparison: JSON.stringify is the first check (key order is
-// persisted behaviour), but it hides -0, NaN versus null and undefined-valued
-// keys, so `shape()` is checked as well.
+// `shape()` is for the checks inside a test (an input left alone, two passes
+// agreeing): JSON.stringify hides -0, NaN versus null and undefined-valued
+// keys, so the exact text is compared.
 import { expect } from 'vitest';
-import { deepFreeze, type Rng } from '../shared/helpers';
-export { useV1, deepFreeze, type Rng, makeRng } from '../shared/helpers';
+import { deepFreeze, type Rng } from '../shared/common';
+export { deepFreeze, type Rng, makeRng } from '../shared/common';
+export { outcome } from '../shared/snapshot';
 
 /**
  * An exact encoding of a value: -0 is "-0", NaN and undefined are spelled
  * out, keys keep their order, undefined-valued keys and array holes show.
- * Works across realms (v1's objects come from the oracle's window).
  */
 export function shape(v: unknown): string {
   if (v === undefined) return 'undefined';
@@ -56,69 +56,31 @@ export function canon(v: unknown): string {
   });
 }
 
-// Not shared: it keeps only the shape text of the value, and reads the error name inline.
-/** What a call did: its result as a `shape`, or the name of what it threw.
- * The name is read without `instanceof`: v1 runs in a vm context, a separate
- * realm, so its TypeError is not an `Error` of this realm. */
-export function outcome(fn: () => unknown): { ok: string } | { threw: string } {
-  try {
-    return { ok: shape(fn()) };
-  } catch (e) {
-    return {
-      threw:
-        e !== null && typeof e === 'object' && 'name' in e
-          ? String((e as { name: unknown }).name)
-          : typeof e,
-    };
-  }
-}
-
-/** The new and the v1 value agree: same JSON text, and the same exact shape. */
-export function expectSame(actual: unknown, expected: unknown): void {
-  expect(JSON.stringify(actual)).toBe(JSON.stringify(expected));
-  expect(shape(actual)).toBe(shape(expected));
-}
-
-/** Both calls return the same thing, or both throw the same kind of error. */
-export function expectSameOutcome(actual: () => unknown, expected: () => unknown): void {
-  expect(outcome(actual)).toEqual(outcome(expected));
-}
-
 /**
- * Runs `clean` (new) and `v1clean` on separate copies of `input` and checks:
- * same result (JSON and shape), neither call changed its input, and the new
- * one also works on a frozen input (strict mode would throw on a write).
+ * Runs `clean` on a copy of `input` (deep-frozen when `frozen`: strict mode
+ * would throw on a write) and checks that the call left its input as it was.
  * Returns the result.
  */
-export function compareClean(
+export function cleanChecked(
   clean: (src: unknown) => unknown,
-  v1clean: (src: unknown) => unknown,
   input: unknown,
   frozen = false,
 ): unknown {
-  return compareCleanMade(clean, v1clean, () => structuredClone(input), frozen);
+  return cleanCheckedMade(clean, () => structuredClone(input), frozen);
 }
 
-/** Like compareClean, for input that structuredClone cannot copy (functions, symbols). */
-export function compareCleanMade(
+/** Like cleanChecked, for input that structuredClone cannot copy (functions, symbols). */
+export function cleanCheckedMade(
   clean: (src: unknown) => unknown,
-  v1clean: (src: unknown) => unknown,
   make: () => unknown,
   frozen = false,
 ): unknown {
   const a = make();
-  const b = make();
-  if (frozen) {
-    deepFreeze(a);
-    deepFreeze(b);
-  }
+  if (frozen) deepFreeze(a);
   const before = shape(a);
   const got = clean(a);
-  const want = v1clean(b);
-  expect(shape(a), 'the new clean() changed its input').toBe(before);
-  expect(shape(b), 'v1 clean() changed its input (the oracle assumption is wrong)').toBe(before);
-  expectSame(got, want);
-  return want;
+  expect(shape(a), 'clean() changed its input').toBe(before);
+  return got;
 }
 
 // ---------------------------------------------------------------------------

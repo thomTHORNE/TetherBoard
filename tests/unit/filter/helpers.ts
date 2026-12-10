@@ -1,19 +1,19 @@
-// Shared helpers for the filter tests: the v1 oracle hook, strict comparison,
-// the v1 scene setup and a seeded generator of messy boards. The oracle hook, generator and small
-// utilities come from ../shared/helpers and are re-exported here.
+// Shared helpers for the filter tests: an exact text of a value, the scene the
+// four functions are called with, and a seeded generator of messy boards (the
+// generator and small utilities come from ../shared/common).
 //
-// Why a strict comparison: JSON.stringify is the first check, but it hides
-// -0, NaN versus null and undefined-valued keys, so `shape()` is used too.
-import { expect } from 'vitest';
-import type { V1Oracle } from '../../support/v1-oracle';
+// `shape()` is for the checks inside a test (an input left alone):
+// JSON.stringify hides -0, NaN versus null and undefined-valued keys, so the
+// exact text is compared.
 import { boardTags, filterOptions, matchesFilter, numQuery } from './subject';
-import { errorName, type Rng, makeRng } from '../shared/helpers';
-export { useV1, errorName, deepFreeze, type Rng, makeRng } from '../shared/helpers';
+import { type Rng, makeRng } from '../shared/common';
+import { outcome, type Outcome, type Snapshotter } from '../shared/snapshot';
+export { errorName, deepFreeze, type Rng, makeRng } from '../shared/common';
+export { outcome, type Outcome } from '../shared/snapshot';
 
 /**
  * An exact encoding of a value: -0 is "-0", NaN and undefined are spelled
  * out, keys keep their order, undefined-valued keys and array holes show.
- * Works across realms (v1's objects come from the oracle's window).
  */
 export function shape(v: unknown): string {
   if (v === undefined) return 'undefined';
@@ -44,36 +44,13 @@ export function shape(v: unknown): string {
     .join(',')}}`;
 }
 
-/** What a call returned (as exact shape text and as JSON text) or the name of what it threw. */
-export type Outcome = { ok: unknown; shape: string; json: string } | { threw: string };
-
-// Not shared: unlike the other areas' outcome it also keeps the JSON text of the value.
-export function outcome(run: () => unknown): Outcome {
-  try {
-    const value = run();
-    return { ok: value, shape: shape(value), json: JSON.stringify(value) ?? 'undefined' };
-  } catch (e) {
-    return { threw: errorName(e) };
-  }
-}
-
-/** The comparable part of an outcome: shape and JSON text, or the error name. */
-export function comparable(o: Outcome): string {
-  return 'threw' in o ? `threw ${o.threw}` : `${o.shape}\n${o.json}`;
-}
-
 // ---------------------------------------------------------------------------
-// Seeded randomness (mulberry32). No dependency, fixed seeds, so a failure
-// reproduces with the same case index.
-
-// ---------------------------------------------------------------------------
-// The v1 scene. v1's four functions take no arguments; they read module state:
+// The scene. v1's four functions took no arguments; they read module state:
 //   matchesFilter  -> filterKeys
 //   boardTags      -> state.cards
 //   filterOptions  -> #filter-input value, filterKeys, state.cards
 //   numQuery       -> #filter-input value, state.cards
-// The same card objects go to both sides (v1's `state.cards` and the new
-// function's argument), so results can be compared by identity as well.
+// The module takes them as arguments, so a scene is those three things.
 
 export type Scene = {
   /** Cards as given, messy ones included: tests pass wrong types on purpose. */
@@ -82,51 +59,24 @@ export type Scene = {
   input: string;
 };
 
-type InputLike = { value: string };
-
-/** Puts the scene into v1: `state.cards`, `filterKeys` and the input's value. Returns the value the input really holds (the DOM may sanitise it); the new side is given that. */
-export function installScene(v1: V1Oracle, scene: Scene): string {
-  v1.set('state', { cards: scene.cards, links: [], frames: [], seq: 0 });
-  v1.set('filterKeys', scene.keys);
-  const input = v1.window.document.querySelector('#filter-input') as unknown as InputLike | null;
-  if (!input) throw new Error('v1 has no #filter-input');
-  input.value = scene.input;
-  return input.value;
-}
-
 const call = (f: unknown, ...args: unknown[]): unknown =>
   (f as (...a: unknown[]) => unknown)(...args);
 
-export type Pair = { want: Outcome; got: Outcome };
-
-/** v1 and the new module on the same scene, one method per function. */
-export function runBoth(v1: V1Oracle, scene: Scene) {
-  const input = installScene(v1, scene);
+/** The module's four functions on a scene, one method per function. Each answers with what it returned or the name of what it threw. */
+export function runScene(scene: Scene) {
   return {
-    input,
-    matchesFilter: (c: unknown): Pair => ({
-      want: outcome(() => v1.fn.matchesFilter(c)),
-      got: outcome(() => call(matchesFilter, c, scene.keys)),
-    }),
-    boardTags: (): Pair => ({
-      want: outcome(() => v1.fn.boardTags()),
-      got: outcome(() => call(boardTags, scene.cards)),
-    }),
-    filterOptions: (): Pair => ({
-      want: outcome(() => v1.fn.filterOptions()),
-      got: outcome(() => call(filterOptions, scene.cards, scene.keys, input)),
-    }),
-    numQuery: (): Pair => ({
-      want: outcome(() => v1.fn.numQuery()),
-      got: outcome(() => call(numQuery, input, scene.cards)),
-    }),
+    matchesFilter: (c: unknown): Outcome => outcome(() => call(matchesFilter, c, scene.keys)),
+    boardTags: (): Outcome => outcome(() => call(boardTags, scene.cards)),
+    filterOptions: (): Outcome =>
+      outcome(() => call(filterOptions, scene.cards, scene.keys, scene.input)),
+    numQuery: (): Outcome => outcome(() => call(numQuery, scene.input, scene.cards)),
   };
 }
 
-/** Fails unless the new module returned exactly what v1 returned (shape and JSON text), or threw an error of the same name. Returns the new module's value (undefined if it threw). */
-export function expectSame(pair: Pair, label?: string): unknown {
-  expect(comparable(pair.got), label).toBe(comparable(pair.want));
-  return 'ok' in pair.got ? pair.got.ok : undefined;
+/** Puts an answer into the test's snapshot; returns the value it holds (undefined if it threw). */
+export function record(snap: Snapshotter, answer: Outcome, label?: string): unknown {
+  snap.add(answer, label);
+  return 'ok' in answer ? answer.ok : undefined;
 }
 
 // ---------------------------------------------------------------------------

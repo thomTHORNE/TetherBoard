@@ -1,7 +1,6 @@
-// Self-tests of the comparison helpers and of the v1 scene setup: they must be
-// able to fail, work across the oracle's realm, and stub v1's layout as the
-// differential tests assume.
-import vm from 'node:vm';
+// Self-tests of the comparison helpers, the scene (v1's layout state as plain
+// data) and the generators: the comparisons must be able to fail, and the
+// scene must measure as v1's rectOf and pinRect did.
 import { describe, expect, it } from 'vitest';
 import {
   expectSame,
@@ -9,16 +8,12 @@ import {
   genRect,
   genScene,
   genSize,
-  installScene,
   makeRng,
+  measure,
   outcome,
   shape,
-  stubViewport,
-  useV1,
   type Scene,
 } from './helpers';
-
-const v1 = useV1();
 
 describe('shape and expectSame', () => {
   it('tell -0 from 0, NaN from null, and notice key order and undefined keys', () => {
@@ -35,39 +30,6 @@ describe('shape and expectSame', () => {
 
   it('compare path text exactly (a different number format fails)', () => {
     expect(() => expectSame({ d: 'M 0.1 0' }, { d: 'M 0.10 0' })).toThrow();
-  });
-});
-
-describe('across realms', () => {
-  it('v1 values (the oracle realm) equal the same values made in this realm', () => {
-    const theirs = v1().fn.sidePoint({ x: 1, y: 2, w: 3, h: 4 }, 'left');
-    const mine = { x: 1, y: 4, nx: -1, ny: 0 };
-    // The premise: the oracle's objects come from another realm.
-    expect(Object.getPrototypeOf(theirs)).not.toBe(Object.prototype);
-    expectSame(mine, theirs);
-    expect(() => expectSame({ ...mine, y: 5 }, theirs)).toThrow();
-  });
-
-  it('a cross-realm array is still an array for shape', () => {
-    const foreign = vm.runInNewContext('[1, [2, 3], { a: -0 }]') as unknown;
-    expect(Array.isArray(foreign)).toBe(true);
-    expectSame([1, [2, 3], { a: -0 }], foreign);
-  });
-
-  it('outcome reads an error name across realms (no instanceof)', () => {
-    const foreign = (): unknown => vm.runInNewContext('null.x');
-    let thrown: unknown;
-    try {
-      foreign();
-    } catch (e) {
-      thrown = e;
-    }
-    expect(thrown instanceof Error).toBe(false);
-    expect(outcome(foreign)).toEqual({ threw: 'TypeError' });
-    // and a throw inside the oracle: v1's rectOf of an unknown card
-    installScene(v1(), { cards: [], els: new Map(), frames: [] });
-    expect(outcome(() => v1().fn.rectOf('nobody'))).toEqual({ threw: 'TypeError' });
-    expect(outcome(() => 1)).not.toEqual({ threw: 'TypeError' });
   });
 });
 
@@ -95,57 +57,35 @@ describe('the scene', () => {
     frames: [],
   };
 
-  it('gives v1 the sizes the new side sees (no element: width field or 264 by 90)', () => {
-    const { rectOf } = installScene(v1(), scene);
+  it('measures like v1 did (no element: width field or 264 by 90; an element: its size)', () => {
+    const { rectOf } = measure(scene);
     expect(rectOf('a')).toEqual({ x: 10, y: 20, w: 264, h: 90 });
     expect(rectOf('b')).toEqual({ x: 0, y: 0, w: 300, h: 90 });
     expect(rectOf('i')).toEqual({ x: 100, y: 200, w: 300.5, h: 200.25 });
-    expectSame(rectOf('i'), v1().fn.rectOf('i'));
-    expectSame(rectOf('a'), v1().fn.rectOf('a'));
+    expect(outcome(() => rectOf('nobody'))).toEqual({ threw: 'TypeError' });
   });
 
-  it('stubs the image box so v1 measures dots, boxes and a missing pin box like the new side', () => {
-    const { pinRect } = installScene(v1(), scene);
+  it('measures dots, boxes and a missing pin box like v1 did', () => {
+    const { pinRect } = measure(scene);
     // box at (100 + 10, 200 + 20), 280 x 160
     expect(pinRect('i', 'p1')).toEqual({ x: 110 + 140, y: 220 + 40, w: 0, h: 0, box: false });
     expect(pinRect('i', 'p2')).toEqual({ x: 110 + 28, y: 220 + 32, w: 140, h: 80, box: true });
-    // a box pin without a height: NaN height, as v1 computes it
-    expect(shape(pinRect('i', 'p3'))).toBe(shape(v1().fn.pinRect('i', 'p3')));
+    // a box pin without a height: NaN height
     expect(pinRect('i', 'p3')?.h).toBeNaN();
-    for (const pin of ['p1', 'p2', 'p3']) expectSame(pinRect('i', pin), v1().fn.pinRect('i', pin));
     // hidden box, no element, no such pin, no such card: null
     expect(pinRect('h', 'p1')).toBeNull();
-    expect(v1().fn.pinRect('h', 'p1')).toBeNull();
     expect(pinRect('a', 'p1')).toBeNull();
     expect(pinRect('i', 'p9')).toBeNull();
     expect(pinRect('ghost', 'p1')).toBeNull();
   });
 
-  it('installs a fresh state each time: old elements and frames do not leak', () => {
-    installScene(v1(), scene);
-    const { rectOf } = installScene(v1(), {
-      cards: [{ id: 'i', x: 1, y: 2 }],
-      els: new Map(),
-      frames: [],
-    });
-    expect(rectOf('i')).toEqual({ x: 1, y: 2, w: 264, h: 90 });
-    expectSame(rectOf('i'), v1().fn.rectOf('i'));
-    expect((v1().get('state') as { frames: unknown[] }).frames).toEqual([]);
-    expect(v1().get('dropStart')).toBeNull();
-  });
-});
-
-describe('stubViewport', () => {
-  it('makes v1 read the stubbed origin and size', () => {
-    stubViewport(v1(), { left: 30, top: 40, width: 800, height: 600 });
-    v1().set('view', { x: 0, y: 0, k: 1 });
-    expect(v1().fn.toWorld(130, 240)).toEqual({ x: 100, y: 200 });
-    installScene(v1(), { cards: [{ id: 'a', x: 0, y: 0 }], els: new Map(), frames: [] });
-    v1().fn.fitAll(1);
-    const a = shape(v1().get('view'));
-    stubViewport(v1(), { left: 30, top: 40, width: 1000, height: 600 });
-    v1().fn.fitAll(1);
-    expect(shape(v1().get('view'))).not.toBe(a);
+  it('measures each scene on its own: elements and frames do not carry over', () => {
+    measure(scene);
+    const other = measure({ cards: [{ id: 'i', x: 1, y: 2 }], els: new Map(), frames: [] });
+    expect(other.rectOf('i')).toEqual({ x: 1, y: 2, w: 264, h: 90 });
+    expect(other.pinRect('i', 'p1')).toBeNull();
+    expect(other.hasCard('i')).toBe(true);
+    expect(other.hasCard('a')).toBe(false);
   });
 });
 

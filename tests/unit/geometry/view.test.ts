@@ -1,10 +1,7 @@
 // screenToWorld, zoomViewAt and fitViewToRects. They are new pure cores with
-// no v1 counterpart, so each is tested through the v1 function that wraps the
-// same maths: toWorld, zoomAt and fitAll (its non-empty branch).
-//
-// v1 setup: `view` is set through the oracle; #viewport gets a stubbed
-// getBoundingClientRect (origin) and clientWidth/clientHeight (size), and the
-// new side gets the same origin and size.
+// no v1 counterpart: each is the maths of a v1 function (toWorld, zoomAt and
+// fitAll's non-empty branch), and its snapshot holds what that function did.
+// The viewport's origin and size are arguments.
 //
 // What the canvas wrapper must do (modules.md §3.2 risks). v1's zoomAt
 // MUTATES `view` in place, while fitAll and restoreView REPLACE it, and the
@@ -14,25 +11,23 @@
 // must assign its fields onto the live `view` (view.x = next.x; ...) and keep
 // the live object; after fitViewToRects it must replace `view` with the
 // returned object. The "wrapper" tests below show that doing exactly that
-// reproduces v1's persisted JSON, key order included.
+// gives the persisted JSON v1 wrote, key order included.
 import { describe, expect, it } from 'vitest';
 import type { Rect, View } from '../../../src/schema/types';
 import { fitViewToRects, screenToWorld, zoomViewAt } from './subject';
+import { useSnapshot } from '../shared/snapshot';
 import {
   deepFreeze,
-  expectSame,
   genNum,
   genScene,
-  installScene,
   makeRng,
+  measure,
   shape,
-  stubViewport,
-  useV1,
   type Rng,
   type Scene,
 } from './helpers';
 
-const v1 = useV1();
+const snap = useSnapshot();
 
 type Viewport = { left: number; top: number; width: number; height: number };
 const VP: Viewport = { left: 0, top: 0, width: 1280, height: 720 };
@@ -40,11 +35,8 @@ const originOf = (vp: Viewport) => ({ x: vp.left, y: vp.top });
 
 describe('screenToWorld (v1 toWorld)', () => {
   function compare(view: View, vp: Viewport, cx: number, cy: number, label?: string): unknown {
-    stubViewport(v1(), vp);
-    v1().set('view', structuredClone(view));
-    const theirs = v1().fn.toWorld(cx, cy);
     const mine = screenToWorld(deepFreeze(structuredClone(view)), originOf(vp), cx, cy);
-    expectSame(mine, theirs, label);
+    snap.add(mine, label);
     return mine;
   }
 
@@ -80,7 +72,7 @@ describe('screenToWorld (v1 toWorld)', () => {
     expect(view).toEqual({ x: 3, y: 4, k: 2 });
   });
 
-  it('matches v1 on 600 generated views, origins and points', () => {
+  it('600 generated views, origins and points', () => {
     const r = makeRng(0x70d0);
     for (let i = 0; i < 600; i++) {
       const view = genView(r);
@@ -108,9 +100,9 @@ function genViewport(r: Rng): Viewport {
 
 describe('zoomViewAt (v1 zoomAt)', () => {
   /**
-   * v1 zoomAt on a copy of `view` (kept in place, as v1 does) against the new
-   * function on another copy. The values and the key order of the result are
-   * pinned to v1's resulting view object, so `view` must be x, y, k ordered.
+   * zoomViewAt on a frozen copy of `view` (a write would throw). The values and
+   * the key order of the result go into the snapshot, so `view` must be x, y, k
+   * ordered, as the view v1's zoomAt left.
    */
   function compare(
     view: View,
@@ -120,15 +112,9 @@ describe('zoomViewAt (v1 zoomAt)', () => {
     factor: number,
     label?: string,
   ): View {
-    stubViewport(v1(), vp);
-    const live = structuredClone(view);
-    v1().set('view', live);
-    v1().fn.zoomAt(cx, cy, factor);
-    expect(v1().get('view'), 'v1 zoomAt must keep the same view object').toBe(live);
-
     const frozen = deepFreeze(structuredClone(view)); // a write would throw
     const mine = zoomViewAt(frozen, originOf(vp), cx, cy, factor);
-    expectSame(mine, live, label);
+    snap.add(mine, label);
     expect(frozen, 'zoomViewAt must not change the view it is given').toEqual(view);
     return mine;
   }
@@ -228,7 +214,7 @@ describe('zoomViewAt (v1 zoomAt)', () => {
     expect(checked).toBeGreaterThan(100);
   });
 
-  it('matches v1 on 800 generated views, pointers and factors', () => {
+  it('800 generated views, pointers and factors', () => {
     const r = makeRng(0x200e);
     const factors = [0.9, 1.1, 1.25, 0.8, 1, 2, 0.5, 10, 0.01, 0, -1, NaN, Infinity, -Infinity];
     let clampedHigh = 0;
@@ -254,17 +240,11 @@ describe('zoomViewAt (v1 zoomAt)', () => {
     it.each([
       ['a restored view (x, y, k)', { x: 10, y: 20, k: 1 }],
       ['a view after fitAll (k, x, y)', { k: 1, x: 10, y: 20 }],
-    ])('%s: persisted JSON equals v1', (_name, start) => {
-      stubViewport(v1(), VP);
-      const live = structuredClone(start) as View;
-      v1().set('view', live);
-      v1().fn.zoomAt(300, 200, 1.1);
-      v1().fn.zoomAt(100, 100, 0.9);
-
+    ])('%s: persisted JSON', (_name, start) => {
       const mine = structuredClone(start) as View;
       wrapperZoom(mine, zoomViewAt(mine, originOf(VP), 300, 200, 1.1));
       wrapperZoom(mine, zoomViewAt(mine, originOf(VP), 100, 100, 0.9));
-      expect(JSON.stringify(mine)).toBe(JSON.stringify(v1().get('view')));
+      snap.addJson(JSON.stringify(mine));
       expect(Object.keys(mine)).toEqual(Object.keys(start));
     });
   });
@@ -272,18 +252,14 @@ describe('zoomViewAt (v1 zoomAt)', () => {
 
 describe('fitViewToRects (v1 fitAll, non-empty branch)', () => {
   /**
-   * v1 fitAll on the scene against the new function on the same card
-   * rectangles. `maxK` undefined calls v1 with no argument (its default,
-   * 1.1); the new side is then given 1.1.
+   * fitViewToRects on the scene's card rectangles. `maxK` undefined stands for
+   * v1's default argument of fitAll, 1.1.
    */
   function compare(scene: Scene, vp: Viewport, maxK?: number, label?: string): View {
-    const { rectOf } = installScene(v1(), scene);
-    stubViewport(v1(), vp);
-    v1().fn.fitAll(...(maxK === undefined ? [] : [maxK]));
-    const theirs = v1().get('view');
+    const { rectOf } = measure(scene);
     const rects = scene.cards.map((c) => rectOf(c.id));
     const mine = fitViewToRects(rects, vp.width, vp.height, maxK ?? 1.1);
-    expectSame(mine, theirs, label);
+    snap.add(mine, label);
     return mine;
   }
 
@@ -486,7 +462,7 @@ describe('fitViewToRects (v1 fitAll, non-empty branch)', () => {
     expect(got.k).toBeGreaterThan(0.2);
   });
 
-  it('matches v1 on 600 generated scenes, viewports and maxK values', () => {
+  it('600 generated scenes, viewports and maxK values', () => {
     const r = makeRng(0xf17a11);
     const maxKs = [undefined, undefined, 1.1, 1, 0.5, 2.5, 0.1, 3, Infinity, 0.2, 1.5];
     const seen = { floor: 0, max: 0, fit: 0 };
@@ -516,17 +492,14 @@ describe('fitViewToRects (v1 fitAll, non-empty branch)', () => {
       [0, 0],
       [400, 300],
     ]);
-    const { rectOf } = installScene(v1(), scene);
-    stubViewport(v1(), VP);
-    v1().set('view', { x: 1, y: 2, k: 3 });
-    v1().fn.fitAll();
+    const { rectOf } = measure(scene);
     const next = fitViewToRects(
       scene.cards.map((c) => rectOf(c.id)),
       1280,
       720,
       1.1,
     );
-    expect(JSON.stringify(next)).toBe(JSON.stringify(v1().get('view')));
+    snap.addJson(JSON.stringify(next));
     expect(JSON.stringify(next)).toMatch(/^\{"k":.*,"x":.*,"y":.*\}$/);
   });
 });

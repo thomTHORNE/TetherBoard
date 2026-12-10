@@ -1,0 +1,5 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`constants > PALETTE: nine colours, in v1 order 1`] = `"["#7d7a75", "#9f765a", "#d27b2d", "#cb9434", "#50946e", "#387dc9", "#9a6bb4", "#c14c8a", "#cf5148"]"`;
+
+exports[`constants > TYPES: eight [name, colour] pairs, in v1 order 1`] = `"[["Goal", "#387dc9"], ["Action", "#50946e"], ["Open question", "#cf5148"], ["Decision", "#9a6bb4"], ["Assumption", "#cb9434"], ["Risk", "#d27b2d"], ["Context", "#7d7a75"], ["Branch", "#c14c8a"]]"`;

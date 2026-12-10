@@ -1,4 +1,4 @@
-// numQuery against v1.
+// numQuery.
 //
 // v1: m = input.trim().match(/^#?(\d+)(?:\.(\d+))?$/); no match -> null;
 // card = state.cards.find(c => c.num === +m[1]); none -> null;
@@ -7,11 +7,36 @@
 // v1 callers: renderFilterMenu (the "Enter: go to" row) and the Enter key
 // (goToCard, flashPin). The result holds the very objects of state.cards.
 import { describe, expect, it } from 'vitest';
-import { card, deepFreeze, expectSame, genScene, runBoth, useV1, type Scene } from './helpers';
+import { useSnapshot } from '../shared/snapshot';
+import { card, deepFreeze, genScene, runScene, type Outcome, type Scene } from './helpers';
 
-const v1 = useV1();
+const snap = useSnapshot();
 
 type Hit = { card: unknown; pin: unknown } | null;
+
+/**
+ * An answer holds the very objects of the board, so the snapshot holds where
+ * they sit: the card's position in the list and the pin's in the card's marks
+ * (an object that is not one of them shows as -1).
+ */
+function record(cards: readonly unknown[], answer: Outcome, label?: string): Hit | undefined {
+  if ('threw' in answer) {
+    snap.add(answer, label);
+    return undefined;
+  }
+  const hit = answer.ok as Hit;
+  const marks = (hit?.card as { marks?: unknown[] } | undefined)?.marks ?? [];
+  snap.add(
+    {
+      ok: hit && {
+        card: cards.indexOf(hit.card),
+        pin: hit.pin === null ? null : marks.indexOf(hit.pin),
+      },
+    },
+    label,
+  );
+  return hit;
+}
 
 const pin = (n: unknown, note = '') => ({ id: 'p' + String(n), n, x: 0.5, y: 0.5, note });
 
@@ -25,8 +50,9 @@ const C0 = card([], { num: 0, marks: [pin(3)] });
 const CARDS = [C1, C7, C12, C0];
 
 function diff(input: string, cards: readonly unknown[] = CARDS, label?: string): Hit {
-  return expectSame(
-    runBoth(v1(), { cards, keys: new Set(), input }).numQuery(),
+  return record(
+    cards,
+    runScene({ cards, keys: new Set(), input }).numQuery(),
     label ?? JSON.stringify(input),
   ) as Hit;
 }
@@ -88,7 +114,7 @@ describe('numQuery: the card number', () => {
     expect(diff('#1', [card([], { num: NaN })])).toBeNull();
   });
 
-  it('loses precision above 2^53 like v1 (unary + on the digits)', () => {
+  it('loses precision above 2^53 as v1 did (unary + on the digits)', () => {
     const big = card([], { num: 9007199254740992 });
     expect(diff('9007199254740993', [big])?.card).toBe(big);
     expect(diff('99999999999999999999', [card([], { num: 1e20 })])?.card).toBeTruthy();
@@ -148,7 +174,7 @@ describe('numQuery: the pin number', () => {
     expect(diff('#4.1', [c])).toBeNull();
   });
 
-  it('throws like v1 when marks is truthy but has no find, or a pin is not an object', () => {
+  it('throws when marks is truthy but has no find, or a pin is not an object', () => {
     for (const marks of ['abc', 7, true, {}, { find: 1 }]) {
       diff('#4.1', [card([], { num: 4, marks })], String(marks));
     }
@@ -232,7 +258,7 @@ describe('numQuery: what counts as a number query', () => {
 });
 
 describe('numQuery: messy cards', () => {
-  it('throws like v1 for a card entry that is null or not an object, only if it is reached', () => {
+  it('throws for a card entry that is null or not an object, only if it is reached', () => {
     diff('#7', [null, C7]);
     diff('#7', [undefined, C7]);
     expect(diff('#7', [C7, null])?.card).toBe(C7); // the scan stops at the hit
@@ -255,15 +281,15 @@ describe('numQuery: messy cards', () => {
 });
 
 describe('numQuery: generated boards', () => {
-  it('agrees with v1 on 300 seeded messy boards, on the box text and on number texts', () => {
+  it('300 seeded messy boards, on the box text and on number texts', () => {
     let cardHits = 0;
     let pinHits = 0;
     let nulls = 0;
     let throws = 0;
     const run = (scene: Scene, label: string): void => {
-      const pair = runBoth(v1(), scene).numQuery();
-      const value = expectSame(pair, label) as Hit;
-      if ('threw' in pair.want) throws++;
+      const got = runScene(scene).numQuery();
+      const value = record(scene.cards, got, label) as Hit;
+      if ('threw' in got) throws++;
       else if (value === null) nulls++;
       else if (value.pin === null) cardHits++;
       else pinHits++;
@@ -290,7 +316,7 @@ describe('numQuery: generated boards', () => {
     expect(cardHits).toBeGreaterThan(100);
     expect(pinHits).toBeGreaterThan(50);
     expect(nulls).toBeGreaterThan(300);
-    // Boards with a bad card or a bad marks list throw in v1; the new function must too.
+    // Boards with a bad card or a bad marks list throw, as they did in v1.
     expect(throws).toBeGreaterThan(5);
   });
 });

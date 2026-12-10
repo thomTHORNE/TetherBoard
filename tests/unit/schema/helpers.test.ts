@@ -1,9 +1,8 @@
 // The comparison helpers themselves.
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { outcome, useV1 } from './helpers';
-
-const v1 = useV1();
+import { tagKey } from '../../../src/schema/tags';
+import { outcome } from './helpers';
 
 const throwing = (e: unknown) => () => {
   throw e;
@@ -25,9 +24,9 @@ describe('outcome', () => {
     expect(outcome(foreign)).toEqual(outcome(local));
   });
 
-  it('records errors thrown inside the v1 oracle by name', () => {
-    expect(outcome(() => v1().fn.tagKey(null))).toEqual({ threw: 'TypeError' });
-    expect(outcome(() => v1().fn.tagKey(null))).toEqual(outcome(throwing(new TypeError('x'))));
+  it('records errors thrown inside the module under test by name', () => {
+    expect(outcome(() => tagKey(null as never))).toEqual({ threw: 'TypeError' });
+    expect(outcome(() => tagKey(null as never))).toEqual(outcome(throwing(new TypeError('x'))));
   });
 
   it('still tells errors apart by name, and a non-Error throw from an Error', () => {

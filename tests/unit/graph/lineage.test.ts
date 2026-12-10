@@ -1,22 +1,24 @@
-// lineageLinks against v1.
+// lineageLinks.
 //
-// v1 setup (modules.md §3.3): v1's lineageLinks(start) reads `state.links`.
-// Each case sets `state` through the oracle and hands the new function the
-// same links (as a separate, deep-frozen copy, so a mutation of the input
-// would throw). What is compared:
-// - the result is a Set (checked without `instanceof`: v1's Set comes from
-//   the oracle's realm), and its members as an array, in insertion order
+// v1's lineageLinks(start) read `state.links`; the module takes the links as an
+// argument (modules.md §3.3). Each case hands it a deep-frozen copy of the
+// links, so a mutation of the input would throw. What is checked:
+// - the result is a Set (checked without `instanceof`, so a Set of another
+//   realm would pass too), and its members as an array, in insertion order
 //   (the order is observable to a caller that iterates);
 // - what was thrown, by name;
 // - the input is left as it was.
+// The hand-picked cases state their members; the random graphs and the odd
+// containers record the whole description in a snapshot.
 import { describe, expect, it } from 'vitest';
 import type { Link } from '../../../src/schema/types';
+import { useSnapshot } from '../shared/snapshot';
 import { lineageLinks } from './subject';
-import { deepFreeze, errorName, makeRng, shape, useV1, type Rng } from './helpers';
+import { deepFreeze, errorName, makeRng, shape, type Rng } from './helpers';
 
-const v1 = useV1();
+const snap = useSnapshot();
 
-type Result = { ok: { isSet: boolean; ctor: string; members: string } } | { threw: string };
+type Result = { ok: { isSet: boolean; ctor: string; members: unknown[] } } | { threw: string };
 
 /** Runs one call and describes it: a Set and its members in order, or the error name. */
 function describeCall(run: () => unknown, onSet?: (members: unknown[]) => void): Result {
@@ -29,7 +31,7 @@ function describeCall(run: () => unknown, onSet?: (members: unknown[]) => void):
       ok: {
         isSet,
         ctor: isSet ? String((r as object).constructor.name) : typeof r,
-        members: shape(members),
+        members,
       },
     };
   } catch (e) {
@@ -37,25 +39,23 @@ function describeCall(run: () => unknown, onSet?: (members: unknown[]) => void):
   }
 }
 
-const viaV1 = (links: unknown, start: unknown): unknown => {
-  v1().set('state', { cards: [], links, frames: [], seq: 0 });
-  return v1().fn.lineageLinks(start);
-};
-
-/** A copy for the new side: same keys, same values, same holes; frozen. */
+/** A copy for the call: same keys, same values, same holes; frozen. */
 const frozenCopy = (links: unknown): unknown =>
   Array.isArray(links)
     ? deepFreeze(links.map((l: unknown) => (l && typeof l === 'object' ? { ...l } : l)))
     : links;
 
+/** What the module answers for `links` and `start`. */
+const answer = (links: unknown, start: unknown): Result =>
+  describeCall(() => lineageLinks(frozenCopy(links) as Link[], start as string));
+
 /**
- * Calls v1 and the new function with the same links and start and requires
- * the same outcome. Returns the new function's members, in order, for the
- * tests that also state the expected answer.
+ * Calls the module with the links and the start, and requires that it left the
+ * links as they were and that a result is a Set. Returns the members, in
+ * order, for the tests that state the expected answer ([] when it threw).
  */
 function diff(links: unknown, start: unknown, label?: string): unknown[] {
   const before = shape(links);
-  const want = describeCall(() => viaV1(links, start));
   let members: unknown[] = [];
   const got = describeCall(
     () => lineageLinks(frozenCopy(links) as Link[], start as string),
@@ -63,11 +63,8 @@ function diff(links: unknown, start: unknown, label?: string): unknown[] {
       members = m;
     },
   );
-  expect(got, label).toEqual(want);
+  if ('ok' in got) expect(got.ok, label).toMatchObject({ isSet: true, ctor: 'Set' });
   expect(shape(links), `${label ?? ''} input changed`).toBe(before);
-  expect(shape(v1().get('state')), `${label ?? ''} state changed`).toBe(
-    shape({ cards: [], links, frames: [], seq: 0 }),
-  );
   return members;
 }
 
@@ -295,18 +292,20 @@ describe('lineageLinks: empty and missing', () => {
       expect(diff([L('l1', 'a', 'b'), bad], 'a')).toEqual([]);
       expect(diff([bad], 'zzz')).toEqual([]);
     }
-    // The members are [] only because the call threw; `diff` has already
-    // required that v1 threw the same error.
-    expect(describeCall(() => viaV1([null], 'a'))).toEqual({ threw: 'TypeError' });
+    // The members are [] only because the call threw.
+    expect(answer([null], 'a')).toEqual({ threw: 'TypeError' });
   });
 
   it('throws a TypeError when links is not an array', () => {
     for (const bad of [undefined, null]) {
       expect(diff(bad, 'a', String(bad))).toEqual([]);
-      expect(describeCall(() => viaV1(bad, 'a'))).toEqual({ threw: 'TypeError' });
+      expect(answer(bad, 'a')).toEqual({ threw: 'TypeError' });
     }
-    // Other values: v1 has no `forEach` on them, so it throws a TypeError too.
-    for (const bad of [{}, 'abc', 5, { forEach: 1 }]) diff(bad, 'a', shape(bad));
+    // Other values have no usable `forEach`; what each does is in the snapshot.
+    for (const bad of [{}, 'abc', 5, { forEach: 1 }]) {
+      diff(bad, 'a', shape(bad));
+      snap.add(answer(bad, 'a'), shape(bad));
+    }
   });
 });
 
@@ -422,7 +421,7 @@ function genLinks(r: Rng, mode: GenMode): { links: unknown[]; start: unknown; ca
 }
 
 describe('lineageLinks: 600 seeded random link graphs', () => {
-  it('match v1 (members in order, errors by name, input untouched)', () => {
+  it('answers (members in order, errors by name, input untouched)', () => {
     const r = makeRng(20261208);
     const modes: GenMode[] = ['sparse', 'dense', 'chain', 'junk'];
     const seen = {
@@ -443,8 +442,9 @@ describe('lineageLinks: 600 seeded random link graphs', () => {
       const { links, start } = genLinks(r, modes[i % modes.length] as GenMode);
       const label = `case ${i} mode ${modes[i % modes.length]}`;
       const members = diff(links, start, label);
-      const want = describeCall(() => viaV1(links, start));
-      if ('threw' in want) seen.throws++;
+      const got = answer(links, start);
+      snap.add(got, i);
+      if ('threw' in got) seen.throws++;
       else if (members.length) seen.nonEmpty++;
       else seen.empty++;
       const objs = links.filter((l): l is Record<string, unknown> => !!l && typeof l === 'object');
@@ -478,7 +478,7 @@ describe('lineageLinks: 600 seeded random link graphs', () => {
       if (objs.some((l) => l.dir !== 'forward' && l.dir !== 'both' && l.dir !== 'none'))
         seen.unknownDir++;
     }
-    // The corpus reaches every branch of v1's walk.
+    // The corpus reaches every branch of the walk.
     for (const [k, v] of Object.entries(seen))
       expect(v, `corpus reaches "${k}"`).toBeGreaterThanOrEqual(5);
   });

@@ -1,0 +1,7 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`useSnapshot > matches what the test recorded against the snapshot of that test 1`] = `
+"0: {"a": -0, "b": NaN, "c": [1, undefined]}
+a label: "x"
+json: {"b":1,"a":[2]}"
+`;

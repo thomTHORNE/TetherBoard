@@ -1,10 +1,11 @@
-// typeOf, cardType, tagKey: differential tests against v1.
+// typeOf, cardType, tagKey: snapshots of their answers.
 import { describe, expect, it } from 'vitest';
 import { TYPES } from '../../../src/schema/constants';
 import { cardType, tagKey, typeOf } from '../../../src/schema/tags';
-import { expectSame, expectSameOutcome, makeRng, shape, STRS, useV1 } from './helpers';
+import { useSnapshot } from '../shared/snapshot';
+import { makeRng, outcome, STRS } from './helpers';
 
-const v1 = useV1();
+const snap = useSnapshot();
 
 describe('typeOf', () => {
   const labels: [string, unknown][] = [
@@ -38,13 +39,13 @@ describe('typeOf', () => {
   ];
 
   it.each(labels)('%s', (_name, label) => {
-    expectSame(typeOf(label), v1().fn.typeOf(label));
+    snap.add(typeOf(label));
   });
 
   it('every type name matches in every case and padding, with the canonical name and colour', () => {
     for (const [name, color] of TYPES) {
       for (const label of [name, name.toLowerCase(), name.toUpperCase(), ` ${name}\n`]) {
-        expectSame(typeOf(label), v1().fn.typeOf(label));
+        snap.add(typeOf(label));
         expect(JSON.stringify(typeOf(label))).toBe(JSON.stringify({ name, color }));
       }
     }
@@ -60,7 +61,7 @@ describe('typeOf', () => {
     expect(TYPES[0]?.[0]).toBe('Goal');
   });
 
-  it('matches v1 on generated labels (seed 11)', () => {
+  it('generated labels (seed 11)', () => {
     const r = makeRng(11);
     const pool: unknown[] = [
       ...STRS,
@@ -78,7 +79,7 @@ describe('typeOf', () => {
     ];
     for (let i = 0; i < 400; i++) {
       const label = r.pick(pool);
-      expectSame(typeOf(label), v1().fn.typeOf(label));
+      snap.add(typeOf(label));
     }
   });
 });
@@ -102,9 +103,7 @@ describe('cardType', () => {
   ];
 
   it.each(cases)('%s', (_name, make) => {
-    const got = cardType(make() as never);
-    const want = v1().fn.cardType(make());
-    expect(shape(got)).toBe(shape(want));
+    snap.add(cardType(make() as never));
   });
 
   it('returns the tag object itself, not a copy', () => {
@@ -126,11 +125,8 @@ describe('cardType', () => {
     ['a null tag after the match is never reached', { tags: [tag('t', 'type'), null] }],
     ['the card is null', null],
     ['the card is undefined', undefined],
-  ])('same outcome as v1 for bad input: %s', (_name, card) => {
-    expectSameOutcome(
-      () => cardType(structuredClone(card) as never),
-      () => v1().fn.cardType(structuredClone(card)),
-    );
+  ])('bad input: %s', (_name, card) => {
+    snap.add(outcome(() => cardType(structuredClone(card) as never)));
   });
 });
 
@@ -153,7 +149,7 @@ describe('tagKey', () => {
   ];
 
   it.each(cases)('%s', (_name, t) => {
-    expect(tagKey(structuredClone(t) as never)).toBe(v1().fn.tagKey(structuredClone(t)));
+    snap.add(tagKey(structuredClone(t) as never));
   });
 
   it('is prop + ":" + trimmed lower-case label', () => {
@@ -169,24 +165,18 @@ describe('tagKey', () => {
     ['label an object', { prop: 'custom', label: {} }],
     ['tag null', null],
     ['tag undefined', undefined],
-  ])('throws like v1 when it cannot read a string label: %s', (_name, t) => {
-    expectSameOutcome(
-      () => tagKey(structuredClone(t) as never),
-      () => v1().fn.tagKey(structuredClone(t)),
-    );
+  ])('throws when it cannot read a string label: %s', (_name, t) => {
+    snap.add(outcome(() => tagKey(structuredClone(t) as never)));
     expect(() => tagKey(structuredClone(t) as never)).toThrow();
   });
 
-  it('matches v1 on generated tags (seed 12)', () => {
+  it('generated tags (seed 12)', () => {
     const r = makeRng(12);
     const props: unknown[] = ['type', 'custom', 'Type', undefined, null, 5, ''];
     const labels: unknown[] = [...STRS, 'Goal', ' goal ', 'ÀB', 'İ'];
     for (let i = 0; i < 300; i++) {
       const t = { prop: r.pick(props), label: r.pick(labels) };
-      expectSameOutcome(
-        () => tagKey(structuredClone(t) as never),
-        () => v1().fn.tagKey(structuredClone(t)),
-      );
+      snap.add(outcome(() => tagKey(structuredClone(t) as never)));
     }
   });
 });

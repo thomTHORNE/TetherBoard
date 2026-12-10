@@ -1,15 +1,13 @@
-// Shared helpers for the graph tests: the v1 oracle hook, strict comparison
-// and a seeded generator. The oracle hook, generator and small utilities
-// come from ../shared/helpers and are re-exported here.
+// Shared helpers for the graph tests: an exact text of a value, and the small
+// utilities (seeded generator, deep freeze, error name) from ../shared/common.
 //
-// Why a strict comparison: JSON.stringify is the first check, but it hides
-// -0, NaN versus null and undefined-valued keys, so `shape()` is used too.
-export { useV1, errorName, deepFreeze, type Rng, makeRng } from '../shared/helpers';
+// `shape()` is for the checks inside a test (an input left alone): JSON.stringify
+// hides -0, NaN versus null and undefined-valued keys, so the exact text is compared.
+export { errorName, deepFreeze, type Rng, makeRng } from '../shared/common';
 
 /**
  * An exact encoding of a value: -0 is "-0", NaN and undefined are spelled
  * out, keys keep their order, undefined-valued keys and array holes show.
- * Works across realms (v1's objects come from the oracle's window).
  */
 export function shape(v: unknown): string {
   if (v === undefined) return 'undefined';
@@ -39,7 +37,3 @@ export function shape(v: unknown): string {
     .map((k) => `${JSON.stringify(k)}:${shape(o[k])}`)
     .join(',')}}`;
 }
-
-// ---------------------------------------------------------------------------
-// Seeded randomness (mulberry32). No dependency, fixed seeds, so a failure
-// reproduces with the same case index.

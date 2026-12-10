@@ -1,4 +1,4 @@
-// filterOptions against v1.
+// filterOptions.
 //
 // v1: q = input.trim().toLowerCase(); boardTags() without the tags whose key is
 // already in filterKeys, and, when q is not empty, only those whose label
@@ -6,19 +6,10 @@
 // renderFilterMenu (the menu rows) and the keydown handler (Enter adds
 // `opts[filterActive]`, arrows clamp to `opts.length`).
 import { describe, expect, it } from 'vitest';
-import {
-  card,
-  deepFreeze,
-  expectSame,
-  genScene,
-  keysOf,
-  makeRng,
-  runBoth,
-  tag,
-  useV1,
-} from './helpers';
+import { useSnapshot } from '../shared/snapshot';
+import { card, deepFreeze, genScene, keysOf, makeRng, record, runScene, tag } from './helpers';
 
-const v1 = useV1();
+const snap = useSnapshot();
 
 type Row = { key: string; prop: string; label: string; color: unknown; count: number };
 
@@ -28,7 +19,7 @@ function diff(
   input: string,
   label?: string,
 ): Row[] {
-  return expectSame(runBoth(v1(), { cards, keys, input }).filterOptions(), label) as Row[];
+  return record(snap, runScene({ cards, keys, input }).filterOptions(), label) as Row[];
 }
 
 const keysOfRows = (rows: readonly Row[]): string[] => rows.map((r) => r.key);
@@ -193,7 +184,7 @@ describe('filterOptions: the query', () => {
   });
 });
 
-describe('filterOptions: messy input (result or error name must match v1)', () => {
+describe('filterOptions: messy input (a result or an error name)', () => {
   it('throws for a label that is not a string, even if the filter would hide it', () => {
     diff([card([{ prop: 'custom', label: undefined }])], keysOf('custom:a'), '');
     diff([card([{ prop: 'custom', label: 5 }])], keysOf(), 'x');
@@ -220,7 +211,7 @@ describe('filterOptions: messy input (result or error name must match v1)', () =
 });
 
 describe('filterOptions: generated boards', () => {
-  it('agrees with v1 on 300 seeded messy boards and three box texts each (rows, order, or error name)', () => {
+  it('300 seeded messy boards and three box texts each (rows, order, or error name)', () => {
     let nonEmpty = 0;
     let narrowed = 0;
     let hidden = 0;
@@ -228,29 +219,29 @@ describe('filterOptions: generated boards', () => {
     for (let seed = 1; seed <= 300; seed++) {
       const scene = genScene(seed);
       const rng = makeRng(seed * 7919);
-      const all = runBoth(v1(), { ...scene, keys: new Set(), input: '' }).boardTags();
+      const all = runScene({ ...scene, keys: new Set(), input: '' }).boardTags();
       // The text the user typed, an empty box, and a piece of a real label in a random case.
       const texts = [scene.input, ''];
-      if ('ok' in all.want) {
-        const rows = all.want.ok as Row[];
+      if ('ok' in all) {
+        const rows = all.ok as Row[];
         const label = rows.length ? (rng.pick(rows) as Row).label : 'x';
         const start = rng.int(label.length);
         const piece = label.slice(start, start + 1 + rng.int(4));
         texts.push(rng.chance(0.5) ? piece.toUpperCase() : piece);
       }
       for (const input of texts) {
-        const pair = runBoth(v1(), { ...scene, input }).filterOptions();
-        const value = expectSame(pair, `seed ${seed} input ${JSON.stringify(input)}`);
-        if ('threw' in pair.want) {
+        const got = runScene({ ...scene, input }).filterOptions();
+        const value = record(snap, got, `seed ${seed} input ${JSON.stringify(input)}`);
+        if ('threw' in got) {
           throws++;
           continue;
         }
         const rows = value as Row[];
         if (rows.length) nonEmpty++;
-        if ('ok' in all.want) {
-          const total = (all.want.ok as Row[]).length;
+        if ('ok' in all) {
+          const total = (all.ok as Row[]).length;
           if (rows.length < total && input.trim() !== '') narrowed++;
-          if ((all.want.ok as Row[]).some((r) => scene.keys.has(r.key))) hidden++;
+          if ((all.ok as Row[]).some((r) => scene.keys.has(r.key))) hidden++;
         }
       }
     }

@@ -1,0 +1,971 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`cardType > bad input: a null tag after the match is never reached 1`] = `"{"ok": {"id": "t", "prop": "type", "label": "x", "color": "#7d7a75"}}"`;
+
+exports[`cardType > bad input: a null tag before the match 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`cardType > bad input: an undefined tag 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`cardType > bad input: tags a string 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`cardType > bad input: tags an object 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`cardType > bad input: tags missing 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`cardType > bad input: tags null 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`cardType > bad input: the card is null 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`cardType > bad input: the card is undefined 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`cardType > custom tags only 1`] = `"undefined"`;
+
+exports[`cardType > extra card fields are ignored 1`] = `"{"id": "t1", "prop": "type", "label": "x", "color": "#7d7a75"}"`;
+
+exports[`cardType > no tags 1`] = `"undefined"`;
+
+exports[`cardType > one type tag 1`] = `"{"id": "t1", "prop": "type", "label": "Goal", "color": "#7d7a75"}"`;
+
+exports[`cardType > prop is compared strictly 1`] = `"undefined"`;
+
+exports[`cardType > two type tags: the first wins 1`] = `"{"id": "t1", "prop": "type", "label": "A", "color": "#7d7a75"}"`;
+
+exports[`cardType > type tag after custom tags 1`] = `"{"id": "t2", "prop": "type", "label": "x", "color": "#7d7a75"}"`;
+
+exports[`tagKey > blank label 1`] = `""custom:""`;
+
+exports[`tagKey > custom tag 1`] = `""custom:urgent""`;
+
+exports[`tagKey > dotted capital I 1`] = `""custom:i̇""`;
+
+exports[`tagKey > empty label 1`] = `""custom:""`;
+
+exports[`tagKey > extra fields are ignored 1`] = `""type:risk""`;
+
+exports[`tagKey > generated tags (seed 12) 1`] = `
+"0: {"ok": "Type:a"}
+1: {"ok": "null:àb"}
+2: {"ok": "custom:"}
+3: {"threw": "TypeError"}
+4: {"threw": "TypeError"}
+5: {"ok": "type:àb"}
+6: {"threw": "TypeError"}
+7: {"threw": "TypeError"}
+8: {"ok": "undefined:ünï 😀"}
+9: {"ok": ":xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+10: {"ok": "Type:goal"}
+11:
+  {
+    "ok": "Type:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+12: {"ok": "custom:"}
+13: {"ok": "Type:a"}
+14: {"ok": "custom:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+15: {"ok": "Type:padded"}
+16: {"threw": "TypeError"}
+17: {"threw": "TypeError"}
+18: {"ok": "Type:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+19: {"threw": "TypeError"}
+20: {"ok": "custom:"}
+21: {"threw": "TypeError"}
+22: {"ok": "custom:hello"}
+23:
+  {
+    "ok": "null:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+24:
+  {
+    "ok": "custom:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+25: {"ok": "Type:goal"}
+26: {"threw": "TypeError"}
+27: {"ok": "Type:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+28: {"ok": "Type:a"}
+29: {"ok": "5:"}
+30: {"threw": "TypeError"}
+31: {"threw": "TypeError"}
+32: {"ok": "Type:padded"}
+33: {"threw": "TypeError"}
+34: {"ok": "undefined:àb"}
+35: {"ok": "5:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+36: {"ok": "null:ünï 😀"}
+37: {"ok": "Type:àb"}
+38: {"ok": "custom:goal"}
+39: {"ok": "custom:goal"}
+40: {"ok": "type:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+41: {"ok": ":xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+42: {"ok": "undefined:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+43:
+  {
+    "ok": "undefined:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+44: {"ok": "5:"}
+45: {"threw": "TypeError"}
+46: {"ok": ":i̇"}
+47: {"threw": "TypeError"}
+48: {"ok": "undefined:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+49: {"ok": "5:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+50:
+  {
+    "ok": "type:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+51: {"ok": "null:<b>&\\"'"}
+52: {"ok": "undefined:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+53: {"ok": "custom:a"}
+54: {"ok": "5:hello"}
+55:
+  {
+    "ok": "undefined:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+56: {"threw": "TypeError"}
+57: {"ok": "custom:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+58:
+  {
+    "ok": "null:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+59:
+  {
+    "ok": "5:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+60: {"threw": "TypeError"}
+61: {"threw": "TypeError"}
+62: {"ok": "null:hello"}
+63: {"ok": "undefined:i̇"}
+64: {"ok": "custom:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+65: {"ok": "null:goal"}
+66: {"ok": "undefined:goal"}
+67: {"ok": "type:"}
+68: {"ok": "type:hello"}
+69: {"ok": "undefined:"}
+70: {"threw": "TypeError"}
+71: {"threw": "TypeError"}
+72: {"ok": "type:"}
+73:
+  {
+    "ok": "null:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+74: {"threw": "TypeError"}
+75: {"ok": "type:hello"}
+76:
+  {
+    "ok": "Type:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+77: {"ok": "null:hello"}
+78: {"threw": "TypeError"}
+79: {"threw": "TypeError"}
+80: {"threw": "TypeError"}
+81: {"threw": "TypeError"}
+82: {"ok": "custom:goal"}
+83: {"threw": "TypeError"}
+84: {"ok": "undefined:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+85:
+  {
+    "ok": "type:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+86: {"ok": "type:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+87: {"ok": "Type:<b>&\\"'"}
+88: {"threw": "TypeError"}
+89: {"ok": ":xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+90: {"ok": "Type:ünï 😀"}
+91: {"ok": "5:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+92: {"ok": "type:padded"}
+93: {"threw": "TypeError"}
+94:
+  {
+    "ok": "type:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+95: {"threw": "TypeError"}
+96: {"threw": "TypeError"}
+97: {"ok": "null:goal"}
+98: {"threw": "TypeError"}
+99: {"threw": "TypeError"}
+100: {"threw": "TypeError"}
+101: {"ok": "null:"}
+102: {"ok": "Type:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+103: {"ok": "custom:goal"}
+104: {"ok": "custom:"}
+105:
+  {
+    "ok": ":yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+106: {"threw": "TypeError"}
+107: {"ok": "undefined:i̇"}
+108: {"ok": "type:<b>&\\"'"}
+109:
+  {
+    "ok": "undefined:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+110: {"threw": "TypeError"}
+111: {"threw": "TypeError"}
+112: {"ok": "Type:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+113: {"ok": "type:"}
+114:
+  {
+    "ok": "type:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+115: {"ok": "type:<b>&\\"'"}
+116: {"ok": "undefined:goal"}
+117: {"threw": "TypeError"}
+118: {"ok": "null:"}
+119: {"threw": "TypeError"}
+120: {"ok": "Type:hello"}
+121: {"threw": "TypeError"}
+122: {"ok": "null:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+123: {"threw": "TypeError"}
+124: {"threw": "TypeError"}
+125: {"threw": "TypeError"}
+126:
+  {
+    "ok": "undefined:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+127: {"ok": "undefined:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+128: {"ok": "5:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+129: {"ok": ":ünï 😀"}
+130: {"ok": "custom:i̇"}
+131: {"threw": "TypeError"}
+132: {"threw": "TypeError"}
+133: {"ok": ":i̇"}
+134: {"threw": "TypeError"}
+135: {"threw": "TypeError"}
+136: {"ok": "5:i̇"}
+137: {"ok": "custom:hello"}
+138: {"ok": "null:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+139: {"threw": "TypeError"}
+140: {"ok": "undefined:goal"}
+141: {"ok": "type:a"}
+142: {"ok": "custom:a"}
+143: {"ok": "Type:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+144: {"ok": "undefined:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+145: {"ok": ":xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+146: {"ok": ":"}
+147: {"ok": "5:goal"}
+148: {"threw": "TypeError"}
+149: {"threw": "TypeError"}
+150: {"ok": "5:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+151: {"ok": "type:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+152: {"ok": ":xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+153: {"ok": "Type:"}
+154: {"ok": ":padded"}
+155: {"threw": "TypeError"}
+156:
+  {
+    "ok": "null:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+157: {"ok": ":xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+158: {"ok": "undefined:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+159: {"ok": "type:"}
+160: {"threw": "TypeError"}
+161: {"ok": "null:hello"}
+162: {"ok": "Type:àb"}
+163:
+  {
+    "ok": "Type:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+164: {"threw": "TypeError"}
+165:
+  {
+    "ok": ":yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+166:
+  {
+    "ok": "undefined:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+167: {"ok": "custom:goal"}
+168: {"ok": ":"}
+169: {"threw": "TypeError"}
+170: {"ok": "null:hello"}
+171: {"threw": "TypeError"}
+172: {"ok": ":xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+173: {"ok": "custom:"}
+174: {"ok": "null:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+175: {"threw": "TypeError"}
+176: {"threw": "TypeError"}
+177: {"ok": "undefined:àb"}
+178: {"threw": "TypeError"}
+179: {"ok": "Type:<b>&\\"'"}
+180: {"ok": "Type:padded"}
+181: {"threw": "TypeError"}
+182: {"ok": ":goal"}
+183: {"ok": "custom:goal"}
+184:
+  {
+    "ok": "type:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+185: {"ok": "5:<b>&\\"'"}
+186: {"ok": "custom:"}
+187: {"threw": "TypeError"}
+188: {"ok": "custom:"}
+189: {"ok": "Type:<b>&\\"'"}
+190: {"threw": "TypeError"}
+191: {"threw": "TypeError"}
+192: {"ok": "type:àb"}
+193: {"ok": "null:ünï 😀"}
+194: {"threw": "TypeError"}
+195: {"ok": "undefined:àb"}
+196: {"threw": "TypeError"}
+197: {"ok": "null:i̇"}
+198: {"ok": "type:hello"}
+199: {"ok": "undefined:a"}
+200: {"ok": "undefined:i̇"}
+201: {"threw": "TypeError"}
+202: {"ok": "null:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+203: {"ok": "null:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+204: {"ok": "Type:goal"}
+205: {"threw": "TypeError"}
+206: {"threw": "TypeError"}
+207: {"threw": "TypeError"}
+208:
+  {
+    "ok": "5:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+209: {"ok": "custom:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+210: {"ok": "type:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+211:
+  {
+    "ok": ":yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+212: {"ok": "null:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+213: {"ok": ":<b>&\\"'"}
+214: {"threw": "TypeError"}
+215: {"ok": "type:hello"}
+216: {"ok": ":"}
+217: {"ok": "Type:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+218: {"ok": "undefined:padded"}
+219: {"threw": "TypeError"}
+220: {"threw": "TypeError"}
+221: {"threw": "TypeError"}
+222: {"threw": "TypeError"}
+223: {"ok": "undefined:àb"}
+224: {"ok": ":a"}
+225: {"threw": "TypeError"}
+226: {"ok": "5:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+227: {"ok": "Type:àb"}
+228: {"threw": "TypeError"}
+229: {"threw": "TypeError"}
+230: {"ok": "undefined:padded"}
+231: {"threw": "TypeError"}
+232: {"threw": "TypeError"}
+233:
+  {
+    "ok": "Type:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+234: {"ok": "type:goal"}
+235:
+  {
+    "ok": ":yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+236: {"ok": "5:goal"}
+237: {"ok": "undefined:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+238: {"threw": "TypeError"}
+239: {"threw": "TypeError"}
+240:
+  {
+    "ok": "5:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+241: {"ok": "Type:a"}
+242: {"ok": ":xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+243:
+  {
+    "ok": "5:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+244:
+  {
+    "ok": "undefined:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+245: {"threw": "TypeError"}
+246: {"ok": "type:padded"}
+247: {"threw": "TypeError"}
+248: {"threw": "TypeError"}
+249: {"threw": "TypeError"}
+250: {"threw": "TypeError"}
+251: {"threw": "TypeError"}
+252: {"ok": "5:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+253: {"threw": "TypeError"}
+254: {"threw": "TypeError"}
+255: {"ok": ":i̇"}
+256: {"threw": "TypeError"}
+257: {"ok": "undefined:i̇"}
+258: {"ok": ":hello"}
+259: {"ok": "null:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+260: {"ok": "5:goal"}
+261: {"ok": "type:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+262: {"ok": "5:a"}
+263: {"ok": "5:ünï 😀"}
+264: {"ok": "null:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+265: {"ok": "Type:àb"}
+266: {"ok": "Type:a"}
+267: {"ok": "null:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+268:
+  {
+    "ok": "custom:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+269: {"ok": "Type:ünï 😀"}
+270: {"ok": "null:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+271: {"ok": "custom:"}
+272: {"ok": "type:goal"}
+273: {"ok": "undefined:"}
+274: {"ok": "undefined:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+275: {"ok": "null:hello"}
+276: {"ok": "custom:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+277: {"ok": "type:padded"}
+278:
+  {
+    "ok": "type:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+279: {"threw": "TypeError"}
+280: {"ok": "custom:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+281: {"ok": ":xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+282:
+  {
+    "ok": "custom:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+283: {"ok": "5:"}
+284: {"threw": "TypeError"}
+285:
+  {
+    "ok": "type:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+286: {"ok": "Type:<b>&\\"'"}
+287: {"threw": "TypeError"}
+288: {"threw": "TypeError"}
+289: {"ok": "type:goal"}
+290: {"threw": "TypeError"}
+291: {"threw": "TypeError"}
+292:
+  {
+    "ok": "type:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  }
+293: {"ok": "Type:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+294: {"threw": "TypeError"}
+295: {"ok": "custom:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+296: {"ok": "type:a"}
+297: {"ok": "5:àb"}
+298: {"ok": "null:<b>&\\"'"}
+299: {"ok": "Type:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}"
+`;
+
+exports[`tagKey > inner spaces are kept 1`] = `""custom:a  b""`;
+
+exports[`tagKey > non-ASCII lowering 1`] = `""custom:àéî ǆ ß""`;
+
+exports[`tagKey > padding is trimmed 1`] = `""custom:urgent""`;
+
+exports[`tagKey > prop a number 1`] = `""5:x""`;
+
+exports[`tagKey > prop is not normalised 1`] = `""Type:goal""`;
+
+exports[`tagKey > prop null 1`] = `""null:x""`;
+
+exports[`tagKey > prop undefined 1`] = `""undefined:x""`;
+
+exports[`tagKey > throws when it cannot read a string label: label a number 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`tagKey > throws when it cannot read a string label: label an array 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`tagKey > throws when it cannot read a string label: label an object 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`tagKey > throws when it cannot read a string label: label missing 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`tagKey > throws when it cannot read a string label: label null 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`tagKey > throws when it cannot read a string label: label undefined 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`tagKey > throws when it cannot read a string label: tag null 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`tagKey > throws when it cannot read a string label: tag undefined 1`] = `"{"threw": "TypeError"}"`;
+
+exports[`tagKey > type tag 1`] = `""type:goal""`;
+
+exports[`tagKey > upper case is lowered 1`] = `""custom:urgent""`;
+
+exports[`typeOf > 0 1`] = `"null"`;
+
+exports[`typeOf > NaN 1`] = `"null"`;
+
+exports[`typeOf > a number 1`] = `"null"`;
+
+exports[`typeOf > an array that stringifies to a type 1`] = `"{"name": "Goal", "color": "#387dc9"}"`;
+
+exports[`typeOf > an empty array 1`] = `"null"`;
+
+exports[`typeOf > an empty object 1`] = `"null"`;
+
+exports[`typeOf > an object whose toString gives a type 1`] = `"{"name": "Branch", "color": "#c14c8a"}"`;
+
+exports[`typeOf > blank string 1`] = `"null"`;
+
+exports[`typeOf > canonical names 1`] = `"{"name": "Goal", "color": "#387dc9"}"`;
+
+exports[`typeOf > double space inside 1`] = `"null"`;
+
+exports[`typeOf > empty string 1`] = `"null"`;
+
+exports[`typeOf > every type name matches in every case and padding, with the canonical name and colour 1`] = `
+"0: {"name": "Goal", "color": "#387dc9"}
+1: {"name": "Goal", "color": "#387dc9"}
+2: {"name": "Goal", "color": "#387dc9"}
+3: {"name": "Goal", "color": "#387dc9"}
+4: {"name": "Action", "color": "#50946e"}
+5: {"name": "Action", "color": "#50946e"}
+6: {"name": "Action", "color": "#50946e"}
+7: {"name": "Action", "color": "#50946e"}
+8: {"name": "Open question", "color": "#cf5148"}
+9: {"name": "Open question", "color": "#cf5148"}
+10: {"name": "Open question", "color": "#cf5148"}
+11: {"name": "Open question", "color": "#cf5148"}
+12: {"name": "Decision", "color": "#9a6bb4"}
+13: {"name": "Decision", "color": "#9a6bb4"}
+14: {"name": "Decision", "color": "#9a6bb4"}
+15: {"name": "Decision", "color": "#9a6bb4"}
+16: {"name": "Assumption", "color": "#cb9434"}
+17: {"name": "Assumption", "color": "#cb9434"}
+18: {"name": "Assumption", "color": "#cb9434"}
+19: {"name": "Assumption", "color": "#cb9434"}
+20: {"name": "Risk", "color": "#d27b2d"}
+21: {"name": "Risk", "color": "#d27b2d"}
+22: {"name": "Risk", "color": "#d27b2d"}
+23: {"name": "Risk", "color": "#d27b2d"}
+24: {"name": "Context", "color": "#7d7a75"}
+25: {"name": "Context", "color": "#7d7a75"}
+26: {"name": "Context", "color": "#7d7a75"}
+27: {"name": "Context", "color": "#7d7a75"}
+28: {"name": "Branch", "color": "#c14c8a"}
+29: {"name": "Branch", "color": "#c14c8a"}
+30: {"name": "Branch", "color": "#c14c8a"}
+31: {"name": "Branch", "color": "#c14c8a"}"
+`;
+
+exports[`typeOf > false 1`] = `"null"`;
+
+exports[`typeOf > generated labels (seed 11) 1`] = `
+"0: {"name": "Open question", "color": "#cf5148"}
+1: null
+2: null
+3: {"name": "Decision", "color": "#9a6bb4"}
+4: null
+5: null
+6: null
+7: null
+8: null
+9: null
+10: {"name": "Open question", "color": "#cf5148"}
+11: {"name": "Context", "color": "#7d7a75"}
+12: {"name": "Action", "color": "#50946e"}
+13: {"name": "Assumption", "color": "#cb9434"}
+14: null
+15: null
+16: null
+17: null
+18: {"name": "Action", "color": "#50946e"}
+19: {"name": "Action", "color": "#50946e"}
+20: {"name": "Decision", "color": "#9a6bb4"}
+21: null
+22: {"name": "Decision", "color": "#9a6bb4"}
+23: {"name": "Decision", "color": "#9a6bb4"}
+24: {"name": "Action", "color": "#50946e"}
+25: {"name": "Context", "color": "#7d7a75"}
+26: {"name": "Context", "color": "#7d7a75"}
+27: null
+28: {"name": "Goal", "color": "#387dc9"}
+29: null
+30: null
+31: null
+32: {"name": "Risk", "color": "#d27b2d"}
+33: null
+34: {"name": "Goal", "color": "#387dc9"}
+35: null
+36: {"name": "Risk", "color": "#d27b2d"}
+37: {"name": "Goal", "color": "#387dc9"}
+38: {"name": "Decision", "color": "#9a6bb4"}
+39: {"name": "Decision", "color": "#9a6bb4"}
+40: {"name": "Context", "color": "#7d7a75"}
+41: null
+42: null
+43: {"name": "Context", "color": "#7d7a75"}
+44: {"name": "Action", "color": "#50946e"}
+45: null
+46: null
+47: {"name": "Context", "color": "#7d7a75"}
+48: {"name": "Open question", "color": "#cf5148"}
+49: null
+50: null
+51: {"name": "Open question", "color": "#cf5148"}
+52: {"name": "Risk", "color": "#d27b2d"}
+53: null
+54: {"name": "Assumption", "color": "#cb9434"}
+55: null
+56: null
+57: {"name": "Assumption", "color": "#cb9434"}
+58: null
+59: {"name": "Action", "color": "#50946e"}
+60: {"name": "Open question", "color": "#cf5148"}
+61: null
+62: null
+63: {"name": "Risk", "color": "#d27b2d"}
+64: {"name": "Action", "color": "#50946e"}
+65: {"name": "Risk", "color": "#d27b2d"}
+66: {"name": "Goal", "color": "#387dc9"}
+67: {"name": "Decision", "color": "#9a6bb4"}
+68: null
+69: {"name": "Context", "color": "#7d7a75"}
+70: null
+71: null
+72: {"name": "Assumption", "color": "#cb9434"}
+73: null
+74: null
+75: null
+76: {"name": "Action", "color": "#50946e"}
+77: null
+78: null
+79: {"name": "Assumption", "color": "#cb9434"}
+80: {"name": "Action", "color": "#50946e"}
+81: {"name": "Branch", "color": "#c14c8a"}
+82: {"name": "Decision", "color": "#9a6bb4"}
+83: null
+84: {"name": "Goal", "color": "#387dc9"}
+85: null
+86: null
+87: {"name": "Branch", "color": "#c14c8a"}
+88: {"name": "Goal", "color": "#387dc9"}
+89: {"name": "Action", "color": "#50946e"}
+90: null
+91: null
+92: {"name": "Risk", "color": "#d27b2d"}
+93: {"name": "Decision", "color": "#9a6bb4"}
+94: null
+95: null
+96: {"name": "Decision", "color": "#9a6bb4"}
+97: null
+98: {"name": "Branch", "color": "#c14c8a"}
+99: null
+100: null
+101: null
+102: {"name": "Decision", "color": "#9a6bb4"}
+103: {"name": "Open question", "color": "#cf5148"}
+104: null
+105: {"name": "Assumption", "color": "#cb9434"}
+106: {"name": "Assumption", "color": "#cb9434"}
+107: null
+108: {"name": "Risk", "color": "#d27b2d"}
+109: null
+110: null
+111: {"name": "Assumption", "color": "#cb9434"}
+112: null
+113: {"name": "Goal", "color": "#387dc9"}
+114: {"name": "Branch", "color": "#c14c8a"}
+115: {"name": "Action", "color": "#50946e"}
+116: {"name": "Risk", "color": "#d27b2d"}
+117: {"name": "Assumption", "color": "#cb9434"}
+118: null
+119: null
+120: {"name": "Assumption", "color": "#cb9434"}
+121: {"name": "Open question", "color": "#cf5148"}
+122: {"name": "Assumption", "color": "#cb9434"}
+123: null
+124: {"name": "Risk", "color": "#d27b2d"}
+125: {"name": "Goal", "color": "#387dc9"}
+126: null
+127: {"name": "Decision", "color": "#9a6bb4"}
+128: {"name": "Action", "color": "#50946e"}
+129: null
+130: {"name": "Context", "color": "#7d7a75"}
+131: null
+132: {"name": "Risk", "color": "#d27b2d"}
+133: null
+134: null
+135: null
+136: {"name": "Decision", "color": "#9a6bb4"}
+137: null
+138: {"name": "Assumption", "color": "#cb9434"}
+139: null
+140: {"name": "Open question", "color": "#cf5148"}
+141: {"name": "Open question", "color": "#cf5148"}
+142: null
+143: {"name": "Context", "color": "#7d7a75"}
+144: null
+145: null
+146: null
+147: null
+148: null
+149: {"name": "Context", "color": "#7d7a75"}
+150: {"name": "Branch", "color": "#c14c8a"}
+151: null
+152: null
+153: null
+154: {"name": "Decision", "color": "#9a6bb4"}
+155: {"name": "Action", "color": "#50946e"}
+156: {"name": "Action", "color": "#50946e"}
+157: null
+158: null
+159: null
+160: {"name": "Open question", "color": "#cf5148"}
+161: null
+162: {"name": "Action", "color": "#50946e"}
+163: {"name": "Risk", "color": "#d27b2d"}
+164: {"name": "Action", "color": "#50946e"}
+165: {"name": "Goal", "color": "#387dc9"}
+166: {"name": "Decision", "color": "#9a6bb4"}
+167: null
+168: null
+169: {"name": "Goal", "color": "#387dc9"}
+170: null
+171: null
+172: null
+173: {"name": "Goal", "color": "#387dc9"}
+174: {"name": "Decision", "color": "#9a6bb4"}
+175: {"name": "Assumption", "color": "#cb9434"}
+176: null
+177: null
+178: null
+179: {"name": "Context", "color": "#7d7a75"}
+180: null
+181: {"name": "Context", "color": "#7d7a75"}
+182: null
+183: {"name": "Assumption", "color": "#cb9434"}
+184: {"name": "Context", "color": "#7d7a75"}
+185: {"name": "Risk", "color": "#d27b2d"}
+186: {"name": "Context", "color": "#7d7a75"}
+187: null
+188: null
+189: {"name": "Risk", "color": "#d27b2d"}
+190: null
+191: null
+192: {"name": "Goal", "color": "#387dc9"}
+193: null
+194: {"name": "Branch", "color": "#c14c8a"}
+195: {"name": "Assumption", "color": "#cb9434"}
+196: {"name": "Risk", "color": "#d27b2d"}
+197: {"name": "Decision", "color": "#9a6bb4"}
+198: {"name": "Risk", "color": "#d27b2d"}
+199: null
+200: {"name": "Action", "color": "#50946e"}
+201: null
+202: null
+203: null
+204: null
+205: {"name": "Assumption", "color": "#cb9434"}
+206: null
+207: {"name": "Decision", "color": "#9a6bb4"}
+208: null
+209: null
+210: null
+211: {"name": "Branch", "color": "#c14c8a"}
+212: null
+213: null
+214: null
+215: null
+216: null
+217: null
+218: {"name": "Branch", "color": "#c14c8a"}
+219: {"name": "Open question", "color": "#cf5148"}
+220: {"name": "Branch", "color": "#c14c8a"}
+221: null
+222: {"name": "Action", "color": "#50946e"}
+223: {"name": "Open question", "color": "#cf5148"}
+224: null
+225: null
+226: null
+227: null
+228: null
+229: null
+230: {"name": "Decision", "color": "#9a6bb4"}
+231: {"name": "Decision", "color": "#9a6bb4"}
+232: null
+233: null
+234: null
+235: {"name": "Context", "color": "#7d7a75"}
+236: null
+237: null
+238: null
+239: {"name": "Action", "color": "#50946e"}
+240: null
+241: null
+242: null
+243: {"name": "Branch", "color": "#c14c8a"}
+244: {"name": "Decision", "color": "#9a6bb4"}
+245: {"name": "Open question", "color": "#cf5148"}
+246: null
+247: null
+248: {"name": "Decision", "color": "#9a6bb4"}
+249: {"name": "Decision", "color": "#9a6bb4"}
+250: null
+251: {"name": "Open question", "color": "#cf5148"}
+252: null
+253: {"name": "Goal", "color": "#387dc9"}
+254: {"name": "Open question", "color": "#cf5148"}
+255: {"name": "Action", "color": "#50946e"}
+256: null
+257: null
+258: {"name": "Assumption", "color": "#cb9434"}
+259: null
+260: null
+261: {"name": "Risk", "color": "#d27b2d"}
+262: null
+263: null
+264: null
+265: null
+266: null
+267: null
+268: {"name": "Assumption", "color": "#cb9434"}
+269: {"name": "Action", "color": "#50946e"}
+270: {"name": "Risk", "color": "#d27b2d"}
+271: {"name": "Branch", "color": "#c14c8a"}
+272: {"name": "Goal", "color": "#387dc9"}
+273: {"name": "Risk", "color": "#d27b2d"}
+274: null
+275: null
+276: null
+277: null
+278: null
+279: {"name": "Branch", "color": "#c14c8a"}
+280: {"name": "Branch", "color": "#c14c8a"}
+281: null
+282: {"name": "Branch", "color": "#c14c8a"}
+283: {"name": "Action", "color": "#50946e"}
+284: {"name": "Risk", "color": "#d27b2d"}
+285: {"name": "Decision", "color": "#9a6bb4"}
+286: null
+287: null
+288: null
+289: null
+290: {"name": "Goal", "color": "#387dc9"}
+291: {"name": "Risk", "color": "#d27b2d"}
+292: null
+293: null
+294: {"name": "Risk", "color": "#d27b2d"}
+295: null
+296: {"name": "Action", "color": "#50946e"}
+297: {"name": "Risk", "color": "#d27b2d"}
+298: {"name": "Action", "color": "#50946e"}
+299: null
+300: {"name": "Risk", "color": "#d27b2d"}
+301: null
+302: null
+303: null
+304: null
+305: null
+306: null
+307: {"name": "Assumption", "color": "#cb9434"}
+308: {"name": "Goal", "color": "#387dc9"}
+309: {"name": "Goal", "color": "#387dc9"}
+310: {"name": "Risk", "color": "#d27b2d"}
+311: {"name": "Risk", "color": "#d27b2d"}
+312: null
+313: null
+314: {"name": "Decision", "color": "#9a6bb4"}
+315: {"name": "Context", "color": "#7d7a75"}
+316: {"name": "Decision", "color": "#9a6bb4"}
+317: {"name": "Action", "color": "#50946e"}
+318: null
+319: {"name": "Branch", "color": "#c14c8a"}
+320: null
+321: {"name": "Decision", "color": "#9a6bb4"}
+322: null
+323: {"name": "Assumption", "color": "#cb9434"}
+324: null
+325: null
+326: {"name": "Assumption", "color": "#cb9434"}
+327: null
+328: {"name": "Goal", "color": "#387dc9"}
+329: null
+330: {"name": "Branch", "color": "#c14c8a"}
+331: {"name": "Action", "color": "#50946e"}
+332: null
+333: {"name": "Decision", "color": "#9a6bb4"}
+334: null
+335: null
+336: null
+337: null
+338: {"name": "Action", "color": "#50946e"}
+339: {"name": "Branch", "color": "#c14c8a"}
+340: {"name": "Action", "color": "#50946e"}
+341: {"name": "Branch", "color": "#c14c8a"}
+342: {"name": "Goal", "color": "#387dc9"}
+343: {"name": "Goal", "color": "#387dc9"}
+344: null
+345: null
+346: null
+347: {"name": "Decision", "color": "#9a6bb4"}
+348: {"name": "Context", "color": "#7d7a75"}
+349: null
+350: {"name": "Assumption", "color": "#cb9434"}
+351: null
+352: {"name": "Assumption", "color": "#cb9434"}
+353: null
+354: null
+355: null
+356: null
+357: null
+358: null
+359: null
+360: null
+361: {"name": "Context", "color": "#7d7a75"}
+362: {"name": "Risk", "color": "#d27b2d"}
+363: null
+364: null
+365: null
+366: null
+367: {"name": "Context", "color": "#7d7a75"}
+368: {"name": "Open question", "color": "#cf5148"}
+369: null
+370: null
+371: null
+372: {"name": "Action", "color": "#50946e"}
+373: {"name": "Open question", "color": "#cf5148"}
+374: null
+375: null
+376: {"name": "Branch", "color": "#c14c8a"}
+377: null
+378: null
+379: null
+380: null
+381: null
+382: {"name": "Action", "color": "#50946e"}
+383: {"name": "Risk", "color": "#d27b2d"}
+384: null
+385: {"name": "Action", "color": "#50946e"}
+386: null
+387: {"name": "Open question", "color": "#cf5148"}
+388: {"name": "Goal", "color": "#387dc9"}
+389: null
+390: {"name": "Assumption", "color": "#cb9434"}
+391: {"name": "Assumption", "color": "#cb9434"}
+392: {"name": "Action", "color": "#50946e"}
+393: null
+394: {"name": "Open question", "color": "#cf5148"}
+395: {"name": "Action", "color": "#50946e"}
+396: {"name": "Action", "color": "#50946e"}
+397: null
+398: {"name": "Goal", "color": "#387dc9"}
+399: {"name": "Assumption", "color": "#cb9434"}"
+`;
+
+exports[`typeOf > inherited property name 1`] = `"null"`;
+
+exports[`typeOf > lower case 1`] = `"{"name": "Goal", "color": "#387dc9"}"`;
+
+exports[`typeOf > mixed case 1`] = `"{"name": "Open question", "color": "#cf5148"}"`;
+
+exports[`typeOf > no space inside 1`] = `"null"`;
+
+exports[`typeOf > non-breaking spaces (trim removes them) 1`] = `"{"name": "Goal", "color": "#387dc9"}"`;
+
+exports[`typeOf > null 1`] = `"null"`;
+
+exports[`typeOf > padded with spaces 1`] = `"{"name": "Risk", "color": "#d27b2d"}"`;
+
+exports[`typeOf > padded with tab and newline 1`] = `"{"name": "Decision", "color": "#9a6bb4"}"`;
+
+exports[`typeOf > prefix of a type 1`] = `"null"`;
+
+exports[`typeOf > true 1`] = `"null"`;
+
+exports[`typeOf > two-element array 1`] = `"null"`;
+
+exports[`typeOf > type plus suffix 1`] = `"null"`;
+
+exports[`typeOf > undefined 1`] = `"null"`;
+
+exports[`typeOf > unknown label 1`] = `"null"`;
+
+exports[`typeOf > upper case 1`] = `"{"name": "Goal", "color": "#387dc9"}"`;

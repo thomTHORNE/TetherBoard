@@ -1,52 +1,48 @@
-// FRAME_PAD, FRAME_TOP, frameRect and frameAt against v1.
+// FRAME_PAD, FRAME_TOP, frameRect and frameAt.
 //
-// v1 setup (modules.md §3.2): v1's frameRect reads `state.cards`, `cardEls`
-// (through rectOf) and `dropStart`; frameAt reads `state.frames`. Each test
-// installs a scene into the oracle and gives the new module the same rectOf,
-// a hasCard function, and `dropStart.get(frame.id)` as `startRect`.
+// v1's frameRect read `state.cards`, `cardEls` (through rectOf) and
+// `dropStart`; frameAt read `state.frames` (modules.md §3.2). The module takes
+// them as arguments, so each test gives it a scene's rectOf, a hasCard
+// function, and `dropStart.get(frame.id)` as `startRect`.
 import { describe, expect, it } from 'vitest';
 import type { Frame, Rect } from '../../../src/schema/types';
 import { FRAME_PAD, FRAME_TOP, frameAt, frameRect } from './subject';
+import { useSnapshot } from '../shared/snapshot';
 import {
-  expectSame,
   frame,
   genNum,
   genScene,
-  installScene,
   makeRng,
+  measure,
   plainScene,
   shape,
-  useV1,
   type Rng,
   type Scene,
   type SceneFrame,
 } from './helpers';
 
-const v1 = useV1();
+const snap = useSnapshot();
 
 type DropStart = Map<string, Rect> | null;
 type Excl = ReadonlySet<string> | null | undefined;
 
 /** The new module's frameRect, called the way the canvas wrapper must call it. */
 function newRect(scene: Scene, fr: SceneFrame, exclude: Excl, dropStart: DropStart): Rect {
-  const { rectOf, hasCard } = installScene(v1(), scene);
+  const { rectOf, hasCard } = measure(scene);
   return frameRect(fr as Frame, rectOf, hasCard, exclude, dropStart?.get(fr.id));
 }
 
-/** Both sides on the same inputs. Returns { mine, theirs }; they are compared here. */
+/** The new module's frameRect, as newRect, and the result goes into the snapshot. */
 function compareRect(
   scene: Scene,
   fr: SceneFrame,
   exclude: Excl = undefined,
   dropStart: DropStart = null,
   label?: string,
-): { mine: Rect; theirs: Rect } {
-  const { rectOf, hasCard } = installScene(v1(), scene);
-  v1().set('dropStart', dropStart);
-  const mine = frameRect(fr as Frame, rectOf, hasCard, exclude, dropStart?.get(fr.id));
-  const theirs = v1().fn.frameRect(fr, exclude) as Rect;
-  expectSame(mine, theirs, label);
-  return { mine, theirs };
+): Rect {
+  const mine = newRect(scene, fr, exclude, dropStart);
+  snap.add(mine, label);
+  return mine;
 }
 
 const CARDS = [
@@ -57,8 +53,6 @@ const CARDS = [
 
 describe('constants', () => {
   it('FRAME_PAD and FRAME_TOP are v1 FRAME_PAD and FRAME_TOP (20 and 20)', () => {
-    expect(FRAME_PAD).toBe(v1().get('FRAME_PAD'));
-    expect(FRAME_TOP).toBe(v1().get('FRAME_TOP'));
     expect([FRAME_PAD, FRAME_TOP]).toEqual([20, 20]);
   });
 });
@@ -66,14 +60,14 @@ describe('constants', () => {
 describe('frameRect', () => {
   it('wraps its cards: padded 20 on every side, 20 more on top, rounded', () => {
     const scene = plainScene(CARDS);
-    const { mine } = compareRect(scene, frame('f', ['a', 'b']));
+    const mine = compareRect(scene, frame('f', ['a', 'b']));
     // x1 100, y1 100, x2 500 + 264, y2 300 + 90
     expect(mine).toEqual({ x: 80, y: 80, w: 704, h: 330 });
     expect(Object.keys(mine)).toEqual(['x', 'y', 'w', 'h']);
   });
 
   it('a single card', () => {
-    const { mine } = compareRect(plainScene(CARDS), frame('f', ['a']));
+    const mine = compareRect(plainScene(CARDS), frame('f', ['a']));
     expect(mine).toEqual({ x: 80, y: 80, w: 304, h: 130 });
   });
 
@@ -83,9 +77,9 @@ describe('frameRect', () => {
       { id: 'n', x: 19.6, y: 19.6 }, // -0.4 -> -0
       { id: 'e', x: 12.5, y: -2.5, w: 100.5 },
     ]);
-    const h = compareRect(scene, frame('f', ['h'])).mine;
+    const h = compareRect(scene, frame('f', ['h']));
     expect([h.x, h.y]).toEqual([-9, -19]);
-    const n = compareRect(scene, frame('f', ['n'])).mine;
+    const n = compareRect(scene, frame('f', ['n']));
     expect(Object.is(n.x, -0)).toBe(true);
     expect(Object.is(n.y, -0)).toBe(true);
     compareRect(scene, frame('f', ['e']));
@@ -94,15 +88,15 @@ describe('frameRect', () => {
 
   it('ignores the frame own geometry and member order, and counts a repeated card once', () => {
     const scene = plainScene(CARDS);
-    const a = compareRect(scene, frame('f', ['a', 'b'])).mine;
-    const b = compareRect(scene, frame('f', ['b', 'a', 'a'], { x: -9, y: -9, w: 1, h: 1 })).mine;
+    const a = compareRect(scene, frame('f', ['a', 'b']));
+    const b = compareRect(scene, frame('f', ['b', 'a', 'a'], { x: -9, y: -9, w: 1, h: 1 }));
     expect(b).toEqual(a);
   });
 
   it('skips members that are not cards', () => {
     const scene = plainScene(CARDS);
-    const withGhost = compareRect(scene, frame('f', ['a', 'ghost', 'zz'])).mine;
-    expect(withGhost).toEqual(compareRect(scene, frame('f', ['a'])).mine);
+    const withGhost = compareRect(scene, frame('f', ['a', 'ghost', 'zz']));
+    expect(withGhost).toEqual(compareRect(scene, frame('f', ['a'])));
   });
 
   it('measures through the rectOf it is given (an element size wins over the width field)', () => {
@@ -114,7 +108,7 @@ describe('frameRect', () => {
       els: new Map([['a', { width: 100, height: 50, box: null }]]),
       frames: [],
     };
-    const { mine } = compareRect(scene, frame('f', ['a', 'b']));
+    const mine = compareRect(scene, frame('f', ['a', 'b']));
     expect(mine).toEqual({ x: -20, y: -20, w: Math.round(664 + 40), h: 130 });
   });
 
@@ -124,17 +118,16 @@ describe('frameRect', () => {
     it('is its own geometry, as a new object with keys x, y, w, h', () => {
       for (const members of [[], ['ghost'], ['ghost', 'gone']]) {
         const fr = frame('f', members, own);
-        const { mine, theirs } = compareRect(plainScene(CARDS), fr);
+        const mine = compareRect(plainScene(CARDS), fr);
         expect(mine).toEqual(own);
         expect(mine).not.toBe(fr);
         expect(Object.keys(mine)).toEqual(['x', 'y', 'w', 'h']);
-        expect(theirs).toEqual(own);
       }
     });
 
     it('with every member excluded and no drag: the frame own geometry', () => {
       const fr = frame('f', ['a', 'b'], own);
-      const { mine } = compareRect(plainScene(CARDS), fr, new Set(['a', 'b']));
+      const mine = compareRect(plainScene(CARDS), fr, new Set(['a', 'b']));
       expect(mine).toEqual(own);
     });
 
@@ -142,36 +135,23 @@ describe('frameRect', () => {
       const start = { x: 1, y: 2, w: 3, h: 4 };
       const fr = frame('f', ['a', 'b'], own);
       const drop = new Map([['f', start]]);
-      const { mine, theirs } = compareRect(plainScene(CARDS), fr, new Set(['a', 'b']), drop);
+      const mine = compareRect(plainScene(CARDS), fr, new Set(['a', 'b']), drop);
       expect(mine).toBe(start);
-      expect(theirs).toBe(start);
     });
 
     it('an empty exclude set still counts as "exclude given" (a Set is truthy)', () => {
       const start = { x: 1, y: 2, w: 3, h: 4 };
       const fr = frame('f', [], own);
-      const { mine, theirs } = compareRect(
-        plainScene(CARDS),
-        fr,
-        new Set(),
-        new Map([['f', start]]),
-      );
+      const mine = compareRect(plainScene(CARDS), fr, new Set(), new Map([['f', start]]));
       expect(mine).toBe(start);
-      expect(theirs).toBe(start);
     });
 
     it('without exclude the start rectangle is ignored', () => {
       const start = { x: 1, y: 2, w: 3, h: 4 };
       const fr = frame('f', [], own);
       for (const exclude of [undefined, null]) {
-        const { mine, theirs } = compareRect(
-          plainScene(CARDS),
-          fr,
-          exclude,
-          new Map([['f', start]]),
-        );
+        const mine = compareRect(plainScene(CARDS), fr, exclude, new Map([['f', start]]));
         expect(mine).toEqual(own);
-        expect(theirs).toEqual(own);
         expect(mine).not.toBe(start);
       }
     });
@@ -180,17 +160,17 @@ describe('frameRect', () => {
       const fr = frame('f', ['a'], own);
       const ex = new Set(['a']);
       const other = new Map([['g', { x: 1, y: 2, w: 3, h: 4 }]]);
-      expect(compareRect(plainScene(CARDS), fr, ex, other).mine).toEqual(own);
-      expect(compareRect(plainScene(CARDS), fr, ex, null).mine).toEqual(own);
+      expect(compareRect(plainScene(CARDS), fr, ex, other)).toEqual(own);
+      expect(compareRect(plainScene(CARDS), fr, ex, null)).toEqual(own);
       // a falsy entry is no start rectangle
       const nullEntry = new Map([['f', null as unknown as Rect]]);
-      expect(compareRect(plainScene(CARDS), fr, ex, nullEntry).mine).toEqual(own);
+      expect(compareRect(plainScene(CARDS), fr, ex, nullEntry)).toEqual(own);
     });
 
     it('the start rectangle is only used when no card remains', () => {
       const start = { x: 1, y: 2, w: 3, h: 4 };
       const fr = frame('f', ['a', 'b'], own);
-      const { mine } = compareRect(plainScene(CARDS), fr, new Set(['b']), new Map([['f', start]]));
+      const mine = compareRect(plainScene(CARDS), fr, new Set(['b']), new Map([['f', start]]));
       expect(mine).toEqual({ x: 80, y: 80, w: 304, h: 130 }); // computed from 'a' alone
       expect(mine).not.toBe(start);
     });
@@ -199,7 +179,7 @@ describe('frameRect', () => {
   it('exclude removes only the named cards', () => {
     const scene = plainScene(CARDS);
     const fr = frame('f', ['a', 'b']);
-    const { mine } = compareRect(scene, fr, new Set(['a']));
+    const mine = compareRect(scene, fr, new Set(['a']));
     expect(mine).toEqual({ x: 480, y: 280, w: 304, h: 130 });
     compareRect(scene, fr, new Set(['zz'])); // excluding a stranger changes nothing
     expect(newRect(scene, fr, new Set(['zz']), null)).toEqual(newRect(scene, fr, null, null));
@@ -214,7 +194,7 @@ describe('frameRect', () => {
     expect(shape([fr, [...ex]])).toBe(before);
   });
 
-  it('matches v1 on awkward numbers (zero and negative sizes, huge and fractional coordinates)', () => {
+  it('awkward numbers (zero and negative sizes, huge and fractional coordinates)', () => {
     const scene: Scene = {
       cards: [
         { id: 'a', x: 0.1, y: 0.2 },
@@ -234,7 +214,7 @@ describe('frameRect', () => {
     }
   });
 
-  it('matches v1 on 800 generated scenes, frames, excludes and drag starts', () => {
+  it('800 generated scenes, frames, excludes and drag starts', () => {
     const r = makeRng(0xf4a3e);
     const seen = { computed: 0, plain: 0, start: 0 };
     for (let i = 0; i < 800; i++) {
@@ -243,7 +223,7 @@ describe('frameRect', () => {
       const fr = r.pick(scene.frames);
       const exclude = randomExclude(r, scene);
       const drop = randomDrop(r, scene);
-      const { mine } = compareRect(scene, fr, exclude, drop, `case ${i}`);
+      const mine = compareRect(scene, fr, exclude, drop, `case ${i}`);
       if (exclude && drop?.get(fr.id) === mine) seen.start++;
       else if (shape(mine) === shape({ x: fr.x, y: fr.y, w: fr.w, h: fr.h })) seen.plain++;
       else seen.computed++;
@@ -285,7 +265,7 @@ describe('frameAt', () => {
   const INNER = frame('inner', [], { x: 100, y: 100, w: 200, h: 200 });
   const TWIN = frame('twin', [], { x: 100, y: 100, w: 200, h: 200 });
 
-  /** Both sides on the same frames. Returns the frame found (checked to be the same one). */
+  /** frameAt on a scene's frames; the frame found goes into the snapshot as its position in the list (-1: none), so the snapshot also says which object came back. */
   function compareAt(
     scene: Scene,
     px: number,
@@ -294,14 +274,12 @@ describe('frameAt', () => {
     drop: DropStart = null,
     label?: string,
   ): SceneFrame | null {
-    const { rectOf, hasCard } = installScene(v1(), scene);
-    v1().set('dropStart', drop);
-    const mine = frameAt(scene.frames as Frame[], px, py, (fr: Frame) =>
+    const { rectOf, hasCard } = measure(scene);
+    const found = frameAt(scene.frames as Frame[], px, py, (fr: Frame) =>
       frameRect(fr, rectOf, hasCard, exclude, drop?.get(fr.id)),
     ) as SceneFrame | null;
-    const theirs = v1().fn.frameAt(px, py, exclude) as SceneFrame | null;
-    expect(mine === theirs, `${label ?? ''} new ${mine?.id}, v1 ${theirs?.id}`).toBe(true);
-    return mine;
+    snap.add(scene.frames.indexOf(found as SceneFrame), label);
+    return found;
   }
 
   const frames = (...fs: SceneFrame[]): Scene => plainScene(CARDS, fs);
@@ -391,7 +369,7 @@ describe('frameAt', () => {
 
   it('asks for every frame rectangle, in list order, even after a hit', () => {
     const scene = frames(OUTER, INNER, TWIN);
-    const { rectOf, hasCard } = installScene(v1(), scene);
+    const { rectOf, hasCard } = measure(scene);
     const asked: string[] = [];
     const found = frameAt(scene.frames as Frame[], 150, 150, (fr: Frame) => {
       asked.push(fr.id);
@@ -407,14 +385,14 @@ describe('frameAt', () => {
 
   it('returns the very frame object it was given', () => {
     const scene = frames(OUTER, INNER);
-    const { rectOf, hasCard } = installScene(v1(), scene);
+    const { rectOf, hasCard } = measure(scene);
     const found = frameAt(scene.frames as Frame[], 150, 150, (fr: Frame) =>
       frameRect(fr, rectOf, hasCard),
     );
     expect(found).toBe(INNER);
   });
 
-  it('matches v1 on 800 generated scenes, points, excludes and drag starts', () => {
+  it('800 generated scenes, points, excludes and drag starts', () => {
     const r = makeRng(0xa7ea);
     let hits = 0;
     let nested = 0;
@@ -423,26 +401,24 @@ describe('frameAt', () => {
       if (!scene.frames.length) scene.frames.push(randomFrame(r, scene));
       const exclude = randomExclude(r, scene);
       const drop = randomDrop(r, scene);
-      const { rectOf, hasCard } = installScene(v1(), scene);
-      v1().set('dropStart', drop);
-      // aim at a real frame rectangle (as v1 sees it) about as often as not
+      const { rectOf, hasCard } = measure(scene);
+      const rectFor = (fr: Frame): Rect =>
+        frameRect(fr, rectOf, hasCard, exclude, drop?.get(fr.id));
+      // aim at a real frame rectangle about as often as not
       let px = genNum(r);
       let py = genNum(r);
       if (r.chance(0.7)) {
         const target = r.pick(scene.frames);
-        const rect = v1().fn.frameRect(target, exclude) as Rect;
+        const rect = rectFor(target as Frame);
         const edge = r.pick([0, 0.5, 1, 1, 0, 0.25]);
         px = rect.x + rect.w * edge;
         py = rect.y + rect.h * r.pick([0, 0.5, 1, 0.75]);
       }
-      const mine = frameAt(scene.frames as Frame[], px, py, (fr: Frame) =>
-        frameRect(fr, rectOf, hasCard, exclude, drop?.get(fr.id)),
-      );
-      const theirs = v1().fn.frameAt(px, py, exclude) as SceneFrame | null;
-      expect(mine === theirs, `case ${i}: new ${mine?.id}, v1 ${theirs?.id}`).toBe(true);
+      const mine = frameAt(scene.frames as Frame[], px, py, rectFor);
+      snap.add(scene.frames.indexOf(mine as SceneFrame), i);
       if (mine) hits++;
       const holding = scene.frames.filter((fr: Frame) => {
-        const rect = v1().fn.frameRect(fr, exclude) as Rect;
+        const rect = rectFor(fr);
         return px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h;
       });
       if (holding.length > 1) nested++;

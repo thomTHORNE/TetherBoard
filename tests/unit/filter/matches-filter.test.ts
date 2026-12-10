@@ -1,4 +1,4 @@
-// matchesFilter against v1.
+// matchesFilter.
 //
 // v1: `filterKeys.size > 0 && card.tags.some(t => filterKeys.has(tagKey(t)))`,
 // with tagKey = prop + ':' + label.trim().toLowerCase(). v1 callers:
@@ -6,13 +6,14 @@
 // of matching cards). `filterKeys` is rebuilt only by renderFilter, from the
 // chips in `filterTags`; the new function takes the keys as an argument.
 import { describe, expect, it } from 'vitest';
-import { card, expectSame, genScene, keysOf, runBoth, tag, useV1 } from './helpers';
+import { useSnapshot } from '../shared/snapshot';
+import { card, genScene, keysOf, record, runScene, tag } from './helpers';
 
-const v1 = useV1();
+const snap = useSnapshot();
 
-/** One card, one key set: v1 (filterKeys set directly) against the new function. */
+/** One card, one key set: the answer goes into the snapshot, and its value (undefined if it threw) comes back. */
 function diff(c: unknown, keys: ReadonlySet<string>, label?: string): unknown {
-  return expectSame(runBoth(v1(), { cards: [c], keys, input: '' }).matchesFilter(c), label);
+  return record(snap, runScene({ cards: [c], keys, input: '' }).matchesFilter(c), label);
 }
 
 describe('matchesFilter: the rule', () => {
@@ -87,7 +88,7 @@ describe('matchesFilter: the rule', () => {
     const c = card([tag('custom', ' A ')], { num: 3 });
     const before = JSON.stringify(c);
     const keys = keysOf('custom:a');
-    runBoth(v1(), { cards: [c], keys, input: '' }).matchesFilter(c);
+    runScene({ cards: [c], keys, input: '' }).matchesFilter(c);
     expect(JSON.stringify(c)).toBe(before);
     expect([...keys]).toEqual(['custom:a']);
   });
@@ -107,7 +108,7 @@ describe('matchesFilter: messy tags', () => {
     expect(diff(card([{ prop: 'Type', label: 'a' }]), keysOf('type:a'))).toBe(false);
   });
 
-  it('throws like v1 when a label is not a string (the same error name)', () => {
+  it('throws when a label is not a string', () => {
     for (const label of [undefined, null, 5, true, ['a'], {}]) {
       diff(card([{ prop: 'custom', label }]), keysOf('custom:a'), String(label));
     }
@@ -116,14 +117,14 @@ describe('matchesFilter: messy tags', () => {
     diff(card([{ prop: 'custom' }, tag('custom', 'a')]), keysOf('custom:a'));
   });
 
-  it('throws like v1 for a tag that is null or not an object', () => {
+  it('throws for a tag that is null or not an object', () => {
     diff(card([null]), keysOf('custom:a'));
     diff(card([undefined]), keysOf('custom:a'));
     diff(card([5]), keysOf('custom:a'));
     diff(card(['custom:a']), keysOf('custom:a'));
   });
 
-  it('throws like v1 when the card has no usable tags list', () => {
+  it('throws when the card has no usable tags list', () => {
     for (const tags of [undefined, null, 'abc', 3, {}, { some: 1 }]) {
       diff(card(tags), keysOf('custom:a'), String(tags));
     }
@@ -145,55 +146,41 @@ describe('matchesFilter: messy tags', () => {
   });
 });
 
-describe('matchesFilter: through renderFilter (how v1 builds filterKeys)', () => {
-  it('uses the keys renderFilter derives from the filter chips', () => {
-    const o = v1();
-    const chips = [
-      { key: 'custom:alpha', prop: 'custom', label: 'Alpha', color: '#111111' },
-      { key: 'type:goal', prop: 'type', label: 'Goal', color: '#387dc9' },
-      { key: 'custom:stale', prop: 'custom', label: 'Stale', color: '#222222' },
-    ];
+describe('matchesFilter: with the keys renderFilter derives from the filter chips', () => {
+  it('matches the cards of the chips, and nothing once the chips are gone', () => {
+    // v1's renderFilter turned the chips into these keys.
+    const keys = keysOf('custom:alpha', 'type:goal', 'custom:stale');
     const cards = [
       card([tag('custom', ' ALPHA ')]),
       card([tag('type', 'Goal')]),
       card([tag('custom', 'beta')]),
       card([]),
     ];
-    o.set('state', { cards, links: [], frames: [], seq: 0 });
-    o.set('filterTags', chips);
-    o.fn.renderFilter();
-    const keys = new Set(o.get('filterKeys') as Set<string>);
-    expect([...keys]).toEqual(['custom:alpha', 'type:goal', 'custom:stale']);
-
     const hits = cards.map((c) =>
-      expectSame(runBoth(o, { cards, keys, input: '' }).matchesFilter(c)),
+      record(snap, runScene({ cards, keys, input: '' }).matchesFilter(c)),
     );
     expect(hits).toEqual([true, true, false, false]);
 
-    // A chip removed: v1 rebuilds the keys and the same card stops matching.
-    o.set('filterTags', []);
-    o.fn.renderFilter();
-    const none = new Set(o.get('filterKeys') as Set<string>);
-    expect(none.size).toBe(0);
-    expect(expectSame(runBoth(o, { cards, keys: none, input: '' }).matchesFilter(cards[0]))).toBe(
-      false,
-    );
+    // A chip removed: the keys are rebuilt empty and the same card stops matching.
+    expect(
+      record(snap, runScene({ cards, keys: keysOf(), input: '' }).matchesFilter(cards[0])),
+    ).toBe(false);
   });
 });
 
 describe('matchesFilter: generated boards', () => {
-  it('agrees with v1 on every card of 300 seeded messy boards (result or error name)', () => {
+  it('every card of 300 seeded messy boards (result or error name)', () => {
     let trues = 0;
     let falses = 0;
     let throws = 0;
     for (let seed = 1; seed <= 300; seed++) {
       const scene = genScene(seed);
-      const both = runBoth(v1(), scene);
+      const both = runScene(scene);
       for (const c of scene.cards) {
-        const pair = both.matchesFilter(c);
-        expectSame(pair, `seed ${seed}`);
-        if ('threw' in pair.want) throws++;
-        else if (pair.want.ok === true) trues++;
+        const got = both.matchesFilter(c);
+        snap.add(got, `seed ${seed}`);
+        if ('threw' in got) throws++;
+        else if (got.ok === true) trues++;
         else falses++;
       }
     }

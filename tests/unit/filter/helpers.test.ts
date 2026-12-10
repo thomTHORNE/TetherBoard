@@ -1,26 +1,12 @@
-// Self-tests of the comparison helpers, the v1 scene setup and the generator:
-// they must be able to fail, work across the oracle's realm, and give v1 the
-// state the differential tests think they gave it.
+// Self-tests of the comparison helpers, the scene and the generator: they must
+// be able to fail, and the scene must hand each function the arguments it is
+// asked to.
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import {
-  card,
-  comparable,
-  errorName,
-  genScene,
-  installScene,
-  keysOf,
-  outcome,
-  runBoth,
-  shape,
-  tag,
-  useV1,
-} from './helpers';
+import { card, errorName, genScene, keysOf, outcome, runScene, shape, tag } from './helpers';
 
-const v1 = useV1();
-
-describe('shape and comparable', () => {
-  it('tell -0 from 0, NaN from null, and notice key order, undefined keys and holes', () => {
+describe('shape and outcome', () => {
+  it('shape tells -0 from 0, NaN from null, and notices key order, undefined keys and holes', () => {
     expect(shape(-0)).not.toBe(shape(0));
     expect(shape(NaN)).not.toBe(shape(null));
     expect(shape({ a: 1, b: 2 })).not.toBe(shape({ b: 2, a: 1 }));
@@ -28,7 +14,7 @@ describe('shape and comparable', () => {
     expect(shape([1, , 3])).not.toBe(shape([1, undefined, 3]));
   });
 
-  it('tell a returned value from an error, and one error name from another', () => {
+  it('outcome tells a returned value from an error, and one error name from another', () => {
     const value = outcome(() => []);
     const threw = outcome(() => {
       throw new TypeError('x');
@@ -36,72 +22,59 @@ describe('shape and comparable', () => {
     const threwOther = outcome(() => {
       throw new RangeError('x');
     });
-    expect(comparable(value)).not.toBe(comparable(threw));
-    expect(comparable(threw)).not.toBe(comparable(threwOther));
+    expect(value).toEqual({ ok: [] });
+    expect(threw).toEqual({ threw: 'TypeError' });
+    expect(threwOther).toEqual({ threw: 'RangeError' });
     const threwAgain = outcome(() => {
       throw new TypeError('another message');
     });
-    expect(comparable(threw)).toBe(comparable(threwAgain));
+    expect(threwAgain).toEqual(threw);
   });
 
-  it('reads an error name across realms (an oracle TypeError is not an Error here)', () => {
+  it('reads an error name across realms (a TypeError of another realm is not an Error here)', () => {
     const foreign = vm.runInNewContext('try { null.x } catch (e) { e }') as unknown;
     expect(foreign instanceof Error).toBe(false);
     expect(errorName(foreign)).toBe('TypeError');
     expect(
-      comparable(
-        outcome(() => {
-          throw foreign;
-        }),
-      ),
-    ).toBe(
-      comparable(
-        outcome(() => {
-          throw new TypeError('other text');
-        }),
-      ),
+      outcome(() => {
+        throw foreign;
+      }),
+    ).toEqual(
+      outcome(() => {
+        throw new TypeError('other text');
+      }),
     );
   });
 });
 
-describe('the v1 scene', () => {
-  it('gives v1 the cards, the active keys and the box text it is asked to', () => {
-    const o = v1();
+describe('the scene', () => {
+  it('gives each function the cards, the active keys and the box text it is asked to', () => {
     const cards = [card([tag('custom', 'a')], { num: 1 }), card([tag('type', 'Goal')], { num: 2 })];
-    const text = installScene(o, { cards, keys: keysOf('custom:a'), input: ' #2 ' });
-    expect(text).toBe(' #2 ');
-    expect((o.get('state') as { cards: unknown }).cards).toBe(cards);
-    expect([...(o.get('filterKeys') as Set<string>)]).toEqual(['custom:a']);
-    expect(o.fn.matchesFilter(cards[0])).toBe(true);
-    expect(o.fn.matchesFilter(cards[1])).toBe(false);
-    expect((o.fn.boardTags() as unknown[]).length).toBe(2);
+    const run = runScene({ cards, keys: keysOf('custom:a'), input: ' #2 ' });
+    expect(run.matchesFilter(cards[0])).toEqual({ ok: true });
+    expect(run.matchesFilter(cards[1])).toEqual({ ok: false });
+    expect((run.boardTags() as { ok: unknown[] }).ok).toHaveLength(2);
     // '#2' searches labels: none contains it.
-    expect((o.fn.filterOptions() as unknown[]).length).toBe(0);
-    expect((o.fn.numQuery() as { card: unknown }).card).toBe(cards[1]);
+    expect((run.filterOptions() as { ok: unknown[] }).ok).toHaveLength(0);
+    expect((run.numQuery() as { ok: { card: unknown } }).ok.card).toBe(cards[1]);
   });
 
-  it('keeps the box text exactly, tab and no-break space included', () => {
-    for (const text of ['\t#2\t', ' #2 ', ' ', '']) {
-      const holds = installScene(v1(), { cards: [], keys: new Set(), input: text });
-      expect(holds).toBe(text);
-    }
+  it('keeps one scene apart from the next', () => {
+    const first = runScene({
+      cards: [card([tag('custom', 'a')])],
+      keys: keysOf('custom:a'),
+      input: 'a',
+    });
+    const second = runScene({ cards: [], keys: new Set(), input: '' });
+    expect((first.boardTags() as { ok: unknown[] }).ok).toHaveLength(1);
+    expect(second.boardTags()).toEqual({ ok: [] });
+    expect(second.numQuery()).toEqual({ ok: null });
   });
 
-  it('replaces the previous scene completely', () => {
-    const o = v1();
-    installScene(o, { cards: [card([tag('custom', 'a')])], keys: keysOf('custom:a'), input: 'a' });
-    installScene(o, { cards: [], keys: new Set(), input: '' });
-    expect(o.fn.boardTags()).toEqual([]);
-    expect(o.fn.numQuery()).toBeNull();
-  });
-
-  it('runBoth can fail: a different answer from the new side shows as different text', () => {
-    // No new module is involved here: compare v1's answers for two scenes.
-    const a = runBoth(v1(), { cards: [card([tag('custom', 'a')])], keys: new Set(), input: '' });
-    const first = a.boardTags().want;
-    const b = runBoth(v1(), { cards: [card([tag('custom', 'b')])], keys: new Set(), input: '' });
-    const second = b.boardTags().want;
-    expect(comparable(first)).not.toBe(comparable(second));
+  it('answers differently for different scenes', () => {
+    const a = runScene({ cards: [card([tag('custom', 'a')])], keys: new Set(), input: '' });
+    const b = runScene({ cards: [card([tag('custom', 'b')])], keys: new Set(), input: '' });
+    expect(shape(a.boardTags())).not.toBe(shape(b.boardTags()));
   });
 });
 

@@ -1,0 +1,2733 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SIDES > is top, right, bottom, left, as in v1 (the order is the nearestSide tie-break) 1`] = `"["top", "right", "bottom", "left"]"`;
+
+exports[`facing > 600 generated rectangles and targets, all four sides appear 1`] = `
+"case 0: "right"
+case 1: "bottom"
+case 2: "right"
+case 3: "bottom"
+case 4: "top"
+case 5: "top"
+case 6: "right"
+case 7: "top"
+case 8: "bottom"
+case 9: "top"
+case 10: "right"
+case 11: "top"
+case 12: "right"
+case 13: "right"
+case 14: "right"
+case 15: "top"
+case 16: "top"
+case 17: "bottom"
+case 18: "top"
+case 19: "bottom"
+case 20: "right"
+case 21: "right"
+case 22: "right"
+case 23: "top"
+case 24: "left"
+case 25: "right"
+case 26: "top"
+case 27: "bottom"
+case 28: "top"
+case 29: "top"
+case 30: "top"
+case 31: "top"
+case 32: "bottom"
+case 33: "left"
+case 34: "top"
+case 35: "bottom"
+case 36: "top"
+case 37: "left"
+case 38: "top"
+case 39: "bottom"
+case 40: "left"
+case 41: "bottom"
+case 42: "right"
+case 43: "right"
+case 44: "bottom"
+case 45: "top"
+case 46: "bottom"
+case 47: "top"
+case 48: "top"
+case 49: "top"
+case 50: "bottom"
+case 51: "left"
+case 52: "bottom"
+case 53: "right"
+case 54: "top"
+case 55: "top"
+case 56: "right"
+case 57: "left"
+case 58: "left"
+case 59: "top"
+case 60: "left"
+case 61: "bottom"
+case 62: "top"
+case 63: "right"
+case 64: "bottom"
+case 65: "top"
+case 66: "bottom"
+case 67: "bottom"
+case 68: "right"
+case 69: "bottom"
+case 70: "bottom"
+case 71: "bottom"
+case 72: "left"
+case 73: "left"
+case 74: "left"
+case 75: "top"
+case 76: "top"
+case 77: "left"
+case 78: "top"
+case 79: "left"
+case 80: "top"
+case 81: "left"
+case 82: "top"
+case 83: "top"
+case 84: "bottom"
+case 85: "right"
+case 86: "right"
+case 87: "bottom"
+case 88: "top"
+case 89: "right"
+case 90: "right"
+case 91: "top"
+case 92: "top"
+case 93: "right"
+case 94: "bottom"
+case 95: "left"
+case 96: "top"
+case 97: "top"
+case 98: "left"
+case 99: "right"
+case 100: "right"
+case 101: "right"
+case 102: "left"
+case 103: "top"
+case 104: "bottom"
+case 105: "right"
+case 106: "left"
+case 107: "left"
+case 108: "left"
+case 109: "bottom"
+case 110: "bottom"
+case 111: "top"
+case 112: "bottom"
+case 113: "bottom"
+case 114: "right"
+case 115: "left"
+case 116: "top"
+case 117: "left"
+case 118: "bottom"
+case 119: "left"
+case 120: "right"
+case 121: "top"
+case 122: "bottom"
+case 123: "left"
+case 124: "right"
+case 125: "right"
+case 126: "bottom"
+case 127: "left"
+case 128: "bottom"
+case 129: "top"
+case 130: "right"
+case 131: "right"
+case 132: "top"
+case 133: "left"
+case 134: "left"
+case 135: "bottom"
+case 136: "right"
+case 137: "bottom"
+case 138: "left"
+case 139: "bottom"
+case 140: "left"
+case 141: "right"
+case 142: "left"
+case 143: "right"
+case 144: "right"
+case 145: "bottom"
+case 146: "left"
+case 147: "bottom"
+case 148: "right"
+case 149: "right"
+case 150: "top"
+case 151: "bottom"
+case 152: "top"
+case 153: "bottom"
+case 154: "right"
+case 155: "top"
+case 156: "bottom"
+case 157: "top"
+case 158: "right"
+case 159: "right"
+case 160: "top"
+case 161: "left"
+case 162: "right"
+case 163: "top"
+case 164: "bottom"
+case 165: "left"
+case 166: "right"
+case 167: "top"
+case 168: "left"
+case 169: "right"
+case 170: "right"
+case 171: "right"
+case 172: "top"
+case 173: "top"
+case 174: "left"
+case 175: "right"
+case 176: "right"
+case 177: "bottom"
+case 178: "left"
+case 179: "bottom"
+case 180: "bottom"
+case 181: "left"
+case 182: "top"
+case 183: "bottom"
+case 184: "top"
+case 185: "right"
+case 186: "bottom"
+case 187: "left"
+case 188: "top"
+case 189: "top"
+case 190: "bottom"
+case 191: "top"
+case 192: "top"
+case 193: "right"
+case 194: "top"
+case 195: "top"
+case 196: "right"
+case 197: "right"
+case 198: "left"
+case 199: "left"
+case 200: "bottom"
+case 201: "right"
+case 202: "right"
+case 203: "bottom"
+case 204: "top"
+case 205: "top"
+case 206: "top"
+case 207: "bottom"
+case 208: "left"
+case 209: "top"
+case 210: "bottom"
+case 211: "bottom"
+case 212: "top"
+case 213: "right"
+case 214: "bottom"
+case 215: "bottom"
+case 216: "top"
+case 217: "top"
+case 218: "bottom"
+case 219: "left"
+case 220: "right"
+case 221: "right"
+case 222: "bottom"
+case 223: "left"
+case 224: "top"
+case 225: "bottom"
+case 226: "bottom"
+case 227: "bottom"
+case 228: "bottom"
+case 229: "top"
+case 230: "top"
+case 231: "top"
+case 232: "top"
+case 233: "left"
+case 234: "bottom"
+case 235: "right"
+case 236: "bottom"
+case 237: "left"
+case 238: "right"
+case 239: "top"
+case 240: "bottom"
+case 241: "left"
+case 242: "right"
+case 243: "left"
+case 244: "bottom"
+case 245: "left"
+case 246: "bottom"
+case 247: "right"
+case 248: "left"
+case 249: "left"
+case 250: "right"
+case 251: "bottom"
+case 252: "bottom"
+case 253: "left"
+case 254: "bottom"
+case 255: "top"
+case 256: "left"
+case 257: "right"
+case 258: "right"
+case 259: "right"
+case 260: "top"
+case 261: "top"
+case 262: "right"
+case 263: "left"
+case 264: "right"
+case 265: "left"
+case 266: "left"
+case 267: "top"
+case 268: "right"
+case 269: "bottom"
+case 270: "left"
+case 271: "top"
+case 272: "top"
+case 273: "right"
+case 274: "right"
+case 275: "bottom"
+case 276: "left"
+case 277: "right"
+case 278: "right"
+case 279: "top"
+case 280: "left"
+case 281: "left"
+case 282: "top"
+case 283: "right"
+case 284: "bottom"
+case 285: "top"
+case 286: "top"
+case 287: "left"
+case 288: "top"
+case 289: "top"
+case 290: "right"
+case 291: "bottom"
+case 292: "left"
+case 293: "left"
+case 294: "top"
+case 295: "bottom"
+case 296: "bottom"
+case 297: "left"
+case 298: "left"
+case 299: "top"
+case 300: "top"
+case 301: "right"
+case 302: "right"
+case 303: "top"
+case 304: "left"
+case 305: "bottom"
+case 306: "right"
+case 307: "top"
+case 308: "top"
+case 309: "top"
+case 310: "bottom"
+case 311: "left"
+case 312: "top"
+case 313: "left"
+case 314: "left"
+case 315: "top"
+case 316: "bottom"
+case 317: "bottom"
+case 318: "left"
+case 319: "left"
+case 320: "left"
+case 321: "top"
+case 322: "right"
+case 323: "right"
+case 324: "left"
+case 325: "top"
+case 326: "right"
+case 327: "bottom"
+case 328: "right"
+case 329: "bottom"
+case 330: "left"
+case 331: "right"
+case 332: "top"
+case 333: "top"
+case 334: "bottom"
+case 335: "bottom"
+case 336: "top"
+case 337: "left"
+case 338: "left"
+case 339: "left"
+case 340: "right"
+case 341: "left"
+case 342: "right"
+case 343: "bottom"
+case 344: "bottom"
+case 345: "bottom"
+case 346: "right"
+case 347: "bottom"
+case 348: "top"
+case 349: "bottom"
+case 350: "bottom"
+case 351: "left"
+case 352: "left"
+case 353: "right"
+case 354: "top"
+case 355: "left"
+case 356: "bottom"
+case 357: "top"
+case 358: "bottom"
+case 359: "bottom"
+case 360: "bottom"
+case 361: "bottom"
+case 362: "bottom"
+case 363: "right"
+case 364: "right"
+case 365: "right"
+case 366: "bottom"
+case 367: "bottom"
+case 368: "bottom"
+case 369: "top"
+case 370: "right"
+case 371: "right"
+case 372: "bottom"
+case 373: "bottom"
+case 374: "bottom"
+case 375: "left"
+case 376: "right"
+case 377: "bottom"
+case 378: "top"
+case 379: "bottom"
+case 380: "right"
+case 381: "left"
+case 382: "top"
+case 383: "bottom"
+case 384: "left"
+case 385: "left"
+case 386: "top"
+case 387: "right"
+case 388: "bottom"
+case 389: "right"
+case 390: "bottom"
+case 391: "top"
+case 392: "top"
+case 393: "top"
+case 394: "top"
+case 395: "right"
+case 396: "bottom"
+case 397: "bottom"
+case 398: "left"
+case 399: "left"
+case 400: "top"
+case 401: "right"
+case 402: "top"
+case 403: "left"
+case 404: "top"
+case 405: "bottom"
+case 406: "top"
+case 407: "left"
+case 408: "left"
+case 409: "top"
+case 410: "bottom"
+case 411: "right"
+case 412: "top"
+case 413: "bottom"
+case 414: "bottom"
+case 415: "top"
+case 416: "right"
+case 417: "top"
+case 418: "bottom"
+case 419: "bottom"
+case 420: "bottom"
+case 421: "right"
+case 422: "top"
+case 423: "bottom"
+case 424: "bottom"
+case 425: "right"
+case 426: "left"
+case 427: "bottom"
+case 428: "top"
+case 429: "bottom"
+case 430: "bottom"
+case 431: "bottom"
+case 432: "right"
+case 433: "bottom"
+case 434: "top"
+case 435: "top"
+case 436: "top"
+case 437: "left"
+case 438: "left"
+case 439: "bottom"
+case 440: "top"
+case 441: "bottom"
+case 442: "left"
+case 443: "top"
+case 444: "top"
+case 445: "right"
+case 446: "bottom"
+case 447: "bottom"
+case 448: "left"
+case 449: "right"
+case 450: "right"
+case 451: "top"
+case 452: "right"
+case 453: "right"
+case 454: "right"
+case 455: "top"
+case 456: "top"
+case 457: "right"
+case 458: "top"
+case 459: "right"
+case 460: "bottom"
+case 461: "left"
+case 462: "top"
+case 463: "right"
+case 464: "top"
+case 465: "top"
+case 466: "bottom"
+case 467: "top"
+case 468: "left"
+case 469: "right"
+case 470: "left"
+case 471: "right"
+case 472: "left"
+case 473: "left"
+case 474: "right"
+case 475: "bottom"
+case 476: "left"
+case 477: "right"
+case 478: "top"
+case 479: "top"
+case 480: "bottom"
+case 481: "left"
+case 482: "bottom"
+case 483: "top"
+case 484: "bottom"
+case 485: "left"
+case 486: "left"
+case 487: "right"
+case 488: "right"
+case 489: "right"
+case 490: "left"
+case 491: "right"
+case 492: "right"
+case 493: "right"
+case 494: "top"
+case 495: "left"
+case 496: "bottom"
+case 497: "bottom"
+case 498: "right"
+case 499: "bottom"
+case 500: "right"
+case 501: "bottom"
+case 502: "right"
+case 503: "right"
+case 504: "top"
+case 505: "right"
+case 506: "bottom"
+case 507: "right"
+case 508: "top"
+case 509: "left"
+case 510: "left"
+case 511: "top"
+case 512: "bottom"
+case 513: "bottom"
+case 514: "left"
+case 515: "left"
+case 516: "top"
+case 517: "right"
+case 518: "right"
+case 519: "bottom"
+case 520: "left"
+case 521: "top"
+case 522: "left"
+case 523: "bottom"
+case 524: "left"
+case 525: "right"
+case 526: "top"
+case 527: "top"
+case 528: "top"
+case 529: "bottom"
+case 530: "left"
+case 531: "top"
+case 532: "top"
+case 533: "top"
+case 534: "bottom"
+case 535: "bottom"
+case 536: "right"
+case 537: "left"
+case 538: "top"
+case 539: "top"
+case 540: "top"
+case 541: "bottom"
+case 542: "left"
+case 543: "bottom"
+case 544: "top"
+case 545: "bottom"
+case 546: "left"
+case 547: "top"
+case 548: "top"
+case 549: "bottom"
+case 550: "top"
+case 551: "top"
+case 552: "top"
+case 553: "left"
+case 554: "left"
+case 555: "top"
+case 556: "left"
+case 557: "bottom"
+case 558: "top"
+case 559: "left"
+case 560: "bottom"
+case 561: "left"
+case 562: "left"
+case 563: "bottom"
+case 564: "left"
+case 565: "top"
+case 566: "top"
+case 567: "left"
+case 568: "left"
+case 569: "bottom"
+case 570: "top"
+case 571: "bottom"
+case 572: "right"
+case 573: "right"
+case 574: "left"
+case 575: "bottom"
+case 576: "bottom"
+case 577: "top"
+case 578: "bottom"
+case 579: "left"
+case 580: "right"
+case 581: "left"
+case 582: "top"
+case 583: "top"
+case 584: "bottom"
+case 585: "bottom"
+case 586: "right"
+case 587: "right"
+case 588: "top"
+case 589: "left"
+case 590: "top"
+case 591: "left"
+case 592: "top"
+case 593: "bottom"
+case 594: "bottom"
+case 595: "top"
+case 596: "right"
+case 597: "right"
+case 598: "right"
+case 599: "bottom""
+`;
+
+exports[`facing > works on a frozen rectangle 1`] = `""right""`;
+
+exports[`nearestSide > 600 generated rectangles and points, all four sides appear 1`] = `
+"case 0: "right"
+case 1: "right"
+case 2: "left"
+case 3: "top"
+case 4: "left"
+case 5: "right"
+case 6: "left"
+case 7: "right"
+case 8: "left"
+case 9: "right"
+case 10: "bottom"
+case 11: "top"
+case 12: "right"
+case 13: "top"
+case 14: "bottom"
+case 15: "right"
+case 16: "top"
+case 17: "left"
+case 18: "left"
+case 19: "right"
+case 20: "right"
+case 21: "top"
+case 22: "bottom"
+case 23: "bottom"
+case 24: "top"
+case 25: "left"
+case 26: "top"
+case 27: "top"
+case 28: "bottom"
+case 29: "right"
+case 30: "left"
+case 31: "top"
+case 32: "left"
+case 33: "bottom"
+case 34: "bottom"
+case 35: "left"
+case 36: "bottom"
+case 37: "right"
+case 38: "top"
+case 39: "bottom"
+case 40: "right"
+case 41: "left"
+case 42: "top"
+case 43: "right"
+case 44: "bottom"
+case 45: "top"
+case 46: "left"
+case 47: "right"
+case 48: "left"
+case 49: "bottom"
+case 50: "bottom"
+case 51: "right"
+case 52: "right"
+case 53: "top"
+case 54: "bottom"
+case 55: "bottom"
+case 56: "left"
+case 57: "top"
+case 58: "left"
+case 59: "right"
+case 60: "right"
+case 61: "top"
+case 62: "right"
+case 63: "bottom"
+case 64: "bottom"
+case 65: "top"
+case 66: "left"
+case 67: "top"
+case 68: "bottom"
+case 69: "top"
+case 70: "top"
+case 71: "left"
+case 72: "bottom"
+case 73: "bottom"
+case 74: "right"
+case 75: "top"
+case 76: "right"
+case 77: "left"
+case 78: "right"
+case 79: "left"
+case 80: "bottom"
+case 81: "top"
+case 82: "bottom"
+case 83: "left"
+case 84: "top"
+case 85: "left"
+case 86: "right"
+case 87: "right"
+case 88: "left"
+case 89: "top"
+case 90: "left"
+case 91: "top"
+case 92: "bottom"
+case 93: "right"
+case 94: "top"
+case 95: "top"
+case 96: "top"
+case 97: "left"
+case 98: "right"
+case 99: "bottom"
+case 100: "top"
+case 101: "left"
+case 102: "left"
+case 103: "right"
+case 104: "left"
+case 105: "top"
+case 106: "left"
+case 107: "left"
+case 108: "bottom"
+case 109: "left"
+case 110: "left"
+case 111: "left"
+case 112: "top"
+case 113: "right"
+case 114: "bottom"
+case 115: "left"
+case 116: "top"
+case 117: "top"
+case 118: "left"
+case 119: "top"
+case 120: "right"
+case 121: "bottom"
+case 122: "right"
+case 123: "right"
+case 124: "left"
+case 125: "right"
+case 126: "bottom"
+case 127: "top"
+case 128: "bottom"
+case 129: "bottom"
+case 130: "bottom"
+case 131: "top"
+case 132: "left"
+case 133: "left"
+case 134: "top"
+case 135: "right"
+case 136: "bottom"
+case 137: "bottom"
+case 138: "left"
+case 139: "bottom"
+case 140: "left"
+case 141: "bottom"
+case 142: "left"
+case 143: "top"
+case 144: "right"
+case 145: "bottom"
+case 146: "top"
+case 147: "top"
+case 148: "top"
+case 149: "bottom"
+case 150: "left"
+case 151: "left"
+case 152: "bottom"
+case 153: "top"
+case 154: "right"
+case 155: "right"
+case 156: "bottom"
+case 157: "top"
+case 158: "right"
+case 159: "top"
+case 160: "right"
+case 161: "right"
+case 162: "right"
+case 163: "right"
+case 164: "right"
+case 165: "right"
+case 166: "top"
+case 167: "right"
+case 168: "left"
+case 169: "top"
+case 170: "bottom"
+case 171: "top"
+case 172: "left"
+case 173: "top"
+case 174: "right"
+case 175: "top"
+case 176: "top"
+case 177: "top"
+case 178: "top"
+case 179: "right"
+case 180: "top"
+case 181: "bottom"
+case 182: "left"
+case 183: "bottom"
+case 184: "right"
+case 185: "top"
+case 186: "right"
+case 187: "top"
+case 188: "right"
+case 189: "top"
+case 190: "top"
+case 191: "top"
+case 192: "right"
+case 193: "right"
+case 194: "bottom"
+case 195: "top"
+case 196: "bottom"
+case 197: "right"
+case 198: "right"
+case 199: "right"
+case 200: "bottom"
+case 201: "bottom"
+case 202: "right"
+case 203: "top"
+case 204: "right"
+case 205: "bottom"
+case 206: "top"
+case 207: "right"
+case 208: "top"
+case 209: "right"
+case 210: "bottom"
+case 211: "right"
+case 212: "right"
+case 213: "right"
+case 214: "top"
+case 215: "right"
+case 216: "top"
+case 217: "top"
+case 218: "left"
+case 219: "bottom"
+case 220: "right"
+case 221: "right"
+case 222: "left"
+case 223: "right"
+case 224: "top"
+case 225: "right"
+case 226: "bottom"
+case 227: "bottom"
+case 228: "left"
+case 229: "right"
+case 230: "bottom"
+case 231: "top"
+case 232: "left"
+case 233: "top"
+case 234: "bottom"
+case 235: "right"
+case 236: "top"
+case 237: "left"
+case 238: "bottom"
+case 239: "right"
+case 240: "bottom"
+case 241: "top"
+case 242: "right"
+case 243: "bottom"
+case 244: "right"
+case 245: "right"
+case 246: "left"
+case 247: "right"
+case 248: "bottom"
+case 249: "left"
+case 250: "left"
+case 251: "right"
+case 252: "left"
+case 253: "left"
+case 254: "right"
+case 255: "left"
+case 256: "bottom"
+case 257: "left"
+case 258: "top"
+case 259: "right"
+case 260: "top"
+case 261: "right"
+case 262: "bottom"
+case 263: "top"
+case 264: "bottom"
+case 265: "left"
+case 266: "right"
+case 267: "bottom"
+case 268: "right"
+case 269: "right"
+case 270: "left"
+case 271: "right"
+case 272: "top"
+case 273: "right"
+case 274: "right"
+case 275: "top"
+case 276: "right"
+case 277: "right"
+case 278: "top"
+case 279: "top"
+case 280: "left"
+case 281: "bottom"
+case 282: "bottom"
+case 283: "top"
+case 284: "right"
+case 285: "top"
+case 286: "right"
+case 287: "right"
+case 288: "right"
+case 289: "top"
+case 290: "left"
+case 291: "top"
+case 292: "right"
+case 293: "top"
+case 294: "right"
+case 295: "bottom"
+case 296: "left"
+case 297: "left"
+case 298: "left"
+case 299: "left"
+case 300: "left"
+case 301: "top"
+case 302: "bottom"
+case 303: "bottom"
+case 304: "top"
+case 305: "top"
+case 306: "right"
+case 307: "top"
+case 308: "left"
+case 309: "bottom"
+case 310: "top"
+case 311: "left"
+case 312: "right"
+case 313: "top"
+case 314: "right"
+case 315: "top"
+case 316: "top"
+case 317: "right"
+case 318: "right"
+case 319: "left"
+case 320: "bottom"
+case 321: "top"
+case 322: "bottom"
+case 323: "left"
+case 324: "bottom"
+case 325: "right"
+case 326: "right"
+case 327: "bottom"
+case 328: "right"
+case 329: "right"
+case 330: "right"
+case 331: "right"
+case 332: "top"
+case 333: "bottom"
+case 334: "left"
+case 335: "top"
+case 336: "bottom"
+case 337: "right"
+case 338: "top"
+case 339: "right"
+case 340: "right"
+case 341: "bottom"
+case 342: "top"
+case 343: "left"
+case 344: "top"
+case 345: "left"
+case 346: "top"
+case 347: "top"
+case 348: "bottom"
+case 349: "top"
+case 350: "left"
+case 351: "top"
+case 352: "right"
+case 353: "top"
+case 354: "bottom"
+case 355: "top"
+case 356: "bottom"
+case 357: "top"
+case 358: "left"
+case 359: "right"
+case 360: "right"
+case 361: "top"
+case 362: "right"
+case 363: "left"
+case 364: "bottom"
+case 365: "left"
+case 366: "top"
+case 367: "bottom"
+case 368: "right"
+case 369: "top"
+case 370: "right"
+case 371: "top"
+case 372: "bottom"
+case 373: "top"
+case 374: "top"
+case 375: "right"
+case 376: "right"
+case 377: "left"
+case 378: "top"
+case 379: "right"
+case 380: "top"
+case 381: "bottom"
+case 382: "bottom"
+case 383: "left"
+case 384: "left"
+case 385: "top"
+case 386: "bottom"
+case 387: "bottom"
+case 388: "top"
+case 389: "bottom"
+case 390: "bottom"
+case 391: "top"
+case 392: "right"
+case 393: "right"
+case 394: "right"
+case 395: "left"
+case 396: "left"
+case 397: "right"
+case 398: "left"
+case 399: "left"
+case 400: "bottom"
+case 401: "top"
+case 402: "left"
+case 403: "bottom"
+case 404: "left"
+case 405: "right"
+case 406: "bottom"
+case 407: "bottom"
+case 408: "top"
+case 409: "left"
+case 410: "right"
+case 411: "top"
+case 412: "right"
+case 413: "top"
+case 414: "right"
+case 415: "right"
+case 416: "right"
+case 417: "bottom"
+case 418: "bottom"
+case 419: "left"
+case 420: "top"
+case 421: "top"
+case 422: "right"
+case 423: "left"
+case 424: "left"
+case 425: "top"
+case 426: "bottom"
+case 427: "left"
+case 428: "top"
+case 429: "top"
+case 430: "left"
+case 431: "right"
+case 432: "top"
+case 433: "right"
+case 434: "bottom"
+case 435: "left"
+case 436: "top"
+case 437: "bottom"
+case 438: "left"
+case 439: "top"
+case 440: "top"
+case 441: "top"
+case 442: "top"
+case 443: "top"
+case 444: "left"
+case 445: "left"
+case 446: "right"
+case 447: "right"
+case 448: "bottom"
+case 449: "top"
+case 450: "left"
+case 451: "left"
+case 452: "left"
+case 453: "right"
+case 454: "top"
+case 455: "right"
+case 456: "left"
+case 457: "right"
+case 458: "top"
+case 459: "left"
+case 460: "right"
+case 461: "top"
+case 462: "right"
+case 463: "left"
+case 464: "left"
+case 465: "right"
+case 466: "right"
+case 467: "top"
+case 468: "left"
+case 469: "bottom"
+case 470: "top"
+case 471: "left"
+case 472: "right"
+case 473: "right"
+case 474: "right"
+case 475: "right"
+case 476: "bottom"
+case 477: "left"
+case 478: "left"
+case 479: "top"
+case 480: "right"
+case 481: "top"
+case 482: "right"
+case 483: "top"
+case 484: "bottom"
+case 485: "top"
+case 486: "right"
+case 487: "top"
+case 488: "bottom"
+case 489: "left"
+case 490: "bottom"
+case 491: "bottom"
+case 492: "right"
+case 493: "top"
+case 494: "top"
+case 495: "top"
+case 496: "right"
+case 497: "left"
+case 498: "right"
+case 499: "right"
+case 500: "left"
+case 501: "right"
+case 502: "left"
+case 503: "left"
+case 504: "top"
+case 505: "left"
+case 506: "top"
+case 507: "left"
+case 508: "left"
+case 509: "top"
+case 510: "bottom"
+case 511: "bottom"
+case 512: "bottom"
+case 513: "top"
+case 514: "right"
+case 515: "left"
+case 516: "bottom"
+case 517: "top"
+case 518: "left"
+case 519: "left"
+case 520: "right"
+case 521: "top"
+case 522: "left"
+case 523: "right"
+case 524: "right"
+case 525: "right"
+case 526: "top"
+case 527: "bottom"
+case 528: "left"
+case 529: "bottom"
+case 530: "top"
+case 531: "top"
+case 532: "right"
+case 533: "left"
+case 534: "left"
+case 535: "bottom"
+case 536: "top"
+case 537: "top"
+case 538: "left"
+case 539: "top"
+case 540: "left"
+case 541: "top"
+case 542: "left"
+case 543: "top"
+case 544: "left"
+case 545: "top"
+case 546: "right"
+case 547: "top"
+case 548: "top"
+case 549: "left"
+case 550: "top"
+case 551: "top"
+case 552: "bottom"
+case 553: "right"
+case 554: "left"
+case 555: "bottom"
+case 556: "right"
+case 557: "left"
+case 558: "left"
+case 559: "bottom"
+case 560: "bottom"
+case 561: "right"
+case 562: "left"
+case 563: "top"
+case 564: "right"
+case 565: "top"
+case 566: "left"
+case 567: "right"
+case 568: "top"
+case 569: "bottom"
+case 570: "right"
+case 571: "top"
+case 572: "top"
+case 573: "top"
+case 574: "top"
+case 575: "right"
+case 576: "top"
+case 577: "bottom"
+case 578: "left"
+case 579: "top"
+case 580: "right"
+case 581: "bottom"
+case 582: "right"
+case 583: "right"
+case 584: "bottom"
+case 585: "top"
+case 586: "top"
+case 587: "right"
+case 588: "top"
+case 589: "bottom"
+case 590: "top"
+case 591: "left"
+case 592: "right"
+case 593: "left"
+case 594: "left"
+case 595: "right"
+case 596: "bottom"
+case 597: "left"
+case 598: "right"
+case 599: "top""
+`;
+
+exports[`nearestSide > integer grids full of exact ties 1`] = `
+"{"x":0,"y":0,"w":100,"h":100} -6,-6: "top"
+{"x":0,"y":0,"w":100,"h":100} -6,-4: "left"
+{"x":0,"y":0,"w":100,"h":100} -6,-2: "left"
+{"x":0,"y":0,"w":100,"h":100} -6,0: "left"
+{"x":0,"y":0,"w":100,"h":100} -6,2: "left"
+{"x":0,"y":0,"w":100,"h":100} -6,4: "left"
+{"x":0,"y":0,"w":100,"h":100} -6,6: "left"
+{"x":0,"y":0,"w":100,"h":100} -6,8: "left"
+{"x":0,"y":0,"w":100,"h":100} -6,10: "left"
+{"x":0,"y":0,"w":100,"h":100} -4,-6: "top"
+{"x":0,"y":0,"w":100,"h":100} -4,-4: "top"
+{"x":0,"y":0,"w":100,"h":100} -4,-2: "left"
+{"x":0,"y":0,"w":100,"h":100} -4,0: "left"
+{"x":0,"y":0,"w":100,"h":100} -4,2: "left"
+{"x":0,"y":0,"w":100,"h":100} -4,4: "left"
+{"x":0,"y":0,"w":100,"h":100} -4,6: "left"
+{"x":0,"y":0,"w":100,"h":100} -4,8: "left"
+{"x":0,"y":0,"w":100,"h":100} -4,10: "left"
+{"x":0,"y":0,"w":100,"h":100} -2,-6: "top"
+{"x":0,"y":0,"w":100,"h":100} -2,-4: "top"
+{"x":0,"y":0,"w":100,"h":100} -2,-2: "top"
+{"x":0,"y":0,"w":100,"h":100} -2,0: "left"
+{"x":0,"y":0,"w":100,"h":100} -2,2: "left"
+{"x":0,"y":0,"w":100,"h":100} -2,4: "left"
+{"x":0,"y":0,"w":100,"h":100} -2,6: "left"
+{"x":0,"y":0,"w":100,"h":100} -2,8: "left"
+{"x":0,"y":0,"w":100,"h":100} -2,10: "left"
+{"x":0,"y":0,"w":100,"h":100} 0,-6: "top"
+{"x":0,"y":0,"w":100,"h":100} 0,-4: "top"
+{"x":0,"y":0,"w":100,"h":100} 0,-2: "top"
+{"x":0,"y":0,"w":100,"h":100} 0,0: "top"
+{"x":0,"y":0,"w":100,"h":100} 0,2: "left"
+{"x":0,"y":0,"w":100,"h":100} 0,4: "left"
+{"x":0,"y":0,"w":100,"h":100} 0,6: "left"
+{"x":0,"y":0,"w":100,"h":100} 0,8: "left"
+{"x":0,"y":0,"w":100,"h":100} 0,10: "left"
+{"x":0,"y":0,"w":100,"h":100} 2,-6: "top"
+{"x":0,"y":0,"w":100,"h":100} 2,-4: "top"
+{"x":0,"y":0,"w":100,"h":100} 2,-2: "top"
+{"x":0,"y":0,"w":100,"h":100} 2,0: "top"
+{"x":0,"y":0,"w":100,"h":100} 2,2: "top"
+{"x":0,"y":0,"w":100,"h":100} 2,4: "left"
+{"x":0,"y":0,"w":100,"h":100} 2,6: "left"
+{"x":0,"y":0,"w":100,"h":100} 2,8: "left"
+{"x":0,"y":0,"w":100,"h":100} 2,10: "left"
+{"x":0,"y":0,"w":100,"h":100} 4,-6: "top"
+{"x":0,"y":0,"w":100,"h":100} 4,-4: "top"
+{"x":0,"y":0,"w":100,"h":100} 4,-2: "top"
+{"x":0,"y":0,"w":100,"h":100} 4,0: "top"
+{"x":0,"y":0,"w":100,"h":100} 4,2: "top"
+{"x":0,"y":0,"w":100,"h":100} 4,4: "top"
+{"x":0,"y":0,"w":100,"h":100} 4,6: "left"
+{"x":0,"y":0,"w":100,"h":100} 4,8: "left"
+{"x":0,"y":0,"w":100,"h":100} 4,10: "left"
+{"x":0,"y":0,"w":100,"h":100} 6,-6: "top"
+{"x":0,"y":0,"w":100,"h":100} 6,-4: "top"
+{"x":0,"y":0,"w":100,"h":100} 6,-2: "top"
+{"x":0,"y":0,"w":100,"h":100} 6,0: "top"
+{"x":0,"y":0,"w":100,"h":100} 6,2: "top"
+{"x":0,"y":0,"w":100,"h":100} 6,4: "top"
+{"x":0,"y":0,"w":100,"h":100} 6,6: "top"
+{"x":0,"y":0,"w":100,"h":100} 6,8: "left"
+{"x":0,"y":0,"w":100,"h":100} 6,10: "left"
+{"x":0,"y":0,"w":100,"h":100} 8,-6: "top"
+{"x":0,"y":0,"w":100,"h":100} 8,-4: "top"
+{"x":0,"y":0,"w":100,"h":100} 8,-2: "top"
+{"x":0,"y":0,"w":100,"h":100} 8,0: "top"
+{"x":0,"y":0,"w":100,"h":100} 8,2: "top"
+{"x":0,"y":0,"w":100,"h":100} 8,4: "top"
+{"x":0,"y":0,"w":100,"h":100} 8,6: "top"
+{"x":0,"y":0,"w":100,"h":100} 8,8: "top"
+{"x":0,"y":0,"w":100,"h":100} 8,10: "left"
+{"x":0,"y":0,"w":100,"h":100} 10,-6: "top"
+{"x":0,"y":0,"w":100,"h":100} 10,-4: "top"
+{"x":0,"y":0,"w":100,"h":100} 10,-2: "top"
+{"x":0,"y":0,"w":100,"h":100} 10,0: "top"
+{"x":0,"y":0,"w":100,"h":100} 10,2: "top"
+{"x":0,"y":0,"w":100,"h":100} 10,4: "top"
+{"x":0,"y":0,"w":100,"h":100} 10,6: "top"
+{"x":0,"y":0,"w":100,"h":100} 10,8: "top"
+{"x":0,"y":0,"w":100,"h":100} 10,10: "top"
+{"x":0,"y":0,"w":4,"h":4} -6,-6: "top"
+{"x":0,"y":0,"w":4,"h":4} -6,-4: "left"
+{"x":0,"y":0,"w":4,"h":4} -6,-2: "left"
+{"x":0,"y":0,"w":4,"h":4} -6,0: "left"
+{"x":0,"y":0,"w":4,"h":4} -6,2: "left"
+{"x":0,"y":0,"w":4,"h":4} -6,4: "left"
+{"x":0,"y":0,"w":4,"h":4} -6,6: "left"
+{"x":0,"y":0,"w":4,"h":4} -6,8: "left"
+{"x":0,"y":0,"w":4,"h":4} -6,10: "bottom"
+{"x":0,"y":0,"w":4,"h":4} -4,-6: "top"
+{"x":0,"y":0,"w":4,"h":4} -4,-4: "top"
+{"x":0,"y":0,"w":4,"h":4} -4,-2: "left"
+{"x":0,"y":0,"w":4,"h":4} -4,0: "left"
+{"x":0,"y":0,"w":4,"h":4} -4,2: "left"
+{"x":0,"y":0,"w":4,"h":4} -4,4: "left"
+{"x":0,"y":0,"w":4,"h":4} -4,6: "left"
+{"x":0,"y":0,"w":4,"h":4} -4,8: "bottom"
+{"x":0,"y":0,"w":4,"h":4} -4,10: "bottom"
+{"x":0,"y":0,"w":4,"h":4} -2,-6: "top"
+{"x":0,"y":0,"w":4,"h":4} -2,-4: "top"
+{"x":0,"y":0,"w":4,"h":4} -2,-2: "top"
+{"x":0,"y":0,"w":4,"h":4} -2,0: "left"
+{"x":0,"y":0,"w":4,"h":4} -2,2: "left"
+{"x":0,"y":0,"w":4,"h":4} -2,4: "left"
+{"x":0,"y":0,"w":4,"h":4} -2,6: "bottom"
+{"x":0,"y":0,"w":4,"h":4} -2,8: "bottom"
+{"x":0,"y":0,"w":4,"h":4} -2,10: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 0,-6: "top"
+{"x":0,"y":0,"w":4,"h":4} 0,-4: "top"
+{"x":0,"y":0,"w":4,"h":4} 0,-2: "top"
+{"x":0,"y":0,"w":4,"h":4} 0,0: "top"
+{"x":0,"y":0,"w":4,"h":4} 0,2: "left"
+{"x":0,"y":0,"w":4,"h":4} 0,4: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 0,6: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 0,8: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 0,10: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 2,-6: "top"
+{"x":0,"y":0,"w":4,"h":4} 2,-4: "top"
+{"x":0,"y":0,"w":4,"h":4} 2,-2: "top"
+{"x":0,"y":0,"w":4,"h":4} 2,0: "top"
+{"x":0,"y":0,"w":4,"h":4} 2,2: "top"
+{"x":0,"y":0,"w":4,"h":4} 2,4: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 2,6: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 2,8: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 2,10: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 4,-6: "top"
+{"x":0,"y":0,"w":4,"h":4} 4,-4: "top"
+{"x":0,"y":0,"w":4,"h":4} 4,-2: "top"
+{"x":0,"y":0,"w":4,"h":4} 4,0: "top"
+{"x":0,"y":0,"w":4,"h":4} 4,2: "right"
+{"x":0,"y":0,"w":4,"h":4} 4,4: "right"
+{"x":0,"y":0,"w":4,"h":4} 4,6: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 4,8: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 4,10: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 6,-6: "top"
+{"x":0,"y":0,"w":4,"h":4} 6,-4: "top"
+{"x":0,"y":0,"w":4,"h":4} 6,-2: "top"
+{"x":0,"y":0,"w":4,"h":4} 6,0: "right"
+{"x":0,"y":0,"w":4,"h":4} 6,2: "right"
+{"x":0,"y":0,"w":4,"h":4} 6,4: "right"
+{"x":0,"y":0,"w":4,"h":4} 6,6: "right"
+{"x":0,"y":0,"w":4,"h":4} 6,8: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 6,10: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 8,-6: "top"
+{"x":0,"y":0,"w":4,"h":4} 8,-4: "top"
+{"x":0,"y":0,"w":4,"h":4} 8,-2: "right"
+{"x":0,"y":0,"w":4,"h":4} 8,0: "right"
+{"x":0,"y":0,"w":4,"h":4} 8,2: "right"
+{"x":0,"y":0,"w":4,"h":4} 8,4: "right"
+{"x":0,"y":0,"w":4,"h":4} 8,6: "right"
+{"x":0,"y":0,"w":4,"h":4} 8,8: "right"
+{"x":0,"y":0,"w":4,"h":4} 8,10: "bottom"
+{"x":0,"y":0,"w":4,"h":4} 10,-6: "top"
+{"x":0,"y":0,"w":4,"h":4} 10,-4: "right"
+{"x":0,"y":0,"w":4,"h":4} 10,-2: "right"
+{"x":0,"y":0,"w":4,"h":4} 10,0: "right"
+{"x":0,"y":0,"w":4,"h":4} 10,2: "right"
+{"x":0,"y":0,"w":4,"h":4} 10,4: "right"
+{"x":0,"y":0,"w":4,"h":4} 10,6: "right"
+{"x":0,"y":0,"w":4,"h":4} 10,8: "right"
+{"x":0,"y":0,"w":4,"h":4} 10,10: "right"
+{"x":-2,"y":-2,"w":4,"h":8} -6,-6: "top"
+{"x":-2,"y":-2,"w":4,"h":8} -6,-4: "top"
+{"x":-2,"y":-2,"w":4,"h":8} -6,-2: "left"
+{"x":-2,"y":-2,"w":4,"h":8} -6,0: "left"
+{"x":-2,"y":-2,"w":4,"h":8} -6,2: "left"
+{"x":-2,"y":-2,"w":4,"h":8} -6,4: "left"
+{"x":-2,"y":-2,"w":4,"h":8} -6,6: "left"
+{"x":-2,"y":-2,"w":4,"h":8} -6,8: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} -6,10: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} -4,-6: "top"
+{"x":-2,"y":-2,"w":4,"h":8} -4,-4: "top"
+{"x":-2,"y":-2,"w":4,"h":8} -4,-2: "top"
+{"x":-2,"y":-2,"w":4,"h":8} -4,0: "left"
+{"x":-2,"y":-2,"w":4,"h":8} -4,2: "left"
+{"x":-2,"y":-2,"w":4,"h":8} -4,4: "left"
+{"x":-2,"y":-2,"w":4,"h":8} -4,6: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} -4,8: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} -4,10: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} -2,-6: "top"
+{"x":-2,"y":-2,"w":4,"h":8} -2,-4: "top"
+{"x":-2,"y":-2,"w":4,"h":8} -2,-2: "top"
+{"x":-2,"y":-2,"w":4,"h":8} -2,0: "left"
+{"x":-2,"y":-2,"w":4,"h":8} -2,2: "left"
+{"x":-2,"y":-2,"w":4,"h":8} -2,4: "left"
+{"x":-2,"y":-2,"w":4,"h":8} -2,6: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} -2,8: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} -2,10: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 0,-6: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 0,-4: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 0,-2: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 0,0: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 0,2: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 0,4: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 0,6: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 0,8: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 0,10: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 2,-6: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 2,-4: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 2,-2: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 2,0: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 2,2: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 2,4: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 2,6: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 2,8: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 2,10: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 4,-6: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 4,-4: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 4,-2: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 4,0: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 4,2: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 4,4: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 4,6: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 4,8: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 4,10: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 6,-6: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 6,-4: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 6,-2: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 6,0: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 6,2: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 6,4: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 6,6: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 6,8: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 6,10: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 8,-6: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 8,-4: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 8,-2: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 8,0: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 8,2: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 8,4: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 8,6: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 8,8: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 8,10: "bottom"
+{"x":-2,"y":-2,"w":4,"h":8} 10,-6: "top"
+{"x":-2,"y":-2,"w":4,"h":8} 10,-4: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 10,-2: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 10,0: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 10,2: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 10,4: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 10,6: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 10,8: "right"
+{"x":-2,"y":-2,"w":4,"h":8} 10,10: "bottom""
+`;
+
+exports[`pinAnchor > \`|| 1\` also catches a NaN distance, which leaves NaN components 1`] = `
+"NaN,5: {"x": NaN, "y": -50, "nx": NaN, "ny": -5}
+5,NaN: {"x": -50, "y": NaN, "nx": -5, "ny": NaN}
+NaN,NaN: {"x": NaN, "y": NaN, "nx": NaN, "ny": NaN}
+Infinity,5: {"x": NaN, "y": 10, "nx": NaN, "ny": -0}
+-Infinity,-Infinity: {"x": NaN, "y": NaN, "nx": NaN, "ny": NaN}"
+`;
+
+exports[`pinAnchor > \`|| 1\`: a target exactly on the dot gives a zero direction, not NaN 1`] = `"{"x": 10, "y": 10, "nx": 0, "ny": 0}"`;
+
+exports[`pinAnchor > 600 generated pins and targets, both kinds 1`] = `
+"case 0: {"x": 530.875, "y": -577.375, "nx": 1, "ny": 0}
+case 1: {"x": -1720.8299069706827, "y": 89.7238945121849, "nx": -0.516408914223563, "ny": -0.8563421239845911}
+case 2: {"x": 921.0854515869243, "y": 50.449397755592365, "nx": -0.9577957010896394, "ny": 0.2874498129660302}
+case 3: {"x": 540.512999999998, "y": 9007199254740980, "nx": -1.6914392109159293e-13, "ny": -1}
+case 4: {"x": 2078.625, "y": -1000054, "nx": 0, "ny": 1}
+case 5: {"x": 1028.75, "y": Infinity, "nx": 0, "ny": -1}
+case 6: {"x": -826.4858193799337, "y": -975.4662290943864, "nx": 0.8761817183388597, "ny": 0.48198090880112965}
+case 7: {"x": 1096, "y": 1578.625, "nx": 1, "ny": 0}
+case 8: {"x": 356, "y": -328.485, "nx": -1, "ny": 0}
+case 9: {"x": -1285.75, "y": -1620.75, "nx": 0, "ny": -1}
+case 10: {"x": -1528.6175630625864, "y": 10.354056766962756, "nx": -0.4264635885488778, "ny": 0.9045047305802296}
+case 11: {"x": 1056.97, "y": 183, "nx": 0, "ny": -1}
+case 12: {"x": -759.2232150888817, "y": -101.59314725443551, "nx": -0.2581845907401447, "ny": -0.9660956045362924}
+case 13: {"x": -111.92000000000002, "y": -1e-7, "nx": 0, "ny": -1}
+case 14: {"x": -882.5355787789254, "y": -1548.3590388374244, "nx": 0.24278510175621273, "ny": 0.9700800968812964}
+case 15: {"x": 3.6339165645949953, "y": -810.9717425281165, "nx": 0.1778263803829163, "ny": -0.9840618773430411}
+case 16: {"x": -1792.9573341382961, "y": -619.8011888987202, "nx": -0.2985278448580083, "ny": 0.9544009251066519}
+case 17: {"x": 869.25, "y": 1e+21, "nx": -1, "ny": 0}
+case 18: {"x": 9007199254740981, "y": 31.376919552530175, "nx": -0.8939951533457469, "ny": 0.44807662937751447}
+case 19: {"x": 0.1, "y": 98.5, "nx": -1, "ny": 0}
+case 20: {"x": 493.93975376310203, "y": 802.6999615600648, "nx": 0.588729480258501, "ny": 0.808330130005405}
+case 21: {"x": 1790.28, "y": 972.375, "nx": 0, "ny": -1}
+case 22: {"x": 316.5382191238828, "y": 6.880697978669981, "nx": -0.7884817396764319, "ny": 0.6150581648891651}
+case 23: {"x": 1401.915, "y": 4.35, "nx": 0, "ny": -1}
+case 24: {"x": -1083.1253255692855, "y": 1284.333338507318, "nx": 0.8958062025595417, "ny": 0.44444487560984797}
+case 25: {"x": 494.5625, "y": 0.5, "nx": 0, "ny": -1}
+case 26: {"x": -838, "y": 1350.125, "nx": -1, "ny": 0}
+case 27: {"x": -683, "y": -226.625, "nx": 1, "ny": 0}
+case 28: {"x": 306.491332560641, "y": 1332.9560966003871, "nx": 0.3430277133867498, "ny": -0.939325283301082}
+case 29: {"x": 468.125, "y": 0, "nx": 0, "ny": 1}
+case 30: {"x": 991.375, "y": 1211.375, "nx": -1, "ny": 0}
+case 31: {"x": -1397.4088009256836, "y": 618.9607516633971, "nx": 0.9555165895263649, "ny": -0.29493736138357307}
+case 32: {"x": -11.019844568805793, "y": -898.7395374125948, "nx": -0.8766537140671494, "ny": 0.4811218822837646}
+case 33: {"x": 1150, "y": 1680.765, "nx": -1, "ny": 0}
+case 34: {"x": 876.625, "y": 1384.71, "nx": 1, "ny": 0}
+case 35: {"x": -1980.977313481986, "y": -321.148071116908, "nx": -0.589859456832172, "ny": -0.8075059264089985}
+case 36: {"x": -1000000, "y": 1821, "nx": 1, "ny": 0}
+case 37: {"x": 1313.615, "y": 909.75, "nx": 0, "ny": -1}
+case 38: {"x": -726.2505494790138, "y": -1737.3127910558862, "nx": 0.14578754341551536, "ny": -0.9893159213238555}
+case 39: {"x": NaN, "y": 20654.25, "nx": NaN, "ny": 1809.25}
+case 40: {"x": -1264, "y": 864, "nx": 0, "ny": 0}
+case 41: {"x": 791.0125912260283, "y": -957.736905457447, "nx": 0.7927159355023621, "ny": 0.6095912118794158}
+case 42: {"x": -1220.519479178156, "y": 1190.5544672643318, "nx": 0.3004600684869993, "ny": -0.9537943946390061}
+case 43: {"x": -13.479597849913956, "y": 517.1576419944241, "nx": -0.9149664874928297, "ny": -0.4035298337979901}
+case 44: {"x": 9007199254741004, "y": -985.4402726048589, "nx": 0.9869173031412091, "ny": 0.16122728292842656}
+case 45: {"x": 1079.6614849960986, "y": 295.41506593747425, "nx": -0.9932095836584549, "ny": 0.11633882812285307}
+case 46: {"x": 1823, "y": -1677.3165, "nx": 1, "ny": 0}
+case 47: {"x": 1786.202357105108, "y": 497.2079614231107, "nx": -0.9206369079076735, "ny": -0.3904198814074376}
+case 48: {"x": -1000000000000000, "y": -1330.5175, "nx": 1, "ny": 0}
+case 49: {"x": 797.9404940698076, "y": -803.1707877415022, "nx": 0.20337450581730757, "ny": 0.9791010215414783}
+case 50: {"x": 800.375, "y": -96, "nx": -1, "ny": 0}
+case 51: {"x": 48.43690816822244, "y": 193.037473556414, "nx": 0.7864090140185365, "ny": 0.6177061297011657}
+case 52: {"x": 1090.207883579183, "y": 6.746925114725063, "nx": -0.8993430350680811, "ny": 0.43724375956042194}
+case 53: {"x": 1082.625, "y": -110.85000000000002, "nx": 0, "ny": 1}
+case 54: {"x": 1748.0034331901554, "y": 1423.5461992644396, "nx": 0.6982027658462756, "ny": -0.7159000612966944}
+case 55: {"x": 175.45302523674022, "y": 532.0103390013074, "nx": 0.04150210306168398, "ny": -0.9991384165577148}
+case 56: {"x": 577.9636486864816, "y": -607.9116248555306, "nx": -0.6696959427932011, "ny": -0.7426354046275504}
+case 57: {"x": -1723.7173328891795, "y": -865.0595295204351, "nx": -0.9900277407649569, "ny": 0.1408725399637387}
+case 58: {"x": -167.5, "y": -98.8125, "nx": 1, "ny": 0}
+case 59: {"x": 99.99999999999999, "y": -1571.75, "nx": -1, "ny": 0}
+case 60: {"x": -1876.625, "y": 850, "nx": 0, "ny": 1}
+case 61: {"x": -29.437064682835043, "y": -660.6326737303954, "nx": 0.4635779430970799, "ny": -0.8860561441996103}
+case 62: {"x": 1448.6576421146883, "y": 85.66802470659742, "nx": -0.9451964904426405, "ny": 0.3265020588831185}
+case 63: {"x": 1085.905, "y": 809, "nx": 1, "ny": 0}
+case 64: {"x": 1024.562, "y": 309.0625, "nx": 1, "ny": 0}
+case 65: {"x": -561.4890782624359, "y": 549.850308796939, "nx": 0.8759101447970096, "ny": -0.48247426692175194}
+case 66: {"x": -639.0000699962942, "y": -2.5409866583266254, "nx": 0.9999941669754854, "ny": -0.003415554860552115}
+case 67: {"x": -1027.5000000000023, "y": -999999999999988, "nx": -1.9614200000000016e-13, "ny": 1}
+case 68: {"x": 1082.875, "y": 599.5185, "nx": -1, "ny": 0}
+case 69: {"x": 343.25, "y": -Infinity, "nx": 0, "ny": 1}
+case 70: {"x": 75.5, "y": -1744.875, "nx": 0, "ny": -1}
+case 71: {"x": 2106.611, "y": 1109.875, "nx": 1, "ny": 0}
+case 72: {"x": 898.25, "y": 1602.0625, "nx": -1, "ny": 0}
+case 73: {"x": -729.9999999999848, "y": -12, "nx": 1.266625e-12, "ny": -1}
+case 74: {"x": -309.10977695258276, "y": -1309.8841277327012, "nx": -0.6944814127152309, "ny": -0.719510644391768}
+case 75: {"x": -242.18737815744058, "y": -980.5590694127236, "nx": 0.38180182021328607, "ny": 0.9242442156063632}
+case 76: {"x": 833.0986948683061, "y": 1641.211032084016, "nx": 0.9719745723588501, "ny": 0.23508600700133234}
+case 77: {"x": 1665.8256838547077, "y": 1273.1256263897408, "nx": -0.8991930121076982, "ny": 0.43755219914506766}
+case 78: {"x": -675.75, "y": 623.675, "nx": 1, "ny": 0}
+case 79: {"x": -1330.244, "y": 920.5, "nx": -1, "ny": 0}
+case 80: {"x": -182.413, "y": 797, "nx": -1, "ny": 0}
+case 81: {"x": -128.75, "y": 831.29, "nx": 1, "ny": 0}
+case 82: {"x": 477.2473756154437, "y": 391.35873426726215, "nx": -0.7710520320463621, "ny": -0.6367721443948187}
+case 83: {"x": 1062.8175506197197, "y": 241.65245295620846, "nx": -0.7652041150233582, "ny": 0.6437877463507049}
+case 84: {"x": 1356.5096628642098, "y": -1278.65605684601, "nx": -0.7908614279825287, "ny": 0.6119952628325122}
+case 85: {"x": 1000000000000022.6, "y": -224.26999999999998, "nx": 0, "ny": 1}
+case 86: {"x": 557.651531016553, "y": 1092.9342913068326, "nx": 0.7209609180460855, "ny": -0.6929757244306219}
+case 87: {"x": -398.20515786755357, "y": 641.7763909961362, "nx": 0.816236844370538, "ny": -0.5777174169886398}
+case 88: {"x": 1006.0413210107347, "y": 875.6717670989713, "nx": -0.32988991577210464, "ny": -0.9440194084190611}
+case 89: {"x": -429.397, "y": -1305.25, "nx": -1, "ny": 0}
+case 90: {"x": 648.3098832427738, "y": 561.0717056588002, "nx": 0.10915693689782285, "ny": -0.9940245284333203}
+case 91: {"x": 747.733, "y": 1588.867, "nx": 0, "ny": 0}
+case 92: {"x": 1227.485, "y": 1000000, "nx": 0, "ny": 0}
+case 93: {"x": -0.7374396762147554, "y": 218.97731951946813, "nx": -0.061453298017896285, "ny": 0.9981099599556772}
+case 94: {"x": 124.09426112626298, "y": 778.1248836226903, "nx": 0.7161884271885818, "ny": 0.6979069685575189}
+case 95: {"x": 544.625, "y": 408.1350001, "nx": -1, "ny": 0}
+case 96: {"x": 767.1425401582101, "y": 58.555078266328195, "nx": -0.3006216534824911, "ny": -0.9537434778059838}
+case 97: {"x": 1443, "y": 628.9999999, "nx": 0, "ny": 1}
+case 98: {"x": 59.98, "y": 1974.244, "nx": 0, "ny": -1}
+case 99: {"x": 1370.75, "y": -1029.0625, "nx": -1, "ny": 0}
+case 100: {"x": -539.9375, "y": 123.456789, "nx": 0, "ny": -1}
+case 101: {"x": 2123.876, "y": 331.77500000000003, "nx": 1, "ny": 0}
+case 102: {"x": -1000000000000000, "y": -1547.346, "nx": 0, "ny": 0}
+case 103: {"x": -965.556, "y": 1038.387, "nx": 1, "ny": 0}
+case 104: {"x": -1565.5, "y": 2133.727, "nx": 0, "ny": 1}
+case 105: {"x": -1300.284409746817, "y": -806.1264554896868, "nx": 0.7262991877652647, "ny": 0.6873787091927688}
+case 106: {"x": -636.0135834818154, "y": 1448.0522326566067, "nx": 0.09320137651537515, "ny": -0.9956472786160967}
+case 107: {"x": -36.28, "y": 972.05, "nx": -1, "ny": 0}
+case 108: {"x": 221.2283945, "y": Infinity, "nx": 0, "ny": -1}
+case 109: {"x": -810, "y": 1140.7055, "nx": 1, "ny": 0}
+case 110: {"x": -898.5, "y": 657.25, "nx": 0, "ny": -1}
+case 111: {"x": -1406.5134999443628, "y": 836.4309513059405, "nx": 0.9988750046364286, "ny": -0.04742072450495523}
+case 112: {"x": 141.214, "y": 311, "nx": -1, "ny": 0}
+case 113: {"x": -1384.7760941513727, "y": 766.5840217087961, "nx": -0.8146745126143972, "ny": 0.5799184757330073}
+case 114: {"x": 1582.4985, "y": Infinity, "nx": 0, "ny": -1}
+case 115: {"x": 768.005630888026, "y": -524.9999986788791, "nx": 0.00046924066882930075, "ny": -0.9999998899065913}
+case 116: {"x": NaN, "y": 17056.5, "nx": NaN, "ny": 1421.375}
+case 117: {"x": 1451.9093449730306, "y": 11.999950750850497, "nx": 0.0028620810858770536, "ny": 0.9999959042375414}
+case 118: {"x": -706, "y": -1041.3125, "nx": 1, "ny": 0}
+case 119: {"x": 679.5, "y": 23.289999999999992, "nx": -1, "ny": 0}
+case 120: {"x": 1e+21, "y": -1702.25, "nx": 0, "ny": 0}
+case 121: {"x": -1248.5, "y": 0.1, "nx": 0, "ny": 0}
+case 122: {"x": 224.24600624321232, "y": 1284.8200556010966, "nx": 0.7316671869343588, "ny": -0.6816620332419593}
+case 123: {"x": 761.16, "y": 1e+21, "nx": 1, "ny": 0}
+case 124: {"x": -422.065, "y": 883, "nx": 0, "ny": -1}
+case 125: {"x": -1230.9883941236592, "y": -128.4723577577444, "nx": -0.9990328436382704, "ny": 0.043970186854633296}
+case 126: {"x": -1752.4612789765927, "y": -999999999999998.6, "nx": 0.9938934186172647, "ny": 0.11034433573721496}
+case 127: {"x": -728.319, "y": 1177.875, "nx": 1, "ny": 0}
+case 128: {"x": 499577, "y": -441.276, "nx": 0, "ny": -1}
+case 129: {"x": 622.875, "y": 1557.125, "nx": 0, "ny": -1}
+case 130: {"x": -210.016, "y": NaN, "nx": -0, "ny": NaN}
+case 131: {"x": 139.90452058560538, "y": -1427.2770971754912, "nx": 0.1587100488004478, "ny": 0.9873252353757395}
+case 132: {"x": 9.314056191005118, "y": -1145.3867127949177, "nx": 0.7511713492504265, "ny": 0.6601072670902006}
+case 133: {"x": 261.252, "y": 953.125, "nx": 0, "ny": 1}
+case 134: {"x": 971.4519725310023, "y": -1531.5831894025346, "nx": -0.8790022890831458, "ny": 0.4768175497887947}
+case 135: {"x": 337.86614739739787, "y": -1572.0892053296761, "nx": -0.4590710502168456, "ny": 0.8883995558603136}
+case 136: {"x": 1000000, "y": 191.64428900000001, "nx": -1, "ny": 0}
+case 137: {"x": 1472.828, "y": 1404, "nx": 0, "ny": 0}
+case 138: {"x": 458.9563994097536, "y": 1476.2213909354325, "nx": -0.7432167158538654, "ny": -0.6690507553806324}
+case 139: {"x": 396.29499999999996, "y": -1448, "nx": 0, "ny": -1}
+case 140: {"x": -727.3125, "y": 1021, "nx": 0, "ny": -1}
+case 141: {"x": 765.4399999999999, "y": 894.5585, "nx": 1, "ny": 0}
+case 142: {"x": -652.4477163386571, "y": 1205.6333549885724, "nx": -0.037309694888090245, "ny": -0.9993037509523106}
+case 143: {"x": 848, "y": -154.497, "nx": -1, "ny": 0}
+case 144: {"x": 1798.704, "y": 1713.559, "nx": -1, "ny": 0}
+case 145: {"x": -452.31942108738275, "y": 813.4069611915648, "nx": -0.693285090615229, "ny": 0.7206634326304018}
+case 146: {"x": -387.18780421527197, "y": -643.2457239695569, "nx": 0.9426829820606698, "ny": 0.3336896692035923}
+case 147: {"x": -906.8570257851155, "y": -638.2671595313138, "nx": 0.8660811845737058, "ny": 0.4999033723905114}
+case 148: {"x": 4.369518846237655, "y": 1052.853476253132, "nx": 0.15579323718647126, "ny": 0.9877896877609929}
+case 149: {"x": 528.4623206938318, "y": 1485.6452888369531, "nx": 0.45519339115264534, "ny": -0.8903925969205689}
+case 150: {"x": 1740.625, "y": -289.865, "nx": 1, "ny": 0}
+case 151: {"x": -1232, "y": -Infinity, "nx": 0, "ny": 1}
+case 152: {"x": 991.8929093318056, "y": 1408.855144302601, "nx": 0.19490911098380873, "ny": -0.980821308116571}
+case 153: {"x": 2078.125, "y": -600.5, "nx": 1, "ny": 0}
+case 154: {"x": 234.25, "y": -1081.75, "nx": 0, "ny": -1}
+case 155: {"x": -249.6875, "y": -955.375, "nx": 0, "ny": -1}
+case 156: {"x": -1172, "y": 1029.125, "nx": 1, "ny": 0}
+case 157: {"x": -724, "y": -1402.981, "nx": -1, "ny": 0}
+case 158: {"x": -589.278, "y": 246.5625, "nx": 1, "ny": 0}
+case 159: {"x": -636.7213333333334, "y": 532.875, "nx": 0, "ny": 1}
+case 160: {"x": -292, "y": 661.365, "nx": -1, "ny": 0}
+case 161: {"x": 292, "y": -108, "nx": -1, "ny": 0}
+case 162: {"x": 2.5, "y": 1178.755, "nx": -1, "ny": 0}
+case 163: {"x": -383, "y": 1113, "nx": -1, "ny": 0}
+case 164: {"x": -1727.75, "y": 0.5, "nx": 0, "ny": -1}
+case 165: {"x": 0.3333333333333333, "y": -1558.75, "nx": -1, "ny": 0}
+case 166: {"x": -1803.5737964946566, "y": 42.70868393963694, "nx": 0.952183625445291, "ny": -0.3055263383635885}
+case 167: {"x": -13.193548728432416, "y": 1487.555000863853, "nx": -0.8911290607027014, "ny": -0.4537499280122489}
+case 168: {"x": -311.62500216716546, "y": 1.4927880678191472, "nx": 0.9999998194028803, "ny": -0.0006009943484043994}
+case 169: {"x": 48.57959204386307, "y": 1407.5693295167046, "nx": -0.6183673296780774, "ny": -0.7858892069412863}
+case 170: {"x": 1e+21, "y": 1039, "nx": -1, "ny": 0}
+case 171: {"x": 820.99, "y": 674.76, "nx": 1, "ny": 0}
+case 172: {"x": 80.72079019761252, "y": 1115.2139330635646, "nx": 0.8100658498010435, "ny": -0.5863389113696218}
+case 173: {"x": -553.375, "y": 935.25, "nx": 0, "ny": 0}
+case 174: {"x": 650.4232140994673, "y": -337.78207293719623, "nx": -0.3813988250443947, "ny": 0.9244105885669825}
+case 175: {"x": 215.52071170343277, "y": -207.15067154064494, "nx": -0.40452402471393545, "ny": 0.9145273716129217}
+case 176: {"x": 1072.5, "y": -1867.275, "nx": 0, "ny": 1}
+case 177: {"x": 1022.9748525479856, "y": 1636.4475680488913, "nx": 0.3312377123321327, "ny": 0.9435473374076021}
+case 178: {"x": -482.20000000000005, "y": -422.5625, "nx": 1, "ny": 0}
+case 179: {"x": 468.8948760487149, "y": -346.8590417154184, "nx": -0.987926995940427, "ny": -0.15492014295153353}
+case 180: {"x": 1696.5, "y": 947.5, "nx": -1, "ny": 0}
+case 181: {"x": 39.04502494210932, "y": -1154.1607000476072, "nx": 0.5870854118424436, "ny": 0.8095249960327281}
+case 182: {"x": 28.5, "y": 541.919, "nx": 0, "ny": -1}
+case 183: {"x": -1099.75, "y": 1471, "nx": 0, "ny": -1}
+case 184: {"x": 823.125, "y": 449, "nx": 1, "ny": 0}
+case 185: {"x": -5231.85, "y": NaN, "nx": -436.35, "ny": NaN}
+case 186: {"x": -497.7188375578499, "y": 1.1975830158910619, "nx": -0.9974031298208267, "ny": 0.07202080687981072}
+case 187: {"x": -4.535369649976348, "y": -1652.3096291974095, "nx": -0.7404474708313622, "ny": 0.672114233549208}
+case 188: {"x": -3.1450000000000102, "y": 1017.25, "nx": 0, "ny": -1}
+case 189: {"x": 8.401779772838342, "y": -8.047255338644176, "nx": 0.7418149810698619, "ny": -0.670604603220348}
+case 190: {"x": -682.5894857036692, "y": 1524.2732487938724, "nx": -0.5258738086390996, "ny": -0.8505626005106314}
+case 191: {"x": 1e+300, "y": -1701.787, "nx": 0, "ny": 0}
+case 192: {"x": -300, "y": 130.7500001, "nx": 1, "ny": 0}
+case 193: {"x": 1394.375, "y": -843, "nx": 0, "ny": 1}
+case 194: {"x": NaN, "y": NaN, "nx": NaN, "ny": NaN}
+case 195: {"x": 1080.3722698632662, "y": 37.403192607912814, "nx": 0.6976891552721819, "ny": -0.7164006160072652}
+case 196: {"x": 0.3045152405495801, "y": 781.0823226704915, "nx": 0.2337096033791317, "ny": -0.9723064441257031}
+case 197: {"x": -633.702, "y": 415, "nx": 1, "ny": 0}
+case 198: {"x": -1672.0983238037716, "y": 29.833673145405967, "nx": 0.5303063496857098, "ny": 0.8478060954504972}
+case 199: {"x": 1e+300, "y": -1639.875, "nx": 0, "ny": -1}
+case 200: {"x": 1871.6735754518877, "y": 1138.6168048915872, "nx": 0.9960479543239751, "ny": 0.08881707429894549}
+case 201: {"x": 1304.7439120728905, "y": -1236.1400681721448, "nx": -0.5347573272591264, "ny": -0.8450056810120721}
+case 202: {"x": -1812.9889119682573, "y": -4.370743042188385, "nx": 0.9280073359785626, "ny": -0.3725619201823654}
+case 203: {"x": 1406.2771609280635, "y": -1646.486896290817, "nx": 0.8668467440052819, "ny": -0.49857469090141454}
+case 204: {"x": 617.41, "y": -270.25, "nx": -1, "ny": 0}
+case 205: {"x": 13.5, "y": 1e+300, "nx": 1, "ny": 0}
+case 206: {"x": -1669, "y": -1e+21, "nx": 1, "ny": 0}
+case 207: {"x": 1389.165615466614, "y": -1354.6242513676627, "nx": 0.9533012888845004, "ny": -0.30202094730523327}
+case 208: {"x": -914.144, "y": -107.3125, "nx": -1, "ny": 0}
+case 209: {"x": -999999999999988, "y": -216.99999999997718, "nx": 1, "ny": 1.9020619999978408e-12}
+case 210: {"x": 1000000000000007.8, "y": -254.9503690139617, "nx": 0.6420086210422665, "ny": -0.7666974178301421}
+case 211: {"x": 319.4164947886847, "y": 752.1278583069694, "nx": -0.7361254342762731, "ny": -0.6768451410858826}
+case 212: {"x": 9.421402576287827, "y": -814.1607879472139, "nx": 0.7767835480239856, "ny": 0.6297676710655037}
+case 213: {"x": -1480, "y": -1573.5625, "nx": -1, "ny": 0}
+case 214: {"x": 0.3333333333333333, "y": NaN, "nx": 0, "ny": NaN}
+case 215: {"x": -419.336, "y": -777.5, "nx": -1, "ny": 0}
+case 216: {"x": -202, "y": -866, "nx": 0, "ny": -1}
+case 217: {"x": -1715.2695, "y": -1217.75, "nx": 0, "ny": 1}
+case 218: {"x": 285.25, "y": -486.072, "nx": 0, "ny": 1}
+case 219: {"x": 1689.25, "y": 1010.125, "nx": 0, "ny": 0}
+case 220: {"x": -1300.6717648096437, "y": 940.2218477081852, "nx": -0.19139706747030394, "ny": -0.9815126909845678}
+case 221: {"x": 1154.353356311607, "y": -123.99782702804758, "nx": 0.019029692633927512, "ny": -0.9998189190039655}
+case 222: {"x": 1941.105, "y": 1271.125, "nx": 0, "ny": -1}
+case 223: {"x": -1122.832, "y": 0.19999999998187462, "nx": -1, "ny": -1.5104500000016779e-12}
+case 224: {"x": -1214, "y": 188.485, "nx": 1, "ny": 0}
+case 225: {"x": 1438.615, "y": 1000244, "nx": 0, "ny": 1}
+case 226: {"x": 1334.1875, "y": -1145, "nx": 0, "ny": -1}
+case 227: {"x": 1986.617, "y": -413, "nx": 0, "ny": -1}
+case 228: {"x": 1575.73, "y": -1271.322, "nx": -1, "ny": 0}
+case 229: {"x": -961.9999999999884, "y": 999999999999988, "nx": 9.62100000000558e-13, "ny": -1}
+case 230: {"x": 28.183008304632615, "y": 676.3099593820917, "nx": 0.9527506920527179, "ny": -0.30375338482569525}
+case 231: {"x": 215.3, "y": 1086, "nx": 0, "ny": -1}
+case 232: {"x": 1177.0142110957654, "y": 83.18559229557606, "nx": -0.8008990753528794, "ny": 0.5987993579646713}
+case 233: {"x": 1251.875, "y": 1614.1399999999999, "nx": 1, "ny": 0}
+case 234: {"x": -1099.625, "y": -306.625, "nx": 1.103975e-18, "ny": -1}
+case 235: {"x": 1110.375, "y": -324.375, "nx": -1, "ny": 0}
+case 236: {"x": -1446.5737264064796, "y": -1565.9711620024627, "nx": 0.36885613279336604, "ny": 0.9294864997947644}
+case 237: {"x": 0.10147603835107097, "y": 1935.9480000907788, "nx": 0.00012300319592258016, "ny": -0.9999999924351068}
+case 238: {"x": 1426, "y": -365.95, "nx": 1, "ny": 0}
+case 239: {"x": 999999999999988, "y": -2.49999999999997, "nx": -1, "ny": 2.4999998999968178e-15}
+case 240: {"x": -41.58544624380059, "y": 1206.87311091786, "nx": -0.9654538536500492, "ny": -0.2605740901783391}
+case 241: {"x": 999988.000008902, "y": 1718.1823832982104, "nx": -0.9999992581664915, "ny": -0.001218058482448052}
+case 242: {"x": 35.748794817635684, "y": 4.4725749776772625, "nx": -0.9376004318636927, "ny": 0.34771458147310524}
+case 243: {"x": 122.395708110506, "y": 111.95299574775923, "nx": -0.08842340745783271, "ny": 0.9960829789799371}
+case 244: {"x": 989, "y": 491.1, "nx": -1, "ny": 0}
+case 245: {"x": 1484.4999999473916, "y": 0.0011236545764449373, "nx": 0.9999999956159735, "ny": 0.00009363788137041145}
+case 246: {"x": -1017.5426329131479, "y": -1153.3029229735894, "nx": 0.8297805905710014, "ny": 0.5580897522008803}
+case 247: {"x": -951.6792069712942, "y": 115.48388111742408, "nx": -0.41985058094118927, "ny": -0.9075932402146601}
+case 248: {"x": 231.86276403535163, "y": -5.099054570434723, "nx": 0.9052303362793023, "ny": -0.4249212142028936}
+case 249: {"x": 1.5, "y": 187.305, "nx": -1, "ny": 0}
+case 250: {"x": 1e+21, "y": 99.99999999999999, "nx": 0, "ny": 1}
+case 251: {"x": 341.297, "y": 1058, "nx": 1, "ny": 0}
+case 252: {"x": 792.1875, "y": 1516.045, "nx": 0, "ny": 1}
+case 253: {"x": 1749.026, "y": 1403, "nx": 0, "ny": 0}
+case 254: {"x": -160.5, "y": -1289.125, "nx": 0, "ny": 1}
+case 255: {"x": 1577.1875, "y": 42.225, "nx": 0, "ny": 1}
+case 256: {"x": -1223.4375, "y": 701.625, "nx": 0, "ny": -1}
+case 257: {"x": 205.5, "y": 1311, "nx": 0, "ny": -1}
+case 258: {"x": 1e+21, "y": 1682.109, "nx": -1, "ny": 0}
+case 259: {"x": 659.3125, "y": -Infinity, "nx": 0, "ny": 1}
+case 260: {"x": -1250.736860340977, "y": 1094.2344197781536, "nx": 0.9177616382519214, "ny": -0.3971316851538657}
+case 261: {"x": 296.8, "y": -1029.647, "nx": 1, "ny": 0}
+case 262: {"x": 1000000, "y": -918.14, "nx": -1, "ny": 0}
+case 263: {"x": 4.231157699049638, "y": -291.1585884932842, "nx": -0.00990352507919679, "ny": 0.9999509588929879}
+case 264: {"x": 1676.5, "y": -Infinity, "nx": 0, "ny": 1}
+case 265: {"x": 672.727, "y": 0.5, "nx": 0, "ny": -1}
+case 266: {"x": 1650.82, "y": 982.607, "nx": -1, "ny": 0}
+case 267: {"x": 1898.935, "y": 211.5, "nx": 0, "ny": 1}
+case 268: {"x": 673, "y": -187, "nx": -1, "ny": 0}
+case 269: {"x": -204.625, "y": 1898.7350000000001, "nx": 1, "ny": 0}
+case 270: {"x": 1367.7581168086726, "y": -1603.7544892575313, "nx": 0.14650973405604842, "ny": 0.9892092285390518}
+case 271: {"x": 11.26374735048382, "y": -1622.4135595019109, "nx": 0.980312279206985, "ny": 0.19745337484076114}
+case 272: {"x": -1578.4564979618194, "y": -464.90717662417336, "nx": 0.9932085031817056, "ny": -0.11634805201444487}
+case 273: {"x": 1546.5, "y": -788, "nx": 0, "ny": -1}
+case 274: {"x": 459, "y": 399.325, "nx": 1, "ny": 0}
+case 275: {"x": -1321.4500152710787, "y": -11.740990691336169, "nx": -0.35000127258988506, "ny": -0.936749224278014}
+case 276: {"x": -1123.9790428756487, "y": 1548.0234533394128, "nx": 0.8350797603626146, "ny": -0.5501288883822756}
+case 277: {"x": -12.672760870441076, "y": 87.38486557307523, "nx": -0.8477300725367564, "ny": -0.5304278689103975}
+case 278: {"x": 91, "y": -Infinity, "nx": 0, "ny": 1}
+case 279: {"x": 1706.6878015561358, "y": 541.724348532901, "nx": -0.6701832036553544, "ny": 0.7421957110750814}
+case 280: {"x": -1618.598, "y": 4.35, "nx": 0, "ny": -1}
+case 281: {"x": -1000000000000000.6, "y": 1790.2680089987412, "nx": -0.05476538633052715, "ny": -0.9984992501049104}
+case 282: {"x": 331.39, "y": 1300.789, "nx": 0, "ny": 0}
+case 283: {"x": -290.08999884497564, "y": -12.034554003387322, "nx": 0.07583342958536297, "ny": 0.9971204997177231}
+case 284: {"x": 103.93739242623623, "y": -749.8763508839671, "nx": 0.32811603551968693, "ny": 0.9446374263360748}
+case 285: {"x": 615, "y": 1975.38, "nx": 0, "ny": 1}
+case 286: {"x": Infinity, "y": -920.64, "nx": 0, "ny": 1}
+case 287: {"x": -518.3718258788788, "y": -1586.6247582268675, "nx": 0.006347843426762382, "ny": -0.9999798522389485}
+case 288: {"x": 1327.75, "y": 42, "nx": 1, "ny": 0}
+case 289: {"x": -599, "y": -1045.5, "nx": 0, "ny": 1}
+case 290: {"x": -272.65, "y": 1691, "nx": 0, "ny": 1}
+case 291: {"x": 0.30000000000000004, "y": 1265, "nx": -1, "ny": 0}
+case 292: {"x": 528.3779672560944, "y": -1074.928953945673, "nx": 0.031497271341198806, "ny": 0.9995038378605954}
+case 293: {"x": -423.22116205132755, "y": 886.0396890200894, "nx": -0.6330135042772964, "ny": 0.7741407516741237}
+case 294: {"x": 794.8204090924611, "y": 1797.2439429194367, "nx": 0.4850340910384258, "ny": 0.874495243286393}
+case 295: {"x": NaN, "y": 1742, "nx": NaN, "ny": -0}
+case 296: {"x": 1634.8125, "y": -1074, "nx": 0, "ny": -1}
+case 297: {"x": -779.3149506169624, "y": 1380.8551406936708, "nx": 0.8279207819198048, "ny": 0.5608450578058961}
+case 298: {"x": -107, "y": 470, "nx": 0, "ny": 1}
+case 299: {"x": -614.0528552151591, "y": 1022.2337492128636, "nx": 0.8289287320700766, "ny": -0.5593542322613596}
+case 300: {"x": 160.63879549945096, "y": -743.1369659208461, "nx": -0.9467670417124191, "ny": 0.3219195065961591}
+case 301: {"x": 390.27, "y": -1219.3600000000001, "nx": 1, "ny": 0}
+case 302: {"x": -999999999999989.9, "y": -787.9898397607315, "nx": 0.8386439506007336, "ny": 0.5446800199390414}
+case 303: {"x": -1449, "y": 224, "nx": 0, "ny": 0}
+case 304: {"x": 347, "y": -1054.875, "nx": 0, "ny": 0}
+case 305: {"x": -287.949, "y": 1099, "nx": 0, "ny": -1}
+case 306: {"x": 492.153, "y": 297.1875, "nx": 1, "ny": 0}
+case 307: {"x": 32.5, "y": 921.375, "nx": 0, "ny": 1}
+case 308: {"x": -442.89, "y": 258.5625, "nx": 1, "ny": 0}
+case 309: {"x": -403.2103218875937, "y": 1384.304706730033, "nx": -0.8508601572994742, "ny": 0.5253922275027624}
+case 310: {"x": 1252.9995322329482, "y": -486.0000000091169, "nx": -0.00003898058763772643, "ny": 0.9999999992402568}
+case 311: {"x": 1258, "y": -527.084, "nx": 1, "ny": 0}
+case 312: {"x": 351.52015361161125, "y": -1223.033458486104, "nx": 0.658262800967608, "ny": -0.7527882071753512}
+case 313: {"x": 288.78, "y": 795.75, "nx": 0, "ny": -1}
+case 314: {"x": 976.1309053722937, "y": 132.81534494364143, "nx": -0.6557578856421937, "ny": -0.7549712546965478}
+case 315: {"x": -1534.5763531019868, "y": 595.9640541632415, "nx": -0.9438627584989051, "ny": 0.3303378469367949}
+case 316: {"x": 1114.125, "y": 1795.75, "nx": 0, "ny": -1}
+case 317: {"x": -1e+21, "y": 624.5, "nx": 1, "ny": 2.3499400000000004e-19}
+case 318: {"x": 1415.73, "y": -1026, "nx": 1, "ny": 0}
+case 319: {"x": -97.398, "y": 166.9999999, "nx": -1, "ny": 0}
+case 320: {"x": 1012.828, "y": 327.935, "nx": -1, "ny": 0}
+case 321: {"x": 1194.42, "y": -183.875, "nx": 0, "ny": -1}
+case 322: {"x": 421, "y": 239.8, "nx": -1, "ny": 0}
+case 323: {"x": 1856.25, "y": 454.875, "nx": 0, "ny": -1}
+case 324: {"x": -71.0625, "y": 1903.847, "nx": 0, "ny": -1}
+case 325: {"x": 829.5, "y": -1e-7, "nx": 0, "ny": -1}
+case 326: {"x": 1139.875, "y": -949, "nx": 0, "ny": 1}
+case 327: {"x": 1602.4375, "y": 0.30000000000000004, "nx": 0, "ny": -1}
+case 328: {"x": NaN, "y": 498.562, "nx": 0, "ny": -1}
+case 329: {"x": 1279, "y": -328.5, "nx": -1, "ny": 0}
+case 330: {"x": -422.539, "y": -865, "nx": 1, "ny": 0}
+case 331: {"x": -66.57129297235845, "y": 552.4806213894033, "nx": 0.8482255856367962, "ny": 0.5296351157836062}
+case 332: {"x": 111.456789, "y": 1e+21, "nx": -1, "ny": 0}
+case 333: {"x": -516.75, "y": -877.2365, "nx": -1, "ny": 0}
+case 334: {"x": -1180.4446339051287, "y": -1439.8740922951572, "nx": -0.5474694920940711, "ny": 0.8368256420702341}
+case 335: {"x": -557.7, "y": 1344, "nx": 0, "ny": -1}
+case 336: {"x": 1332.646855232516, "y": 761.8323916041844, "nx": -0.696095397290348, "ny": 0.7179493003487033}
+case 337: {"x": 1015.25, "y": -316, "nx": 0, "ny": 1}
+case 338: {"x": -1187.2550669664474, "y": -1158.081881716837, "nx": -0.5629222472039441, "ny": 0.8265098569302496}
+case 339: {"x": 1104.9105, "y": -971.811, "nx": 0, "ny": -1}
+case 340: {"x": -787.7396007538117, "y": -1433.674706103647, "nx": 0.500866603849028, "ny": 0.8655244913627465}
+case 341: {"x": -Infinity, "y": -1e+21, "nx": 0, "ny": 1}
+case 342: {"x": 327.1, "y": -942.375, "nx": 0, "ny": -1}
+case 343: {"x": 295.1875, "y": -18.125, "nx": 0, "ny": 1}
+case 344: {"x": 8.087794935552195, "y": -609.8279632306319, "nx": 0.6739829112960162, "ny": -0.738746935885995}
+case 345: {"x": 0, "y": 809.875, "nx": 0, "ny": -1}
+case 346: {"x": 387.91999999999996, "y": 524.49, "nx": 1, "ny": 0}
+case 347: {"x": 833.375, "y": 665.375, "nx": 0, "ny": -1}
+case 348: {"x": 1060.9166202924075, "y": -1177.002837125602, "nx": -0.8194483089660426, "ny": -0.5731530938001584}
+case 349: {"x": 71, "y": 1217.375, "nx": 0, "ny": -1}
+case 350: {"x": -1207.040212192375, "y": 126.26992327106359, "nx": 0.6633156506354123, "ny": -0.7483397274113673}
+case 351: {"x": 9007199254740980, "y": -335.8749999986673, "nx": -1, "ny": 1.1105959207835759e-10}
+case 352: {"x": 371.625, "y": 1213.49, "nx": 0, "ny": -1}
+case 353: {"x": 1702.6875, "y": 9007199254740992, "nx": 0, "ny": -1}
+case 354: {"x": 99.99999999999999, "y": -433.75, "nx": 0, "ny": 0}
+case 355: {"x": 917.5087201224297, "y": 520.0185883816696, "nx": 0.9914766768691453, "ny": -0.13028430152752923}
+case 356: {"x": 0.2, "y": -816.1875, "nx": -1, "ny": 0}
+case 357: {"x": -448.5, "y": -1558.825, "nx": 0, "ny": 1}
+case 358: {"x": 130.5631406382916, "y": 47.99854506092059, "nx": -0.015571613475700465, "ny": 0.9998787550767159}
+case 359: {"x": -544.705, "y": -1104.984, "nx": 0, "ny": 1}
+case 360: {"x": -387.8125, "y": 650.77, "nx": 0, "ny": 1}
+case 361: {"x": -480.89, "y": 608.415, "nx": 1, "ny": 0}
+case 362: {"x": 1174.5553580254318, "y": 9.463981202844721, "nx": 0.7480298354526596, "ny": 0.6636651002370602}
+case 363: {"x": 305.71030914655427, "y": 1369.7168156455245, "nx": 0.34044242887952203, "ny": -0.940265362872956}
+case 364: {"x": 806.2450517682989, "y": -77.53443117232608, "nx": -0.7087456859750917, "ny": 0.7054640689728265}
+case 365: {"x": 853.9133167552411, "y": 108.58613070036164, "nx": -0.9450569370632399, "ny": -0.3269057749698637}
+case 366: {"x": -1370, "y": 99.99999999999999, "nx": 0, "ny": -1}
+case 367: {"x": 12.063679907135993, "y": 1644.748174020665, "nx": 0.7969733255946662, "ny": 0.6040145017220846}
+case 368: {"x": 272.575, "y": -931.125, "nx": 0, "ny": -1}
+case 369: {"x": 8.321050177816609, "y": -383.59824141416897, "nx": -0.7024124851819493, "ny": -0.7117701178474113}
+case 370: {"x": -406.46, "y": -1470, "nx": 0, "ny": -1}
+case 371: {"x": -1.8743590606212095, "y": 1929.0081977730595, "nx": -0.2811965883851008, "ny": -0.9596501855783598}
+case 372: {"x": 1555.6239999999998, "y": -453.625, "nx": 0, "ny": -1}
+case 373: {"x": 153, "y": 170.125, "nx": -1, "ny": 0}
+case 374: {"x": 0, "y": -1128, "nx": 0, "ny": 0}
+case 375: {"x": -104.94598519793644, "y": 1002.874226044439, "nx": 0.5878345668386302, "ny": -0.8089811629634154}
+case 376: {"x": 635.1700000000001, "y": 1944.837, "nx": 1, "ny": 0}
+case 377: {"x": -567.5680919408869, "y": -844.2997955703014, "nx": 0.4526590049260893, "ny": 0.8916837024748867}
+case 378: {"x": 108.315, "y": 2.5, "nx": 0, "ny": -1}
+case 379: {"x": -277.5, "y": -1153.328, "nx": 0, "ny": 0}
+case 380: {"x": 1346.867941658045, "y": 253.27918278239912, "nx": -0.752421528496242, "ny": 0.6586818985332592}
+case 381: {"x": -1943.146, "y": NaN, "nx": 0, "ny": NaN}
+case 382: {"x": 1208.937746540944, "y": -1790.6052896019717, "nx": 0.7448122117453327, "ny": -0.6672741334976394}
+case 383: {"x": 123.456789, "y": 879, "nx": 0, "ny": 0}
+case 384: {"x": -97.125, "y": 1354.375, "nx": 0, "ny": -1}
+case 385: {"x": 1292.6215, "y": 2827.625, "nx": 0, "ny": 1}
+case 386: {"x": 1268, "y": 1674.125, "nx": -1, "ny": 0}
+case 387: {"x": -627.8108986767564, "y": 1646.789878623456, "nx": 0.541925110270294, "ny": -0.8404267813786811}
+case 388: {"x": -1781.75, "y": 1750.875, "nx": 0, "ny": 0}
+case 389: {"x": -1e+21, "y": -808, "nx": 0, "ny": -1}
+case 390: {"x": -954.2665213068723, "y": 499.6341417141176, "nx": 0.8944565577606464, "ny": -0.44715485715686404}
+case 391: {"x": 5.43749504400873, "y": 1294.3026335608301, "nx": 0.45312457866739414, "ny": -0.8914472032641622}
+case 392: {"x": 1279.6249999999766, "y": 16.35, "nx": -1.9533750000000087e-12, "ny": 1}
+case 393: {"x": 326.3594176840683, "y": 1226.0053837523503, "nx": 0.029951473672361048, "ny": -0.9995513539707971}
+case 394: {"x": 0.3333333333333333, "y": 74.625, "nx": 0, "ny": -1}
+case 395: {"x": 1521.027, "y": 434.2, "nx": -1, "ny": 0}
+case 396: {"x": 680, "y": -1308.375, "nx": -1, "ny": 0}
+case 397: {"x": -17, "y": 9007199254740992, "nx": 0, "ny": -1}
+case 398: {"x": -1184.313, "y": -1e+21, "nx": 1, "ny": 0}
+case 399: {"x": 1274, "y": -140.89999999999998, "nx": -1, "ny": 0}
+case 400: {"x": 1182.722617950363, "y": -10.99792592737704, "nx": 0.7060514958635824, "ny": -0.7081604939480866}
+case 401: {"x": -1003.945, "y": 1516.375, "nx": 1, "ny": 0}
+case 402: {"x": 1382.9597404661245, "y": -4.602411022514855, "nx": -0.9200216278229655, "ny": -0.3918675852095712}
+case 403: {"x": 1122.1875, "y": 1046.013, "nx": 0, "ny": -1}
+case 404: {"x": NaN, "y": 1957.811, "nx": NaN, "ny": -0}
+case 405: {"x": 1498.2120438393208, "y": -747.255473515799, "nx": -0.8989963467232628, "ny": -0.4379561263165834}
+case 406: {"x": 113.27949455179618, "y": -867.7671168841697, "nx": -0.848107870683652, "ny": 0.5298235929858557}
+case 407: {"x": -909.4928057547914, "y": -788.3642711738513, "nx": 0.7714328537673777, "ny": 0.6363107355123908}
+case 408: {"x": -1118.592, "y": -898, "nx": 0, "ny": 0}
+case 409: {"x": -1633.125, "y": -1427.125, "nx": 1, "ny": 0}
+case 410: {"x": 402, "y": 1e+300, "nx": -1, "ny": 0}
+case 411: {"x": -2.5, "y": -999589.25, "nx": 0, "ny": 1}
+case 412: {"x": 629.375, "y": -651, "nx": 0, "ny": 0}
+case 413: {"x": NaN, "y": -38, "nx": 0, "ny": -1}
+case 414: {"x": 608, "y": -1183.5, "nx": -1, "ny": 0}
+case 415: {"x": NaN, "y": -1708.125, "nx": 0, "ny": 1}
+case 416: {"x": 1237, "y": -9.5625, "nx": -1, "ny": 0}
+case 417: {"x": 856.7755, "y": NaN, "nx": 0, "ny": -1}
+case 418: {"x": -657.9999999999985, "y": 9007199254740980, "nx": 1.2484457911910597e-13, "ny": -1}
+case 419: {"x": -981.6091332821595, "y": 45.785457680134826, "nx": 0.5248222264867105, "ny": -0.8512118599887644}
+case 420: {"x": 1100.127, "y": 80, "nx": -1, "ny": 1.05975e-18}
+case 421: {"x": 506.08469261998994, "y": -1145.3268169338141, "nx": -0.9929422816675044, "ny": 0.11859858884881619}
+case 422: {"x": NaN, "y": -2040, "nx": NaN, "ny": -171}
+case 423: {"x": 26.75, "y": 615.573, "nx": 0, "ny": -1}
+case 424: {"x": -1316.1816864802001, "y": 445.67411653360483, "nx": -0.7859738733500164, "ny": 0.6182597111337371}
+case 425: {"x": 2108.1560000000004, "y": NaN, "nx": 105.57100000000003, "ny": NaN}
+case 426: {"x": 826, "y": 158.5625, "nx": -1, "ny": 0}
+case 427: {"x": -815.913363815593, "y": 163.63704243255629, "nx": -0.8261136512994159, "ny": 0.5635035360463562}
+case 428: {"x": 517, "y": -1436.16, "nx": 0, "ny": 0}
+case 429: {"x": -625.25, "y": 4.35, "nx": -1, "ny": 0}
+case 430: {"x": -1406.25, "y": 4.35, "nx": 0, "ny": -1}
+case 431: {"x": 209.6875, "y": -573, "nx": 0, "ny": 1}
+case 432: {"x": -1150, "y": 1424, "nx": 0, "ny": 0}
+case 433: {"x": -173, "y": 1575, "nx": 1, "ny": 0}
+case 434: {"x": 1108.5, "y": 40.625, "nx": 0, "ny": -1}
+case 435: {"x": 616.2014151202724, "y": -806.151601894622, "nx": -0.0665487399773037, "ny": 0.9977831754481699}
+case 436: {"x": 607.5550000000001, "y": -927.8965000000001, "nx": 1, "ny": 0}
+case 437: {"x": -1309.1136791714644, "y": 255.1953934859576, "nx": -0.17972326428868504, "ny": -0.9837172095035337}
+case 438: {"x": 453.3125, "y": -1517.25, "nx": 0, "ny": -1}
+case 439: {"x": 812.8217439824891, "y": 476.3751603475427, "nx": 0.3184786652074311, "ny": 0.9479300289618918}
+case 440: {"x": 960.2327692335125, "y": -399.9596537524888, "nx": 0.6652307694593739, "ny": -0.7466378127073994}
+case 441: {"x": 1065, "y": 0.3333333333333333, "nx": 0, "ny": 1}
+case 442: {"x": -759.5, "y": -619.695, "nx": -1, "ny": 0}
+case 443: {"x": -155.24935620716033, "y": 1149.7557066131417, "nx": -0.5207796839300272, "ny": -0.853691115571517}
+case 444: {"x": 119.375, "y": -837.594, "nx": 1, "ny": 0}
+case 445: {"x": -4.389999999999986, "y": 1000000000000000, "nx": 0, "ny": -1}
+case 446: {"x": -647.306, "y": 1e+300, "nx": 0, "ny": -1}
+case 447: {"x": -1447.5302145568323, "y": 245.58747265223244, "nx": -0.8358512130693547, "ny": 0.5489560543527033}
+case 448: {"x": -1203, "y": 1219, "nx": -1, "ny": 0}
+case 449: {"x": -1685.786, "y": 1309.03, "nx": 1, "ny": 0}
+case 450: {"x": 1165.941324842864, "y": 1221.4119774914445, "nx": 0.07844373690534164, "ny": -0.9969185423796296}
+case 451: {"x": -1511.4005, "y": -60.76, "nx": 0, "ny": -1}
+case 452: {"x": -191.25, "y": 762.625, "nx": 0, "ny": 1}
+case 453: {"x": -146, "y": 356.144289, "nx": -1, "ny": 0}
+case 454: {"x": -1520, "y": -697.4794999999999, "nx": 1, "ny": 0}
+case 455: {"x": 1000000000000011.8, "y": 4.094386069445744, "nx": 0.9763493544643522, "ny": 0.2161988391204787}
+case 456: {"x": 837.625, "y": 1475, "nx": 0, "ny": -1}
+case 457: {"x": -769, "y": 2226.26, "nx": 0, "ny": 1}
+case 458: {"x": -1414.3235162828666, "y": 821.4275105765425, "nx": 0.47304030976111566, "ny": -0.8810407852881202}
+case 459: {"x": 330.14799753744074, "y": -1461.844865241602, "nx": -0.8210002052132714, "ny": 0.5709278965331491}
+case 460: {"x": 413.9581323564937, "y": -407.56780688559974, "nx": 0.1735943630411424, "ny": -0.9848172404666463}
+case 461: {"x": 1338.824, "y": -665.42, "nx": 0, "ny": 1}
+case 462: {"x": 855.125, "y": -170.625, "nx": -1, "ny": 0}
+case 463: {"x": 437.5, "y": 284.625, "nx": 0, "ny": 1}
+case 464: {"x": NaN, "y": 1069, "nx": 0, "ny": -1}
+case 465: {"x": 815.293, "y": 300.3333333333333, "nx": 1, "ny": 0}
+case 466: {"x": 2.5, "y": 1175.125, "nx": 0, "ny": 1}
+case 467: {"x": 555.25, "y": -285.375, "nx": 0, "ny": 1}
+case 468: {"x": 402.75, "y": 1558.5, "nx": 0, "ny": 1}
+case 469: {"x": 337.58500000000004, "y": 1139, "nx": 0, "ny": -1}
+case 470: {"x": -1570.759805661363, "y": -502.5149848232069, "nx": 0.9991828615530749, "ny": 0.04041793139942725}
+case 471: {"x": -1277.625, "y": -1009.342, "nx": -3.025e-20, "ny": -1}
+case 472: {"x": -1319.25, "y": 1038.25, "nx": -1, "ny": 0}
+case 473: {"x": -704.875, "y": -686.189, "nx": -1, "ny": 0}
+case 474: {"x": Infinity, "y": 404.5, "nx": 0, "ny": 1}
+case 475: {"x": -4.6938653987805345, "y": 1124.949273703324, "nx": 0.5463445501016221, "ny": -0.8375605247229934}
+case 476: {"x": 1482.375, "y": 1381.25, "nx": 0, "ny": 1}
+case 477: {"x": 823.5, "y": 718.9375, "nx": -1, "ny": 0}
+case 478: {"x": -893.9959519598111, "y": 670.8133325844685, "nx": -0.999662663317592, "ny": -0.02597228462762747}
+case 479: {"x": 1146.105, "y": -1282.5, "nx": 0, "ny": 1}
+case 480: {"x": -1000000000000001.1, "y": -1349.9451863012566, "nx": -0.0954712081479211, "ny": -0.9954321917713815}
+case 481: {"x": 348.8, "y": 219.375, "nx": 0, "ny": 1}
+case 482: {"x": 1e+21, "y": 1104.625, "nx": 0, "ny": -1}
+case 483: {"x": 1000239.5, "y": 0, "nx": 0, "ny": -1}
+case 484: {"x": -1000000000000007.9, "y": 1215.362473652855, "nx": -0.6602523131034356, "ny": -0.7510438622620937}
+case 485: {"x": 0, "y": 328.2, "nx": -1, "ny": 0}
+case 486: {"x": -500.19793669733934, "y": 882.0234528694019, "nx": -0.5998280581116107, "ny": -0.8001289275498381}
+case 487: {"x": 872.1464879290625, "y": -617.9760050125852, "nx": 0.06320732742186826, "ny": -0.998000417715436}
+case 488: {"x": -Infinity, "y": -0, "nx": 0, "ny": -1}
+case 489: {"x": 9.426304335380902, "y": 7.891698735064631, "nx": 0.7605253612817418, "ny": 0.6493082279220527}
+case 490: {"x": 0.29999999998218846, "y": 1200, "nx": -1.4842999999982009e-12, "ny": -1}
+case 491: {"x": 1000000000000000, "y": 120, "nx": 0, "ny": 0}
+case 492: {"x": 883.5, "y": 866.208, "nx": 0, "ny": 1}
+case 493: {"x": 1705.375, "y": 88.875, "nx": 0, "ny": -1}
+case 494: {"x": -1270.6241154808006, "y": 676.7002802354654, "nx": 0.9509070432666177, "ny": -0.30947664704455297}
+case 495: {"x": 0.1, "y": -417, "nx": -1, "ny": 0}
+case 496: {"x": -1279.5, "y": -17, "nx": 0, "ny": -1}
+case 497: {"x": -465.709, "y": 164.5, "nx": -1, "ny": 0}
+case 498: {"x": -947, "y": -584.125, "nx": -1, "ny": 0}
+case 499: {"x": Infinity, "y": -1161.116, "nx": 0, "ny": 1}
+case 500: {"x": 1000012, "y": -374.99999999999403, "nx": 1, "ny": 4.984567894984568e-13}
+case 501: {"x": 218.8125, "y": 456.875, "nx": 0, "ny": 1}
+case 502: {"x": 503.625, "y": 466.22, "nx": 0, "ny": 1}
+case 503: {"x": 0.1975769261614973, "y": 560.0016266386342, "nx": 0.016464752180124775, "ny": -0.999864446780486}
+case 504: {"x": -408.6908426575442, "y": 134.2644444375617, "nx": -0.4345702214620172, "ny": 0.9006379531301428}
+case 505: {"x": 100, "y": -1189, "nx": 0, "ny": 1}
+case 506: {"x": 722.375, "y": -970.75, "nx": 0, "ny": -1}
+case 507: {"x": -520.0136492398397, "y": -949.414818360922, "nx": -0.43763743665331023, "ny": -0.8991515300768386}
+case 508: {"x": 1993.875, "y": 812.132, "nx": 0, "ny": -1}
+case 509: {"x": 347.75, "y": -311, "nx": 0, "ny": 0}
+case 510: {"x": 222.3, "y": 107.1, "nx": 1, "ny": 0}
+case 511: {"x": -756.9777699770854, "y": -250.56360566774595, "nx": -0.42231416475711314, "ny": 0.9064495276878365}
+case 512: {"x": 707.8970452397252, "y": 885.5685389902491, "nx": 0.9914204366437682, "ny": 0.13071158252075377}
+case 513: {"x": 138, "y": NaN, "nx": -0, "ny": NaN}
+case 514: {"x": 1076.6473137540818, "y": -585.8879962707983, "nx": -0.9460571871598427, "ny": -0.32399968923319433}
+case 515: {"x": 208.1663787881982, "y": -754.5309049114314, "nx": 0.7742815656831828, "ny": 0.6328412573807106}
+case 516: {"x": -425.875, "y": -0, "nx": 0, "ny": -1}
+case 517: {"x": -112.19197531357686, "y": -1498.4812178461461, "nx": -0.6826646094647385, "ny": 0.7307318461544946}
+case 518: {"x": -731.78, "y": 607, "nx": 0, "ny": -1}
+case 519: {"x": -128.25, "y": -1422, "nx": -1, "ny": 0}
+case 520: {"x": -50.16999999999996, "y": 719.423, "nx": 1, "ny": 0}
+case 521: {"x": 1694.9031900919695, "y": -902.8722440148339, "nx": -0.4232341590025468, "ny": -0.9060203345694877}
+case 522: {"x": -852.375, "y": -351.875, "nx": 1, "ny": 0}
+case 523: {"x": 176.28133232714748, "y": -245.5831817538147, "nx": -0.9765556394043768, "ny": -0.21526514615122516}
+case 524: {"x": 125.7, "y": -676.125, "nx": 0, "ny": -1}
+case 525: {"x": 375, "y": 171, "nx": 0, "ny": 0}
+case 526: {"x": 2076.31, "y": 319, "nx": 1, "ny": 0}
+case 527: {"x": -1509, "y": -285.789, "nx": -1, "ny": 0}
+case 528: {"x": NaN, "y": -1065.2, "nx": NaN, "ny": 0}
+case 529: {"x": -78.38072098092852, "y": -487.03152666431504, "nx": 0.07243991825595741, "ny": 0.9973727779737476}
+case 530: {"x": 74.28800000000001, "y": -693.036, "nx": 1, "ny": 0}
+case 531: {"x": 143.5, "y": -1240, "nx": -1, "ny": 0}
+case 532: {"x": -1218.21, "y": 414, "nx": 0, "ny": -1}
+case 533: {"x": -1000000000000095, "y": Infinity, "nx": 0, "ny": -1}
+case 534: {"x": -938.625, "y": 832.7, "nx": -1, "ny": 0}
+case 535: {"x": -879.786748200511, "y": -1131.8780865458066, "nx": 0.0866043166240849, "ny": 0.9962427878494656}
+case 536: {"x": 1689.189006697363, "y": 748.9867383572567, "nx": 0.047000558113585986, "ny": 0.998894863104727}
+case 537: {"x": 1181.75, "y": 1e+21, "nx": -1, "ny": 0}
+case 538: {"x": 1317.6889921424788, "y": 578.1884960161701, "nx": -0.5757506547934327, "ny": -0.817625331985827}
+case 539: {"x": -1370.9815387182546, "y": 691.9607499512599, "nx": -0.6651282265212072, "ny": 0.7467291626049928}
+case 540: {"x": -6.662803414938839, "y": -1818.3937440001064, "nx": -0.7635669512449033, "ny": -0.6457286666755344}
+case 541: {"x": -712.398, "y": NaN, "nx": 0, "ny": NaN}
+case 542: {"x": -514, "y": -1023, "nx": 1, "ny": 0}
+case 543: {"x": -257, "y": NaN, "nx": 0, "ny": NaN}
+case 544: {"x": 1431.109, "y": -1437.485, "nx": -1, "ny": 0}
+case 545: {"x": -956.8835164733322, "y": 440.3539292107047, "nx": 0.832623627222323, "ny": -0.5538392324412764}
+case 546: {"x": -9.474825921269867, "y": -1103.9008631938013, "nx": -0.8062354934391555, "ny": 0.5915947338498898}
+case 547: {"x": -1292.858915047572, "y": -2.2661292624121048, "nx": 0.9820070793689984, "ny": -0.18884410520100872}
+case 548: {"x": -336.0625, "y": -226.625, "nx": 0, "ny": -1}
+case 549: {"x": -214.77, "y": 151.1875, "nx": -1, "ny": 0}
+case 550: {"x": -1102, "y": 1e+300, "nx": -1, "ny": 0}
+case 551: {"x": 1060.5639999999999, "y": 295.258, "nx": 0, "ny": -1}
+case 552: {"x": 165.625, "y": -618.5, "nx": 1, "ny": 0}
+case 553: {"x": 247.08140424086912, "y": 8.228614431221175, "nx": -0.7432163132609056, "ny": 0.6690512026017646}
+case 554: {"x": 513.75, "y": -970.75, "nx": 0, "ny": 1}
+case 555: {"x": -1017.875, "y": -1022, "nx": 0, "ny": 1}
+case 556: {"x": 11.037373878055718, "y": -1123.200150912851, "nx": 0.9614478231713097, "ny": 0.27498742392907755}
+case 557: {"x": 151.29963734506825, "y": 9.394329603811034, "nx": -0.6221968879109796, "ny": 0.7828608003175862}
+case 558: {"x": -1001, "y": 697.5, "nx": 1, "ny": 0}
+case 559: {"x": 1154.65, "y": 1615.25, "nx": 1, "ny": 0}
+case 560: {"x": 11544.5, "y": NaN, "nx": 972.5, "ny": NaN}
+case 561: {"x": -866, "y": -1481, "nx": 0, "ny": 0}
+case 562: {"x": -674.75, "y": -1170.615, "nx": 1, "ny": 0}
+case 563: {"x": 1000000, "y": 1117.625, "nx": 0, "ny": -1}
+case 564: {"x": 366.822, "y": 1486.75, "nx": 0, "ny": 0}
+case 565: {"x": 1860.25, "y": 173.875, "nx": -1, "ny": 0}
+case 566: {"x": -710, "y": 272.8333333333333, "nx": 1, "ny": 0}
+case 567: {"x": NaN, "y": 591.138, "nx": 0, "ny": -1}
+case 568: {"x": 1194.5, "y": 1303, "nx": 0, "ny": -1}
+case 569: {"x": -1269.625, "y": -1266.268, "nx": -1, "ny": 0}
+case 570: {"x": 118, "y": 1878.432, "nx": 0, "ny": -1}
+case 571: {"x": -9.611231974468513, "y": 1363.1849997811553, "nx": -0.8009359895390428, "ny": 0.5987499817629344}
+case 572: {"x": 21.45228204086694, "y": 848.2634659391996, "nx": -0.9623098299277549, "ny": 0.2719554949332986}
+case 573: {"x": 169.0898689737577, "y": 640.7219995974756, "nx": -0.15917758552019243, "ny": 0.987249966456298}
+case 574: {"x": 626.3125, "y": -339.875, "nx": 0, "ny": -1}
+case 575: {"x": 924.1938384908999, "y": 1189.3066486770663, "nx": 0.9744865409083217, "ny": -0.22444594357781136}
+case 576: {"x": -639.94, "y": 1000.6700000000001, "nx": 1, "ny": 0}
+case 577: {"x": -1318.004378584879, "y": -1009.7470892688335, "nx": 0.4058851179267464, "ny": -0.9139241057361334}
+case 578: {"x": -9.00704677640303, "y": -208.58881515517342, "nx": 0.9994127686330809, "ny": 0.03426540373554889}
+case 579: {"x": 1078, "y": -498640.5, "nx": 1, "ny": 0}
+case 580: {"x": -70.09, "y": 431.5625, "nx": 1, "ny": 0}
+case 581: {"x": -809.25, "y": 734.5, "nx": 1, "ny": 0}
+case 582: {"x": NaN, "y": 1546.735, "nx": 0, "ny": -1}
+case 583: {"x": -270.7410203205211, "y": 124.36696724357003, "nx": -0.8117516933767562, "ny": -0.5840027297024976}
+case 584: {"x": -720.125, "y": 1826.75, "nx": 0, "ny": -1}
+case 585: {"x": -1349.5, "y": -835, "nx": 1, "ny": 0}
+case 586: {"x": 1445.8794060948617, "y": -932.3608922097286, "nx": 0.7712005079051468, "ny": 0.6365923158559517}
+case 587: {"x": -1795.3477912849166, "y": -7.713447388986302, "nx": 0.7418507262569417, "ny": -0.670565060193303}
+case 588: {"x": 1914.0625, "y": -80.54399999999998, "nx": 0, "ny": 1}
+case 589: {"x": 625.6106887649441, "y": -570.0575558024279, "nx": -0.8053592695879901, "ny": 0.5927870164643446}
+case 590: {"x": -1413, "y": NaN, "nx": 0, "ny": NaN}
+case 591: {"x": -1699.8472648285751, "y": -1010.0472925811016, "nx": -0.9108554023812696, "ny": 0.4127256182415332}
+case 592: {"x": -241, "y": -1787.5715, "nx": -1, "ny": 0}
+case 593: {"x": -165.125, "y": 61.375, "nx": 0, "ny": -1}
+case 594: {"x": -625.0350000000001, "y": 2132.75, "nx": 0, "ny": 1}
+case 595: {"x": 101.125, "y": 1140, "nx": 0, "ny": -1}
+case 596: {"x": -291.875, "y": 104.5, "nx": 1, "ny": 0}
+case 597: {"x": -1384.9791959295806, "y": -1116.4220755663869, "nx": 0.9913170058682826, "ny": 0.1314937028010981}
+case 598: {"x": -403.125, "y": -1e+21, "nx": 0, "ny": 0}
+case 599: {"x": -1099.5, "y": 583.2500001, "nx": 0, "ny": 1}"
+`;
+
+exports[`pinAnchor > a box pin anchors on the side of its box that faces the target 1`] = `
+"500,50: {"x": 100, "y": 50, "nx": 1, "ny": 0}
+-500,50: {"x": 0, "y": 50, "nx": -1, "ny": 0}
+50,-500: {"x": 50, "y": 0, "nx": 0, "ny": -1}
+50,500: {"x": 50, "y": 100, "nx": 0, "ny": 1}
+140,140: {"x": 50, "y": 100, "nx": 0, "ny": 1}
+50,50: {"x": 50, "y": 0, "nx": 0, "ny": -1}"
+`;
+
+exports[`pinAnchor > a box pin with zero size still takes the box branch 1`] = `"{"x": 3, "y": 4, "nx": 1, "ny": 0}"`;
+
+exports[`pinAnchor > a dot pin anchors 12 px from the dot, towards the target, with the direction as normal 1`] = `"{"x": 17.2, "y": 19.6, "nx": 0.6, "ny": 0.8}"`;
+
+exports[`pinAnchor > ignores the size of a dot pin (only \`box\` selects the branch) 1`] = `"{"x": 17.2, "y": 19.6, "nx": 0.6, "ny": 0.8}"`;
+
+exports[`sidePoint > 600 generated rectangles and sides 1`] = `
+"case 0: {"x": -643.485, "y": -999999999999764.5, "nx": -1, "ny": 0}
+case 1: {"x": 358.125, "y": -1523.125, "nx": 0, "ny": 1}
+case 2: {"x": 160.64499999999998, "y": 1117.5, "nx": 0, "ny": 1}
+case 3: {"x": 296.5, "y": 405.75, "nx": 1, "ny": 0}
+case 4: {"x": 778.5, "y": -1217.375, "nx": 0, "ny": 1}
+case 5: {"x": -597.5415, "y": 728.475, "nx": 0, "ny": 1}
+case 6: {"x": 130, "y": 1000000000000263, "nx": 0, "ny": 1}
+case 7: {"x": 214.0000001, "y": -1482, "nx": 0, "ny": -1}
+case 8: {"x": 183.33999999999997, "y": 1339, "nx": 0, "ny": 1}
+case 9: {"x": 410.25, "y": 589, "nx": 0, "ny": 1}
+case 10: {"x": 81, "y": -1046.332, "nx": 0, "ny": 1}
+case 11: {"x": -1244.875, "y": 1225.3139999999999, "nx": -1, "ny": 0}
+case 12: {"x": 1304.3139999999999, "y": -1147.125, "nx": 0, "ny": -1}
+case 13: {"x": NaN, "y": 170.35, "nx": 0, "ny": 1}
+case 14: {"x": 9007199254741124, "y": 1996, "nx": 0, "ny": 1}
+case 15: {"x": -224.17999999999995, "y": -676.375, "nx": 1, "ny": 0}
+case 16: {"x": 1413.0625, "y": 746.832, "nx": 0, "ny": 1}
+case 17: {"x": -44.91, "y": 470.05, "nx": 0, "ny": 1}
+case 18: {"x": -1032.63, "y": 886, "nx": 0, "ny": 1}
+case 19: {"x": 290.5, "y": -1464, "nx": 0, "ny": 1}
+case 20: {"x": 1739.3125, "y": -903.5, "nx": 0, "ny": -1}
+case 21: {"x": -381.75, "y": 661, "nx": 0, "ny": -1}
+case 22: {"x": -829.75, "y": 1757.875, "nx": 0, "ny": 1}
+case 23: {"x": 43.8125, "y": 1548.42, "nx": 0, "ny": 1}
+case 24: {"x": -1000000000000000, "y": 1640.375, "nx": 1, "ny": 0}
+case 25: {"x": -1143.875, "y": 1453.25, "nx": 0, "ny": 1}
+case 26: {"x": 1255.125, "y": -769.12, "nx": 0, "ny": 1}
+case 27: {"x": 721.0625, "y": -74, "nx": 0, "ny": -1}
+case 28: {"x": 488, "y": NaN, "nx": 0, "ny": 1}
+case 29: {"x": 427.4375, "y": -436.625, "nx": 0, "ny": 1}
+case 30: {"x": -861.875, "y": 475.4375, "nx": -1, "ny": 0}
+case 31: {"x": -1183.8500000000001, "y": -1e+21, "nx": 0, "ny": -1}
+case 32: {"x": 1582.29, "y": -546.125, "nx": 1, "ny": 0}
+case 33: {"x": -Infinity, "y": 1471, "nx": 0, "ny": 1}
+case 34: {"x": 0.2, "y": 225.625, "nx": -1, "ny": 0}
+case 35: {"x": -507.50300000000004, "y": 1354, "nx": 1, "ny": 0}
+case 36: {"x": 1002.625, "y": 478, "nx": 0, "ny": 1}
+case 37: {"x": -13, "y": Infinity, "nx": -1, "ny": 0}
+case 38: {"x": -526, "y": 2479, "nx": 0, "ny": 1}
+case 39: {"x": -397.8125, "y": 1e+21, "nx": 0, "ny": -1}
+case 40: {"x": -982.6875, "y": 411.8, "nx": 0, "ny": 1}
+case 41: {"x": 1436.542, "y": -668.25, "nx": 0, "ny": -1}
+case 42: {"x": 1e+300, "y": 73.125, "nx": 0, "ny": 1}
+case 43: {"x": 2039, "y": 1000000000000720.4, "nx": 0, "ny": 1}
+case 44: {"x": 1047, "y": -133.378, "nx": 0, "ny": 1}
+case 45: {"x": 667, "y": 839.2633333333333, "nx": 0, "ny": 1}
+case 46: {"x": 1142.4850000000001, "y": NaN, "nx": 1, "ny": 0}
+case 47: {"x": -181, "y": 1968.544, "nx": 1, "ny": 0}
+case 48: {"x": 1495.25, "y": -63.5, "nx": 0, "ny": 1}
+case 49: {"x": 1307.785, "y": 485.0000001, "nx": 0, "ny": 1}
+case 50: {"x": 4.35, "y": 1570.5, "nx": -1, "ny": 0}
+case 51: {"x": -644.97, "y": -1000000000000194, "nx": 0, "ny": 1}
+case 52: {"x": 271.5, "y": -1399, "nx": 0, "ny": 1}
+case 53: {"x": 1830.75, "y": -1.1929999999999836, "nx": 0, "ny": 1}
+case 54: {"x": -1559.375, "y": 9007199254741316, "nx": -1, "ny": 0}
+case 55: {"x": 1004, "y": 1000000000000000, "nx": -1, "ny": 0}
+case 56: {"x": -1357.859, "y": 0.1, "nx": 0, "ny": 1}
+case 57: {"x": -1143.64, "y": -1306.5, "nx": 1, "ny": 0}
+case 58: {"x": -999754, "y": -149.5, "nx": 1, "ny": 0}
+case 59: {"x": 1619.625, "y": -638.84, "nx": 0, "ny": 1}
+case 60: {"x": -1457.875, "y": -1e+21, "nx": 0, "ny": 1}
+case 61: {"x": 430.20500000000004, "y": 40.75, "nx": 0, "ny": 1}
+case 62: {"x": -1509.705, "y": 271, "nx": 0, "ny": 1}
+case 63: {"x": 584.5, "y": 1685.75, "nx": 0, "ny": -1}
+case 64: {"x": -604.125, "y": -798.5, "nx": 1, "ny": 0}
+case 65: {"x": -942.232, "y": 889.975, "nx": 0, "ny": 1}
+case 66: {"x": -365.025, "y": -938, "nx": 0, "ny": 1}
+case 67: {"x": 819.8125, "y": -798.75, "nx": 0, "ny": 1}
+case 68: {"x": -419.375, "y": -78.9375, "nx": 1, "ny": 0}
+case 69: {"x": 654.75, "y": -167, "nx": 0, "ny": -1}
+case 70: {"x": -999556.58, "y": 1585.125, "nx": 0, "ny": 1}
+case 71: {"x": 482.1875, "y": -265.75, "nx": 0, "ny": 1}
+case 72: {"x": 247.83333333333334, "y": 1746.75, "nx": 0, "ny": 1}
+case 73: {"x": -1e+21, "y": -1703.115, "nx": 0, "ny": 1}
+case 74: {"x": 1910.1875, "y": -696.54, "nx": 0, "ny": 1}
+case 75: {"x": -1875.75, "y": -1039.75, "nx": 0, "ny": 1}
+case 76: {"x": -32.5625, "y": -1217, "nx": 0, "ny": 1}
+case 77: {"x": 1501.5, "y": 1309.875, "nx": 0, "ny": 1}
+case 78: {"x": -309.25, "y": 458.25, "nx": 0, "ny": 1}
+case 79: {"x": -930.46, "y": 1000000000000288.8, "nx": -1, "ny": 0}
+case 80: {"x": -1589.339, "y": 461, "nx": 0, "ny": -1}
+case 81: {"x": 219.5, "y": -437.828, "nx": 0, "ny": 1}
+case 82: {"x": 612, "y": 268, "nx": 0, "ny": 1}
+case 83: {"x": -1498, "y": -722.125, "nx": 0, "ny": 1}
+case 84: {"x": 303, "y": 1476.536, "nx": 1, "ny": 0}
+case 85: {"x": 294.508, "y": 428.40700000000004, "nx": 0, "ny": 1}
+case 86: {"x": 759.125, "y": 718.25, "nx": -1, "ny": 0}
+case 87: {"x": 1970.625, "y": -Infinity, "nx": 0, "ny": 1}
+case 88: {"x": 1794, "y": -1334.46, "nx": 0, "ny": 1}
+case 89: {"x": NaN, "y": 1062.125, "nx": 0, "ny": 1}
+case 90: {"x": 1747.625, "y": 1000000000000652.9, "nx": 0, "ny": 1}
+case 91: {"x": -1285.395, "y": 2.8, "nx": 1, "ny": 0}
+case 92: {"x": -656.333, "y": -999572.41, "nx": 0, "ny": 1}
+case 93: {"x": -853.0419999999999, "y": -747, "nx": 1, "ny": 0}
+case 94: {"x": -618.38, "y": 398.125, "nx": 1, "ny": 0}
+case 95: {"x": 1516.532, "y": -109.01999999999998, "nx": 0, "ny": 1}
+case 96: {"x": -132.70999999999998, "y": 2340.758, "nx": 0, "ny": 1}
+case 97: {"x": 308.28999999999996, "y": 790.125, "nx": 0, "ny": 1}
+case 98: {"x": -142.4375, "y": 1067.595, "nx": 0, "ny": 1}
+case 99: {"x": 1327.4840000000002, "y": -1053.375, "nx": 0, "ny": 1}
+case 100: {"x": -211.885, "y": 0.3333333333333333, "nx": 0, "ny": -1}
+case 101: {"x": -844.8125, "y": 142.5, "nx": 0, "ny": 1}
+case 102: {"x": -1732.875, "y": -118, "nx": 0, "ny": 1}
+case 103: {"x": -1073.2425, "y": 1175.32, "nx": 0, "ny": 1}
+case 104: {"x": 1000163.685, "y": -239, "nx": 0, "ny": 1}
+case 105: {"x": 1314, "y": 1712.375, "nx": 0, "ny": 1}
+case 106: {"x": -1997.983, "y": 1093.132, "nx": 1, "ny": 0}
+case 107: {"x": -1195.875, "y": -259.375, "nx": 0, "ny": 1}
+case 108: {"x": 1462.111, "y": 70.6, "nx": -1, "ny": 0}
+case 109: {"x": 1726, "y": 419.375, "nx": 0, "ny": -1}
+case 110: {"x": 747.375, "y": 0, "nx": 0, "ny": 1}
+case 111: {"x": -1531.5, "y": -327.75, "nx": 0, "ny": 1}
+case 112: {"x": 1929.845, "y": -542, "nx": 0, "ny": -1}
+case 113: {"x": 852.5, "y": -374, "nx": 0, "ny": 1}
+case 114: {"x": 785.855, "y": -238, "nx": 0, "ny": 1}
+case 115: {"x": 411, "y": -175.58999999999997, "nx": -1, "ny": 0}
+case 116: {"x": -80.27160549999999, "y": 390.25, "nx": 0, "ny": 1}
+case 117: {"x": -856.955, "y": 1058.929, "nx": 0, "ny": 1}
+case 118: {"x": 1114.3125, "y": -987, "nx": 0, "ny": -1}
+case 119: {"x": -630.895, "y": 861.436, "nx": 0, "ny": -1}
+case 120: {"x": -670.85, "y": 398, "nx": 0, "ny": 1}
+case 121: {"x": 501253, "y": 276.25, "nx": 0, "ny": 1}
+case 122: {"x": 1401.9999999, "y": 409.394289, "nx": 1, "ny": 0}
+case 123: {"x": 1403.1875, "y": -999999999999835.2, "nx": 0, "ny": 1}
+case 124: {"x": -999999999999735.8, "y": 1676.2649999999999, "nx": 0, "ny": 1}
+case 125: {"x": 684.6595, "y": 1e+300, "nx": 0, "ny": -1}
+case 126: {"x": 1459.275, "y": 448.875, "nx": 1, "ny": 0}
+case 127: {"x": 3, "y": -534.25, "nx": 1, "ny": 0}
+case 128: {"x": 1503, "y": 144.8125, "nx": 1, "ny": 0}
+case 129: {"x": 63.625, "y": -124.5, "nx": 0, "ny": 1}
+case 130: {"x": 341, "y": 1407.875, "nx": -1, "ny": 0}
+case 131: {"x": -1412.625, "y": 1485.625, "nx": 0, "ny": 1}
+case 132: {"x": -224, "y": 894.475, "nx": 0, "ny": 1}
+case 133: {"x": -999999999999850, "y": 858.39, "nx": 0, "ny": 1}
+case 134: {"x": -588.96, "y": 392.75, "nx": 1, "ny": 0}
+case 135: {"x": -1549.688, "y": 1000000, "nx": 0, "ny": 1}
+case 136: {"x": -1e+21, "y": 1555.75, "nx": 0, "ny": 1}
+case 137: {"x": 1204, "y": -158.99, "nx": -1, "ny": 0}
+case 138: {"x": 1751.125, "y": -115.37599999999998, "nx": 0, "ny": 1}
+case 139: {"x": 2668.625, "y": 129.5000001, "nx": 1, "ny": 0}
+case 140: {"x": -84.18299999999999, "y": 1885, "nx": 0, "ny": 1}
+case 141: {"x": -179.0625, "y": -180.875, "nx": 0, "ny": 1}
+case 142: {"x": 106.3125, "y": -468.75, "nx": 0, "ny": 1}
+case 143: {"x": 1524.5, "y": -1e+21, "nx": 0, "ny": -1}
+case 144: {"x": 145.0249999, "y": 634.25, "nx": 0, "ny": 1}
+case 145: {"x": -1108.125, "y": 602, "nx": 0, "ny": 1}
+case 146: {"x": 1333.3125, "y": 709.25, "nx": 0, "ny": 1}
+case 147: {"x": -1415.292, "y": 1076.5, "nx": -1, "ny": 0}
+case 148: {"x": -1762.75, "y": -980, "nx": 0, "ny": 1}
+case 149: {"x": 1164.75, "y": -934.85, "nx": 0, "ny": 1}
+case 150: {"x": 148.8295, "y": 1454, "nx": 0, "ny": 1}
+case 151: {"x": -949.25, "y": 1376.8125, "nx": 1, "ny": 0}
+case 152: {"x": -377, "y": 2075.375, "nx": 0, "ny": 1}
+case 153: {"x": 468.831789, "y": -560.39, "nx": 0, "ny": 1}
+case 154: {"x": -1279, "y": -888.3125, "nx": -1, "ny": 0}
+case 155: {"x": 9007199254741136, "y": 2084.875, "nx": 0, "ny": 1}
+case 156: {"x": -1431, "y": 1021.366, "nx": 1, "ny": 0}
+case 157: {"x": 185.375, "y": 1066.5625, "nx": 1, "ny": 0}
+case 158: {"x": 34.912000000000006, "y": -1403.76, "nx": 0, "ny": 1}
+case 159: {"x": -1314.32, "y": -Infinity, "nx": 0, "ny": 1}
+case 160: {"x": 2161.6365, "y": -1741.5, "nx": 0, "ny": -1}
+case 161: {"x": -478.94, "y": 1376.125, "nx": 0, "ny": 1}
+case 162: {"x": -1e+21, "y": -186, "nx": 0, "ny": -1}
+case 163: {"x": Infinity, "y": 2232.3125, "nx": 1, "ny": 0}
+case 164: {"x": Infinity, "y": -1369.189, "nx": 0, "ny": 1}
+case 165: {"x": 5e-8, "y": 475.69399999999996, "nx": 0, "ny": 1}
+case 166: {"x": -1e+21, "y": 1808.375, "nx": 0, "ny": -1}
+case 167: {"x": -112.207, "y": -37.9, "nx": 0, "ny": 1}
+case 168: {"x": -542, "y": 1847.138, "nx": -1, "ny": 0}
+case 169: {"x": -1230.75, "y": -667.875, "nx": 0, "ny": 1}
+case 170: {"x": -Infinity, "y": Infinity, "nx": 0, "ny": 1}
+case 171: {"x": -450.9375, "y": -213, "nx": 0, "ny": 1}
+case 172: {"x": 185.748, "y": NaN, "nx": -1, "ny": 0}
+case 173: {"x": -637.75, "y": 167.5, "nx": -1, "ny": 0}
+case 174: {"x": -714.1875, "y": 733.125, "nx": 0, "ny": -1}
+case 175: {"x": -811, "y": 534, "nx": 0, "ny": -1}
+case 176: {"x": 79.875, "y": 286, "nx": -1, "ny": 0}
+case 177: {"x": -765.125, "y": -345.943, "nx": 0, "ny": -1}
+case 178: {"x": 570.375, "y": 850.8125, "nx": 1, "ny": 0}
+case 179: {"x": 272.195, "y": 517.004, "nx": 0, "ny": 1}
+case 180: {"x": 1220.6940000000002, "y": 2341.25, "nx": 0, "ny": 1}
+case 181: {"x": -1494.25, "y": -288.585, "nx": -1, "ny": 0}
+case 182: {"x": 896, "y": Infinity, "nx": -1, "ny": 0}
+case 183: {"x": 1752.4375, "y": -1614.187, "nx": 0, "ny": 1}
+case 184: {"x": -929.5, "y": 2.5, "nx": 0, "ny": -1}
+case 185: {"x": -91.125, "y": -1417.25, "nx": 0, "ny": 1}
+case 186: {"x": 557.375, "y": 1341.7755, "nx": 1, "ny": 0}
+case 187: {"x": 352.125, "y": 409.441, "nx": 1, "ny": 0}
+case 188: {"x": 1760.375, "y": 1775.205, "nx": -1, "ny": 0}
+case 189: {"x": 285, "y": -543.2135, "nx": 1, "ny": 0}
+case 190: {"x": 571.375, "y": -1464, "nx": -1, "ny": 0}
+case 191: {"x": -1039.75, "y": -282, "nx": 0, "ny": -1}
+case 192: {"x": 1283.875, "y": 1e+300, "nx": 0, "ny": 1}
+case 193: {"x": 1483, "y": -938.875, "nx": 1, "ny": 0}
+case 194: {"x": -1298.71, "y": 1000802.46, "nx": 0, "ny": 1}
+case 195: {"x": -1437, "y": NaN, "nx": 0, "ny": 1}
+case 196: {"x": 477.5624999, "y": 466.14, "nx": 0, "ny": 1}
+case 197: {"x": NaN, "y": 2153.788, "nx": 0, "ny": 1}
+case 198: {"x": 1668.5, "y": 758.5, "nx": 0, "ny": 1}
+case 199: {"x": 1528.0625, "y": -707, "nx": 0, "ny": -1}
+case 200: {"x": -75.1875, "y": -14.625, "nx": 0, "ny": 1}
+case 201: {"x": -158, "y": Infinity, "nx": 1, "ny": 0}
+case 202: {"x": 1e+21, "y": -1221.73, "nx": 0, "ny": 1}
+case 203: {"x": -1841.5, "y": 1185.3899999999999, "nx": 0, "ny": 1}
+case 204: {"x": -1751.04, "y": 1014.1700000000001, "nx": -1, "ny": 0}
+case 205: {"x": -715, "y": -1092.125, "nx": 0, "ny": 1}
+case 206: {"x": NaN, "y": -1107.6875, "nx": -1, "ny": 0}
+case 207: {"x": -1291.125, "y": 2494.5, "nx": 0, "ny": 1}
+case 208: {"x": 2117.321, "y": 120.35, "nx": 1, "ny": 0}
+case 209: {"x": 639.8125, "y": 1250.625, "nx": 0, "ny": 1}
+case 210: {"x": -1128.625, "y": 627.04, "nx": 0, "ny": 1}
+case 211: {"x": -1e+21, "y": 1850.195, "nx": 0, "ny": 1}
+case 212: {"x": -309, "y": 284, "nx": 0, "ny": 1}
+case 213: {"x": 307.2, "y": -203.487, "nx": 0, "ny": -1}
+case 214: {"x": -543.2370000000001, "y": 1308, "nx": 0, "ny": 1}
+case 215: {"x": 1728.445, "y": 2308, "nx": -1, "ny": 0}
+case 216: {"x": 1220.5, "y": -178.70000000000005, "nx": 0, "ny": 1}
+case 217: {"x": 208.43, "y": 992.2499999, "nx": 0, "ny": 1}
+case 218: {"x": -254.875, "y": 1407.75, "nx": 1, "ny": 0}
+case 219: {"x": 452.5, "y": -530, "nx": 0, "ny": -1}
+case 220: {"x": 1e+300, "y": 1e+300, "nx": 0, "ny": 1}
+case 221: {"x": 763.585, "y": 228.51, "nx": 0, "ny": 1}
+case 222: {"x": -107.781, "y": 419.7, "nx": 0, "ny": 1}
+case 223: {"x": 283, "y": 1495.5, "nx": 0, "ny": 1}
+case 224: {"x": -25.214, "y": -567, "nx": 0, "ny": 1}
+case 225: {"x": -1232.2055, "y": 97.22, "nx": 0, "ny": 1}
+case 226: {"x": -1093, "y": -188.413, "nx": 0, "ny": 1}
+case 227: {"x": 609.6600000000001, "y": -253.5, "nx": 0, "ny": 1}
+case 228: {"x": 1310.533, "y": 1642.4375, "nx": 1, "ny": 0}
+case 229: {"x": 1035.875, "y": -901.5, "nx": 0, "ny": 1}
+case 230: {"x": NaN, "y": 842.156, "nx": 0, "ny": -1}
+case 231: {"x": 1421.5, "y": 2255.25, "nx": 0, "ny": 1}
+case 232: {"x": -773.637, "y": -901.2579999999999, "nx": 0, "ny": 1}
+case 233: {"x": 1000000, "y": 353.625, "nx": -1, "ny": 0}
+case 234: {"x": 2.5249999999999773, "y": 349.5, "nx": 0, "ny": 1}
+case 235: {"x": 189.433, "y": -999301, "nx": 0, "ny": 1}
+case 236: {"x": -999524.9375, "y": 1667.875, "nx": 0, "ny": 1}
+case 237: {"x": -919.0625, "y": 112.5, "nx": 0, "ny": 1}
+case 238: {"x": -1e+21, "y": 1e+300, "nx": 0, "ny": -1}
+case 239: {"x": 777.226, "y": 809.7, "nx": 0, "ny": 1}
+case 240: {"x": -0, "y": 0.1, "nx": -1, "ny": 0}
+case 241: {"x": 1.5, "y": 151.392, "nx": -1, "ny": 0}
+case 242: {"x": -219.5, "y": -1119, "nx": 1, "ny": 0}
+case 243: {"x": 284.701789, "y": -762.875, "nx": 0, "ny": 1}
+case 244: {"x": 284.125, "y": -757.875, "nx": 0, "ny": 1}
+case 245: {"x": 996.49, "y": -1443.88, "nx": 1, "ny": 0}
+case 246: {"x": 1637.054, "y": 1398, "nx": 0, "ny": 1}
+case 247: {"x": 438, "y": 1231.25, "nx": 0, "ny": 1}
+case 248: {"x": 25.805, "y": 9007199254740992, "nx": 0, "ny": 1}
+case 249: {"x": -226.078, "y": -171.875, "nx": 0, "ny": 1}
+case 250: {"x": 83.85, "y": -175.41821099999999, "nx": 0, "ny": 1}
+case 251: {"x": 408, "y": 1450.845, "nx": 0, "ny": 1}
+case 252: {"x": NaN, "y": -1732.024, "nx": 0, "ny": 1}
+case 253: {"x": -1390.625, "y": 799.8125, "nx": -1, "ny": 0}
+case 254: {"x": 92.075, "y": -127.625, "nx": 0, "ny": 1}
+case 255: {"x": 95.625, "y": Infinity, "nx": 0, "ny": 1}
+case 256: {"x": 1976.4535, "y": 171.58333333333334, "nx": 0, "ny": 1}
+case 257: {"x": 1551, "y": 1464.4375, "nx": 1, "ny": 0}
+case 258: {"x": 1150.4375, "y": 305.753, "nx": 0, "ny": 1}
+case 259: {"x": 395.87, "y": 1423.25, "nx": 0, "ny": 1}
+case 260: {"x": 1374.5625, "y": 2041, "nx": 0, "ny": 1}
+case 261: {"x": 736, "y": 465.25, "nx": -1, "ny": 0}
+case 262: {"x": -311.5, "y": 2207.17, "nx": 0, "ny": 1}
+case 263: {"x": 4.35, "y": 747.135, "nx": -1, "ny": 0}
+case 264: {"x": 1209.125, "y": 1316.22, "nx": 1, "ny": 0}
+case 265: {"x": -1696.08, "y": -1020.1875, "nx": -1, "ny": 0}
+case 266: {"x": -90.0625, "y": 1180.443, "nx": 0, "ny": 1}
+case 267: {"x": 1393.21, "y": 343.5, "nx": 0, "ny": 1}
+case 268: {"x": -829.535, "y": -564.75, "nx": 0, "ny": 1}
+case 269: {"x": 2004.275, "y": 743.125, "nx": 0, "ny": 1}
+case 270: {"x": -1559.8125, "y": 1856, "nx": 0, "ny": 1}
+case 271: {"x": -843, "y": -826, "nx": 0, "ny": 1}
+case 272: {"x": 241.3125, "y": -533, "nx": 0, "ny": 1}
+case 273: {"x": 4.35, "y": -39, "nx": -1, "ny": 0}
+case 274: {"x": -829, "y": 243.915, "nx": -1, "ny": 0}
+case 275: {"x": -438.35850000000005, "y": -403.84899999999993, "nx": 0, "ny": 1}
+case 276: {"x": 732, "y": 813.5, "nx": -1, "ny": 0}
+case 277: {"x": 986.75, "y": -1084.375, "nx": -1, "ny": 0}
+case 278: {"x": 542.5, "y": 0.5, "nx": 0, "ny": 1}
+case 279: {"x": -1621.9375, "y": -965.3, "nx": 0, "ny": 1}
+case 280: {"x": 1673.779, "y": -383.05500000000006, "nx": 0, "ny": 1}
+case 281: {"x": 1722.823, "y": -999523.875, "nx": 0, "ny": 1}
+case 282: {"x": 581.6875, "y": -348, "nx": 0, "ny": 1}
+case 283: {"x": 1e+21, "y": -1122.375, "nx": 1, "ny": 0}
+case 284: {"x": 1771.655, "y": 1735.146, "nx": 0, "ny": -1}
+case 285: {"x": 601.19, "y": 1483.75, "nx": 0, "ny": 1}
+case 286: {"x": 2090.14, "y": 1310.334, "nx": 0, "ny": -1}
+case 287: {"x": -1401.351, "y": 413.125, "nx": 0, "ny": 1}
+case 288: {"x": -1686.897, "y": 1495.25, "nx": 0, "ny": 1}
+case 289: {"x": 451.1875, "y": 302.84000000000003, "nx": 0, "ny": 1}
+case 290: {"x": 708, "y": 1660.402, "nx": 0, "ny": 1}
+case 291: {"x": 1482.05, "y": -499.125, "nx": 0, "ny": 1}
+case 292: {"x": 530.056, "y": 1e+300, "nx": 0, "ny": 1}
+case 293: {"x": 380.973, "y": 1451, "nx": 0, "ny": 1}
+case 294: {"x": -1839.425, "y": -265.65600000000006, "nx": 0, "ny": 1}
+case 295: {"x": -1496.25, "y": 2543.541, "nx": 0, "ny": 1}
+case 296: {"x": -1103.4850000000001, "y": -201, "nx": 0, "ny": 1}
+case 297: {"x": 1833.125, "y": 128.5, "nx": -1, "ny": 0}
+case 298: {"x": -682.5, "y": 442.82, "nx": 0, "ny": 1}
+case 299: {"x": 330.5, "y": 1057.25, "nx": 0, "ny": 1}
+case 300: {"x": -1209.483, "y": 2196.375, "nx": 0, "ny": 1}
+case 301: {"x": 543.875, "y": 384.125, "nx": 0, "ny": 1}
+case 302: {"x": 1424.54, "y": 1193.75, "nx": 0, "ny": 1}
+case 303: {"x": 979, "y": 250.875, "nx": 0, "ny": -1}
+case 304: {"x": 390, "y": -715.6875, "nx": -1, "ny": 0}
+case 305: {"x": 1837.059, "y": 1529.3, "nx": 0, "ny": 1}
+case 306: {"x": -Infinity, "y": 1908.5, "nx": 0, "ny": 1}
+case 307: {"x": 1135.875, "y": 1000000000000281.1, "nx": 0, "ny": 1}
+case 308: {"x": NaN, "y": 257.84000000000003, "nx": 0, "ny": 1}
+case 309: {"x": -851.845, "y": 877.46, "nx": 0, "ny": 1}
+case 310: {"x": 1084, "y": 4.35, "nx": 1, "ny": 0}
+case 311: {"x": 203, "y": -473, "nx": 0, "ny": 1}
+case 312: {"x": -Infinity, "y": -53.6875, "nx": 1, "ny": 0}
+case 313: {"x": -1221.625, "y": 67, "nx": -1, "ny": 0}
+case 314: {"x": -1609.75, "y": 84.75, "nx": 0, "ny": 1}
+case 315: {"x": -1e+21, "y": 741.0699999999999, "nx": 0, "ny": 1}
+case 316: {"x": -1955.632, "y": 1528.5, "nx": 0, "ny": 1}
+case 317: {"x": 1e+21, "y": Infinity, "nx": 0, "ny": 1}
+case 318: {"x": 798.843, "y": -888.875, "nx": 0, "ny": 1}
+case 319: {"x": 713.135, "y": NaN, "nx": 1, "ny": 0}
+case 320: {"x": 648.656, "y": -990.6479999999999, "nx": 0, "ny": 1}
+case 321: {"x": -1000000000000000, "y": -499.5, "nx": -1, "ny": 0}
+case 322: {"x": -509.375, "y": 1996, "nx": 0, "ny": 1}
+case 323: {"x": -1073, "y": -1203, "nx": 0, "ny": -1}
+case 324: {"x": 185.75, "y": 845, "nx": 0, "ny": 1}
+case 325: {"x": 268.3333333333333, "y": -1e+21, "nx": 0, "ny": 1}
+case 326: {"x": 130.0000001, "y": 854.25, "nx": 0, "ny": 1}
+case 327: {"x": -568.212, "y": 105, "nx": 0, "ny": -1}
+case 328: {"x": 0, "y": -1248.9375, "nx": -1, "ny": 0}
+case 329: {"x": 1837.25, "y": -1368.5, "nx": 1, "ny": 0}
+case 330: {"x": 4.85, "y": -538, "nx": 1, "ny": 0}
+case 331: {"x": -547.125, "y": -723.9300000000001, "nx": 0, "ny": 1}
+case 332: {"x": 0.30000000000000004, "y": -785.5, "nx": 0, "ny": 1}
+case 333: {"x": 1215.5, "y": -1229.25, "nx": 0, "ny": 1}
+case 334: {"x": 1787.5, "y": 1325.5625, "nx": 1, "ny": 0}
+case 335: {"x": 357.5, "y": 0.375, "nx": -1, "ny": 0}
+case 336: {"x": Infinity, "y": -429.5, "nx": 1, "ny": 0}
+case 337: {"x": 670.25, "y": -243.875, "nx": 0, "ny": -1}
+case 338: {"x": 247.93, "y": 4.35, "nx": 0, "ny": -1}
+case 339: {"x": -470.75, "y": 276.5, "nx": -1, "ny": 0}
+case 340: {"x": 338.5, "y": 0.2, "nx": 0, "ny": 1}
+case 341: {"x": -788.5, "y": -1036.5, "nx": 0, "ny": 1}
+case 342: {"x": -372, "y": -741, "nx": 0, "ny": 1}
+case 343: {"x": 354.91499999999996, "y": -574.75, "nx": 0, "ny": -1}
+case 344: {"x": 863.5, "y": 1073.625, "nx": 0, "ny": 1}
+case 345: {"x": -403.5, "y": -1482.125, "nx": 0, "ny": 1}
+case 346: {"x": 928.625, "y": -347.875, "nx": -1, "ny": 0}
+case 347: {"x": 9007199254741330, "y": 118.586, "nx": 0, "ny": -1}
+case 348: {"x": -579.46, "y": 1364, "nx": 0, "ny": -1}
+case 349: {"x": 564.77, "y": -52, "nx": 0, "ny": -1}
+case 350: {"x": -610, "y": 248.0000001, "nx": 1, "ny": 0}
+case 351: {"x": -1885.25, "y": 9007199254741344, "nx": 0, "ny": 1}
+case 352: {"x": 1056.167, "y": 1940.375, "nx": 0, "ny": 1}
+case 353: {"x": -589.361, "y": NaN, "nx": 0, "ny": 1}
+case 354: {"x": 1e+21, "y": 1786.7325, "nx": 1, "ny": 0}
+case 355: {"x": 1e+21, "y": -885.9375, "nx": 1, "ny": 0}
+case 356: {"x": -999903.5625, "y": -1258, "nx": 0, "ny": 1}
+case 357: {"x": 339, "y": 1286.1, "nx": 0, "ny": 1}
+case 358: {"x": NaN, "y": NaN, "nx": 0, "ny": 1}
+case 359: {"x": 2057.658, "y": 849.875, "nx": 0, "ny": 1}
+case 360: {"x": 289, "y": -972.5, "nx": -1, "ny": 0}
+case 361: {"x": 1e+21, "y": 1090.5, "nx": 0, "ny": -1}
+case 362: {"x": 1231.5, "y": 478.959, "nx": 0, "ny": 1}
+case 363: {"x": -1833.806, "y": Infinity, "nx": -1, "ny": 0}
+case 364: {"x": -675.24, "y": 597.5, "nx": 1, "ny": 0}
+case 365: {"x": 281.5, "y": 612.75, "nx": 0, "ny": 1}
+case 366: {"x": 557, "y": 1042.9, "nx": 0, "ny": 1}
+case 367: {"x": 1316, "y": -299.125, "nx": 0, "ny": -1}
+case 368: {"x": 17.125, "y": -15.169999999999987, "nx": -1, "ny": 0}
+case 369: {"x": 14, "y": 214.3125, "nx": 1, "ny": 0}
+case 370: {"x": 568, "y": -Infinity, "nx": 1, "ny": 0}
+case 371: {"x": -789.661, "y": NaN, "nx": 0, "ny": 1}
+case 372: {"x": -75, "y": 1152.4360000000001, "nx": 0, "ny": 1}
+case 373: {"x": -999999999999956.4, "y": -619.615, "nx": 0, "ny": 1}
+case 374: {"x": 313.125, "y": NaN, "nx": 0, "ny": 1}
+case 375: {"x": 1536.874, "y": 2231.01, "nx": 0, "ny": 1}
+case 376: {"x": -237.125, "y": -1250, "nx": 0, "ny": 1}
+case 377: {"x": 1354.625, "y": NaN, "nx": 0, "ny": 1}
+case 378: {"x": -148.406, "y": 1085, "nx": 0, "ny": -1}
+case 379: {"x": -585.75, "y": 1165.25, "nx": 0, "ny": 1}
+case 380: {"x": -913.9375, "y": 1545.375, "nx": 0, "ny": 1}
+case 381: {"x": 462.19, "y": 740.25, "nx": 0, "ny": 1}
+case 382: {"x": -733.79, "y": 264.575, "nx": 0, "ny": 1}
+case 383: {"x": 999999999999953.5, "y": 1602.125, "nx": 0, "ny": 1}
+case 384: {"x": 863.25, "y": -185.16699999999997, "nx": 1, "ny": 0}
+case 385: {"x": 1601.426, "y": 710, "nx": 0, "ny": -1}
+case 386: {"x": 266.5, "y": -246.75, "nx": 0, "ny": 1}
+case 387: {"x": 193.675, "y": 280, "nx": 0, "ny": 1}
+case 388: {"x": 1166.85, "y": 1e+300, "nx": 0, "ny": 1}
+case 389: {"x": -991.405, "y": -743, "nx": 0, "ny": 1}
+case 390: {"x": -999650.08, "y": 306, "nx": 0, "ny": 1}
+case 391: {"x": -107, "y": 692, "nx": 0, "ny": 1}
+case 392: {"x": 1028.625, "y": -1e+21, "nx": 1, "ny": 0}
+case 393: {"x": 9007199254741066, "y": -986.487, "nx": 0, "ny": -1}
+case 394: {"x": -216.538, "y": 1000513.8, "nx": 0, "ny": 1}
+case 395: {"x": 1329, "y": -1138.003, "nx": 1, "ny": 0}
+case 396: {"x": 1000000000000000, "y": -514.7570000000001, "nx": -1, "ny": 0}
+case 397: {"x": -855.875, "y": 205.9999999, "nx": 0, "ny": 1}
+case 398: {"x": 2543.382, "y": 1200.8125, "nx": 1, "ny": 0}
+case 399: {"x": 1000000000000074.8, "y": 9007199254741688, "nx": 0, "ny": 1}
+case 400: {"x": -1395, "y": -402, "nx": 1, "ny": 0}
+case 401: {"x": -864.625, "y": -1069.6085, "nx": -1, "ny": 0}
+case 402: {"x": 0.4666666666666667, "y": -1041, "nx": 0, "ny": 1}
+case 403: {"x": -1242.5, "y": 1249, "nx": 0, "ny": 1}
+case 404: {"x": 322.95000000000005, "y": 2022.675, "nx": 1, "ny": 0}
+case 405: {"x": -1158.9375, "y": -1410, "nx": 0, "ny": 1}
+case 406: {"x": -1189.625, "y": -1118, "nx": 1, "ny": 0}
+case 407: {"x": 1419.875, "y": 1156, "nx": 0, "ny": -1}
+case 408: {"x": 1302, "y": 1580, "nx": 0, "ny": 1}
+case 409: {"x": 810.5, "y": -613, "nx": 1, "ny": 0}
+case 410: {"x": 1170.75, "y": -976.125, "nx": -1, "ny": 0}
+case 411: {"x": 585.922, "y": 1231.444, "nx": 0, "ny": 1}
+case 412: {"x": -1187.5, "y": 157, "nx": 0, "ny": 1}
+case 413: {"x": 209.125, "y": 958.415, "nx": 0, "ny": 1}
+case 414: {"x": 1777.001, "y": -760.625, "nx": 0, "ny": 1}
+case 415: {"x": 2.3333333333333335, "y": 1943.75, "nx": 0, "ny": 1}
+case 416: {"x": -Infinity, "y": -1e+21, "nx": 1, "ny": 0}
+case 417: {"x": 1643, "y": 800.55, "nx": 0, "ny": 1}
+case 418: {"x": 375.5, "y": 465, "nx": 0, "ny": 1}
+case 419: {"x": 521.5, "y": 607.75, "nx": 0, "ny": 1}
+case 420: {"x": -658, "y": -1e+21, "nx": 0, "ny": 1}
+case 421: {"x": -169.875, "y": 421, "nx": 0, "ny": 1}
+case 422: {"x": 991.5, "y": 1000000, "nx": 0, "ny": -1}
+case 423: {"x": 998.045, "y": 223.35, "nx": 0, "ny": 1}
+case 424: {"x": 279.9375, "y": -Infinity, "nx": 0, "ny": 1}
+case 425: {"x": 1490, "y": -515.436, "nx": -1, "ny": 0}
+case 426: {"x": -869.211, "y": -871.625, "nx": 1, "ny": 0}
+case 427: {"x": 340.187, "y": 1914.395, "nx": 0, "ny": 1}
+case 428: {"x": 218.925, "y": NaN, "nx": 0, "ny": 1}
+case 429: {"x": 612.97, "y": NaN, "nx": 1, "ny": 0}
+case 430: {"x": -500294.625, "y": 1281, "nx": 0, "ny": 1}
+case 431: {"x": 1995.875, "y": 1137.375, "nx": 0, "ny": 1}
+case 432: {"x": 1571.25, "y": 1266.289, "nx": 0, "ny": -1}
+case 433: {"x": -1016.5, "y": -462.525, "nx": 0, "ny": 1}
+case 434: {"x": 4.5, "y": 1076, "nx": 0, "ny": 1}
+case 435: {"x": -999563.0625, "y": -1092.875, "nx": 0, "ny": 1}
+case 436: {"x": 712.5, "y": 25.41999999999996, "nx": 0, "ny": 1}
+case 437: {"x": 1354.375, "y": 243.79, "nx": 0, "ny": 1}
+case 438: {"x": -1769.482, "y": 450.25, "nx": -1, "ny": 0}
+case 439: {"x": 1283.652, "y": 2057.6549999999997, "nx": 0, "ny": 1}
+case 440: {"x": NaN, "y": -785, "nx": 0, "ny": 1}
+case 441: {"x": 322.599, "y": Infinity, "nx": 0, "ny": 1}
+case 442: {"x": -1145, "y": 1721.125, "nx": 0, "ny": 1}
+case 443: {"x": 1478, "y": 1112, "nx": 0, "ny": 1}
+case 444: {"x": -236.5625, "y": 531.607, "nx": 0, "ny": 1}
+case 445: {"x": 619.433, "y": 1570.125, "nx": 0, "ny": 1}
+case 446: {"x": -1689.547, "y": 1433.651, "nx": 0, "ny": 1}
+case 447: {"x": 578.5, "y": 565.1875, "nx": 1, "ny": 0}
+case 448: {"x": 416.4975, "y": 1265.125, "nx": 0, "ny": 1}
+case 449: {"x": -Infinity, "y": 1031.5, "nx": 0, "ny": 1}
+case 450: {"x": Infinity, "y": -523.265, "nx": 1, "ny": 0}
+case 451: {"x": 1419.25, "y": -63.24000000000001, "nx": 0, "ny": 1}
+case 452: {"x": -651, "y": 334.328, "nx": 1, "ny": 0}
+case 453: {"x": 1705.25, "y": -587.259, "nx": 1, "ny": 0}
+case 454: {"x": -490.685, "y": -492.83400000000006, "nx": 0, "ny": 1}
+case 455: {"x": -523.405, "y": -999851.27, "nx": 0, "ny": 1}
+case 456: {"x": -98.4375, "y": -1471.793, "nx": 0, "ny": 1}
+case 457: {"x": 669.5, "y": -843, "nx": 0, "ny": -1}
+case 458: {"x": 979.24, "y": -2.5, "nx": 1, "ny": 0}
+case 459: {"x": -22.539999999999964, "y": -Infinity, "nx": 1, "ny": 0}
+case 460: {"x": -Infinity, "y": -367.4375, "nx": 1, "ny": 0}
+case 461: {"x": 1386.6875, "y": -66.29499999999996, "nx": 0, "ny": 1}
+case 462: {"x": 20.14, "y": 346.25, "nx": 0, "ny": 1}
+case 463: {"x": -784.125, "y": 1072.875, "nx": 0, "ny": 1}
+case 464: {"x": 83, "y": 1260.125, "nx": 0, "ny": 1}
+case 465: {"x": -1413.75, "y": -Infinity, "nx": 0, "ny": 1}
+case 466: {"x": 4503599627370496, "y": 441.5, "nx": 0, "ny": 1}
+case 467: {"x": -1293.625, "y": 564, "nx": 0, "ny": 1}
+case 468: {"x": 1234.975, "y": -1e+21, "nx": 0, "ny": 1}
+case 469: {"x": -81.5, "y": -566.375, "nx": 0, "ny": -1}
+case 470: {"x": -831.875, "y": -499999.6666666667, "nx": 1, "ny": 0}
+case 471: {"x": 9007199254741270, "y": -1000000000000000, "nx": 0, "ny": -1}
+case 472: {"x": 996.375, "y": 1360.255, "nx": 1, "ny": 0}
+case 473: {"x": 356.625, "y": 1348.375, "nx": 0, "ny": 1}
+case 474: {"x": -1511.339, "y": -1670.125, "nx": 0, "ny": 1}
+case 475: {"x": 1043.5625, "y": -907, "nx": 0, "ny": -1}
+case 476: {"x": 352.708, "y": 2041.335, "nx": 1, "ny": 0}
+case 477: {"x": -739.937, "y": -859.855, "nx": -1, "ny": 0}
+case 478: {"x": 329.6250001, "y": -1223, "nx": 0, "ny": 1}
+case 479: {"x": 90.375, "y": 123.456789, "nx": 0, "ny": 1}
+case 480: {"x": 1000367.125, "y": 534, "nx": 0, "ny": 1}
+case 481: {"x": 1462, "y": 777.75, "nx": 0, "ny": 1}
+case 482: {"x": 1511.625, "y": 1763.199, "nx": 0, "ny": 1}
+case 483: {"x": 2148.6875, "y": 2279.75, "nx": 0, "ny": 1}
+case 484: {"x": 698.9375, "y": 442, "nx": 0, "ny": 1}
+case 485: {"x": 1472, "y": -401, "nx": 0, "ny": 1}
+case 486: {"x": -810, "y": 1032.615, "nx": 0, "ny": 1}
+case 487: {"x": 382.363, "y": -26, "nx": -1, "ny": 0}
+case 488: {"x": 56, "y": 189.5, "nx": -1, "ny": 0}
+case 489: {"x": 1587.643, "y": -1e+21, "nx": 0, "ny": 1}
+case 490: {"x": -1332.75, "y": 1338.375, "nx": -1, "ny": 0}
+case 491: {"x": 1523, "y": -864.098, "nx": 1, "ny": 0}
+case 492: {"x": 1106.28, "y": -601.27, "nx": 0, "ny": 1}
+case 493: {"x": 1132.9279999999999, "y": 1000000000000684, "nx": 0, "ny": 1}
+case 494: {"x": 982.125, "y": 567.625, "nx": 0, "ny": 1}
+case 495: {"x": -1446.517, "y": 273, "nx": 0, "ny": -1}
+case 496: {"x": -68.375, "y": -758.735, "nx": 0, "ny": 1}
+case 497: {"x": 261, "y": -1612.875, "nx": 0, "ny": -1}
+case 498: {"x": 2245.63, "y": 422, "nx": 1, "ny": 0}
+case 499: {"x": 4503599627369711.5, "y": 1752.375, "nx": 0, "ny": 1}
+case 500: {"x": -141.875, "y": -335.269, "nx": 0, "ny": 1}
+case 501: {"x": -1536, "y": -183.29500000000007, "nx": 0, "ny": 1}
+case 502: {"x": 401.25, "y": 355.789, "nx": 0, "ny": 1}
+case 503: {"x": 1157.375, "y": 2199, "nx": -1, "ny": 0}
+case 504: {"x": -244, "y": -626, "nx": 0, "ny": -1}
+case 505: {"x": -1657.5, "y": 614.4580000000001, "nx": -1, "ny": 0}
+case 506: {"x": -1474, "y": -65, "nx": 0, "ny": -1}
+case 507: {"x": -400, "y": 489.25, "nx": 0, "ny": 1}
+case 508: {"x": 499999999000000, "y": 336.32, "nx": 0, "ny": 1}
+case 509: {"x": 687.06, "y": 145.11, "nx": 0, "ny": 1}
+case 510: {"x": -Infinity, "y": 1259.5, "nx": 0, "ny": 1}
+case 511: {"x": -55.62, "y": 45.8125, "nx": 1, "ny": 0}
+case 512: {"x": -1438, "y": 614.325, "nx": -1, "ny": 0}
+case 513: {"x": -741.65, "y": 110.375, "nx": 0, "ny": 1}
+case 514: {"x": 1899.291, "y": 442, "nx": 0, "ny": 1}
+case 515: {"x": 1963.669, "y": 1495.625, "nx": 0, "ny": -1}
+case 516: {"x": 1850.625, "y": 2071.375, "nx": 0, "ny": 1}
+case 517: {"x": -363.125, "y": Infinity, "nx": 0, "ny": 1}
+case 518: {"x": 402.2405, "y": 714.55, "nx": 0, "ny": 1}
+case 519: {"x": 202.2815, "y": -1257, "nx": 0, "ny": -1}
+case 520: {"x": -900.6875, "y": 1428.25, "nx": 0, "ny": 1}
+case 521: {"x": 1439.189, "y": -1269.64, "nx": 0, "ny": 1}
+case 522: {"x": 407.75, "y": -431.111, "nx": 0, "ny": 1}
+case 523: {"x": 1703.4375, "y": NaN, "nx": 0, "ny": 1}
+case 524: {"x": 713.75, "y": -602.5, "nx": 1, "ny": 0}
+case 525: {"x": -1419.1875, "y": 9007199254741278, "nx": 0, "ny": 1}
+case 526: {"x": 1610.506, "y": -81, "nx": 0, "ny": 1}
+case 527: {"x": 1748.25, "y": 1175, "nx": -1, "ny": 0}
+case 528: {"x": 1322.992, "y": 66.00700000000006, "nx": 0, "ny": 1}
+case 529: {"x": 1357.25, "y": 972, "nx": -1, "ny": 0}
+case 530: {"x": 90.6375, "y": -999999999999740.9, "nx": 0, "ny": 1}
+case 531: {"x": 48, "y": -191.125, "nx": 0, "ny": 1}
+case 532: {"x": -984.78, "y": -559.25, "nx": 0, "ny": -1}
+case 533: {"x": 253.137, "y": 1083, "nx": 0, "ny": -1}
+case 534: {"x": 301.5, "y": 1599, "nx": 0, "ny": 1}
+case 535: {"x": -1206, "y": 688.45, "nx": 0, "ny": 1}
+case 536: {"x": -1e+21, "y": -462.875, "nx": 0, "ny": -1}
+case 537: {"x": 292.956789, "y": -1084.711, "nx": 0, "ny": -1}
+case 538: {"x": 30.096, "y": 1522.5, "nx": 1, "ny": 0}
+case 539: {"x": 1351.5, "y": -1716.814, "nx": 0, "ny": 1}
+case 540: {"x": 226.472, "y": -905, "nx": 0, "ny": 1}
+case 541: {"x": -493.75, "y": 1000883.125, "nx": 0, "ny": 1}
+case 542: {"x": 117.375, "y": 1.5, "nx": 0, "ny": -1}
+case 543: {"x": -424.8125, "y": 1362, "nx": 0, "ny": 1}
+case 544: {"x": -414.388, "y": 98, "nx": 0, "ny": 1}
+case 545: {"x": 4503599627371134, "y": 1961.77, "nx": 0, "ny": 1}
+case 546: {"x": 5e+299, "y": 1126.5, "nx": 0, "ny": 1}
+case 547: {"x": 293.285, "y": -146, "nx": 0, "ny": 1}
+case 548: {"x": 1013.426, "y": -611.625, "nx": 0, "ny": 1}
+case 549: {"x": -1504.91, "y": 300.05, "nx": -1, "ny": 0}
+case 550: {"x": 75, "y": 274.18, "nx": 0, "ny": 1}
+case 551: {"x": 1034.375, "y": -813.289, "nx": 0, "ny": 1}
+case 552: {"x": 1127.06, "y": 1157.125, "nx": 0, "ny": 1}
+case 553: {"x": 1614.125, "y": 840.62, "nx": 0, "ny": 1}
+case 554: {"x": 318.542, "y": 224, "nx": 0, "ny": -1}
+case 555: {"x": -379.095, "y": 1225.5, "nx": 0, "ny": 1}
+case 556: {"x": -1719.288, "y": -508, "nx": 0, "ny": 1}
+case 557: {"x": 1854.914, "y": 1626.875, "nx": 0, "ny": 1}
+case 558: {"x": -456.25, "y": -942.1179999999999, "nx": 0, "ny": 1}
+case 559: {"x": -357.75, "y": 1084.875, "nx": 0, "ny": -1}
+case 560: {"x": 1223.75, "y": -959.365, "nx": 0, "ny": 1}
+case 561: {"x": -1136.5, "y": -91.125, "nx": 0, "ny": 1}
+case 562: {"x": 202.05, "y": -1285.5, "nx": 0, "ny": -1}
+case 563: {"x": 1954.713, "y": 170.25, "nx": 1, "ny": 0}
+case 564: {"x": 883.239, "y": -1721.093, "nx": 0, "ny": 1}
+case 565: {"x": -1251.978, "y": 1322, "nx": 0, "ny": -1}
+case 566: {"x": -1292, "y": -109, "nx": 1, "ny": 0}
+case 567: {"x": -1221.625, "y": 319.404, "nx": 1, "ny": 0}
+case 568: {"x": 99.99999999999999, "y": 605.375, "nx": -1, "ny": 0}
+case 569: {"x": 542.875, "y": -27.75, "nx": 0, "ny": 1}
+case 570: {"x": 495.65, "y": 1144.47, "nx": 0, "ny": 1}
+case 571: {"x": -298.75, "y": 205, "nx": 1, "ny": 0}
+case 572: {"x": 1e-7, "y": 544.1875, "nx": -1, "ny": 0}
+case 573: {"x": 1636, "y": 1e+300, "nx": 0, "ny": 1}
+case 574: {"x": -2.5, "y": -23.549999999999955, "nx": 0, "ny": 1}
+case 575: {"x": 1429.386, "y": -863, "nx": 1, "ny": 0}
+case 576: {"x": 1000275.6875, "y": -1163.375, "nx": 0, "ny": 1}
+case 577: {"x": -1321.25, "y": 1072.625, "nx": 0, "ny": 1}
+case 578: {"x": -876.015, "y": -1009.25, "nx": 0, "ny": -1}
+case 579: {"x": 0, "y": 34.85, "nx": -1, "ny": 0}
+case 580: {"x": 545.625, "y": 128.875, "nx": 0, "ny": 1}
+case 581: {"x": 1856.25, "y": 415.456789, "nx": 0, "ny": 1}
+case 582: {"x": 1322.0625, "y": 67.874, "nx": 0, "ny": 1}
+case 583: {"x": -1376.5, "y": -1195.6715, "nx": 1, "ny": 0}
+case 584: {"x": 1482.15, "y": NaN, "nx": 0, "ny": 1}
+case 585: {"x": -482.035, "y": 123.456789, "nx": 0, "ny": -1}
+case 586: {"x": 67.3, "y": -1018.875, "nx": 0, "ny": 1}
+case 587: {"x": -1007.505, "y": -1131.525, "nx": 0, "ny": 1}
+case 588: {"x": 1000046.1875, "y": -420, "nx": 0, "ny": 1}
+case 589: {"x": 1396.85, "y": 1428, "nx": 1, "ny": 0}
+case 590: {"x": 468, "y": 1.5, "nx": -1, "ny": 0}
+case 591: {"x": -437.47, "y": 1189, "nx": 0, "ny": 1}
+case 592: {"x": 446.62, "y": Infinity, "nx": 0, "ny": 1}
+case 593: {"x": 2194.1875, "y": -231.375, "nx": 0, "ny": 1}
+case 594: {"x": 1888.96, "y": 1429, "nx": 0, "ny": -1}
+case 595: {"x": -530.6875, "y": -1837.271, "nx": 0, "ny": -1}
+case 596: {"x": -1143.759, "y": 990, "nx": 0, "ny": -1}
+case 597: {"x": -1231.75, "y": 375.456789, "nx": 0, "ny": 1}
+case 598: {"x": 1932.625, "y": 151.5, "nx": 0, "ny": 1}
+case 599: {"x": 436.3883333333333, "y": 950.606, "nx": 0, "ny": 1}"
+`;
+
+exports[`sidePoint > bottom 1`] = `"{"x": 60, "y": 80, "nx": 0, "ny": 1}"`;
+
+exports[`sidePoint > keeps -0, fractions and huge values exactly 1`] = `
+"{"x":-0,"y":-0,"w":0,"h":0} top: {"x": 0, "y": -0, "nx": 0, "ny": -1}
+{"x":-0,"y":-0,"w":0,"h":0} right: {"x": 0, "y": 0, "nx": 1, "ny": 0}
+{"x":-0,"y":-0,"w":0,"h":0} bottom: {"x": 0, "y": 0, "nx": 0, "ny": 1}
+{"x":-0,"y":-0,"w":0,"h":0} left: {"x": -0, "y": 0, "nx": -1, "ny": 0}
+{"x":-0,"y":-0,"w":0,"h":0} undefined: {"x": 0, "y": 0, "nx": 0, "ny": 1}
+{"x":0.1,"y":0.2,"w":0.7,"h":0.9} top: {"x": 0.44999999999999996, "y": 0.2, "nx": 0, "ny": -1}
+{"x":0.1,"y":0.2,"w":0.7,"h":0.9} right: {"x": 0.7999999999999999, "y": 0.65, "nx": 1, "ny": 0}
+{"x":0.1,"y":0.2,"w":0.7,"h":0.9} bottom: {"x": 0.44999999999999996, "y": 1.1, "nx": 0, "ny": 1}
+{"x":0.1,"y":0.2,"w":0.7,"h":0.9} left: {"x": 0.1, "y": 0.65, "nx": -1, "ny": 0}
+{"x":0.1,"y":0.2,"w":0.7,"h":0.9} undefined: {"x": 0.44999999999999996, "y": 1.1, "nx": 0, "ny": 1}
+{"x":-5,"y":-5,"w":5,"h":5} top: {"x": -2.5, "y": -5, "nx": 0, "ny": -1}
+{"x":-5,"y":-5,"w":5,"h":5} right: {"x": 0, "y": -2.5, "nx": 1, "ny": 0}
+{"x":-5,"y":-5,"w":5,"h":5} bottom: {"x": -2.5, "y": 0, "nx": 0, "ny": 1}
+{"x":-5,"y":-5,"w":5,"h":5} left: {"x": -5, "y": -2.5, "nx": -1, "ny": 0}
+{"x":-5,"y":-5,"w":5,"h":5} undefined: {"x": -2.5, "y": 0, "nx": 0, "ny": 1}
+{"x":1e+21,"y":-1e+21,"w":1e+21,"h":3} top: {"x": 1.5e+21, "y": -1e+21, "nx": 0, "ny": -1}
+{"x":1e+21,"y":-1e+21,"w":1e+21,"h":3} right: {"x": 2e+21, "y": -1e+21, "nx": 1, "ny": 0}
+{"x":1e+21,"y":-1e+21,"w":1e+21,"h":3} bottom: {"x": 1.5e+21, "y": -1e+21, "nx": 0, "ny": 1}
+{"x":1e+21,"y":-1e+21,"w":1e+21,"h":3} left: {"x": 1e+21, "y": -1e+21, "nx": -1, "ny": 0}
+{"x":1e+21,"y":-1e+21,"w":1e+21,"h":3} undefined: {"x": 1.5e+21, "y": -1e+21, "nx": 0, "ny": 1}"
+`;
+
+exports[`sidePoint > left 1`] = `"{"x": 10, "y": 50, "nx": -1, "ny": 0}"`;
+
+exports[`sidePoint > right 1`] = `"{"x": 110, "y": 50, "nx": 1, "ny": 0}"`;
+
+exports[`sidePoint > top 1`] = `"{"x": 60, "y": 20, "nx": 0, "ny": -1}"`;
+
+exports[`sidePoint > unknown side (a number) is bottom 1`] = `"{"x": 60, "y": 80, "nx": 0, "ny": 1}"`;
+
+exports[`sidePoint > unknown side (an object) is bottom 1`] = `"{"x": 60, "y": 80, "nx": 0, "ny": 1}"`;
+
+exports[`sidePoint > unknown side (an unknown side) is bottom 1`] = `"{"x": 60, "y": 80, "nx": 0, "ny": 1}"`;
+
+exports[`sidePoint > unknown side (empty string) is bottom 1`] = `"{"x": 60, "y": 80, "nx": 0, "ny": 1}"`;
+
+exports[`sidePoint > unknown side (null) is bottom 1`] = `"{"x": 60, "y": 80, "nx": 0, "ny": 1}"`;
+
+exports[`sidePoint > unknown side (undefined) is bottom 1`] = `"{"x": 60, "y": 80, "nx": 0, "ny": 1}"`;
+
+exports[`sidePoint > unknown side (wrong case) is bottom 1`] = `"{"x": 60, "y": 80, "nx": 0, "ny": 1}"`;

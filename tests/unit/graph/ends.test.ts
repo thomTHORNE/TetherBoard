@@ -1,5 +1,6 @@
-// sameEnds against v1. sameEnds is closure-free (v1-map: pure), so the oracle
-// is called directly with the same arguments.
+// sameEnds. It was closure-free in v1 (v1-map: pure), so it takes its
+// arguments directly. The hand-picked cases state their answer; the grid and the
+// seeded random calls record theirs in a snapshot.
 //
 // v1 callers: addLink (refuses a link whose ends and pins already exist) and
 // the end-handle drag (same check against every other link). Both pass
@@ -9,25 +10,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Link } from '../../../src/schema/types';
 import { sameEnds } from './subject';
-import { errorName, makeRng, shape, useV1 } from './helpers';
+import { outcome, useSnapshot } from '../shared/snapshot';
+import { makeRng, shape } from './helpers';
 
-const v1 = useV1();
+const snap = useSnapshot();
 
-type Outcome = { ok: unknown; shape: string } | { threw: string };
-const outcomeOf = (run: () => unknown): Outcome => {
-  try {
-    const value = run();
-    return { ok: value, shape: shape(value) };
-  } catch (e) {
-    return { threw: errorName(e) };
-  }
-};
-
-/** Same arguments to v1 and the new function (argument count included). */
-function diff(args: unknown[], label?: string): unknown {
-  const want = outcomeOf(() => v1().fn.sameEnds(...args));
-  const got = outcomeOf(() => (sameEnds as (...a: unknown[]) => unknown)(...args));
-  expect(got, label ?? shape(args)).toEqual(want);
+/** The answer for these arguments (argument count included), or the outcome of a throw. */
+function call(args: unknown[]): unknown {
+  const got = outcome(() => (sameEnds as (...a: unknown[]) => unknown)(...args));
   return 'ok' in got ? got.ok : got;
 }
 
@@ -45,52 +35,52 @@ describe('sameEnds: ends and direction', () => {
   const l = link('x', 'y');
 
   it('matches the same ends in the same direction', () => {
-    expect(diff([l, 'x', 'y'])).toBe(true);
+    expect(call([l, 'x', 'y'])).toBe(true);
   });
 
   it('matches the same ends in the other direction', () => {
-    expect(diff([l, 'y', 'x'])).toBe(true);
+    expect(call([l, 'y', 'x'])).toBe(true);
   });
 
   it('does not match when either end differs', () => {
-    expect(diff([l, 'x', 'z'])).toBe(false);
-    expect(diff([l, 'z', 'y'])).toBe(false);
-    expect(diff([l, 'y', 'z'])).toBe(false);
-    expect(diff([l, 'z', 'x'])).toBe(false);
-    expect(diff([l, 'z', 'w'])).toBe(false);
-    expect(diff([l, 'x', 'x'])).toBe(false);
-    expect(diff([l, 'y', 'y'])).toBe(false);
+    expect(call([l, 'x', 'z'])).toBe(false);
+    expect(call([l, 'z', 'y'])).toBe(false);
+    expect(call([l, 'y', 'z'])).toBe(false);
+    expect(call([l, 'z', 'x'])).toBe(false);
+    expect(call([l, 'z', 'w'])).toBe(false);
+    expect(call([l, 'x', 'x'])).toBe(false);
+    expect(call([l, 'y', 'y'])).toBe(false);
   });
 
   it('compares ends strictly: case, spaces and types matter', () => {
-    expect(diff([l, 'X', 'y'])).toBe(false);
-    expect(diff([l, 'x ', 'y'])).toBe(false);
-    expect(diff([link(1, 2), '1', '2'])).toBe(false);
-    expect(diff([link(1, 2), 1, 2])).toBe(true);
-    expect(diff([link(NaN, 'y'), NaN, 'y'])).toBe(false);
+    expect(call([l, 'X', 'y'])).toBe(false);
+    expect(call([l, 'x ', 'y'])).toBe(false);
+    expect(call([link(1, 2), '1', '2'])).toBe(false);
+    expect(call([link(1, 2), 1, 2])).toBe(true);
+    expect(call([link(NaN, 'y'), NaN, 'y'])).toBe(false);
   });
 
   it('matches a self-link with itself, and only that', () => {
     const self = link('x', 'x');
-    expect(diff([self, 'x', 'x'])).toBe(true);
-    expect(diff([self, 'x', 'y'])).toBe(false);
-    expect(diff([self, 'y', 'x'])).toBe(false);
+    expect(call([self, 'x', 'x'])).toBe(true);
+    expect(call([self, 'x', 'y'])).toBe(false);
+    expect(call([self, 'y', 'x'])).toBe(false);
   });
 
   it('missing ends are undefined and compare as such', () => {
     const noEnds = { id: 'l1', dir: 'forward' } as unknown as Link;
-    expect(diff([noEnds, undefined, undefined])).toBe(true);
-    expect(diff([noEnds, 'x', undefined])).toBe(false);
-    expect(diff([noEnds])).toBe(true); // no arguments at all
-    expect(diff([link('x', null), 'x', null])).toBe(true);
-    expect(diff([link('x', null), 'x', undefined])).toBe(false);
+    expect(call([noEnds, undefined, undefined])).toBe(true);
+    expect(call([noEnds, 'x', undefined])).toBe(false);
+    expect(call([noEnds])).toBe(true); // no arguments at all
+    expect(call([link('x', null), 'x', null])).toBe(true);
+    expect(call([link('x', null), 'x', undefined])).toBe(false);
   });
 
   it('ignores dir, id, sides and label', () => {
     for (const dir of ['forward', 'both', 'none', undefined, 'odd']) {
       const withExtras = { id: 'other', a: 'x', b: 'y', dir, as: 'top', bs: 'left', label: 'q' };
-      expect(diff([withExtras, 'x', 'y'])).toBe(true);
-      expect(diff([withExtras, 'y', 'x'])).toBe(true);
+      expect(call([withExtras, 'x', 'y'])).toBe(true);
+      expect(call([withExtras, 'y', 'x'])).toBe(true);
     }
   });
 });
@@ -103,102 +93,102 @@ describe('sameEnds: pin ids, the (x || null) normalisation', () => {
     for (const stored of NO_PIN)
       for (const given of NO_PIN) {
         expect(
-          diff([link('x', 'y', stored, stored, 'abm'), 'x', 'y', given, given]),
+          call([link('x', 'y', stored, stored, 'abm'), 'x', 'y', given, given]),
           `${String(stored)} vs ${String(given)}`,
         ).toBe(true);
-        expect(diff([link('x', 'y', stored, stored, 'abm'), 'y', 'x', given, given])).toBe(true);
+        expect(call([link('x', 'y', stored, stored, 'abm'), 'y', 'x', given, given])).toBe(true);
       }
   });
 
   it('a link with no am/bm key matches a call with no pins', () => {
     const l = link('x', 'y');
-    expect(diff([l, 'x', 'y'])).toBe(true);
-    expect(diff([l, 'x', 'y', undefined, undefined])).toBe(true);
-    expect(diff([l, 'x', 'y', null, null])).toBe(true);
-    expect(diff([l, 'x', 'y', '', ''])).toBe(true);
-    expect(diff([l, 'x', 'y', null])).toBe(true);
-    expect(diff([l, 'y', 'x', '', undefined])).toBe(true);
+    expect(call([l, 'x', 'y'])).toBe(true);
+    expect(call([l, 'x', 'y', undefined, undefined])).toBe(true);
+    expect(call([l, 'x', 'y', null, null])).toBe(true);
+    expect(call([l, 'x', 'y', '', ''])).toBe(true);
+    expect(call([l, 'x', 'y', null])).toBe(true);
+    expect(call([l, 'y', 'x', '', undefined])).toBe(true);
   });
 
   it('a pin id differs from no pin, either way round', () => {
     const noPin = link('x', 'y');
     const pinned = link('x', 'y', 'p1', 'p2', 'abm');
-    expect(diff([noPin, 'x', 'y', 'p1', 'p2'])).toBe(false);
-    expect(diff([noPin, 'x', 'y', 'p1', undefined])).toBe(false);
-    expect(diff([noPin, 'x', 'y', undefined, 'p2'])).toBe(false);
-    expect(diff([pinned, 'x', 'y'])).toBe(false);
-    expect(diff([pinned, 'x', 'y', null, 'p2'])).toBe(false);
-    expect(diff([pinned, 'x', 'y', 'p1', ''])).toBe(false);
-    expect(diff([pinned, 'x', 'y', 'p1', 'p2'])).toBe(true);
+    expect(call([noPin, 'x', 'y', 'p1', 'p2'])).toBe(false);
+    expect(call([noPin, 'x', 'y', 'p1', undefined])).toBe(false);
+    expect(call([noPin, 'x', 'y', undefined, 'p2'])).toBe(false);
+    expect(call([pinned, 'x', 'y'])).toBe(false);
+    expect(call([pinned, 'x', 'y', null, 'p2'])).toBe(false);
+    expect(call([pinned, 'x', 'y', 'p1', ''])).toBe(false);
+    expect(call([pinned, 'x', 'y', 'p1', 'p2'])).toBe(true);
   });
 
   it('pins follow their card when the direction is flipped', () => {
     const pinned = link('x', 'y', 'p1', 'p2', 'abm');
-    expect(diff([pinned, 'y', 'x', 'p2', 'p1'])).toBe(true);
+    expect(call([pinned, 'y', 'x', 'p2', 'p1'])).toBe(true);
     // Same pins, not swapped: a different pair of ends.
-    expect(diff([pinned, 'y', 'x', 'p1', 'p2'])).toBe(false);
-    expect(diff([pinned, 'x', 'y', 'p2', 'p1'])).toBe(false);
+    expect(call([pinned, 'y', 'x', 'p1', 'p2'])).toBe(false);
+    expect(call([pinned, 'x', 'y', 'p2', 'p1'])).toBe(false);
   });
 
   it('a pin on one end only, in either direction', () => {
     const am = link('x', 'y', 'p1', undefined, 'abm');
-    expect(diff([am, 'x', 'y', 'p1', undefined])).toBe(true);
-    expect(diff([am, 'y', 'x', undefined, 'p1'])).toBe(true);
-    expect(diff([am, 'y', 'x', 'p1', undefined])).toBe(false);
-    expect(diff([am, 'x', 'y', undefined, 'p1'])).toBe(false);
+    expect(call([am, 'x', 'y', 'p1', undefined])).toBe(true);
+    expect(call([am, 'y', 'x', undefined, 'p1'])).toBe(true);
+    expect(call([am, 'y', 'x', 'p1', undefined])).toBe(false);
+    expect(call([am, 'x', 'y', undefined, 'p1'])).toBe(false);
     const bm = link('x', 'y', undefined, 'p2', 'abm');
-    expect(diff([bm, 'x', 'y', undefined, 'p2'])).toBe(true);
-    expect(diff([bm, 'y', 'x', 'p2', ''])).toBe(true);
-    expect(diff([bm, 'y', 'x', '', 'p2'])).toBe(false);
+    expect(call([bm, 'x', 'y', undefined, 'p2'])).toBe(true);
+    expect(call([bm, 'y', 'x', 'p2', ''])).toBe(true);
+    expect(call([bm, 'y', 'x', '', 'p2'])).toBe(false);
   });
 
   it('pins on a self-link: each end keeps its own pin', () => {
     const self = link('x', 'x', 'p1', null, 'abm');
-    expect(diff([self, 'x', 'x', 'p1', null])).toBe(true);
-    expect(diff([self, 'x', 'x', null, 'p1'])).toBe(true); // by the flipped branch
-    expect(diff([self, 'x', 'x', 'p1', 'p1'])).toBe(false);
-    expect(diff([self, 'x', 'x', 'p2', null])).toBe(false);
-    expect(diff([self, 'x', 'x'])).toBe(false);
+    expect(call([self, 'x', 'x', 'p1', null])).toBe(true);
+    expect(call([self, 'x', 'x', null, 'p1'])).toBe(true); // by the flipped branch
+    expect(call([self, 'x', 'x', 'p1', 'p1'])).toBe(false);
+    expect(call([self, 'x', 'x', 'p2', null])).toBe(false);
+    expect(call([self, 'x', 'x'])).toBe(false);
   });
 
   it('compares pin ids strictly after the folding', () => {
     const pinned = link('x', 'y', 'p1', 'p2', 'abm');
-    expect(diff([pinned, 'x', 'y', 'P1', 'p2'])).toBe(false);
-    expect(diff([pinned, 'x', 'y', 'p1 ', 'p2'])).toBe(false);
+    expect(call([pinned, 'x', 'y', 'P1', 'p2'])).toBe(false);
+    expect(call([pinned, 'x', 'y', 'p1 ', 'p2'])).toBe(false);
     // Falsy non-null values all fold to null; truthy ones are compared as they are.
     for (const falsy of [0, false, NaN, 0n]) {
-      expect(diff([link('x', 'y', falsy, falsy, 'abm'), 'x', 'y'])).toBe(true);
-      expect(diff([link('x', 'y', falsy, falsy, 'abm'), 'x', 'y', '', null])).toBe(true);
-      expect(diff([link('x', 'y'), 'x', 'y', falsy, falsy])).toBe(true);
+      expect(call([link('x', 'y', falsy, falsy, 'abm'), 'x', 'y'])).toBe(true);
+      expect(call([link('x', 'y', falsy, falsy, 'abm'), 'x', 'y', '', null])).toBe(true);
+      expect(call([link('x', 'y'), 'x', 'y', falsy, falsy])).toBe(true);
     }
-    expect(diff([link('x', 'y', 1, 2, 'abm'), 'x', 'y', 1, 2])).toBe(true);
-    expect(diff([link('x', 'y', 1, 2, 'abm'), 'x', 'y', '1', '2'])).toBe(false);
-    expect(diff([link('x', 'y', true, true, 'abm'), 'x', 'y', true, true])).toBe(true);
+    expect(call([link('x', 'y', 1, 2, 'abm'), 'x', 'y', 1, 2])).toBe(true);
+    expect(call([link('x', 'y', 1, 2, 'abm'), 'x', 'y', '1', '2'])).toBe(false);
+    expect(call([link('x', 'y', true, true, 'abm'), 'x', 'y', true, true])).toBe(true);
     const o = {};
-    expect(diff([link('x', 'y', o, o, 'abm'), 'x', 'y', o, o])).toBe(true);
-    expect(diff([link('x', 'y', o, o, 'abm'), 'x', 'y', {}, {}])).toBe(false);
+    expect(call([link('x', 'y', o, o, 'abm'), 'x', 'y', o, o])).toBe(true);
+    expect(call([link('x', 'y', o, o, 'abm'), 'x', 'y', {}, {}])).toBe(false);
   });
 
   it('a first-direction match needs both pins and both ends', () => {
     // Each clause of the first condition is decisive on its own.
     const pinned = link('x', 'y', 'p1', 'p2', 'abm');
-    expect(diff([pinned, 'x', 'y', 'p1', 'p2'])).toBe(true);
-    expect(diff([pinned, 'z', 'y', 'p1', 'p2'])).toBe(false);
-    expect(diff([pinned, 'x', 'z', 'p1', 'p2'])).toBe(false);
-    expect(diff([pinned, 'x', 'y', 'pz', 'p2'])).toBe(false);
-    expect(diff([pinned, 'x', 'y', 'p1', 'pz'])).toBe(false);
+    expect(call([pinned, 'x', 'y', 'p1', 'p2'])).toBe(true);
+    expect(call([pinned, 'z', 'y', 'p1', 'p2'])).toBe(false);
+    expect(call([pinned, 'x', 'z', 'p1', 'p2'])).toBe(false);
+    expect(call([pinned, 'x', 'y', 'pz', 'p2'])).toBe(false);
+    expect(call([pinned, 'x', 'y', 'p1', 'pz'])).toBe(false);
     // And of the flipped one.
-    expect(diff([pinned, 'y', 'x', 'p2', 'p1'])).toBe(true);
-    expect(diff([pinned, 'z', 'x', 'p2', 'p1'])).toBe(false);
-    expect(diff([pinned, 'y', 'z', 'p2', 'p1'])).toBe(false);
-    expect(diff([pinned, 'y', 'x', 'pz', 'p1'])).toBe(false);
-    expect(diff([pinned, 'y', 'x', 'p2', 'pz'])).toBe(false);
+    expect(call([pinned, 'y', 'x', 'p2', 'p1'])).toBe(true);
+    expect(call([pinned, 'z', 'x', 'p2', 'p1'])).toBe(false);
+    expect(call([pinned, 'y', 'z', 'p2', 'p1'])).toBe(false);
+    expect(call([pinned, 'y', 'x', 'pz', 'p1'])).toBe(false);
+    expect(call([pinned, 'y', 'x', 'p2', 'pz'])).toBe(false);
   });
 
   it('two pins of one card are different ends (the duplicate check in addLink)', () => {
     const l = link('x', 'y', 'p1', undefined, 'abm');
-    expect(diff([l, 'x', 'y', 'p2', undefined])).toBe(false);
-    expect(diff([l, 'x', 'y', undefined, undefined])).toBe(false);
+    expect(call([l, 'x', 'y', 'p2', undefined])).toBe(false);
+    expect(call([l, 'x', 'y', undefined, undefined])).toBe(false);
   });
 });
 
@@ -216,14 +206,14 @@ describe('sameEnds: result type and errors', () => {
 
   it('throws a TypeError when the link is null or undefined', () => {
     for (const bad of [null, undefined]) {
-      expect(diff([bad, 'x', 'y'])).toEqual({ threw: 'TypeError' });
+      expect(call([bad, 'x', 'y'])).toEqual({ threw: 'TypeError' });
     }
   });
 
   it('a non-object link has no ends: only undefined arguments match it', () => {
     for (const odd of [0, 1, '', 'xy', true, NaN]) {
-      expect(diff([odd, undefined, undefined])).toBe(true);
-      expect(diff([odd, 'x', 'y'])).toBe(false);
+      expect(call([odd, undefined, undefined])).toBe(true);
+      expect(call([odd, 'x', 'y'])).toBe(false);
     }
   });
 
@@ -279,14 +269,14 @@ describe('sameEnds: properties', () => {
   });
 });
 
-describe('sameEnds: exhaustive grid against v1', () => {
+describe('sameEnds: exhaustive grid', () => {
   // 2 cards x 2 cards x 5 pin values squared, for the link and for the call:
-  // 10,000 pairs, each compared with v1's answer.
+  // 10,000 pairs. The snapshot has one line per link, one 0 or 1 for each of
+  // the 100 calls (ends and pins in loop order).
   const PINS: readonly unknown[] = [undefined, null, '', 'p1', 'p2'];
   const CARDS = ['x', 'y'];
 
-  it('answers like v1 for every combination of ends and pins', () => {
-    const f = v1().fn.sameEnds as (...a: unknown[]) => unknown;
+  it('every combination of ends and pins', () => {
     const bad: string[] = [];
     let trues = 0;
     for (const a of CARDS)
@@ -294,15 +284,18 @@ describe('sameEnds: exhaustive grid against v1', () => {
         for (const am of PINS)
           for (const bm of PINS) {
             const l = link(a, b, am, bm, 'abm');
+            let row = '';
             for (const c of CARDS)
               for (const d of CARDS)
                 for (const cm of PINS)
                   for (const dm of PINS) {
                     const got = (sameEnds as (...a: unknown[]) => unknown)(l, c, d, cm, dm);
-                    const want = f(l, c, d, cm, dm);
-                    if (got !== want) bad.push(shape([l, c, d, cm, dm]));
-                    if (want === true) trues++;
+                    // A boolean, always: anything else shows as a ? in the snapshot.
+                    if (typeof got !== 'boolean') bad.push(shape([l, c, d, cm, dm]));
+                    if (got === true) trues++;
+                    row += got === true ? '1' : got === false ? '0' : '?';
                   }
+            snap.add(row, `${a} ${b} ${shape(am)} ${shape(bm)}`);
           }
     expect(bad).toEqual([]);
     // Both answers occur often, so the grid does not pass by luck.
@@ -315,7 +308,7 @@ describe('sameEnds: 500 seeded random calls', () => {
   const ENDS: readonly unknown[] = ['x', 'y', 'z', undefined, null, '', 1];
   const PINS: readonly unknown[] = [undefined, null, '', 'p1', 'p2', 0, false, NaN, 'P1', 1];
 
-  it('answer like v1', () => {
+  it('answers', () => {
     const r = makeRng(31337);
     const seen = { t: 0, f: 0, flipped: 0 };
     for (let i = 0; i < 500; i++) {
@@ -333,7 +326,8 @@ describe('sameEnds: 500 seeded random calls', () => {
       else if (flip) args = [l, b, a, bm, am];
       if (r.chance(0.15)) args = args.slice(0, r.int(5)); // fewer arguments
       if (r.chance(0.1)) args = [l, ...args.slice(1, 3)]; // no pins at all
-      const res = diff(args, `case ${i}`);
+      const res = call(args);
+      snap.add(res, i);
       if (res === true) seen.t++;
       else seen.f++;
       if (res === true && flip && a !== b) seen.flipped++;

@@ -1,6 +1,6 @@
-// boardTags against v1.
+// boardTags.
 //
-// v1 collects every tag of every card into a Map keyed by tagKey: blank labels
+// v1 collected every tag of every card into a Map keyed by tagKey: blank labels
 // (label.trim() empty) are skipped; the first occurrence of a key fixes its
 // prop, trimmed label and colour; `count` counts the occurrences. The result
 // is [...map.values()] sorted by
@@ -8,18 +8,16 @@
 // v1 callers: filterOptions, renderFilterMenu (empty-state text), addFilter
 // (finds the tag a chip is made from).
 import { describe, expect, it } from 'vitest';
-import { card, deepFreeze, expectSame, genScene, runBoth, tag, useV1 } from './helpers';
+import { useSnapshot } from '../shared/snapshot';
+import { card, deepFreeze, genScene, record, runScene, tag } from './helpers';
 
-const v1 = useV1();
+const snap = useSnapshot();
 
 type Row = { key: string; prop: string; label: string; color: unknown; count: number };
 
-/** The cards go to v1 as `state.cards` and to the new function as its argument. */
+/** The answer for these cards goes into the snapshot, and its value (undefined if it threw) comes back. */
 function diff(cards: readonly unknown[], label?: string): Row[] {
-  return expectSame(
-    runBoth(v1(), { cards, keys: new Set(), input: '' }).boardTags(),
-    label,
-  ) as Row[];
+  return record(snap, runScene({ cards, keys: new Set(), input: '' }).boardTags(), label) as Row[];
 }
 
 const labelsOf = (rows: readonly Row[]): string[] => rows.map((r) => r.label);
@@ -230,13 +228,13 @@ describe('boardTags: order', () => {
     ]);
   });
 
-  it('gives the same order as v1 for equal labels of different props', () => {
+  it('orders equal labels of different props as v1 did', () => {
     diff([card([tag('custom', 'same'), tag('type', 'same'), tag('other', 'same')])]);
     diff([card([tag('other', 'same'), tag('type', 'same'), tag('custom', 'same')])]);
   });
 });
 
-describe('boardTags: messy input (result or error name must match v1)', () => {
+describe('boardTags: messy input (a result or an error name)', () => {
   it('throws for a label that is not a string', () => {
     for (const label of [undefined, null, 5, true, ['a'], {}]) {
       diff([card([{ prop: 'custom', label }])], String(label));
@@ -278,15 +276,15 @@ describe('boardTags: messy input (result or error name must match v1)', () => {
 });
 
 describe('boardTags: generated boards', () => {
-  it('agrees with v1 on 300 seeded messy boards (rows, order, colours, or error name)', () => {
+  it('300 seeded messy boards (rows, order, colours, or error name)', () => {
     let nonEmpty = 0;
     let throws = 0;
     let multiType = 0;
     for (let seed = 1; seed <= 300; seed++) {
       const scene = genScene(seed);
-      const pair = runBoth(v1(), scene).boardTags();
-      const value = expectSame(pair, `seed ${seed}`);
-      if ('threw' in pair.want) throws++;
+      const got = runScene(scene).boardTags();
+      const value = record(snap, got, `seed ${seed}`);
+      if ('threw' in got) throws++;
       else if ((value as Row[]).length > 0) nonEmpty++;
       if (Array.isArray(value) && (value as Row[]).some((r) => r.prop === 'type')) multiType++;
     }

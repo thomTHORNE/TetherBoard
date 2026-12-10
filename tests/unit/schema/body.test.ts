@@ -1,21 +1,13 @@
-// nameOf, bodyOf, remoteBody: differential tests against v1, plus the
+// nameOf, bodyOf, remoteBody: snapshots of their answers, plus the
 // consistency the sync code relies on (the remote filter compares
-// remoteBody(snapshot data) with the body v1 last saved).
+// remoteBody(snapshot data) with the body last saved).
 import { describe, expect, it } from 'vitest';
 import { clean } from '../../../src/schema/clean';
 import { bodyOf, nameOf, remoteBody } from '../../../src/schema/body';
-import {
-  expectSame,
-  expectSameOutcome,
-  genBoard,
-  isSecondPassStable,
-  makeRng,
-  shape,
-  STRS,
-  useV1,
-} from './helpers';
+import { useSnapshot } from '../shared/snapshot';
+import { genBoard, isSecondPassStable, makeRng, outcome, shape, STRS } from './helpers';
 
-const v1 = useV1();
+const snap = useSnapshot();
 
 const BOARD = {
   cards: [
@@ -60,7 +52,7 @@ describe('nameOf', () => {
   ];
 
   it.each(cases)('%s', (_n, d) => {
-    expectSame(nameOf(d), v1().fn.nameOf(d));
+    snap.add(nameOf(d));
   });
 
   it('falls back to "Untitled board" and never returns more than 80 characters', () => {
@@ -68,11 +60,11 @@ describe('nameOf', () => {
     expect(nameOf({ name: 'q'.repeat(500) })).toHaveLength(80);
   });
 
-  it('matches v1 on generated documents (seed 21)', () => {
+  it('generated documents (seed 21)', () => {
     const r = makeRng(21);
     for (let i = 0; i < 300; i++) {
       const d = r.chance(0.1) ? r.pick(STRS) : { name: r.pick(STRS) };
-      expectSame(nameOf(d), v1().fn.nameOf(d));
+      snap.add(nameOf(d));
     }
   });
 });
@@ -88,7 +80,7 @@ describe('bodyOf', () => {
       'frames',
       'links',
     ]);
-    expect(text).toBe(v1().fn.bodyOf('My board', 123, structuredClone(BOARD)));
+    snap.addJson(text);
   });
 
   const createdAts: [string, unknown][] = [
@@ -116,7 +108,7 @@ describe('bodyOf', () => {
 
   it.each(createdAts)('createdAt %s', (_n, createdAt) => {
     const text = bodyOf('n', createdAt, structuredClone(BOARD));
-    expect(text).toBe(v1().fn.bodyOf('n', createdAt, structuredClone(BOARD)));
+    snap.addJson(text);
   });
 
   const names: [string, unknown][] = [
@@ -137,7 +129,7 @@ describe('bodyOf', () => {
 
   it.each(names)('name %s is passed through as given', (_n, name) => {
     const text = bodyOf(name as never, 1, structuredClone(BOARD));
-    expect(text).toBe(v1().fn.bodyOf(name, 1, structuredClone(BOARD)));
+    snap.addJson(text);
   });
 
   const boards: [string, unknown][] = [
@@ -150,7 +142,7 @@ describe('bodyOf', () => {
   ];
 
   it.each(boards)('board %s', (_n, s) => {
-    expect(bodyOf('n', 0, structuredClone(s))).toBe(v1().fn.bodyOf('n', 0, structuredClone(s)));
+    snap.addJson(bodyOf('n', 0, structuredClone(s)));
   });
 
   it('the name and createdAt arguments win over fields of the board', () => {
@@ -185,14 +177,11 @@ describe('bodyOf', () => {
     ['a BigInt name', 1n, 1, BOARD],
     ['a BigInt createdAt', 'n', 1n, BOARD],
     ['a BigInt inside a card field', 'n', 1, { cards: [{ id: 'a', x: 1n }] }],
-  ])('throws like v1: %s', (_n, name, createdAt, s) => {
-    expectSameOutcome(
-      () => bodyOf(name as never, createdAt, structuredClone(s)),
-      () => v1().fn.bodyOf(name, createdAt, structuredClone(s)),
-    );
+  ])('throws: %s', (_n, name, createdAt, s) => {
+    snap.add(outcome(() => bodyOf(name as never, createdAt, structuredClone(s))));
   });
 
-  it('matches v1 on generated boards, names and createdAt values (seed 32)', () => {
+  it('generated boards, names and createdAt values (seed 32)', () => {
     const r = makeRng(32);
     const createdAts: unknown[] = [
       undefined,
@@ -214,9 +203,7 @@ describe('bodyOf', () => {
       const s = genBoard(r);
       const name = r.pick(STRS);
       const createdAt = r.pick(createdAts);
-      expect(bodyOf(name as never, createdAt, structuredClone(s))).toBe(
-        v1().fn.bodyOf(name, createdAt, structuredClone(s)),
-      );
+      snap.addJson(bodyOf(name as never, createdAt, structuredClone(s)), i);
     }
   });
 });
@@ -240,7 +227,7 @@ describe('remoteBody', () => {
   ];
 
   it.each(docs)('%s', (_n, d) => {
-    expect(remoteBody(structuredClone(d))).toBe(v1().fn.remoteBody(structuredClone(d)));
+    snap.addJson(remoteBody(structuredClone(d)));
   });
 
   it('is bodyOf(nameOf(d), d.createdAt, d)', () => {
@@ -252,11 +239,11 @@ describe('remoteBody', () => {
   it('works on frozen db data and does not change it', () => {
     const d = Object.freeze(structuredClone({ name: 'a', createdAt: 1, ...BOARD }));
     const before = shape(d);
-    expect(remoteBody(d)).toBe(v1().fn.remoteBody(structuredClone(d)));
+    snap.addJson(remoteBody(d));
     expect(shape(d)).toBe(before);
   });
 
-  it('matches v1 on generated documents (seed 41)', () => {
+  it('generated documents (seed 41)', () => {
     const r = makeRng(41);
     for (let i = 0; i < 300; i++) {
       const board = genBoard(r);
@@ -264,7 +251,7 @@ describe('remoteBody', () => {
         board && typeof board === 'object' && !Array.isArray(board) && r.chance(0.9)
           ? { name: r.pick(STRS), createdAt: r.pick([1, '7', undefined, NaN, -1.5, 'x']), ...board }
           : board;
-      expect(remoteBody(structuredClone(d))).toBe(v1().fn.remoteBody(structuredClone(d)));
+      snap.addJson(remoteBody(structuredClone(d)), i);
     }
   });
 });
@@ -274,34 +261,21 @@ describe('bodyOf and remoteBody agree', () => {
   // remoteBody(data) === lastSavedJson, and lastSavedJson comes from
   // bodyOf(meta.name, meta.createdAt, state). So a saved body, read back as
   // data, must give the same text.
-  const implementations = [
-    ['new', () => ({ bodyOf, remoteBody, clean: clean as (s: unknown) => unknown })],
-    [
-      'v1',
-      () => ({
-        bodyOf: v1().fn.bodyOf as (n: unknown, c: unknown, s: unknown) => string,
-        remoteBody: v1().fn.remoteBody as (d: unknown) => string,
-        clean: v1().fn.clean as (s: unknown) => unknown,
-      }),
-    ],
-  ] as const;
-
-  it.each(implementations)('%s: remoteBody(JSON.parse(bodyOf(...))) === bodyOf(...)', (_n, get) => {
-    const impl = get();
+  it('remoteBody(JSON.parse(bodyOf(...))) === bodyOf(...)', () => {
     const r = makeRng(51);
     let checked = 0;
     for (let i = 0; i < 300; i++) {
       const raw = genBoard(r);
-      const once = impl.clean(structuredClone(raw));
-      // Some v1 quirks make a second clean() change values (see helpers).
+      const once = clean(structuredClone(raw));
+      // Some quirks make a second clean() change values (see helpers).
       if (!isSecondPassStable(raw, once)) continue;
       // The live state is always an already-cleaned board; clean twice so key
       // order is settled (see clean.test.ts, "num key order").
-      const state = impl.clean(once);
+      const state = clean(once);
       const name = nameOf({ name: r.pick(STRS) });
       const createdAt = r.pick([0, 1, 1700000000000, 42]);
-      const saved = impl.bodyOf(name, createdAt, state);
-      expect(impl.remoteBody(JSON.parse(saved))).toBe(saved);
+      const saved = bodyOf(name, createdAt, state);
+      expect(remoteBody(JSON.parse(saved))).toBe(saved);
       checked++;
     }
     expect(checked).toBeGreaterThan(100);

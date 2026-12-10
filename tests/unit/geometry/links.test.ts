@@ -1,30 +1,28 @@
-// ensureSides and linkGeom against v1.
+// ensureSides and linkGeom.
 //
-// v1 setup (modules.md §3.2): both functions read `state.cards` and
-// `cardEls` through rectOf and pinRect. Each test installs a "scene" into the
-// oracle (cards, stubbed card elements, no frames) and gives the new module
-// the same measurement as plain functions. Every case runs on two separate
-// copies of the link, so what each side did to its link (ensureSides fills
-// missing sides in place) is compared too.
+// v1's functions read `state.cards` and `cardEls` through rectOf and pinRect
+// (modules.md §3.2); the module takes the measurement as plain functions, which
+// a "scene" (cards, stubbed card sizes, no frames) provides. Every case runs on
+// its own copy of the link, and the snapshot holds the answer together with the
+// link afterwards (ensureSides fills missing sides in place, even when a later
+// step throws).
 import { describe, expect, it } from 'vitest';
 import type { Link, PinRect, Point } from '../../../src/schema/types';
 import { ensureSides, linkGeom } from './subject';
+import { useSnapshot } from '../shared/snapshot';
 import {
-  expectSame,
-  expectSameOutcomeAndTarget,
   genLinkFor,
   genScene,
-  installScene,
   makeRng,
+  measure,
   outcome,
   shape,
-  useV1,
   type ElSpec,
   type Scene,
   type SceneCard,
 } from './helpers';
 
-const v1 = useV1();
+const snap = useSnapshot();
 
 const asLink = (l: unknown): Link => l as Link;
 
@@ -57,16 +55,11 @@ function stage(): Scene {
   return { cards, els, frames: [] };
 }
 
-/** Runs ensureSides on both sides, each on its own copy; returns the new side's link. */
+/** Runs ensureSides on a copy of the link; the answer and the link afterwards go into the snapshot. Returns the link. */
 function compareEnsure(scene: Scene, link: unknown, label?: string): Link {
-  const { rectOf } = installScene(v1(), scene);
+  const { rectOf } = measure(scene);
   const mine = structuredClone(link) as Link;
-  const theirs = structuredClone(link) as Link;
-  expectSameOutcomeAndTarget(
-    { run: () => ensureSides(mine, rectOf), target: mine },
-    { run: () => v1().fn.ensureSides(theirs), target: theirs },
-    label,
-  );
+  snap.add({ ...outcome(() => ensureSides(mine, rectOf)), target: mine }, label);
   return mine;
 }
 
@@ -74,7 +67,7 @@ describe('ensureSides', () => {
   const base = { id: 'l1', a: 'a', b: 'b', dir: 'forward' };
 
   it('fills both sides from where the other card is, and returns nothing', () => {
-    const { rectOf } = installScene(v1(), stage());
+    const { rectOf } = measure(stage());
     const l = asLink({ ...base });
     expect(ensureSides(l, rectOf)).toBeUndefined();
     expect(l).toEqual({ ...base, as: 'right', bs: 'left' });
@@ -115,7 +108,7 @@ describe('ensureSides', () => {
     // Cards that do not exist: measuring them would throw. v1 returns before it looks.
     const scene = stage();
     const calls: string[] = [];
-    const { rectOf } = installScene(v1(), scene);
+    const { rectOf } = measure(scene);
     const l = asLink({ ...base, a: 'gone', b: 'gone2', as: 'top', bs: 'bottom' });
     ensureSides(l, (id: string) => {
       calls.push(id);
@@ -131,7 +124,7 @@ describe('ensureSides', () => {
 
   it('measures a first, then b, once each (v1 order), only when a side is missing', () => {
     const calls: string[] = [];
-    const { rectOf } = installScene(v1(), stage());
+    const { rectOf } = measure(stage());
     ensureSides(asLink({ ...base }), (id: string) => {
       calls.push(id);
       return rectOf(id);
@@ -177,7 +170,7 @@ describe('ensureSides', () => {
       { ...base, a: 'ghost', b: 'ghost' },
       { ...base, as: 'top', b: 'ghost' }, // bs is missing, so b is measured
     ]) {
-      const { rectOf } = installScene(v1(), stage());
+      const { rectOf } = measure(stage());
       const mine = structuredClone(link) as Link;
       expect(outcome(() => ensureSides(mine, rectOf))).toEqual({ threw: 'TypeError' });
       expect(shape(mine)).toBe(shape(link));
@@ -185,7 +178,7 @@ describe('ensureSides', () => {
     }
   });
 
-  it('matches v1 on 600 generated scenes and links', () => {
+  it('600 generated scenes and links', () => {
     const r = makeRng(0xe5e5);
     let filled = 0;
     let threw = 0;
@@ -194,7 +187,7 @@ describe('ensureSides', () => {
       const link = genLinkFor(r, scene);
       const got = compareEnsure(scene, link, `case ${i}`);
       if (shape(got) !== shape(link)) filled++;
-      const { rectOf } = installScene(v1(), scene);
+      const { rectOf } = measure(scene);
       if ('threw' in outcome(() => ensureSides(asLink(structuredClone(link)), rectOf))) threw++;
     }
     expect(filled).toBeGreaterThan(150);
@@ -207,25 +200,17 @@ describe('linkGeom', () => {
 
   type Run = { geom: unknown; link: Link; calls: string[] };
 
-  /** Compares both sides; returns the new side's result, link and pinRect calls. */
+  /** Runs linkGeom on a copy of the link; the answer and the link afterwards go into the snapshot. Returns the result, link and pinRect calls. */
   function compareGeom(scene: Scene, link: unknown, label?: string): Run {
-    const { rectOf, pinRect } = installScene(v1(), scene);
+    const { rectOf, pinRect } = measure(scene);
     const mine = structuredClone(link) as Link;
-    const theirs = structuredClone(link) as Link;
     const calls: string[] = [];
     const spy = (cardId: string, pinId: string): PinRect | null => {
       calls.push(`${cardId}/${pinId}`);
       return pinRect(cardId, pinId);
     };
     let geom: unknown;
-    expectSameOutcomeAndTarget(
-      {
-        run: () => (geom = linkGeom(mine, rectOf, spy)),
-        target: mine,
-      },
-      { run: () => v1().fn.linkGeom(theirs), target: theirs },
-      label,
-    );
+    snap.add({ ...outcome(() => (geom = linkGeom(mine, rectOf, spy))), target: mine }, label);
     return { geom, link: mine, calls };
   }
 
@@ -325,7 +310,7 @@ describe('linkGeom', () => {
       { ...base, a: 'ghost', as: 'top', bs: 'top' },
       { ...base, b: 'ghost', as: 'top', bs: 'top' },
     ]) {
-      const { rectOf, pinRect } = installScene(v1(), stage());
+      const { rectOf, pinRect } = measure(stage());
       expect(outcome(() => linkGeom(structuredClone(link) as Link, rectOf, pinRect))).toEqual({
         threw: 'TypeError',
       });
@@ -348,7 +333,7 @@ describe('linkGeom', () => {
     compareGeom(scene, { ...base, a: 'z', b: 'z' });
   });
 
-  it('matches v1 on 800 generated scenes and links (pins, hidden boxes, junk sides)', () => {
+  it('800 generated scenes and links (pins, hidden boxes, junk sides)', () => {
     const r = makeRng(0x11c0);
     let dots = 0;
     let boxes = 0;
@@ -357,7 +342,7 @@ describe('linkGeom', () => {
     for (let i = 0; i < 800; i++) {
       const scene = genScene(r);
       const link = genLinkFor(r, scene);
-      const { rectOf, pinRect } = installScene(v1(), scene);
+      const { rectOf, pinRect } = measure(scene);
       const kinds: string[] = [];
       const spy = (c: string, p: string): PinRect | null => {
         const got = pinRect(c, p);
@@ -365,12 +350,7 @@ describe('linkGeom', () => {
         return got;
       };
       const mine = asLink(structuredClone(link));
-      const theirs = asLink(structuredClone(link));
-      expectSameOutcomeAndTarget(
-        { run: () => linkGeom(mine, rectOf, spy), target: mine },
-        { run: () => v1().fn.linkGeom(theirs), target: theirs },
-        `case ${i}`,
-      );
+      snap.add({ ...outcome(() => linkGeom(mine, rectOf, spy)), target: mine }, `case ${i}`);
       if ('threw' in outcome(() => linkGeom(asLink(structuredClone(link)), rectOf, pinRect)))
         threw++;
       if (kinds.includes('dot')) dots++;
@@ -382,17 +362,5 @@ describe('linkGeom', () => {
     expect(boxes).toBeGreaterThan(40);
     expect(both).toBeGreaterThan(8);
     expect(threw).toBeGreaterThan(5);
-  });
-});
-
-// Keep the shared comparison honest: the helper itself must be able to fail.
-describe('the comparison', () => {
-  it('notices a different side', () => {
-    const { rectOf } = installScene(v1(), stage());
-    const mine = asLink({ id: 'l1', a: 'a', b: 'b', dir: 'forward', as: 'left' });
-    ensureSides(mine, rectOf);
-    const theirs = asLink({ id: 'l1', a: 'a', b: 'b', dir: 'forward' });
-    v1().fn.ensureSides(theirs);
-    expect(() => expectSame(mine, theirs)).toThrow();
   });
 });

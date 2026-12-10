@@ -1,22 +1,19 @@
-// Shared helpers for the geometry tests: the v1 oracle hook, strict
-// comparison, a seeded generator, and the "scene" that sets v1's closure
-// state (cards, card elements, frames, viewport) the same way for v1 and for
-// the new module. The oracle hook and generator come from ../shared/helpers
-// and are re-exported here.
+// Shared helpers for the geometry tests: an exact text of a value, a seeded
+// generator, and the "scene" that stands in for v1's closure state (cards,
+// card elements, frames) the way the canvas wrapper gives it to the module.
 //
-// Why a strict comparison: JSON.stringify is the first check (key order is
-// behaviour: the path `d` text, the persisted view), but it hides -0, NaN
-// versus null and undefined-valued keys, so `shape()` is checked as well.
+// `shape()` is for the checks inside a test (an input left alone, two values
+// agreeing): JSON.stringify hides -0, NaN versus null and undefined-valued
+// keys, so the exact text is compared.
 import { expect } from 'vitest';
-import type { V1Oracle } from '../../support/v1-oracle';
 import type { PinRect, Rect } from '../../../src/schema/types';
-import { type Rng } from '../shared/helpers';
-export { useV1, deepFreeze, type Rng, makeRng } from '../shared/helpers';
+import { type Rng } from '../shared/common';
+export { deepFreeze, type Rng, makeRng } from '../shared/common';
+export { outcome } from '../shared/snapshot';
 
 /**
  * An exact encoding of a value: -0 is "-0", NaN and undefined are spelled
  * out, keys keep their order, undefined-valued keys and array holes show.
- * Works across realms (v1's objects come from the oracle's window).
  */
 export function shape(v: unknown): string {
   if (v === undefined) return 'undefined';
@@ -47,48 +44,10 @@ export function shape(v: unknown): string {
     .join(',')}}`;
 }
 
-// Not shared: it keeps only the shape text of the value, and reads the error name inline.
-/** What a call did: its result as a `shape`, or the name of what it threw.
- * The name is read without `instanceof`: v1 runs in a vm context, a separate
- * realm, so its TypeError is not an `Error` of this realm. */
-export function outcome(fn: () => unknown): { ok: string } | { threw: string } {
-  try {
-    return { ok: shape(fn()) };
-  } catch (e) {
-    return {
-      threw:
-        e !== null && typeof e === 'object' && 'name' in e
-          ? String((e as { name: unknown }).name)
-          : typeof e,
-    };
-  }
-}
-
-/** The new and the v1 value agree: same JSON text, and the same exact shape. */
+/** The two values are the same: same JSON text, and the same exact shape. */
 export function expectSame(actual: unknown, expected: unknown, label?: string): void {
   expect(JSON.stringify(actual), label).toBe(JSON.stringify(expected));
   expect(shape(actual), label).toBe(shape(expected));
-}
-
-/** Both calls return the same thing (exact shape), or both throw the same kind of error. */
-export function expectSameOutcome(
-  actual: () => unknown,
-  expected: () => unknown,
-  label?: string,
-): void {
-  expect(outcome(actual), label).toEqual(outcome(expected));
-}
-
-/** Like expectSameOutcome, and also the argument each call may have changed
- * (`ensureSides` fills the link in place, even when a later step throws). */
-export function expectSameOutcomeAndTarget(
-  actual: { run: () => unknown; target: unknown },
-  expected: { run: () => unknown; target: unknown },
-  label?: string,
-): void {
-  const got = { ...outcome(actual.run), target: shape(actual.target) };
-  const want = { ...outcome(expected.run), target: shape(expected.target) };
-  expect(got, label).toEqual(want);
 }
 
 // ---------------------------------------------------------------------------
@@ -164,15 +123,15 @@ export function genTarget(r: Rng, rect: Rect): { x: number; y: number } {
 }
 
 // ---------------------------------------------------------------------------
-// Scene: v1's closure state for ensureSides, linkGeom, frameRect and frameAt.
+// Scene: what v1 kept in closure state for ensureSides, linkGeom, frameRect
+// and frameAt, as plain data.
 //
-// v1's rectOf(id) reads `state.cards` and `cardEls`. With no card element it
-// answers {x, y, w: c.w || 264, h: 90}; with one it reads offsetWidth and
-// offsetHeight. pinRect reads the element's `.img-box` offsets. happy-dom has
-// no layout, so a scene gives the elements stubbed sizes. The new module gets
-// the same measurement as plain functions (`sceneRectOf`, `scenePinRect`),
-// and installScene checks that they agree with v1's own rectOf and pinRect
-// before a test uses them.
+// v1's rectOf(id) read `state.cards` and `cardEls`. With no card element it
+// answered {x, y, w: c.w || 264, h: 90}; with one it read offsetWidth and
+// offsetHeight. pinRect read the element's `.img-box` offsets. A scene gives
+// the cards, the element sizes and the frames; `measure(scene)` answers like
+// those two functions (`sceneRectOf`, `scenePinRect`), which is the
+// measurement the canvas wrapper gives the module.
 
 export type BoxSpec = {
   left: number;
@@ -245,89 +204,15 @@ export const scenePinRect =
       : { x: bx + m.x * bw, y: by + m.y * bh, w: 0, h: 0, box: false };
   };
 
-type DomLike = {
-  appendChild(child: unknown): unknown;
-  className: string;
-  hidden: boolean;
-};
-
-function define(target: object, props: Record<string, number>): void {
-  for (const [k, value] of Object.entries(props))
-    Object.defineProperty(target, k, { value, configurable: true });
-}
-
-function makeEl(v1: V1Oracle, spec: ElSpec): unknown {
-  const doc = v1.window.document;
-  const el = doc.createElement('div');
-  define(el, { offsetWidth: spec.width, offsetHeight: spec.height });
-  if (spec.box) {
-    const box = doc.createElement('div') as unknown as DomLike;
-    box.className = 'img-box';
-    define(box, {
-      offsetLeft: spec.box.left,
-      offsetTop: spec.box.top,
-      offsetWidth: spec.box.width,
-      offsetHeight: spec.box.height,
-    });
-    box.hidden = !!spec.box.hidden;
-    el.appendChild(box as never);
-  }
-  return el;
-}
-
-/**
- * Puts the scene into v1: `state` (cards and frames, links empty), `cardEls`,
- * and no drag in progress (`dropStart = null`). Cards are used by reference,
- * so v1 and the test see the same objects. Returns the measurement functions
- * for the new side, after checking they equal v1's.
- */
-export function installScene(
-  v1: V1Oracle,
-  scene: Scene,
-): { rectOf: SceneRectOf; pinRect: ScenePinRectOf; hasCard: (id: string) => boolean } {
-  v1.set('state', { cards: scene.cards, links: [], frames: scene.frames, seq: 0 });
-  v1.set('dropStart', null);
-  const cardEls = v1.get('cardEls') as Map<string, unknown>;
-  cardEls.clear();
-  for (const [id, spec] of scene.els) cardEls.set(id, makeEl(v1, spec));
-
-  const rectOf = sceneRectOf(scene);
-  const pinRect = scenePinRect(scene);
-  const ids = new Set<string>([...scene.cards.map((c) => c.id), 'ghost']);
-  for (const id of ids) {
-    expect(
-      outcome(() => rectOf(id)),
-      `scene rectOf(${id}) differs from v1's`,
-    ).toEqual(outcome(() => v1.fn.rectOf(id)));
-    for (const pin of ['p1', 'p2', 'p3', 'p9', '']) {
-      expect(
-        outcome(() => pinRect(id, pin)),
-        `scene pinRect(${id}, ${pin}) differs from v1's`,
-      ).toEqual(outcome(() => v1.fn.pinRect(id, pin)));
-    }
-  }
+/** The measurement the canvas wrapper passes in, for a scene. */
+export function measure(scene: Scene): {
+  rectOf: SceneRectOf;
+  pinRect: ScenePinRectOf;
+  hasCard: (id: string) => boolean;
+} {
   // v1's cardById, as a plain function.
   const hasCard = (id: string): boolean => !!scene.cards.find((c) => c.id === id);
-  return { rectOf, pinRect, hasCard };
-}
-
-/** Gives v1's #viewport a position and size (happy-dom has none). */
-export function stubViewport(
-  v1: V1Oracle,
-  o: { left: number; top: number; width: number; height: number },
-): void {
-  const el = v1.get('viewport') as object;
-  (el as { getBoundingClientRect: () => unknown }).getBoundingClientRect = () => ({
-    left: o.left,
-    top: o.top,
-    right: o.left + o.width,
-    bottom: o.top + o.height,
-    width: o.width,
-    height: o.height,
-    x: o.left,
-    y: o.top,
-  });
-  define(el, { clientWidth: o.width, clientHeight: o.height });
+  return { rectOf: sceneRectOf(scene), pinRect: scenePinRect(scene), hasCard };
 }
 
 // ---------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-// clean(): generated differential tests and properties.
+// clean(): generated cases (snapshot) and properties.
 //
 // A few hundred messy boards from a fixed seed (a failure names the seed
 // and the index, so it reproduces). Messy means: wrong types, missing and
@@ -6,21 +6,14 @@
 // non-array containers, items that are not objects, frozen inputs.
 import { describe, expect, it } from 'vitest';
 import { clean as cleanImpl } from '../../../src/schema/clean';
-import {
-  canon,
-  compareClean,
-  genBoard,
-  isSecondPassStable,
-  makeRng,
-  shape,
-  useV1,
-} from './helpers';
+import { useSnapshot } from '../shared/snapshot';
+import { canon, cleanChecked, genBoard, isSecondPassStable, makeRng, shape } from './helpers';
 
 // Typed loosely on purpose: the tests feed it messy input and read the result
 // as plain data.
 const clean: (src: unknown) => unknown = cleanImpl;
 
-const v1 = useV1();
+const snap = useSnapshot();
 
 const SEED = 20260101;
 const COUNT = 600;
@@ -40,11 +33,11 @@ type Out = {
 };
 
 describe(`generated boards (seed ${SEED}, ${COUNT} boards)`, () => {
-  it('clean() matches v1 exactly, on plain and on deep-frozen inputs, and never mutates', () => {
+  it('clean() on plain and on deep-frozen inputs, and never mutates', () => {
     for (const i of indices) {
       const input = board(i);
       try {
-        compareClean(clean, v1().fn.clean, input, i % 3 === 0);
+        snap.add(cleanChecked(clean, input, i % 3 === 0));
       } catch (e) {
         throw new Error(`board ${i} (seed ${SEED + i * 7919}): ${(e as Error).message}`, {
           cause: e,
@@ -60,7 +53,7 @@ describe(`generated boards (seed ${SEED}, ${COUNT} boards)`, () => {
     };
     for (const i of indices) {
       const input = board(i) as Record<string, unknown> | null | undefined;
-      const out = v1().fn.clean(structuredClone(input)) as Out;
+      const out = clean(structuredClone(input)) as Out;
       const text = shape(out);
       if (text.includes('-0')) hit('negative zero in the result');
       if (input && typeof input === 'object' && !Array.isArray(input)) {
@@ -204,33 +197,20 @@ describe('properties of clean()', () => {
     }
   });
 
-  it('v1 itself has these properties (the properties describe v1, not a wish)', () => {
-    const f = v1().fn.clean as (s: unknown) => unknown;
-    for (const i of indices) {
-      const input = board(i);
-      const once = f(structuredClone(input));
-      if (!isSecondPassStable(input, once)) continue;
-      expect(canon(f(once)), `board ${i}`).toBe(canon(once));
-      const two = f(once);
-      expect(JSON.stringify(f(two)), `board ${i}`).toBe(JSON.stringify(two));
-    }
-  });
-
   it('v1 quirks that break value idempotence: the raw-image width cap, and a tiny card h', () => {
     const input = { cards: [{ id: 'a', w: 1000, image: { asset: '' } }] };
     const once = clean(structuredClone(input)) as Out;
     const twice = clean(once) as Out;
     expect(once.cards[0]!.w).toBe(1000);
     expect(twice.cards[0]!.w).toBe(720);
-    const f = v1().fn.clean as (s: unknown) => Out;
-    expect(shape(twice)).toBe(shape(f(f(structuredClone(input)))));
+    snap.add(twice);
 
     // h: 0.3 rounds to 0 and is kept; the next pass reads 0 as "no height".
     const tiny = { cards: [{ id: 'a', h: 0.3 }] };
     const first = clean(structuredClone(tiny)) as Out;
     expect(first.cards[0]!.h).toBe(0);
     expect('h' in (clean(first) as Out).cards[0]!).toBe(false);
-    expect(shape(clean(first))).toBe(shape(f(f(structuredClone(tiny)))));
+    snap.add(clean(first));
   });
 
   it('structure of every result: cards, seq, frames, links; numbers unique; references valid', () => {
