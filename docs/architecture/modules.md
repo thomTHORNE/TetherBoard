@@ -410,7 +410,10 @@ export function syncAll(): void;
 export function clearCanvas(): void;
 export function rectOf(id: string): Rect;               // throws the engine's TypeError for an unknown id, as v1
 export function isBackground(t: EventTarget | null): boolean;   // boolean, v1 returned the truthy value
+export function flyTo(target: View): void;              // eased 320 ms flight (instant under reduced motion)
+export function viewOfCard(id: string): View;           // centres and zooms to one card, at most 100%
 ```
+- Added after v1: `flyTo` animates the view (centre point and log-zoom interpolate); a pan, wheel, `zoomAt`, `fitAll` or `restoreView` stops a running flight (private `flight`).
 - Risks: `view` key order (§3.2); the 300 ms persistence timer captures the id but serialises `view` at fire time; wheel listener must stay `{passive: false}`; `syncAll` removes stale card elements without the leave animation; empty-state title uses curly quotes; `restoreView` accepts coercible values (bug 34).
 
 ### 5.4 `features/cards`
@@ -469,7 +472,9 @@ export function endLabelEdit(commit: boolean): void;
 export function dragLine(e: PointerEvent, capEl: HTMLElement, fromId: string, fromSide: Side | null | undefined,
   onDrop: (target: string, side: Side, tpin: string | null) => void, fromPin?: string | null): void;
 export function startConnect(e: PointerEvent, fromId: string, anchorEl: HTMLElement): void;
+export function jumpTo(id: string): void;               // flies to the card and selects it
 ```
+- Added after v1, **link jump buttons**: `renderLinks` also makes a `.link-jump` button per end (`LinkEls.ja`/`jb`, in `#link-jumps`, `data-link`/`data-end`), placed `JUMP_GAP` (27 px) along the curve (`geometry/curve.ts` `pointNearEnd`) with its arrow turned along the line; clicking flies to the card at the other end (`jumpTo`). `refreshHighlights` shows an end's button (`.show`) when its card has the focus: hovered, selected, multi-selected, the hovered pin's end, or reached along the hovered link from the card last hovered (private `trail`, let go 260 ms after the pointer leaves for anything else). A link hovered from the canvas shows none, so clicks near its ends still select it. The hovered button (private `hoverJump`) keeps itself shown and lights its link; CSS keeps a hiding button hit-testable for its 140 ms fade.
 - Risks: `renderLinks` = links, then `renderFrames`, then `refreshHighlights` (order); marker ids `tb-arrow-base`/`tb-arrow-front`; end circles radius 0 under arrows; the reverse action does not swap pins (bug 1: preserve); `addLink` has no read-only check; hover-out timers 260 ms; a link whose card is gone throws in `linkGeom` and, because `renderFrames` follows, stops frames following their cards (bug 43).
 
 ### 5.7 `features/frames`
