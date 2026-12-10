@@ -72,12 +72,13 @@ export type { FakeClaudePage, JsonObject, WriteRecord };
 /** Date.now() inside the page unless a test moves the clock. */
 export const FIXED_NOW = Date.UTC(2026, 0, 1, 12, 0, 0);
 
-/** localStorage keys v1 uses (CLAUDE.md: behaviour, not implementation). */
+/** localStorage keys the app uses: v1's, plus `theme` (CLAUDE.md: behaviour, not implementation). */
 export const KEYS = {
   boards: 'tether-boards-v2',
   oldBoard: 'tether-board-v1',
   last: 'tether-last-board',
   viewPrefix: 'tether-view-v2-',
+  theme: 'tether-theme',
 } as const;
 
 /** The status texts v1 shows (#status). */
