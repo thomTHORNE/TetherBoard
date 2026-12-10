@@ -163,8 +163,9 @@ export default defineConfig({
     emptyOutDir: true,
     // Evergreen browsers only: pass v1's syntax through untransformed.
     target: 'esnext',
-    // No minification and no dead-code elimination while v1 is being
-    // refactored, so dist runs v1's code exactly: same AST, only re-printed.
+    // No minification and no dead-code elimination until the user decides to
+    // re-enable them (a separate decision); dist keeps the source's AST,
+    // only re-printed, with comments stripped by the plugin below.
     // `minify: false` alone still means Rolldown `minify: 'dce-only'`, which
     // folds constants and inlines single-use consts, hence the explicit
     // Rolldown options. The size budget is met without minifying.

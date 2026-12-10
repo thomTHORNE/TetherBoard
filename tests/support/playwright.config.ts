@@ -13,6 +13,7 @@ const V1_PORT = 4184;
 
 export default defineConfig({
   testDir: '.',
+  forbidOnly: true,
   testMatch: '**/__tests__/*.spec.ts',
   fullyParallel: true,
   retries: 0,

@@ -13,6 +13,8 @@ const V1_PORT = Number(process.env.PW_V1_PORT ?? 4174);
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
+  // A stray test.only would silently shrink the suite.
+  forbidOnly: true,
   retries: 0,
   reporter: 'list',
   // One screenshot baseline shared by both projects, so dist is compared with
