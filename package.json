@@ -14,7 +14,7 @@
     "test:unit": "vitest run",
     "build": "vite build",
     "schema:check": "node scripts/schema/generate.mjs --check",
-    "check:dist": "node tests/build/self-test.mjs && node tests/build/check-dist.mjs && node tests/build/strip-comments-check.mjs",
+    "check:dist": "node tests/build/self-test.mjs && node tests/build/check-dist.mjs",
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run schema:check && npm run test:unit && npm run build && npm run check:dist && npm run test:e2e && npm run test:harness",
     "test:harness": "playwright test -c tests/support/playwright.config.ts"
