@@ -2,18 +2,18 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io`, `tidy` UI, `links`, `frames`, `pins`, `cards`, `boards`, `persistence` merged; next `global` + `main.ts`
+**Current phase:** 5 (finish). Phase 4 complete: every feature extracted, `src/legacy/` deleted, `main.ts` is boot only.
 **Development branch:** `claude/cool-darwin-pgo7s4` (again from 2026-12-10, by the user's decision; the second session worked on `claude/relaxed-goodall-85ynsf`, which was fast-forwarded into it at `9ebfb29`)
 
 ## How to continue (handoff, 2026-12-09)
 
 A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
-**State (updated after `persistence`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 704 e2e and 22 harness tests; dist 190,161 of 202,810 bytes. The legacy bridge is gone.
+**State (updated after `global` + `main.ts`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 714 e2e and 22 harness tests; dist 190,535 of 202,810 bytes. No legacy code is left.
 
-**Next step:** the last Phase 4 task, `features/global` (§5.17) + `main.ts` (§5.19). `initGlobal()` takes the window `keydown` (shortcut branch order, non-exclusive branches), window `resize`, and the document capture `pointerdown` (tags first, then the board panel, as one listener); `#new-card`/`#empty-new` clicks go with it or with cards (keep v1's registration position relative to `initImages`/`initZoomControls`). `main.ts` becomes boot only, in v1's order: init calls, `setupDesktop()`, initial view, `applyView()`, `syncAll()`, then the `claude.use` calls (downloads, assets, db) or `startLocal()`. `src/legacy/app.js` is then deleted (plan: Phase 5 deletes it; if it is empty after this task, delete it now and say so). Drop the unused `renderFilter` import; fix the `tidy.ts:32` "legacy tidyBoard" comment. Then review, a scenario-writer round for surviving mutants, merge. Then Phase 5 (refactor-plan).
+**Next step:** Phase 5 (`docs/refactor-plan.md`). (1) Scaffolder: turn off `allowJs`; drop the `src/legacy/` entries from `eslint.config.js` and `.prettierignore`; `.gitignore` `node_modules` without the slash; `tsconfigRootDir` in ESLint; the other scaffolder follow-ups. (2) Cartographer: bring `modules.md` in line with the code (all the cartographer follow-ups) and update `legacy/` mentions in `CLAUDE.md` and `.claude/agents/*.md` (orchestrator for files outside its scope). (3) Doc-writer: `docs/board-format.md` and a JSON Schema from the types. (4) Reviewer: one whole-codebase pass. (5) Final parity run; compare the build with the published artifact. Re-enabling minification and the size budget is a separate user decision. **Checkpoint: the user approves before the new version is published to the artifact.**
 
-Then Phase 5 per `docs/refactor-plan.md`.
+After Phase 5: the approved post-refactor bug fixes (#7, #3, #8, #12 first) and the bugs found during the refactor, each with the user's approval.
 
 Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a scenario-writer round for the reviewer's surviving mutants before the merge. Run the new specs against both the extraction branch and v1, then merge tests and extraction together.
 
@@ -333,6 +333,13 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Scenario-writer, started from the extraction commit: a remote update during link-label editing is parked until Escape (`links.spec.ts`); deleting the open board while a write fails at commit with a queued edit and a parked remote body gives writes set failed, set confirmed (with the edit), delete (`boards.spec.ts`; the M2 difference is only observable on a failed write). Both survivors killed. Also fixed the `view.spec.ts` pinch race (it failed on v1 and the base too): it now polls for the exact final view instead of the first changed one.
 - Check: `npm run check` green: 1,684 unit, 704 e2e, 22 harness; dist 190,161 bytes.
 
+### 2026-12-10: Phase 4 `features/global` + boot-only `main.ts` merged; Phase 4 complete
+
+- Extractor: `src/features/global/global.ts` exports `initOutsidePress()` (the one document capture `pointerdown`, tags first, then the board panel), `initNewCardButton()`, `initEmptyNewButton()` and `initGlobal()` (window keydown, then resize), so each listener keeps its v1 position; `main.ts` calls them in the previous order and is now boot only (IIFE unwrapped: module scope, same statement order). `src/legacy/app.js` deleted; nothing imports `legacy/`. Dropped the unused `renderFilter` import; fixed the `tidy.ts` comment. Quirk marked: Ctrl+Alt+A selects every card (no `!altKey`, unlike undo/redo). dist 190,161 -> 190,535 bytes.
+- Review: APPROVE. Four comment nits fixed by the orchestrator (stale "legacy" in tags, store, desktop; a why-comment on the outside-press `as Node | null`). Mutants: outside press in bubble instead of capture **survived**; `!e.altKey` on Ctrl+A **survived**; `initEmptyNewButton()` removed **survived** e2e (lint caught the unused import only). Other candidates judged equivalent (outside press position: the only document `pointerdown`; `return` after Delete; `!typing` in the annotate exit).
+- Scenario-writer, started from the reviewed commit: 3 tests in `links.spec.ts` (presses on a link label or a link-tools button, which stop propagation, still close an open tag popover or board panel) and 2 in `cards.spec.ts` (Ctrl+Alt+A selects all; `#empty-new` adds a card). All three survivors killed. `--repeat-each=2` clean.
+- Check: `npm run check` green: 1,684 unit, 714 e2e, 22 harness; dist 190,535 bytes.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -365,6 +372,8 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | images | `modules.md` §5.9 doesn't list `initCleanImages()`; §5.18 doesn't mention `src/util/id.ts`. | cartographer |
 | io | `modules.md` §5.15/§6.2: images and io import each other. The io failure-path render-sequence test depends on the fake's snapshot timing; revisit if the fake changes. | cartographer; scenario-writer |
 | tidy UI | A non-drifting manual clock in the harness would allow literal mid-animation positions. Watch "Undo in the toast keeps links deleted…" for flakiness (one unexplained failure while iterating). | harness-builder, if needed; orchestrator |
+| global | Phase 5: turn off `allowJs`; drop `src/legacy/` from `eslint.config.js` and `.prettierignore`. | scaffolder |
+| global | `legacy/` mentions in `CLAUDE.md` (layout, Status), `.claude/agents/{extractor,reviewer,scaffolder}.md`; `modules.md` §5.17 (four exports), §1, §6.2. | orchestrator; cartographer |
 | persistence | `modules.md` §5.2: no `initPersistence`, `pickInitialBoard` private, `startDb(database: DB)`; §1/§6.2 and lines ~27, 51, 653 still describe `legacy/bridge.ts` (deleted); §8: add the uncleared 10 s timer quirk. | cartographer |
 | persistence | `view.spec.ts` lines ~86, 103, 131, 179 use the same first-changed `storedView` pattern that raced in the pinch test; switch them to polling for the exact value. | scenario-writer |
 | persistence | `entriesFromLocal` (sync) is still used only by tests; drop it or use it after the refactor. | user decision |
