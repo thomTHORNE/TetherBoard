@@ -1,0 +1,221 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a snapshot that arrives while the first board is still opening > sees no current board and only refreshes the list (v1 may then open nothing) 1`] = `"{"kind": "none"}"`;
+
+exports[`an unsaved board that the snapshot lists > turns into a saved one, and its body is applied (v1 does not keep the local copy) 1`] = `
+"merged (1):
+  "n": id="n" name="Draft renamed" createdAt=5 unsaved=false data=doc#0
+action: apply data=doc#0"
+`;
+
+exports[`apply: the current board changed remotely and nothing is in the way > a change to another board only does not touch the current one 1`] = `
+"merged (2):
+  "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  "b": id="b" name="Gamma" createdAt=300 unsaved=false data=doc#1
+action: none"
+`;
+
+exports[`apply: the current board changed remotely and nothing is in the way > a rename or a createdAt change alone is a change 1`] = `
+"0:
+  merged (2):
+    "a": id="a" name="Alpha 2" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  action: apply data=doc#0
+1:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=101 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  action: apply data=doc#0"
+`;
+
+exports[`apply: the current board changed remotely and nothing is in the way > lastSavedJson null (never saved by this page) counts as different 1`] = `
+"merged (2):
+  "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+action: apply data=doc#0"
+`;
+
+exports[`apply: the current board changed remotely and nothing is in the way > replaces the state, meta and lastSavedJson with the remote body 1`] = `
+"merged (2):
+  "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+action: apply data=doc#0"
+`;
+
+exports[`bug 8: a body that is not stable as text is applied again on every snapshot > a stable body is applied once and then recognised as ours 1`] = `
+"0:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  action: apply data=doc#0
+1:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  action: none"
+`;
+
+exports[`bug 8: a body that is not stable as text is applied again on every snapshot > an image card with no number: the same document applies twice 1`] = `
+"0:
+  merged (1):
+    "a": id="a" name="Img" createdAt=1 unsaved=false data=doc#0
+  action: apply data=doc#0
+1:
+  merged (1):
+    "a": id="a" name="Img" createdAt=1 unsaved=false data=doc#0
+  action: apply data=doc#0"
+`;
+
+exports[`defer: busy, so the remote body is parked in pendingRemote > a body equal to lastSavedJson is not parked, and leaves an older parked body alone 1`] = `
+"0:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  action: defer data=doc#0
+1:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  action: none"
+`;
+
+exports[`defer: busy, so the remote body is parked in pendingRemote > a newer remote body replaces the parked one 1`] = `
+"0:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  action: defer data=doc#0
+1:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  action: defer data=doc#0"
+`;
+
+exports[`defer: busy, so the remote body is parked in pendingRemote > busy does not matter when there is nothing to apply 1`] = `
+"0:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  action: none
+1:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  action: none
+2:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  action: none"
+`;
+
+exports[`defer: busy, so the remote body is parked in pendingRemote > while dirty 1`] = `
+"merged (2):
+  "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+action: defer data=doc#0"
+`;
+
+exports[`defer: busy, so the remote body is parked in pendingRemote > while interacting 1`] = `
+"merged (2):
+  "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+action: defer data=doc#0"
+`;
+
+exports[`defer: busy, so the remote body is parked in pendingRemote > while writing 1`] = `
+"merged (2):
+  "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+action: defer data=doc#0"
+`;
+
+exports[`none > a current id v1 never listed (not hadCurrent) is left alone 1`] = `
+"merged (1):
+  "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+action: none"
+`;
+
+exports[`none > a snapshot with pending writes is ignored for the current board, but the list refreshes 1`] = `
+"0:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Gamma" createdAt=300 unsaved=false data=doc#1
+  action: none
+1:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Gamma" createdAt=300 unsaved=false data=doc#1
+  action: apply data=doc#0"
+`;
+
+exports[`none > an empty-string current id counts as no current board, even for a board with that id 1`] = `
+"merged (1):
+  "": id="" name="Alpha" createdAt=100 unsaved=false data=doc#0
+action: none"
+`;
+
+exports[`none > an unsaved current board is never replaced by a snapshot that lacks it 1`] = `
+"merged (2):
+  "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  "n": kept
+action: none"
+`;
+
+exports[`none > hasPendingWrites does not stop a remote deletion from reopening 1`] = `
+"merged (1):
+  "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#0
+action: reopen
+oldest: "b""
+`;
+
+exports[`none > no current board: only the list is refreshed 1`] = `
+"merged (1):
+  "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+action: none"
+`;
+
+exports[`reopen: the current board was deleted by another viewer > a name tie among the remaining boards is decided by name 1`] = `
+"merged (2):
+  "z": id="z" name="Zed" createdAt=7 unsaved=false data=doc#0
+  "m": id="m" name="Mid" createdAt=7 unsaved=false data=doc#1
+action: reopen
+oldest: "m""
+`;
+
+exports[`reopen: the current board was deleted by another viewer > bug 19: a rolled-back first save looks like a remote deletion 1`] = `
+"0:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "n": id="n" name="Draft" createdAt=5 unsaved=false data=doc#1
+  action: none
+1:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  action: reopen
+  oldest: "a""
+`;
+
+exports[`reopen: the current board was deleted by another viewer > opens the oldest remaining board 1`] = `
+"merged (2):
+  "c": id="c" name="Gamma" createdAt=300 unsaved=false data=doc#0
+  "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+action: reopen
+oldest: "b""
+`;
+
+exports[`reopen: the current board was deleted by another viewer > wins over busy and over unsaved edits 1`] = `
+"0:
+  merged (1):
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#0
+  action: reopen
+  oldest: "b"
+1:
+  merged (1):
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#0
+  action: reopen
+  oldest: "b"
+2:
+  merged (1):
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#0
+  action: reopen
+  oldest: "b""
+`;
+
+exports[`reopen: the current board was deleted by another viewer > with no board left, creates an unsaved "Untitled board" 1`] = `
+"merged: none
+action: reopen
+oldest: null"
+`;

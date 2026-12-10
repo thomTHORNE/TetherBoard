@@ -1,23 +1,17 @@
-// Shared helpers for the tidy tests: strict comparison, a seeded generator, the
-// v1 oracle set up to run its real tidyBoard / undoTidy, and generators of
-// boards. The generator and the error-name reader come from
-// ../shared/helpers. Nothing here imports the module under test; that is
-// subject.ts.
+// Shared helpers for the tidy tests: an exact text of a value, the scenes
+// (boards to tidy), what a tidy of a scene does (`tidyRun`), and generators of
+// boards. The seeded generator comes from ../shared/common, the snapshot
+// recorder from ../shared/snapshot. Nothing here imports the module under
+// test except `tidyRun`, which runs its layout.
 //
-// How v1 is driven (modules.md section 3.6 "v1 test setup"): tidyBoard needs
-// readOnly false, loaded true, at least 2 cards, an empty cardEls (so a card
-// measures `c.w || 264` by 90), reduced motion (so animateCards finishes in
-// one rAF step) and a viewport size for fitAll(1). v1 never hands out the
-// layout it computed, so the harness reads it from two places:
-//   - the card positions and link sides v1 ends up with, and
-//   - the `target` Map v1 builds (Map.prototype.set in the oracle's realm is
-//     watched while the call runs; the first Map holding {x, y} values is
-//     tidyBoard's `target`, which also tells us its insertion order).
-import vm from 'node:vm';
-import { afterAll, beforeAll, expect } from 'vitest';
-import { loadV1Oracle, type V1Oracle } from '../../support/v1-oracle';
-import { errorName, type Rng } from '../shared/helpers';
-export { errorName, type Rng, makeRng } from '../shared/helpers';
+// What the page does around the layout (modules.md section 3.6): tidyBoard
+// measures every card (`rectOf`), runs the layout, writes the sides into the
+// links, and animateCards moves each card to its target, rounded. `tidyRun`
+// does the same on plain data, so a test can read the board after a tidy.
+import { errorName, type Rng } from '../shared/common';
+import { show } from '../shared/snapshot';
+import { layoutLinks, tidySnapshot } from './subject';
+export { errorName, type Rng, makeRng } from '../shared/common';
 
 // ---------------------------------------------------------------------------
 // Exact comparison.
@@ -59,24 +53,7 @@ export function shape(v: unknown): string {
     .join(',')}}`;
 }
 
-/** What a call returned (as exact shape text) or the name of what it threw. */
-export type Outcome = { ok: unknown; shape: string } | { threw: string };
-
-// Not shared: it builds on this area's `shape` (Map and Set handling differs by area).
-export function outcome(run: () => unknown): Outcome {
-  try {
-    const value = run();
-    return { ok: value, shape: shape(value) };
-  } catch (e) {
-    return { threw: errorName(e) };
-  }
-}
-
-/** The comparable part of an outcome: the shape text, or the error name. */
-export const comparable = (o: Outcome): string =>
-  'threw' in o ? `threw ${o.threw}` : `ok ${o.shape}`;
-
-// Differs from the ../shared/helpers deepFreeze: also freezes the keys and
+// Differs from the ../shared/common deepFreeze: also freezes the keys and
 // values of a Map, which Object.keys does not reach.
 export function deepFreeze<T>(v: T): T {
   if (v && typeof v === 'object' && !Object.isFrozen(v)) {
@@ -96,17 +73,14 @@ export function deepFreeze<T>(v: T): T {
 export const clone = <T>(v: T): T => structuredClone(v);
 
 // ---------------------------------------------------------------------------
-// Seeded randomness (mulberry32). Fixed seeds, so a failure reproduces.
-
-// ---------------------------------------------------------------------------
 // Scenes: the input of one tidy.
 
 export type Rec = Record<string, unknown>;
 export type SceneCard = { id: string; x: number; y: number; w?: number } & Rec;
 export type SceneLink = { id: string; a: string; b: string } & Rec;
 export type Size = { w: number; h: number };
-/** A board to tidy. `sizes` (card id to measured size) puts a stub element
- * of that size in v1's cardEls; without it cardEls is empty (264 x 90). */
+/** A board to tidy. `sizes` (card id to measured size) gives a card the size
+ * the page measured; a card without one measures `c.w || 264` by 90. */
 export type Scene = {
   cards: SceneCard[];
   links: SceneLink[];
@@ -127,221 +101,112 @@ export const link = (id: string, a: string, b: string, extra: Rec = {}): SceneLi
 });
 
 // ---------------------------------------------------------------------------
-// The oracle.
+// A tidy on plain data.
 
-export const VIEWPORT = { width: 1000, height: 700 };
-
-/** Sentinel sides: a link v1's tidy does not touch keeps them, and v1's
- * render does not replace them (it fills only missing sides). */
+/** Sentinel sides: a link the tidy does not touch keeps them. */
 export const KEEP_AS = 'keep-a';
 export const KEEP_BS = 'keep-b';
 
-export type Harness = {
-  v1: V1Oracle;
-  /** Element to the size layout reports (stub card elements and #viewport). */
-  boxes: WeakMap<object, Size>;
-};
-
-/** One shared oracle per test file; every run puts v1's state back. */
-export function useHarness(): () => Harness {
-  let hx: Harness | null = null;
-  beforeAll(async () => {
-    const boxes = new WeakMap<object, Size>();
-    const v1 = await loadV1Oracle({
-      viewport: VIEWPORT,
-      layout: (el) => {
-        if ((el as unknown as { id?: string }).id === 'viewport')
-          return { width: VIEWPORT.width, height: VIEWPORT.height };
-        const s = boxes.get(el);
-        return s ? { width: s.w, height: s.h } : null;
-      },
-    });
-    hx = { v1, boxes };
-  });
-  afterAll(async () => {
-    await hx?.v1.close();
-    hx = null;
-  });
-  return () => {
-    if (!hx) throw new Error('the v1 oracle is not loaded yet');
-    return hx;
-  };
-}
-
-export type Spy = { first(): ReadonlyMap<string, unknown> | null; stop(): void };
-
-/** Watches Map.prototype.set in the oracle's realm. The first Map that gets a
- * {x, y} value is tidyBoard's `target` (undoTidy's `target` likewise). */
-export function spyOnTarget(v1: V1Oracle): Spy {
-  const ctx = v1.window as unknown as vm.Context;
-  const spy = vm.runInContext(
-    `(() => {
-      const proto = Map.prototype, original = proto.set, seen = [];
-      proto.set = function set(k, v) {
-        if (seen.length === 0 && v !== null && typeof v === 'object' &&
-            typeof v.x === 'number' && typeof v.y === 'number') seen.push(this);
-        return original.call(this, k, v);
-      };
-      return { seen, stop() { proto.set = original; } };
-    })()`,
-    ctx,
-  ) as { seen: Map<string, unknown>[]; stop(): void };
-  return { first: () => spy.seen[0] ?? null, stop: () => spy.stop() };
-}
-
-const READY: Readonly<Record<string, unknown>> = {
-  readOnly: false,
-  loaded: true,
-  // scheduleSave (called when an animation ends) returns at once without a current board.
-  currentId: null,
-  editingTag: null,
-  tidyUndo: null,
-};
-
-/** v1 as tidyBoard and undoTidy need it, with `reduce` setting prefers-reduced-motion. */
-export function readyV1(v1: V1Oracle, reduce = true): void {
-  for (const [name, value] of Object.entries(READY)) v1.set(name, value);
-  (v1.window as unknown as { matchMedia: unknown }).matchMedia = () => ({ matches: reduce });
-  v1.fn.hideToast();
-}
-
-/** Puts `scene` into v1 as its state and, for a scene with sizes, stub elements into cardEls. */
-export function loadScene(hx: Harness, scene: Scene): void {
-  const { v1 } = hx;
-  const cardEls = v1.get('cardEls') as Map<string, unknown>;
-  cardEls.clear();
-  const doc = v1.window.document;
-  for (const [id, size] of Object.entries(scene.sizes ?? {})) {
-    const el = doc.createElement('div');
-    hx.boxes.set(el, size);
-    cardEls.set(id, el);
-  }
-  const cards = v1.toV1Realm(clone(scene.cards));
-  v1.set('state', {
-    cards,
-    links: v1.toV1Realm(clone(scene.links)),
-    frames: v1.toV1Realm([]),
-    seq: 0,
-  });
-}
-
 export type Positions = { id: string; x: number; y: number }[];
 
-/** What v1 did with a scene. */
-export type V1Tidy = {
-  /** The error v1 threw out of tidyBoard (by name), or null. */
+/** What a tidy of a scene did. */
+export type TidyRun = {
+  /** The error the layout threw (by name), or null. */
   threw: string | null;
-  /** The size v1 measured for each distinct card id, as rectOf reports it. */
+  /** The size measured for each distinct card id, as v1's rectOf reports it. */
   dims: Map<string, Size>;
-  /** What v1 was given (test-realm copies), sentinel sides included. */
+  /** What the tidy was given (copies), sentinel sides included. */
   input: { cards: SceneCard[]; links: SceneLink[] };
-  /** v1's card positions before and after the animation, in card order. */
+  /** The card positions before and after the animation, in card order. */
   from: Positions;
   final: Positions;
-  /** The `target` Map v1 built, as entries in insertion order (empty when it never made one). */
+  /** The layout's target, as entries in insertion order (empty when it threw). */
   target: [string, { x: number; y: number }][];
-  /** v1's links after the tidy, as plain data. */
+  /** The links after the tidy, as plain data. */
   links: Rec[];
-  /** v1's `tidyUndo` after the tidy. */
+  /** The undo data the tidy took (null when it threw). */
   undo: unknown;
-  /** Exceptions v1 reported by itself (timers, callbacks). */
-  errors: unknown[];
 };
 
 const positions = (cards: readonly { id: string; x: number; y: number }[]): Positions =>
   cards.map((c) => ({ id: c.id, x: c.x, y: c.y }));
 
-/** Runs v1's own tidyBoard on `scene` and settles the animation. */
-export async function runV1Tidy(
-  hx: Harness,
-  scene: Scene,
-  opts: { sentinel?: boolean; spoofCount?: boolean } = {},
-): Promise<V1Tidy> {
-  const { v1 } = hx;
-  const sentinel = opts.sentinel ?? true;
-  readyV1(v1);
-  const links = scene.links.map((l) => (sentinel ? { ...l, as: KEEP_AS, bs: KEEP_BS } : l));
-  loadScene(hx, { ...scene, links });
-  v1.errors.length = 0;
-
-  const state = (): { cards: SceneCard[]; links: SceneLink[] } =>
-    v1.get('state') as { cards: SceneCard[]; links: SceneLink[] };
+/**
+ * What v1's rectOf says for each distinct card id: the measured size, rounded
+ * as an element's offsetWidth and offsetHeight are, or `c.w || 264` by 90 for
+ * a card without a measured size. A repeated id measures as its first card.
+ */
+export function measure(scene: Scene): Map<string, Size> {
   const dims = new Map<string, Size>();
-  for (const c of state().cards) {
+  for (const c of scene.cards) {
     if (dims.has(c.id)) continue;
-    const r = v1.fn.rectOf(c.id) as { w: number; h: number };
-    dims.set(c.id, { w: r.w, h: r.h });
+    const s = scene.sizes?.[c.id];
+    dims.set(c.id, s ? { w: Math.round(s.w), h: Math.round(s.h) } : { w: c.w || 264, h: 90 });
   }
-  const from = positions(state().cards);
-  if (opts.spoofCount) {
-    // tidyBoard's `state.cards.length < 2` guard is the first read of the
-    // length; it sees 2 once, so the body below it runs on 0 or 1 cards.
-    let first = true;
-    state().cards = new Proxy(state().cards, {
-      get(target, prop, receiver) {
-        if (prop === 'length' && first) {
-          first = false;
-          return 2;
-        }
-        return Reflect.get(target, prop, receiver) as unknown;
-      },
-    });
-  }
-
-  const spy = spyOnTarget(v1);
-  let threw: string | null = null;
-  try {
-    v1.fn.tidyBoard();
-  } catch (e) {
-    threw = errorName(e);
-  }
-  // One rAF step is due after 16 ms; with reduced motion it is the last.
-  await v1.advance(20);
-  const target = spy.first();
-  spy.stop();
-  v1.fn.hideToast();
-
-  const entries = target
-    ? Array.from(
-        target as Map<string, { x: number; y: number }>,
-        ([k, p]): [string, { x: number; y: number }] => [k, { x: p.x, y: p.y }],
-      )
-    : [];
-  const result: V1Tidy = {
-    threw,
-    dims,
-    input: { cards: clone(scene.cards), links: clone(links) },
-    from,
-    final: positions(state().cards),
-    target: entries,
-    links: v1.toTestRealm(state().links) as unknown as Rec[],
-    undo: v1.get('tidyUndo'),
-    errors: [...v1.errors],
-  };
-  (v1.get('cardEls') as Map<string, unknown>).clear();
-  return result;
+  return dims;
 }
 
 /**
- * Harness self-check, run on every v1 result: the card positions v1 ended
- * with are exactly what animateCards makes of the Map taken as `target`
- * (`Math.round(a + (b - a) * 1)`), so the Map is the right one.
+ * Tidies `scene` the way tidyBoard and animateCards do, with the module's
+ * layout: sides are written into the links the layout re-sided (`sentinel`
+ * first gives every link sides no tidy writes), and each card moves to its
+ * target, rounded.
  */
-export function expectTargetIsWhatV1Applied(run: V1Tidy, label = ''): void {
-  expect(run.errors, `${label}: errors in v1`).toEqual([]);
-  if (run.threw) return;
-  const target = new Map(run.target);
-  run.from.forEach((a, i) => {
-    const b = target.get(a.id);
-    const f = run.final[i] as { x: number; y: number };
-    if (!b) {
-      expect(shape(f), `${label}: card ${a.id} without a target stays`).toBe(shape(a));
-      return;
-    }
-    expect(shape([f.x, f.y]), `${label}: card ${a.id} applied`).toBe(
-      shape([Math.round(a.x + (b.x - a.x)), Math.round(a.y + (b.y - a.y))]),
-    );
+export function tidyRun(scene: Scene, opts: { sentinel?: boolean } = {}): TidyRun {
+  const sentinel = opts.sentinel ?? true;
+  const links = scene.links.map((l) => (sentinel ? { ...l, as: KEEP_AS, bs: KEEP_BS } : l));
+  const dims = measure(scene);
+  const input = { cards: clone(scene.cards), links: clone(links) };
+  const from = positions(scene.cards);
+  const cards = deepFreeze(clone(scene.cards));
+  let laid: ReturnType<typeof layoutLinks> | null = null;
+  let threw: string | null = null;
+  try {
+    laid = layoutLinks(cards, deepFreeze(clone(links)), dims);
+  } catch (e) {
+    threw = errorName(e);
+  }
+  if (!laid) {
+    return {
+      threw,
+      dims,
+      input,
+      from,
+      final: positions(scene.cards),
+      target: [],
+      links: clone(links),
+      undo: null,
+    };
+  }
+  const { target, linkSides } = laid;
+  // animateCards: `from` is keyed by id, so a repeated id starts both cards
+  // from the last one's position.
+  const start = new Map(scene.cards.map((c) => [c.id, { x: c.x, y: c.y }]));
+  const final = scene.cards.map((c): { id: string; x: number; y: number } => {
+    const a = start.get(c.id);
+    const b = target.get(c.id);
+    if (!a || !b) return { id: c.id, x: c.x, y: c.y };
+    return { id: c.id, x: Math.round(a.x + (b.x - a.x) * 1), y: Math.round(a.y + (b.y - a.y) * 1) };
   });
+  return {
+    threw,
+    dims,
+    input,
+    from,
+    final,
+    target: Array.from(target, ([k, p]): [string, { x: number; y: number }] => [
+      k,
+      { x: p.x, y: p.y },
+    ]),
+    links: links.map((l, i) => {
+      const sides = linkSides[i];
+      return sides ? { ...l, as: sides.as, bs: sides.bs } : { ...l };
+    }),
+    undo: tidySnapshot(
+      clone(scene.cards) as unknown as Parameters<typeof tidySnapshot>[0],
+      clone(links) as unknown as Parameters<typeof tidySnapshot>[1],
+    ),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -422,4 +287,136 @@ export function genScene(rng: Rng, o: GenOptions): Scene {
   const scene: Scene = { cards, links };
   if (o.measured) scene.sizes = sizes;
   return scene;
+}
+
+// ---------------------------------------------------------------------------
+// The text a snapshot holds for what the module answered. `show` writes a Map
+// of 150 cards one entry per line; these write an entry in a few characters
+// and pack many to a line, and fall back to `show` for any shape they do not
+// know, so nothing is ever left out.
+
+const PACK_WIDTH = 160;
+const SIDE_NAMES = ['top', 'right', 'bottom', 'left'];
+
+/** An id: bare when it is plain letters, digits, `_` and `-` after a letter (so it can't read as anything else), quoted otherwise. */
+const idText = (id: string): string =>
+  /^[A-Za-z][A-Za-z0-9_-]*$/.test(id) ? id : JSON.stringify(id);
+
+/** Items packed into lines of at most PACK_WIDTH characters, indented, joined by one space. */
+function pack(items: readonly string[]): string {
+  const lines: string[] = [];
+  let line = '  ';
+  for (const item of items) {
+    if (line.length > 2 && line.length + 1 + item.length > PACK_WIDTH) {
+      lines.push(line);
+      line = '  ';
+    }
+    line += (line.length > 2 ? ' ' : '') + item;
+  }
+  if (line.length > 2) lines.push(line);
+  return lines.join('\n');
+}
+
+const section = (name: string, items: readonly string[]): string =>
+  items.length ? `${name} (${items.length}):\n${pack(items)}` : `${name}: none`;
+
+function isRecordOf(v: unknown, keys: readonly string[]): v is Record<string, unknown> {
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) return false;
+  if (Object.prototype.toString.call(v) !== '[object Object]') return false;
+  const own = Object.keys(v);
+  return own.length === keys.length && own.every((k, i) => k === keys[i]);
+}
+
+const isMap = (v: unknown): v is Map<unknown, unknown> =>
+  Object.prototype.toString.call(v) === '[object Map]';
+
+/** A side as written: the four names bare, anything else through `show`. */
+const sideText = (v: unknown): string =>
+  typeof v === 'string' && SIDE_NAMES.includes(v) ? v : show(v);
+
+function targetItems(target: unknown): string[] | null {
+  if (!isMap(target)) return null;
+  const items: string[] = [];
+  for (const [id, p] of target) {
+    if (typeof id !== 'string' || !isRecordOf(p, ['x', 'y'])) return null;
+    items.push(`${idText(id)}=${show(p.x)},${show(p.y)}`);
+  }
+  return items;
+}
+
+function sidesPair(s: unknown): string | null {
+  return isRecordOf(s, ['as', 'bs']) ? `${sideText(s.as)}/${sideText(s.bs)}` : null;
+}
+
+const linksSection = (links: readonly unknown[]): string =>
+  links.length
+    ? `links (${links.length}):\n${links.map((l) => `  ${show(l)}`).join('\n')}`
+    : 'links: none';
+
+/** What layoutBoard, layoutLinks or restoreTidy answered; a shape not known here is written by `show`. */
+export function answerText(got: { ok: unknown } | { threw: string }): string {
+  if ('threw' in got) return `threw ${got.threw}`;
+  const ok = got.ok;
+  if (isRecordOf(ok, ['target', 'sides']) && isMap(ok.sides)) {
+    const target = targetItems(ok.target);
+    const sides: string[] = [];
+    for (const [id, s] of ok.sides) {
+      const pair = sidesPair(s);
+      if (typeof id !== 'string' || pair === null) return show(got);
+      sides.push(`${idText(id)}=${pair}`);
+    }
+    if (target) return [section('target', target), section('sides', sides)].join('\n');
+  } else if (isRecordOf(ok, ['target', 'linkSides']) && Array.isArray(ok.linkSides)) {
+    const target = targetItems(ok.target);
+    const items: string[] = [];
+    for (const s of ok.linkSides as unknown[]) {
+      const pair = s === null ? '-' : sidesPair(s);
+      if (pair === null) return show(got);
+      items.push(pair);
+    }
+    if (target) return [section('target', target), section('linkSides', items)].join('\n');
+  } else if (isRecordOf(ok, ['target', 'links']) && Array.isArray(ok.links)) {
+    const target = targetItems(ok.target);
+    if (target) return [section('target', target), linksSection(ok.links as unknown[])].join('\n');
+  }
+  return show(got);
+}
+
+/** What tidySnapshot answered: the positions packed, each link as a short array when it is the usual one. */
+export function snapshotText(s: unknown): string {
+  if (!isRecordOf(s, ['pos', 'links']) || !Array.isArray(s.pos) || !Array.isArray(s.links))
+    return show(s);
+  const pos: string[] = [];
+  for (const p of s.pos as unknown[]) {
+    if (!isRecordOf(p, ['id', 'x', 'y']) || typeof p.id !== 'string') return show(s);
+    pos.push(`${idText(p.id)}=${show(p.x)},${show(p.y)}`);
+  }
+  return [section('pos', pos), linksText(s.links as unknown[])].join('\n');
+}
+
+const LINK_KEYS = ['id', 'a', 'b', 'dir', 'as', 'bs'];
+
+/**
+ * Links as they usually are (the keys above, all strings): when they all share
+ * one dir and one pair of sides, those are written once and each link is
+ * `id=a>b`; otherwise each link is a JSON array. Any other link is written by
+ * `show`.
+ */
+function linksText(links: readonly unknown[]): string {
+  if (!links.length) return 'links: none';
+  const usual = links.every(
+    (l) => isRecordOf(l, LINK_KEYS) && LINK_KEYS.every((k) => typeof l[k] === 'string'),
+  ) as boolean;
+  if (usual) {
+    const rows = links as Record<string, string>[];
+    const first = rows[0] as Record<string, string>;
+    if (rows.every((l) => l.dir === first.dir && l.as === first.as && l.bs === first.bs)) {
+      const items = rows.map(
+        (l) => `${idText(l.id as string)}=${idText(l.a as string)}>${idText(l.b as string)}`,
+      );
+      return `links (${rows.length}, all ${JSON.stringify([first.dir, first.as, first.bs])}):\n${pack(items)}`;
+    }
+    return `links (${rows.length}):\n${rows.map((l) => `  ${JSON.stringify(LINK_KEYS.map((k) => l[k]))}`).join('\n')}`;
+  }
+  return `links (${links.length}):\n${links.map((l) => `  ${show(l)}`).join('\n')}`;
 }

@@ -1,0 +1,325 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`layoutLinks: sides per link, not per id > a dangling link throws, before any side is written 1`] = `"dangling: threw TypeError"`;
+
+exports[`layoutLinks: sides per link, not per id > a self-link copy on a group card is touched (bottom to top) and differs from its twin 1`] = `
+"self copy in a group:
+  target (4):
+    a=0,0 b=374,0 c=0,210 d=374,210
+  linkSides (3):
+    right/left right/left bottom/top"
+`;
+
+exports[`layoutLinks: sides per link, not per id > about 50 random boards with duplicate link ids 1`] = `
+"duplicate link ids seed 0:
+  target (6):
+    c2=-300,-235 c1=74,-298 c4=448,-397 c5=719,-400 c6=1093,-254 c3=1678,-250
+  linkSides (10):
+    right/left right/left right/left right/left left/right right/left right/left left/right right/left left/right
+duplicate link ids seed 1:
+  target (10):
+    c5=-350,-400 c4=-350,-227 c6=24,-227 c9=24,-97 c2=398,-313 c3=398,-183 c7=398,-53 c8=772,-313 c1=772,-183 zz=-350,157
+  linkSides (13):
+    right/left bottom/top right/left right/left right/left left/right right/left right/left bottom/top - right/left right/left right/left
+duplicate link ids seed 2:
+  target (12):
+    c3=-550,-450 c9=-550,92 c1=-550,237 c12=-550,382 c4=103,-391 c7=103,328 c8=477,382 c2=477,527 c10=1070,301 c11=1070,608 c5=1525,580 c6=-550,841
+  linkSides (12):
+    right/left right/left right/left right/left right/left right/left right/left right/left left/right right/left right/left right/left
+duplicate link ids seed 3:
+  target (9):
+    c5=-400,-400 c8=-400,-270 c7=-26,-400 c1=-26,-270 c4=348,-270 c2=722,-335 c6=1096,-335 c3=1096,-205 zz=-400,5
+  linkSides (11):
+    right/left right/left right/left bottom/top left/right right/left right/left right/left - right/left right/left
+duplicate link ids seed 4:
+  target (6):
+    c5=-250,-200 c4=124,-65 c2=498,-85 c3=872,-44 c1=872,101 zz=-250,337
+  linkSides (6):
+    right/left right/left right/left - right/left right/left
+duplicate link ids seed 5:
+  target (5):
+    c4=-300,-300 c2=74,-300 c1=-300,-90 zz=74,-90 c3=-300,40
+  linkSides (3):
+    right/left - right/left
+duplicate link ids seed 6:
+  target (8):
+    c3=-200,-188 c1=428,-205 c8=802,-250 c4=802,-16 c2=1513,-200 c5=1513,-66 c7=2053,-197 c6=-200,508
+  linkSides (6):
+    right/left right/left right/left right/left right/left right/left
+duplicate link ids seed 7:
+  target (13):
+    c9=-200,-300 c8=-200,-170 c10=-200,-40 c3=174,-300 c4=174,-170 c11=548,-300 c12=548,-170 c6=548,-40 c1=922,-235 c5=1296,-235 c7=1296,-105 zz=-200,170
+    c2=174,170
+  linkSides (18):
+    right/left right/left left/right right/left left/right left/right right/left right/left right/left right/left - right/left right/left right/left right/left
+    right/left right/left right/left
+duplicate link ids seed 8:
+  target (14):
+    c12=-400,-450 c5=-400,-229 c7=-26,-416 c8=-26,-275 c9=-26,131 c4=-400,335 c14=-400,660 c2=-26,768 c10=786,653 c1=-400,1145 c11=-26,1100 c13=-400,1448
+    c3=197,1448 c6=-400,1802
+  linkSides (9):
+    right/left right/left right/left right/left right/left right/left right/left right/left right/left
+duplicate link ids seed 9:
+  target (8):
+    c7=-300,-50 c3=74,-50 c2=74,80 c6=448,-50 c1=448,80 c5=-300,290 c4=74,290 zz=-300,420
+  linkSides (9):
+    right/left right/left right/left right/left right/left right/left right/left - right/left
+duplicate link ids seed 10:
+  target (14):
+    c2=-450,-493 c10=-450,-348 c8=279,-376 c13=653,-436 c5=1027,-500 c12=-450,-91 c7=-450,310 c4=-76,37 c11=533,166 c6=907,133 c9=907,477 c3=1688,260 c1=-450,772
+    zz=-78,772
+  linkSides (12):
+    right/left right/left right/left right/left right/left right/left right/left right/left right/left right/left right/left -
+duplicate link ids seed 11:
+  target (15):
+    c9=-600,-450 c1=-600,-320 c5=-600,-190 c10=-600,-60 c14=-226,-320 c2=-226,-60 c8=148,-385 c4=148,-190 c7=522,-385 c11=896,-304 c12=1270,-304 c3=-600,150
+    c6=-226,150 zz=-600,280 c13=-226,280
+  linkSides (15):
+    right/left right/left right/left right/left - right/left right/left right/left right/left right/left right/left right/left right/left right/left left/right
+duplicate link ids seed 12:
+  target (11):
+    c1=-350,-403 c3=-350,-164 c4=-350,-66 c6=343,-391 c7=1096,-450 c10=1096,-187 c8=1470,-339 c9=1470,-26 c5=1844,-89 c2=-350,490 zz=240,490
+  linkSides (11):
+    right/left right/left - right/left right/left right/left left/right right/left right/left right/left right/left
+duplicate link ids seed 13:
+  target (7):
+    c4=-250,-400 c5=124,-400 c2=498,-400 c6=498,-270 c1=872,-400 c3=-250,-60 zz=124,-60
+  linkSides (10):
+    right/left left/right - right/left right/left left/right left/right right/left left/right right/left
+duplicate link ids seed 14:
+  target (6):
+    c1=-400,-250 c5=-26,-250 c6=-400,84 c4=-53,81 c2=321,-25 c3=695,81
+  linkSides (7):
+    right/left left/right right/left left/right right/left right/left left/right
+duplicate link ids seed 15:
+  target (15):
+    c1=-600,-600 c6=-600,-470 c12=-600,-340 c14=-226,-600 c3=-226,-470 c11=-226,-340 c13=148,-470 c10=148,-340 c5=522,-470 c2=-600,-130 c4=-226,-130 c7=-600,80
+    c8=-226,80 zz=-600,210 c9=-226,210
+  linkSides (11):
+    - left/right right/left right/left right/left right/left right/left right/left right/left right/left right/left
+duplicate link ids seed 16:
+  target (13):
+    c8=-500,-400 c3=-500,80 c13=-500,225 c12=296,-349 c11=296,-32 c9=296,182 c7=695,-38 c10=695,187 c2=1483,169 c1=1483,557 c4=1483,776 c6=1857,99 c5=-500,1309
+  linkSides (18):
+    right/left right/left left/right right/left right/left right/left right/left right/left right/left right/left right/left right/left bottom/top right/left
+    right/left right/left right/left right/left
+duplicate link ids seed 17:
+  target (8):
+    c4=-250,150 c5=-250,280 c3=124,150 c7=124,280 c6=498,150 c1=498,280 c8=872,215 c2=-250,490
+  linkSides (8):
+    right/left right/left right/left right/left left/right right/left right/left right/left
+duplicate link ids seed 18:
+  target (13):
+    c12=-550,-424 c3=-179,-550 c8=-179,-90 c13=195,-404 c10=569,-444 c4=943,-392 c1=943,-247 c11=1584,-398 c7=1584,-228 c6=1584,-121 c2=1958,-247 c9=-550,436
+    c5=-176,436
+  linkSides (16):
+    right/left right/left right/left right/left right/left left/right right/left right/left right/left right/left right/left right/left right/left right/left
+    right/left right/left
+duplicate link ids seed 19:
+  target (4):
+    c3=-250,-150 c4=124,-150 c1=498,-150 c2=872,-150
+  linkSides (6):
+    right/left right/left left/right right/left right/left right/left
+duplicate link ids seed 20:
+  target (8):
+    c8=-300,-50 c4=-300,103 c3=74,29 c6=486,46 c5=486,157 c7=-300,351 c1=436,362 c2=-300,760
+  linkSides (6):
+    right/left right/left right/left left/right right/left right/left
+duplicate link ids seed 21:
+  target (10):
+    c6=-450,0 c9=-76,0 c1=298,0 c8=298,130 c2=672,65 c7=672,195 c3=-450,405 c5=-76,405 c4=-450,615 zz=-76,615
+  linkSides (13):
+    right/left right/left left/right bottom/top left/right right/left right/left bottom/top right/left right/left right/left right/left -
+duplicate link ids seed 22:
+  target (11):
+    c5=-400,-359 c1=-26,-450 c4=-26,-123 c10=-26,137 c2=699,-158 c3=-400,362 c9=-26,455 c8=-400,1024 c6=-26,882 c7=565,1024 zz=-400,1391
+  linkSides (9):
+    right/left right/left right/left right/left right/left right/left right/left right/left -
+duplicate link ids seed 23:
+  target (13):
+    c9=-550,-500 c2=-550,-370 c5=-176,-435 c1=-176,-305 c6=198,-305 c8=572,-305 c11=946,-305 c10=-550,-95 zz=-176,-95 c12=198,-95 c7=-550,35 c4=-176,35 c3=198,35
+  linkSides (8):
+    right/left left/right - right/left right/left right/left right/left right/left
+duplicate link ids seed 24:
+  target (5):
+    c3=-350,-300 c4=24,-156 c2=445,-179 c5=-350,265 c1=24,213
+  linkSides (7):
+    left/right right/left right/left right/left right/left right/left left/right
+duplicate link ids seed 25:
+  target (15):
+    c12=-500,-450 c3=-500,-320 c9=-500,-190 c7=-126,-450 c2=248,-450 c13=622,-450 c14=996,-450 c11=1370,-450 c5=1370,-320 c10=1744,-372 c4=-500,20 c6=-126,20
+    c1=248,20 zz=-500,150 c8=-126,150
+  linkSides (15):
+    left/right right/left - right/left right/left right/left right/left right/left right/left - right/left left/right right/left right/left right/left
+duplicate link ids seed 26:
+  target (7):
+    c7=-400,-259 c6=-400,-84 c1=37,-270 c2=461,-346 c3=835,-400 c5=1388,-296 c4=1762,-116
+  linkSides (10):
+    right/left left/right right/left right/left right/left left/right right/left right/left right/left left/right
+duplicate link ids seed 27:
+  target (10):
+    c5=-300,-350 c7=74,-350 c9=-300,-140 c1=-300,-10 c2=-300,120 c3=74,120 c4=74,250 c6=448,33 c8=-300,460 zz=74,460
+  linkSides (7):
+    right/left - right/left right/left right/left right/left right/left
+duplicate link ids seed 28:
+  target (12):
+    c6=-500,-400 c2=-500,-255 c7=-500,179 c11=216,-227 c1=216,152 c9=785,-134 c5=785,95 c4=1527,-166 c8=1527,90 c10=1901,-450 c3=-500,683 zz=-126,683
+  linkSides (14):
+    right/left right/left right/left right/left right/left right/left right/left - right/left right/left right/left right/left right/left right/left
+duplicate link ids seed 29:
+  target (5):
+    c1=-200,0 c4=-200,130 c2=174,130 c3=548,65 zz=-200,340
+  linkSides (8):
+    right/left - right/left right/left right/left left/right right/left right/left
+duplicate link ids seed 30:
+  target (5):
+    c1=-200,-150 c2=174,-108 c4=548,-108 zz=-200,159 c3=174,159
+  linkSides (4):
+    right/left - right/left right/left
+duplicate link ids seed 31:
+  target (14):
+    c11=-600,-550 c2=-226,-550 c12=-226,-420 c5=148,-420 c1=148,-290 c4=522,-420 c7=522,-290 c8=896,-420 c14=-600,-80 c13=-226,-80 c6=-600,130 c3=-226,130
+    c10=-600,340 c9=-226,340
+  linkSides (14):
+    right/left bottom/top left/right right/left right/left right/left left/right right/left right/left right/left right/left left/right right/left right/left
+duplicate link ids seed 32:
+  target (11):
+    c9=-200,-500 c3=184,-399 c2=558,-417 c8=932,-394 c1=932,-249 c6=1584,-243 c10=1958,-481 c7=-200,179 c5=174,179 zz=-200,361 c4=174,361
+  linkSides (12):
+    right/left left/right right/left right/left right/left right/left bottom/top right/left left/right right/left - right/left
+duplicate link ids seed 33:
+  target (13):
+    c2=-500,-500 c5=-500,-370 c7=-500,-240 c3=-126,-500 c11=-126,-370 c12=-126,-240 c10=248,-413 c6=622,-413 c9=996,-392 c8=1370,-392 c4=-500,-30 zz=-126,-30
+    c1=-500,100
+  linkSides (13):
+    right/left right/left right/left right/left right/left right/left right/left right/left right/left - right/left right/left right/left
+duplicate link ids seed 34:
+  target (6):
+    c1=-190,33 c4=184,54 c2=558,-37 c3=558,290 c5=1311,-50 zz=-190,543
+  linkSides (6):
+    - right/left right/left right/left right/left left/right
+duplicate link ids seed 35:
+  target (13):
+    c3=-500,-550 c9=-126,-550 c7=-500,-340 c12=-500,-210 c1=-500,-80 c8=-126,-340 c5=248,-210 c4=622,-253 c11=-500,130 c2=-126,130 c6=-500,340 c10=-126,340
+    c13=-500,470
+  linkSides (10):
+    right/left right/left right/left right/left right/left right/left left/right bottom/top right/left right/left
+duplicate link ids seed 36:
+  target (12):
+    c5=-450,-400 c9=-450,13 c8=-450,304 c11=-450,725 c10=33,99 c2=607,-75 c3=981,395 c7=1355,395 c6=-450,1080 c4=236,1080 zz=-450,1502 c1=-76,1502
+  linkSides (10):
+    - right/left right/left right/left right/left right/left right/left right/left right/left left/right
+duplicate link ids seed 37:
+  target (13):
+    c5=-550,-550 c10=-550,-420 c8=-176,-420 c4=-176,-290 c12=198,-485 c1=198,-290 c2=-550,-80 c11=-176,-80 c9=198,-80 c6=-550,130 c3=-176,130 zz=-550,260
+    c7=-176,260
+  linkSides (9):
+    right/left right/left right/left - right/left left/right right/left right/left right/left
+duplicate link ids seed 38:
+  target (14):
+    c13=-550,-600 c9=-550,-381 c10=-550,-88 c1=36,-595 c12=36,-450 c4=36,2 c14=410,-550 c5=410,-296 c3=410,-138 c11=1235,-422 c8=-550,456 c7=-122,452 c2=-550,670
+    c6=-176,670
+  linkSides (20):
+    right/left right/left right/left right/left left/right right/left right/left right/left right/left right/left right/left right/left right/left left/right
+    right/left right/left right/left right/left right/left right/left
+duplicate link ids seed 39:
+  target (5):
+    c3=-100,-50 c4=274,-50 c2=648,-50 zz=-100,160 c1=274,160
+  linkSides (5):
+    - right/left right/left left/right left/right
+duplicate link ids seed 40:
+  target (15):
+    c10=-150,-600 c5=-150,-333 c6=469,-539 c11=469,-323 c3=1024,-506 c13=1398,-401 c12=1772,-488 c9=2383,-494 c14=2757,-388 c1=-150,127 c4=-150,272 c7=313,111
+    zz=-150,512 c2=224,512 c8=-150,962
+  linkSides (18):
+    left/right bottom/top left/right right/left left/right right/left right/left right/left right/left right/left right/left left/right left/right right/left
+    right/left - right/left right/left
+duplicate link ids seed 41:
+  target (4):
+    c1=-250,-300 c2=124,-300 c3=498,-300 zz=-250,-90
+  linkSides (6):
+    right/left left/right right/left - right/left left/right
+duplicate link ids seed 42:
+  target (6):
+    c1=200,6 c3=200,366 c5=617,0 c2=617,372 c4=617,517 zz=200,815
+  linkSides (5):
+    - right/left right/left right/left right/left
+duplicate link ids seed 43:
+  target (10):
+    c8=-400,-200 c3=-400,-44 c4=-26,-200 c6=-26,-70 c2=-26,60 c9=-400,270 c7=-26,270 c5=348,270 c1=-400,400 zz=-26,400
+  linkSides (8):
+    right/left right/left right/left right/left right/left left/right - right/left
+duplicate link ids seed 44:
+  target (6):
+    c4=-50,100 c6=324,251 c2=698,243 c3=1072,144 c5=1446,251 c1=-50,626
+  linkSides (7):
+    right/left right/left right/left right/left left/right right/left left/right
+duplicate link ids seed 45:
+  target (12):
+    c9=-500,-250 c7=-500,-120 c3=-500,10 c2=-126,-120 c1=-126,10 c6=248,-120 c11=248,10 c5=622,-94 c8=622,36 c10=-500,246 zz=-126,246 c4=-500,376
+  linkSides (16):
+    right/left right/left right/left right/left right/left bottom/top right/left - right/left right/left right/left right/left right/left right/left - right/left
+duplicate link ids seed 46:
+  target (10):
+    c8=-400,-389 c9=-400,-152 c1=-400,154 c7=-9,-400 c6=-9,-142 c4=-9,168 c5=-400,393 zz=-26,393 c2=-400,760 c3=-26,760
+  linkSides (6):
+    right/left - right/left right/left right/left right/left
+duplicate link ids seed 47:
+  target (5):
+    c1=-212,-200 c2=162,-200 c4=536,-200 zz=-212,10 c3=162,10
+  linkSides (7):
+    right/left right/left left/right - bottom/top right/left right/left
+duplicate link ids seed 48:
+  target (15):
+    c11=-600,-550 c14=-326,-496 c12=-326,-351 c7=-326,-206 c8=378,-386 c9=801,-351 c3=801,-206 c6=1365,-441 c13=1739,-318 c2=-600,296 c4=-600,400 c1=58,439
+    c10=-600,872 zz=-69,872 c5=-600,1002
+  linkSides (15):
+    - right/left right/left right/left bottom/top right/left right/left right/left right/left right/left right/left right/left right/left right/left bottom/top
+duplicate link ids seed 49:
+  target (14):
+    c2=-150,-350 c10=-150,-220 c9=224,-350 c12=224,-220 c5=224,-90 c8=598,-350 c1=598,-220 c6=972,-350 c4=1346,-285 c11=1346,-155 c3=1346,-25 zz=-150,185
+    c7=224,185 c13=-150,315
+  linkSides (17):
+    right/left left/right right/left right/left right/left right/left right/left left/right left/right right/left right/left right/left right/left - right/left
+    right/left right/left"
+`;
+
+exports[`layoutLinks: sides per link, not per id > distinct ids, a ring, loose self-links and an empty id 1`] = `
+"distinct ids:
+  target (4):
+    p=0,0 q=374,0 r=748,0 s=0,210
+  linkSides (4):
+    right/left right/left left/right -"
+`;
+
+exports[`layoutLinks: sides per link, not per id > one copy of an id is re-sided and the other is a link v1 never touches 1`] = `
+"touched and untouched:
+  target (3):
+    a=0,0 b=374,0 z=0,210
+  linkSides (2):
+    right/left -"
+`;
+
+exports[`layoutLinks: sides per link, not per id > the untouched copy comes first 1`] = `
+"untouched first:
+  target (3):
+    a=0,0 b=374,0 z=0,210
+  linkSides (2):
+    - right/left"
+`;
+
+exports[`layoutLinks: sides per link, not per id > three links with one id: sides from each link’s own ends 1`] = `
+"three copies:
+  target (4):
+    a=0,0 b=374,0 c=748,0 z=0,210
+  linkSides (4):
+    right/left left/right - right/left"
+`;
+
+exports[`layoutLinks: sides per link, not per id > two links with one id between the same cards, opposite ways: right then left, not left twice 1`] = `
+"reviewer scene:
+  target (4):
+    a=0,0 b=374,0 c=0,210 d=374,210
+  linkSides (3):
+    right/left left/right right/left"
+`;

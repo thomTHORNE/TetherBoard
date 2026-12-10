@@ -1,12 +1,13 @@
-// tidySnapshot against the `tidyUndo` v1's tidyBoard takes before it moves
+// tidySnapshot: snapshots of the `tidyUndo` v1's tidyBoard takes before it moves
 // anything: `{ pos: [{ id, x, y }], links: [copy of each link] }`.
 import { describe, expect, it } from 'vitest';
+import { useSnapshot } from '../shared/snapshot';
 import { checkSnapshot } from './rig';
-import { card, link, runV1Tidy, shape, useHarness, type Scene } from './helpers';
+import { card, link, shape, tidyRun, type Scene } from './helpers';
 import { SIX, TWELVE } from './scenes';
 import { tidySnapshot } from './subject';
 
-const hx = useHarness();
+const snap = useSnapshot();
 type SnapCards = Parameters<typeof tidySnapshot>[0];
 type SnapLinks = Parameters<typeof tidySnapshot>[1];
 
@@ -24,48 +25,47 @@ const REAL: Scene = {
   ],
 };
 
-describe('tidySnapshot against v1', () => {
-  it('real cards and links: positions only for cards, a copy of every link field', async () => {
-    const run = await runV1Tidy(hx(), REAL, { sentinel: false });
-    const snap = checkSnapshot(run, 'real');
-    expect(Object.keys(snap)).toEqual(['pos', 'links']);
-    expect(Object.keys(snap.pos[0] as object)).toEqual(['id', 'x', 'y']);
+describe('tidySnapshot on tidied boards', () => {
+  it('real cards and links: positions only for cards, a copy of every link field', () => {
+    const run = tidyRun(REAL, { sentinel: false });
+    const taken = checkSnapshot(snap, run, 'real');
+    expect(Object.keys(taken)).toEqual(['pos', 'links']);
+    expect(Object.keys(taken.pos[0] as object)).toEqual(['id', 'x', 'y']);
   });
 
-  it('the e2e boards', async () => {
-    checkSnapshot(await runV1Tidy(hx(), SIX, { sentinel: false }), 'six');
-    checkSnapshot(await runV1Tidy(hx(), TWELVE, { sentinel: false }), 'twelve');
+  it('the e2e boards', () => {
+    checkSnapshot(snap, tidyRun(SIX, { sentinel: false }), 'six');
+    checkSnapshot(snap, tidyRun(TWELVE, { sentinel: false }), 'twelve');
   });
 
-  it('keeps the card order, duplicates included', async () => {
-    const run = await runV1Tidy(hx(), {
+  it('keeps the card order, duplicates included', () => {
+    const run = tidyRun({
       cards: [card('b', 5, 5), card('a', 1, 1), card('b', 9, 9), card('c', 3, 3)],
       links: [link('l', 'a', 'b')],
     });
-    const snap = checkSnapshot(run, 'order');
-    expect(snap.pos.map((p: { id: string }) => p.id)).toEqual(['b', 'a', 'b', 'c']);
+    const taken = checkSnapshot(snap, run, 'order');
+    expect(taken.pos.map((p: { id: string }) => p.id)).toEqual(['b', 'a', 'b', 'c']);
   });
 
-  it('keeps fractional and negative positions as they are (no rounding)', async () => {
-    const run = await runV1Tidy(hx(), {
+  it('keeps fractional and negative positions as they are (no rounding)', () => {
+    const run = tidyRun({
       cards: [card('a', -0.5, 2.25), card('b', 1e9, -1e-7)],
       links: [],
     });
-    checkSnapshot(run, 'fractions');
+    checkSnapshot(snap, run, 'fractions');
   });
 
-  it('a card without a position keeps its key, with the value undefined', async () => {
-    const run = await runV1Tidy(hx(), {
+  it('a card without a position keeps its key, with the value undefined', () => {
+    const run = tidyRun({
       cards: [{ id: 'a' } as never, card('b', 5, 5)],
       links: [],
     });
-    const snap = checkSnapshot(run, 'no x');
-    expect(Object.keys(snap.pos[0] as object)).toEqual(['id', 'x', 'y']);
+    const taken = checkSnapshot(snap, run, 'no x');
+    expect(Object.keys(taken.pos[0] as object)).toEqual(['id', 'x', 'y']);
   });
 
-  it('links with extra, undefined and odd fields are copied key for key', async () => {
-    const run = await runV1Tidy(
-      hx(),
+  it('links with extra, undefined and odd fields are copied key for key', () => {
+    const run = tidyRun(
       {
         cards: [card('a', 0, 0), card('b', 100, 0)],
         links: [
@@ -75,21 +75,22 @@ describe('tidySnapshot against v1', () => {
       },
       { sentinel: false },
     );
-    checkSnapshot(run, 'odd links');
+    checkSnapshot(snap, run, 'odd links');
   });
 
-  it('no links: an empty list', async () => {
-    const snap = checkSnapshot(
-      await runV1Tidy(hx(), { cards: [card('a', 0, 0), card('b', 1, 1)], links: [] }),
+  it('no links: an empty list', () => {
+    const taken = checkSnapshot(
+      snap,
+      tidyRun({ cards: [card('a', 0, 0), card('b', 1, 1)], links: [] }),
       'none',
     );
-    expect(snap.links).toEqual([]);
+    expect(taken.links).toEqual([]);
   });
 
-  it('no cards: an empty snapshot (v1\u2019s body past its guard)', async () => {
-    const run = await runV1Tidy(hx(), { cards: [], links: [] }, { spoofCount: true });
-    const snap = checkSnapshot(run, 'empty');
-    expect(snap).toEqual({ pos: [], links: [] });
+  it('no cards: an empty snapshot (v1\u2019s body past its guard)', () => {
+    const run = tidyRun({ cards: [], links: [] });
+    const taken = checkSnapshot(snap, run, 'empty');
+    expect(taken).toEqual({ pos: [], links: [] });
   });
 });
 

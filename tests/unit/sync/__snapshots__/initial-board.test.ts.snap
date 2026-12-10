@@ -1,0 +1,370 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`pickInitialBoard > 300 generated cases 1`] = `
+""#zz" "a": "x_y"
+"#b-a" null: "c"
+"" null: "b"
+"#B-a b" "d": null
+"#b-x_y/" "b": null
+"#B-a" null: "x_y"
+"#B-c" "x_y": "a"
+"#" null: "b"
+"" "gone": "a-b"
+"#b-c" "gone": "x_y"
+"#B-1" "A": "x_y"
+"#c" "b": "a-b"
+"" null: "b"
+"#" null: "c"
+"#b-zz" "": "c"
+"#B-c" "A": "A"
+"" "d": null
+"#b-a" "a-b": "c"
+"#" null: null
+"" "A": "A"
+"#b-" "": null
+"#B-x_y" null: "c"
+"#c" "a": null
+"" "": null
+"#b-b" null: "d"
+"#b-d/" "a-b": "a-b"
+"#B-a-b" "": "c"
+"#b-b" "gone": "b"
+"" "b": "b"
+"#b-zz" null: null
+"#b-a b" null: "x_y"
+"#B-a" "b": "x_y"
+"#" null: "A"
+"" "": "a-b"
+"#b-c/" "1": "1"
+"#b-x_y/" "a": "x_y"
+"#B-b" null: "c"
+"#B-b" null: "c"
+"#b-d/" "": "c"
+"#b-c/" null: "d"
+"#1" "A": null
+"#é" "b": "b"
+"#b-1" null: "a"
+"#b-a b" "x_y": "a-b"
+"#b-" null: "b"
+"" "": "a-b"
+"#b-a/" "": null
+"#B-a b" null: null
+"" "c": "a-b"
+"#b-b" "x_y": "a"
+"#b-" "": "c"
+"#b-a-b/" "b": "b"
+"" "": null
+"#b-a" null: "a-b"
+"#b-zz" "b": "a"
+"" "": "1"
+"#b-é" null: "1"
+"#B-d" "d": "d"
+"#B-a" "A": "c"
+"" "b": "x_y"
+"#b-é" null: "a"
+"#A" "": "1"
+"#b-/" "a-b": "a-b"
+"#b-A/" null: null
+"" "A": "A"
+"" null: null
+"#b-x_y/" "": "b"
+"#B-é" "1": "a-b"
+"#a-b" null: null
+"#b-c" "c": null
+"#d" "d": null
+"" null: "c"
+"#b-1" null: "1"
+"#b-b/" "a-b": "a-b"
+"#b-a-b" "a-b": "a-b"
+"#B-a b" "x_y": "x_y"
+"#b-zz" null: "b"
+"#b-1/" null: "a"
+"#B-a-b" "a": "c"
+"" "": "b"
+"#a b" "b": "A"
+"#b-d" null: "a-b"
+"#a" null: "d"
+"#a-b" null: "d"
+"#b-a b/" "d": null
+"#a b" "x_y": "b"
+"#b-a b" "": "1"
+"#b-a b/" "": "A"
+"#c" null: "b"
+"#b-" "1": "1"
+"#é" null: null
+"#1" "A": "a-b"
+"#b-/" "b": "c"
+"#b-zz/" null: "1"
+"#" "a-b": "a-b"
+"#b-x_y/" "b": "c"
+"" "gone": null
+"#B-b" "": "a"
+"#B-a-b" "a": null
+"#b-b" "": null
+"#b-c" "A": "c"
+"#b-c" null: "c"
+"#b-a b/" null: "a-b"
+"#b-x_y" "a": "a"
+"#a-b" "x_y": "x_y"
+"#b-a" null: "a"
+"" "a": "a"
+"#b-/" null: "a"
+"#b-a" "A": "a"
+"#b-zz/" "": "c"
+"#B-zz" null: "x_y"
+"#b-zz/" "d": "a-b"
+"#b-x_y" "d": null
+"#B-d" "x_y": "a"
+"#b-b" "b": "x_y"
+"#b-1" null: null
+"#B-b" null: "x_y"
+"" null: "b"
+"#b-a b" "c": "d"
+"#b-zz/" "": "x_y"
+"#b-é/" "x_y": null
+"#b-é" "a": "a-b"
+"#b-zz" "": "A"
+"#b-A/" "1": "d"
+"#B-b" "": null
+"#b-/" "A": null
+"" null: "x_y"
+"#b-A" null: "a"
+"#b-é/" null: "b"
+"#B-x_y" null: "x_y"
+"#B-a-b" "": "x_y"
+"#B-x_y" "c": null
+"#" "x_y": "a"
+"" "": "b"
+"#B-b" null: "c"
+"#b-é" "c": "A"
+"#a" "b": null
+"#B-" "": "a"
+"#b-b" "a-b": "b"
+"#b-zz" "": "a-b"
+"#é" null: "d"
+"#" null: "a-b"
+"#b-c" "d": "d"
+"#b-a b/" "a": "x_y"
+"#c" "": null
+"#b-x_y" "c": "x_y"
+"#b-c" "a-b": "1"
+"#B-a" null: null
+"#b-c/" "c": "c"
+"#b-b/" "A": "a"
+"#b-1" "gone": "1"
+"#b-A/" null: "a"
+"#b-c" "A": "a-b"
+"#b-/" null: "d"
+"" "d": null
+"#a" "b": "b"
+"" null: "c"
+"#x_y" "": "1"
+"#A" "b": "1"
+"#1" null: "x_y"
+"#b-A" null: "a-b"
+"" "d": "1"
+"#b-d/" "x_y": "a"
+"#B-zz" "1": "1"
+"#B-zz" "x_y": "d"
+"#b-x_y/" "b": "b"
+"" null: "d"
+"#b-a b/" null: "A"
+"#a-b" "a": "b"
+"" "c": "c"
+"#b-d" "d": null
+"" null: "x_y"
+"#b-d" "1": "a-b"
+"#b-x_y" "x_y": "a-b"
+"#B-é" null: "c"
+"#b-/" "d": "d"
+"#b-d" "A": "a"
+"#b-x_y" null: "x_y"
+"#1" "a": "a"
+"#b-x_y/" null: "d"
+"#zz" "d": "d"
+"#b-1" "": "b"
+"" "b": "b"
+"#b-" "b": "b"
+"#b-x_y" null: "A"
+"#b-x_y/" "A": null
+"#zz" "1": null
+"#b-1" null: "x_y"
+"#b-a-b" "a-b": null
+"#b" "A": "d"
+"" "": "b"
+"#B-c" "x_y": "x_y"
+"#b-a" null: "1"
+"#b-d" "c": "d"
+"#b-b" "": "c"
+"#b-zz" "a-b": "a-b"
+"#b-d" "d": "d"
+"#b-a" "": null
+"#b-A" null: "A"
+"#b-" "c": "c"
+"" "x_y": "a"
+"#b-zz" "A": "b"
+"#b-1" "": "x_y"
+"#b-a b" null: "c"
+"#" null: "c"
+"#a" "b": null
+"#a" "": "b"
+"#b-1" "c": "1"
+"#B-a" null: "1"
+"#B-d" null: "x_y"
+"#b-d/" "c": "x_y"
+"#b-b" null: "A"
+"#1" "a": null
+"#b-zz/" "A": "c"
+"#b-a b" "x_y": "b"
+"#é" "": "x_y"
+"#B-A" null: "x_y"
+"#b-1" "": "a"
+"#B-d" "a-b": "a-b"
+"#b-é/" "b": "A"
+"#b-d" null: "c"
+"#b-zz" null: "d"
+"#b" "A": "d"
+"#b-a-b" "1": "a-b"
+"#B-1" "1": null
+"#x_y" "": "d"
+"#b-" "b": "x_y"
+"#b-zz" "A": "x_y"
+"#a-b" "": "c"
+"#" "c": "c"
+"" null: "1"
+"" "a": null
+"" "b": "a"
+"#1" "a": null
+"" "c": "x_y"
+"#b-é" "a": "a"
+"#B-A" "c": "a-b"
+"#B-b" "d": "x_y"
+"#b-A" null: null
+"#b-zz" "gone": null
+"#b-a/" "a": null
+"#b-a b/" "c": "d"
+"" null: null
+"" "c": "x_y"
+"" null: "b"
+"#b-a" "b": null
+"" "d": null
+"#b-A" "a": "A"
+"#b-a" null: null
+"#B-d" null: null
+"#a b" null: null
+"#b-a b" "": "a"
+"#b-x_y" "": "A"
+"" "a": "d"
+"" null: "A"
+"#b-a/" null: null
+"#b-d" null: "b"
+"#b-b" "": "b"
+"#b-é" "a": "c"
+"#b-a b/" "": "b"
+"#b-b/" "x_y": "x_y"
+"#a b" null: "a"
+"#B-b" "x_y": null
+"" null: null
+"" "d": null
+"#b-a-b" null: "b"
+"" "1": "b"
+"" "A": "A"
+"#b-c" "a-b": "a-b"
+"" null: "x_y"
+"#1" null: "d"
+"" "": "a"
+"#b-d" null: "d"
+"#B-" "1": "x_y"
+"#b-x_y" "a": "a"
+"#b-zz" "": "1"
+"#1" "x_y": "a-b"
+"#b-a b" "a-b": "d"
+"" "a": null
+"#b-" null: null
+"#b-d" "a": "a"
+"#b-c/" null: "x_y"
+"#a b" "1": "x_y"
+"#b-b/" "gone": "a"
+"#a-b" null: "a"
+"#A" "": "a"
+"#b-b" null: "b"
+"" "d": "1"
+"" "a-b": "a-b"
+"#b-a" "b": "b"
+"#b-" null: "x_y"
+"#d" "d": "c"
+"" "1": "1"
+"#B-x_y" null: "a-b"
+"#B-é" null: null
+"" null: "d"
+"#c" null: "x_y"
+"#b-d" "c": "d"
+"#" "": "d"
+"#B-a b" "c": "c""
+`;
+
+exports[`pickInitialBoard > a hash naming a missing board falls back to the last board 1`] = `""#b-zzz" "c": "c""`;
+
+exports[`pickInitialBoard > a hash naming a missing board, and no last board: the oldest board 1`] = `""#b-zzz" null: "a""`;
+
+exports[`pickInitialBoard > a last board that is missing falls back to the oldest board 1`] = `""" "gone": "a""`;
+
+exports[`pickInitialBoard > an empty last-board value counts as none 1`] = `""" "": "a""`;
+
+exports[`pickInitialBoard > an entry with an empty id comes back as the empty string 1`] = `""" null: """`;
+
+exports[`pickInitialBoard > createdAt ties are broken by name, as in compareBoards 1`] = `""" null: "k""`;
+
+exports[`pickInitialBoard > hash "" 1`] = `""" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#" 1`] = `""#" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#/b-A1" 1`] = `""#/b-A1" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#B-A1" 1`] = `""#B-A1" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#b" 1`] = `""#b" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#b-" 1`] = `""#b-" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#b--" 1`] = `""#b--" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#b-A1" 1`] = `""#b-A1" null: "A1""`;
+
+exports[`pickInitialBoard > hash "#b-A1#" 1`] = `""#b-A1#" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#b-A1&x" 1`] = `""#b-A1&x" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#b-a b" 1`] = `""#b-a b" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#b-a%20b" 1`] = `""#b-a%20b" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#b-a.b" 1`] = `""#b-a.b" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#b-a/b" 1`] = `""#b-a/b" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#b-a-b_c" 1`] = `""#b-a-b_c" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#b-a1" 1`] = `""#b-a1" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#b-é" 1`] = `""#b-é" null: "a-b_c""`;
+
+exports[`pickInitialBoard > hash "#c-A1" 1`] = `""#c-A1" null: "a-b_c""`;
+
+exports[`pickInitialBoard > looks the id up as a key, but answers a fallback with the entry id 1`] = `
+""#b-k2" null: "k2"
+"" "k2": "k2"
+"" null: "e1"
+"#b-e2" null: "e1""
+`;
+
+exports[`pickInitialBoard > no boards: null 1`] = `
+""" null: null
+"#b-a" "a": null"
+`;
+
+exports[`pickInitialBoard > no hash, no last board: the oldest by createdAt, not the first inserted 1`] = `""" null: "a""`;
+
+exports[`pickInitialBoard > takes the board named by the hash first 1`] = `""#b-b" "c": "b""`;
+
+exports[`pickInitialBoard > the hash wins over the last board even when both exist 1`] = `""#b-a" "b": "a""`;

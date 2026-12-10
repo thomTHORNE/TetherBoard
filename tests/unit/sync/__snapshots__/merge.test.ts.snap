@@ -1,0 +1,172 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`entryFromDoc > a falsy data() becomes an empty body 1`] = `
+"null: {"id": "b", "name": "Untitled board", "createdAt": 0, "data": {}, "unsaved": false}
+undefined: {"id": "b", "name": "Untitled board", "createdAt": 0, "data": {}, "unsaved": false}
+0: {"id": "b", "name": "Untitled board", "createdAt": 0, "data": {}, "unsaved": false}
+: {"id": "b", "name": "Untitled board", "createdAt": 0, "data": {}, "unsaved": false}
+false: {"id": "b", "name": "Untitled board", "createdAt": 0, "data": {}, "unsaved": false}
+NaN: {"id": "b", "name": "Untitled board", "createdAt": 0, "data": {}, "unsaved": false}"
+`;
+
+exports[`entryFromDoc > a normal body: name, createdAt, the body itself, saved 1`] = `
+"{
+  "id": "b1",
+  "name": "Plan",
+  "createdAt": 42,
+  "data": {"name": "  Plan  ", "createdAt": 42, "cards": [{"id": "c1", "x": 0, "y": 0, "title": "T-c1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 0, "frames": [], "links": []},
+  "unsaved": false
+}"
+`;
+
+exports[`entryFromDoc > a truthy data() that is not a plain body is kept as it is 1`] = `
+"5: {"id": "b", "name": "Untitled board", "createdAt": 0, "data": 5, "unsaved": false}
+"str": {"id": "b", "name": "Untitled board", "createdAt": 0, "data": "str", "unsaved": false}
+true: {"id": "b", "name": "Untitled board", "createdAt": 0, "data": true, "unsaved": false}
+[]: {"id": "b", "name": "Untitled board", "createdAt": 0, "data": [], "unsaved": false}
+[1,2]: {"id": "b", "name": "Untitled board", "createdAt": 0, "data": [1, 2], "unsaved": false}"
+`;
+
+exports[`entryFromDoc > createdAt: Infinity 1`] = `"{"id": "b", "name": "N", "createdAt": Infinity, "data": {"name": "N", "createdAt": Infinity}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: NaN 1`] = `"{"id": "b", "name": "N", "createdAt": 0, "data": {"name": "N", "createdAt": NaN}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: a fraction 1`] = `"{"id": "b", "name": "N", "createdAt": 1.5, "data": {"name": "N", "createdAt": 1.5}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: a number 1`] = `"{"id": "b", "name": "N", "createdAt": 7, "data": {"name": "N", "createdAt": 7}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: a numeric string 1`] = `"{"id": "b", "name": "N", "createdAt": 12, "data": {"name": "N", "createdAt": "12"}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: a word 1`] = `"{"id": "b", "name": "N", "createdAt": 0, "data": {"name": "N", "createdAt": "abc"}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: an array of one number 1`] = `"{"id": "b", "name": "N", "createdAt": 4, "data": {"name": "N", "createdAt": [4]}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: an empty array 1`] = `"{"id": "b", "name": "N", "createdAt": 0, "data": {"name": "N", "createdAt": []}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: an empty string 1`] = `"{"id": "b", "name": "N", "createdAt": 0, "data": {"name": "N", "createdAt": ""}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: an object 1`] = `"{"id": "b", "name": "N", "createdAt": 0, "data": {"name": "N", "createdAt": {"a": 1}}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: false 1`] = `"{"id": "b", "name": "N", "createdAt": 0, "data": {"name": "N", "createdAt": false}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: hex text 1`] = `"{"id": "b", "name": "N", "createdAt": 16, "data": {"name": "N", "createdAt": "0x10"}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: huge 1`] = `"{"id": "b", "name": "N", "createdAt": 1e+300, "data": {"name": "N", "createdAt": 1e+300}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: missing 1`] = `"{"id": "b", "name": "N", "createdAt": 0, "data": {"name": "N", "createdAt": undefined}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: negative 1`] = `"{"id": "b", "name": "N", "createdAt": -3, "data": {"name": "N", "createdAt": -3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: negative zero 1`] = `"{"id": "b", "name": "N", "createdAt": 0, "data": {"name": "N", "createdAt": -0}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: null 1`] = `"{"id": "b", "name": "N", "createdAt": 0, "data": {"name": "N", "createdAt": null}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: the string Infinity 1`] = `"{"id": "b", "name": "N", "createdAt": Infinity, "data": {"name": "N", "createdAt": "Infinity"}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: true 1`] = `"{"id": "b", "name": "N", "createdAt": 1, "data": {"name": "N", "createdAt": true}, "unsaved": false}"`;
+
+exports[`entryFromDoc > createdAt: zero 1`] = `"{"id": "b", "name": "N", "createdAt": 0, "data": {"name": "N", "createdAt": 0}, "unsaved": false}"`;
+
+exports[`entryFromDoc > name: 80 characters 1`] = `"{"id": "b", "name": "y" * 80, "createdAt": 3, "data": {"name": "y" * 80, "createdAt": 3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > name: 90 characters 1`] = `"{"id": "b", "name": "y" * 80, "createdAt": 3, "data": {"name": "y" * 90, "createdAt": 3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > name: a number 1`] = `"{"id": "b", "name": "7", "createdAt": 3, "data": {"name": 7, "createdAt": 3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > name: an array 1`] = `"{"id": "b", "name": "a,b", "createdAt": 3, "data": {"name": ["a", "b"], "createdAt": 3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > name: an object 1`] = `"{"id": "b", "name": "[object Object]", "createdAt": 3, "data": {"name": {"n": 1}, "createdAt": 3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > name: astral characters at the cut 1`] = `
+"{
+  "id": "b",
+  "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\ud83d",
+  "createdAt": 3,
+  "data": {"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀", "createdAt": 3},
+  "unsaved": false
+}"
+`;
+
+exports[`entryFromDoc > name: blank 1`] = `"{"id": "b", "name": "Untitled board", "createdAt": 3, "data": {"name": "", "createdAt": 3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > name: false 1`] = `"{"id": "b", "name": "Untitled board", "createdAt": 3, "data": {"name": false, "createdAt": 3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > name: missing 1`] = `"{"id": "b", "name": "Untitled board", "createdAt": 3, "data": {"name": undefined, "createdAt": 3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > name: null 1`] = `"{"id": "b", "name": "Untitled board", "createdAt": 3, "data": {"name": null, "createdAt": 3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > name: padded 1`] = `"{"id": "b", "name": "x", "createdAt": 3, "data": {"name": "  x  ", "createdAt": 3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > name: spaces only 1`] = `"{"id": "b", "name": "Untitled board", "createdAt": 3, "data": {"name": "   \\t ", "createdAt": 3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > name: trailing space after the cut 1`] = `
+"{
+  "id": "b",
+  "name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz ",
+  "createdAt": 3,
+  "data": {"name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz  tail", "createdAt": 3},
+  "unsaved": false
+}"
+`;
+
+exports[`entryFromDoc > name: true 1`] = `"{"id": "b", "name": "true", "createdAt": 3, "data": {"name": true, "createdAt": 3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > name: zero 1`] = `"{"id": "b", "name": "Untitled board", "createdAt": 3, "data": {"name": 0, "createdAt": 3}, "unsaved": false}"`;
+
+exports[`entryFromDoc > throws a TypeError for a createdAt unary plus rejects 1`] = `
+"deliverUnchecked: {"threw": "TypeError"}
+deliverUnchecked: {"threw": "TypeError"}"
+`;
+
+exports[`mergeSnapshot > a document for an unsaved board replaces it: the board counts as saved 1`] = `
+"merged (1):
+  "n": id="n" name="Renamed remotely" createdAt=5 unsaved=false data=doc#0
+action: none"
+`;
+
+exports[`mergeSnapshot > a document id listed twice: the later one wins, in the first one position 1`] = `
+"merged (2):
+  "a": id="a" name="Second" createdAt=3 unsaved=false data=doc#2
+  "b": id="b" name="B" createdAt=2 unsaved=false data=doc#1
+action: none"
+`;
+
+exports[`mergeSnapshot > a document whose data() is empty becomes an empty untitled board 1`] = `
+"merged (2):
+  "n": id="n" name="Untitled board" createdAt=0 unsaved=false data={}
+  "u": id="u" name="Untitled board" createdAt=0 unsaved=false data={}
+action: none"
+`;
+
+exports[`mergeSnapshot > builds the list from the documents, in document order 1`] = `
+"merged (3):
+  "c": id="c" name="C" createdAt=3 unsaved=false data=doc#0
+  "a": id="a" name="A" createdAt=1 unsaved=false data=doc#1
+  "b": id="b" name="B" createdAt=2 unsaved=false data=doc#2
+action: none"
+`;
+
+exports[`mergeSnapshot > drops saved boards the snapshot no longer lists 1`] = `
+"merged (1):
+  "b": id="b" name="B" createdAt=2 unsaved=false data=doc#0
+action: none"
+`;
+
+exports[`mergeSnapshot > keeps document order for numeric-looking ids (it is a Map, not an object) 1`] = `
+"merged (3):
+  "10": id="10" name="Ten" createdAt=1 unsaved=false data=doc#0
+  "2": id="2" name="Two" createdAt=2 unsaved=false data=doc#1
+  "1": id="1" name="One" createdAt=3 unsaved=false data=doc#2
+action: none"
+`;
+
+exports[`mergeSnapshot > keeps unsaved boards the snapshot does not list, after the documents, in their order 1`] = `
+"merged (4):
+  "z": id="z" name="Z" createdAt=9 unsaved=false data=doc#0
+  "a": id="a" name="A" createdAt=2 unsaved=false data=doc#1
+  "u1": kept
+  "u2": kept
+action: none"
+`;
+
+exports[`mergeSnapshot > throws a TypeError and the page keeps its old list 1`] = `"deliverUnchecked: {"threw": "TypeError"}"`;

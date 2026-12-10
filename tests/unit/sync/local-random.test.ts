@@ -1,11 +1,14 @@
-// Seeded random localStorage contents through v1's real startLocal: messy
+// Seeded random localStorage contents through the model of startLocal: messy
 // stores (wrong types, null boards, arrays, falsy bodies), old single-board
-// keys, last-board and hash choices. checkLocal compares v1 with
-// parseLocalStore, entriesFromLocal and pickInitialBoard for each.
+// keys, last-board and hash choices. checkLocal records what parseLocalStore,
+// entriesFromLocal and pickInitialBoard answer for each.
 import { describe, expect, it } from 'vitest';
+import { useSnapshot } from '../shared/snapshot';
 import { genLegacyRaw, genLocalRaw, IDS } from './gen';
 import { makeRng } from './helpers';
 import { checkLocal, tally, type LocalSeed } from './rig';
+
+const snap = useSnapshot();
 
 const PER_CHUNK = 100;
 const CHUNKS = 3;
@@ -23,14 +26,14 @@ function seedFor(n: number): LocalSeed {
   return seed;
 }
 
-describe('random localStorage contents against v1 startLocal', () => {
+describe('random localStorage contents', () => {
   for (let c = 0; c < CHUNKS; c++) {
-    it(`cases ${c * PER_CHUNK} to ${(c + 1) * PER_CHUNK - 1}`, { timeout: 120_000 }, async () => {
+    it(`cases ${c * PER_CHUNK} to ${(c + 1) * PER_CHUNK - 1}`, { timeout: 120_000 }, () => {
       for (let i = 0; i < PER_CHUNK; i++) {
         const n = c * PER_CHUNK + i;
         const seed = seedFor(n);
         try {
-          const r = await checkLocal(seed);
+          const r = checkLocal(snap, seed);
           outcomes.add('threw' in r ? 'threw' : r.created ? 'created' : 'opened');
         } catch (e) {
           throw new Error(`case ${n} failed: ${JSON.stringify(seed)}`, { cause: e });

@@ -1,0 +1,293 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`T9: histSnap after an apply is recomputed, not the applied string > can differ for a frame too (renderFrames rewrites its box) 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"a","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"b","x":700,"y":400,"title":"","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[{"id":"f","title":"","x":0,"y":0,"w":900,"h":600,"cards":["a"]}],"links":[]}
+  timer: false
+  board: =snap
+1:
+  undo: []
+  redo (1):
+    {"cards":[{"id":"a","x":5,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"b","x":700,"y":400,"title":"","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[{"id":"f","title":"","x":0,"y":0,"w":900,"h":600,"cards":["a"]}],"links":[]}
+  snap: {"cards":[{"id":"a","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"b","x":700,"y":400,"title":"","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[{"id":"f","title":"","x":-20,"y":-20,"w":160,"h":100,"cards":["a"]}],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`T9: histSnap after an apply is recomputed, not the applied string > differs from the applied string when the render fills in what the snapshot lacked 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  timer: false
+  board: =snap
+1:
+  undo (1):
+    {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  redo (1):
+    {"cards":[{"id":"c1","x":20,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":420,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  snap: {"cards":[{"id":"c1","x":10,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":410,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`T9: histSnap after an apply is recomputed, not the applied string > is the same string when the render changes nothing 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+1:
+  undo: []
+  redo (1):
+    {"cards":[{"id":"c1","x":2,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`T9: histSnap after an apply is recomputed, not the applied string > keeps happening on every undo and redo of a longer walk 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  timer: false
+  board: =snap
+undo:
+  undo (2):
+    {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+    {"cards":[{"id":"c1","x":10,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":410,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  redo (1):
+    {"cards":[{"id":"c1","x":30,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":430,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  snap: {"cards":[{"id":"c1","x":20,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":420,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  timer: false
+  board: =snap
+undo:
+  undo (1):
+    {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  redo (2):
+    {"cards":[{"id":"c1","x":30,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":430,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+    {"cards":[{"id":"c1","x":20,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":420,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  snap: {"cards":[{"id":"c1","x":10,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":410,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  timer: false
+  board: =snap
+redo:
+  undo (2):
+    {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+    {"cards":[{"id":"c1","x":10,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":410,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  redo (1):
+    {"cards":[{"id":"c1","x":30,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":430,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  snap: {"cards":[{"id":"c1","x":20,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":420,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  timer: false
+  board: =snap
+undo:
+  undo (1):
+    {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  redo (2):
+    {"cards":[{"id":"c1","x":30,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":430,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+    {"cards":[{"id":"c1","x":20,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":420,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  snap: {"cards":[{"id":"c1","x":10,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":410,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  timer: false
+  board: =snap
+redo:
+  undo (2):
+    {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+    {"cards":[{"id":"c1","x":10,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":410,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  redo (1):
+    {"cards":[{"id":"c1","x":30,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":430,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  snap: {"cards":[{"id":"c1","x":20,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":420,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  timer: false
+  board: =snap
+redo:
+  undo (3):
+    {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+    {"cards":[{"id":"c1","x":10,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":410,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+    {"cards":[{"id":"c1","x":20,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":420,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  redo: []
+  snap: {"cards":[{"id":"c1","x":30,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":430,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`T9: histSnap after an apply is recomputed, not the applied string > shows in redo: the entry v1 parks on the undo stack is the recomputed text 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  timer: false
+  board: =snap
+1:
+  undo (2):
+    {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+    {"cards":[{"id":"c1","x":10,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":410,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  redo: []
+  snap: {"cards":[{"id":"c1","x":20,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":420,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`T9: histSnap after an apply is recomputed, not the applied string > shows in the next checkpoint: v1 changes nothing, reusing the applied string would clear redo 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  timer: false
+  board: =snap
+1:
+  undo (1):
+    {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  redo (1):
+    {"cards":[{"id":"c1","x":20,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":420,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  snap: {"cards":[{"id":"c1","x":10,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":410,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`histRemote does not clear the pending checkpoint timer > a touch again re-arms the timer from the new time (the old one is replaced) 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+old timer would have fired:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: true
+  board: {"cards":[{"id":"c1","x":2,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+new timer fired:
+  undo (1):
+    {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  redo: []
+  snap: {"cards":[{"id":"c1","x":2,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`histRemote does not clear the pending checkpoint timer > after a checkpoint the timer is gone: nothing fires later 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+1:
+  undo (1):
+    {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  redo: []
+  snap: {"cards":[{"id":"c1","x":2,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: {"cards":[{"id":"c1","x":3,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}"
+`;
+
+exports[`histRemote does not clear the pending checkpoint timer > leaves it armed even when the remote body changed nothing 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+1:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: true
+  board: =snap"
+`;
+
+exports[`histRemote does not clear the pending checkpoint timer > leaves the timer armed after pushing; histCheckpoint clears it 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+after remote:
+  undo (1):
+    {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  redo: []
+  snap: {"cards":[{"id":"c1","x":2,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: true
+  board: =snap
+after checkpoint:
+  undo (2):
+    {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+    {"cards":[{"id":"c1","x":2,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  redo: []
+  snap: {"cards":[{"id":"c1","x":3,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`histRemote does not clear the pending checkpoint timer > the timer that survived fires later and commits what changed since the remote body 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+just before the timer:
+  undo (1):
+    {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  redo: []
+  snap: {"cards":[{"id":"c1","x":2,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: true
+  board: {"cards":[{"id":"c1","x":3,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+timer fired:
+  undo (2):
+    {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+    {"cards":[{"id":"c1","x":2,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  redo: []
+  snap: {"cards":[{"id":"c1","x":3,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`keep = redoStack: the redo entries survive a histPush inside histApply > redo: the same restore 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  timer: false
+  board: =snap
+1:
+  undo (2):
+    {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+    "reentrant"
+  redo (1):
+    {"cards":[{"id":"c1","x":20,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":420,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  snap: {"cards":[{"id":"c1","x":10,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":410,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`keep = redoStack: the redo entries survive a histPush inside histApply > undo: v1 puts the old redo array back, so redo keeps its entries 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  timer: false
+  board: =snap
+1:
+  undo (2):
+    {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+    "reentrant"
+  redo (1):
+    {"cards":[{"id":"c1","x":20,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":420,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  snap: {"cards":[{"id":"c1","x":10,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":410,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`keep = redoStack: the redo entries survive a histPush inside histApply > without the restore the redo entries would be gone (what keep is for) 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  timer: false
+  board: =snap"
+`;

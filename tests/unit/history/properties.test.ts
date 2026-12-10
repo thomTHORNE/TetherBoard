@@ -1,8 +1,9 @@
 // Properties of the history rules, stated as intent: what undo and redo
 // promise, whatever the sequence. Some run on plain strings (the pure cores
-// do not care what a snapshot is); the round trip runs against v1.
+// do not care what a snapshot is); the round trip runs on boards.
 import { describe, expect, it } from 'vitest';
-import { editBoard, genSmallBoard, makeRng, useHarness, type Rng } from './helpers';
+import { useSnapshot } from '../shared/snapshot';
+import { editBoard, genSmallBoard, makeRng, type Rng } from './helpers';
 import { startRig } from './rig';
 import {
   commit,
@@ -14,7 +15,7 @@ import {
   type HistoryState,
 } from './subject';
 
-const hx = useHarness();
+const snap = useSnapshot();
 
 const word = (rng: Rng): string => 's' + rng.int(6);
 
@@ -133,14 +134,14 @@ describe('properties on plain strings', () => {
   });
 });
 
-describe('properties against v1', () => {
+describe('properties on boards', () => {
   it(
     'redo after undo returns exactly the board the undo left, in 150 random histories',
     { timeout: 120_000 },
     () => {
       for (let seed = 1; seed <= 150; seed++) {
         const rng = makeRng(10_000 + seed);
-        const rig = startRig(hx(), genSmallBoard(rng));
+        const rig = startRig(snap, genSmallBoard(rng), { compact: true });
         const steps = 2 + rng.int(8);
         for (let i = 0; i < steps; i++) {
           rig.edit(editBoard(rng, rig.plain()));
@@ -162,7 +163,7 @@ describe('properties against v1', () => {
     () => {
       for (let seed = 1; seed <= 150; seed++) {
         const rng = makeRng(20_000 + seed);
-        const rig = startRig(hx(), genSmallBoard(rng));
+        const rig = startRig(snap, genSmallBoard(rng), { compact: true });
         for (let i = 0; i < 2 + rng.int(10); i++) {
           rig.edit(editBoard(rng, rig.plain()));
           rig.checkpoint();

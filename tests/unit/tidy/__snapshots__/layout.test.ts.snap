@@ -1,0 +1,563 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`barycentre sweeps, placement and ties > a card with no outgoing link in a middle column (up() has no desired centre for it) 1`] = `
+"dead end:
+  target (4):
+    a=0,0 b=374,0 d=374,130 c=748,0
+  sides (3):
+    l1=right/left l2=right/left l3=right/left"
+`;
+
+exports[`barycentre sweeps, placement and ties > a column in which two cards have the same y keeps the card order (sort tie) 1`] = `
+"column ties:
+  target (4):
+    r=0,0 c3=374,0 c2=374,130 c1=374,260
+  sides (3):
+    l1=right/left l2=right/left l3=right/left"
+`;
+
+exports[`barycentre sweeps, placement and ties > a long edge across several columns (neighbours in a far column) 1`] = `
+"long edge:
+  target (5):
+    a=0,0 b=374,0 e=374,130 c=748,0 d=1122,0
+  sides (5):
+    l1=right/left l2=right/left l3=right/left l4=right/left l5=right/left"
+`;
+
+exports[`barycentre sweeps, placement and ties > a tall card pushes its neighbours down (placement spacing) 1`] = `
+"tall cards:
+  target (4):
+    r=0,148 t1=374,0 t2=374,440 t3=374,530
+  sides (3):
+    l1=right/left l2=right/left l3=right/left"
+`;
+
+exports[`barycentre sweeps, placement and ties > many cards that all link to one: a wide fan-in and a wide fan-out 1`] = `
+"fan:
+  target (12):
+    f0=0,0 f1=0,130 f2=0,260 f3=0,390 f4=0,520 f5=0,650 f6=0,780 f7=0,910 f8=0,1040 hub=374,520 out0=748,520 out1=748,650
+  sides (11):
+    in0=right/left in1=right/left in2=right/left in3=right/left in4=right/left in5=right/left in6=right/left in7=right/left in8=right/left o0=right/left
+    o1=right/left"
+`;
+
+exports[`barycentre sweeps, placement and ties > the sweep keeps an order that is already crossing-free 1`] = `
+"parallel:
+  target (4):
+    a=0,0 x=374,0 b=0,210 y=374,210
+  sides (2):
+    l1=right/left l2=right/left"
+`;
+
+exports[`barycentre sweeps, placement and ties > the sweep reorders a column: y moves above x 1`] = `
+"crossing:
+  target (4):
+    a=0,0 y=374,0 b=0,210 x=374,210
+  sides (2):
+    l1=right/left l2=right/left"
+`;
+
+exports[`barycentre sweeps, placement and ties > two cards with equal barycentres keep their order (comparator tie) 1`] = `
+"barycentre ties:
+  target (4):
+    p=0,0 q=374,0 r=374,130 s=748,65
+  sides (4):
+    l1=right/left l2=right/left l3=right/left l4=right/left"
+`;
+
+exports[`components and loose cards > 2 loose cards with measured sizes (the row is as tall as its tallest) 1`] = `
+"2 loose measured:
+  target (2):
+    o0=939,398 o1=1525,398
+  sides: none"
+`;
+
+exports[`components and loose cards > 2 loose cards wrap into rows of up to five 1`] = `
+"2 loose:
+  target (2):
+    o0=1022,157 o1=1466,157
+  sides: none"
+`;
+
+exports[`components and loose cards > 3 loose cards wrap into rows of up to five 1`] = `
+"3 loose:
+  target (3):
+    o2=174,-158 o0=484,-158 o1=174,-28
+  sides: none"
+`;
+
+exports[`components and loose cards > 4 loose cards wrap into rows of up to five 1`] = `
+"4 loose:
+  target (4):
+    o1=121,166 o3=951,166 o2=121,296 o0=495,296
+  sides: none"
+`;
+
+exports[`components and loose cards > 5 loose cards with measured sizes (the row is as tall as its tallest) 1`] = `
+"5 loose measured:
+  target (5):
+    o0=-64,98 o4=513,98 o2=1097,98 o3=-64,433 o1=516,433
+  sides: none"
+`;
+
+exports[`components and loose cards > 5 loose cards wrap into rows of up to five 1`] = `
+"5 loose:
+  target (5):
+    o1=-147,451 o4=227,451 o2=817,451 o0=-147,581 o3=443,581
+  sides: none"
+`;
+
+exports[`components and loose cards > 6 loose cards wrap into rows of up to five 1`] = `
+"6 loose:
+  target (6):
+    o5=58,-198 o1=432,-198 o3=742,-198 o0=58,-68 o4=432,-68 o2=876,-68
+  sides: none"
+`;
+
+exports[`components and loose cards > 7 loose cards wrap into rows of up to five 1`] = `
+"7 loose:
+  target (7):
+    o0=-279,-132 o2=95,-132 o6=469,-132 o3=-279,-2 o4=95,-2 o5=485,-2 o1=-279,128
+  sides: none"
+`;
+
+exports[`components and loose cards > 9 loose cards wrap into rows of up to five 1`] = `
+"9 loose:
+  target (9):
+    o2=-65,25 o7=309,25 o0=619,25 o4=-65,155 o5=309,155 o3=683,155 o1=-65,285 o6=765,285 o8=1139,285
+  sides: none"
+`;
+
+exports[`components and loose cards > 10 loose cards with measured sizes (the row is as tall as its tallest) 1`] = `
+"10 loose measured:
+  target (10):
+    o0=-71,-134 o5=450,-134 o9=772,-134 o2=1098,-134 o6=-71,142 o8=515,142 o3=1004,142 o4=1322,142 o1=-71,468 o7=427,468
+  sides: none"
+`;
+
+exports[`components and loose cards > 10 loose cards wrap into rows of up to five 1`] = `
+"10 loose:
+  target (10):
+    o8=-231,-163 o2=79,-163 o9=453,-163 o7=827,-163 o4=-231,-33 o0=599,-33 o6=973,-33 o1=1363,-33 o3=-231,97 o5=159,97
+  sides: none"
+`;
+
+exports[`components and loose cards > 11 loose cards wrap into rows of up to five 1`] = `
+"11 loose:
+  target (11):
+    o2=-156,-139 o5=218,-139 o9=608,-139 o6=982,-139 o4=-156,-9 o3=218,-9 o0=592,-9 o7=966,-9 o1=-156,121 o8=218,121 o10=808,121
+  sides: none"
+`;
+
+exports[`components and loose cards > 13 loose cards wrap into rows of up to five 1`] = `
+"13 loose:
+  target (13):
+    o1=-234,-193 o8=156,-193 o11=530,-193 o5=840,-193 o12=-234,-63 o10=140,-63 o6=584,-63 o4=958,-63 o9=-234,67 o7=156,67 o2=466,67 o0=840,67 o3=-234,197
+  sides: none"
+`;
+
+exports[`components and loose cards > 17 loose cards wrap into rows of up to five 1`] = `
+"17 loose:
+  target (17):
+    o7=-185,-104 o12=259,-104 o15=1089,-104 o1=1463,-104 o11=1837,-104 o2=-185,26 o10=405,26 o16=779,26 o6=1369,26 o4=1679,26 o8=-185,156 o0=205,156 o5=579,156
+    o3=953,156 o9=1263,156 o14=-185,286 o13=189,286
+  sides: none"
+`;
+
+exports[`components and loose cards > 20 loose cards wrap into rows of up to five 1`] = `
+"20 loose:
+  target (20):
+    o18=-153,-179 o10=221,-179 o4=1051,-179 o9=1425,-179 o14=1735,-179 o3=-153,-49 o1=291,-49 o8=881,-49 o5=1271,-49 o6=1581,-49 o13=-153,81 o15=221,81 o12=595,81
+    o19=905,81 o0=1279,81 o11=-153,211 o17=221,211 o2=595,211 o7=969,211 o16=1343,211
+  sides: none"
+`;
+
+exports[`components and loose cards > 25 loose cards wrap into rows of up to five 1`] = `
+"25 loose:
+  target (25):
+    o3=-215,-164 o17=375,-164 o18=965,-164 o22=1355,-164 o4=1799,-164 o7=-215,-34 o20=175,-34 o12=549,-34 o14=923,-34 o10=1233,-34 o9=-215,96 o2=175,96 o11=565,96
+    o23=939,96 o16=1249,96 o13=-215,226 o0=159,226 o19=533,226 o8=907,226 o21=1281,226 o15=-215,356 o1=95,356 o6=539,356 o24=849,356 o5=1439,356
+  sides: none"
+`;
+
+exports[`components and loose cards > 26 loose cards with measured sizes (the row is as tall as its tallest) 1`] = `
+"26 loose measured:
+  target (26):
+    o10=-181,-198 o15=340,-198 o23=634,-198 o12=1233,-198 o7=1727,-198 o20=-181,20 o4=240,20 o13=583,20 o22=1004,20 o1=1608,20 o14=-181,302 o8=346,302 o2=832,302
+    o19=1422,302 o16=1840,302 o0=-181,597 o24=301,597 o25=788,597 o3=1280,597 o5=1818,597 o17=-181,850 o11=299,850 o21=817,850 o9=1139,850 o6=1534,850
+    o18=-181,1134
+  sides: none"
+`;
+
+exports[`components and loose cards > 26 loose cards wrap into rows of up to five 1`] = `
+"26 loose:
+  target (26):
+    o1=-298,-153 o16=76,-153 o17=450,-153 o9=824,-153 o25=1134,-153 o18=-298,-23 o19=292,-23 o6=666,-23 o20=1040,-23 o21=1484,-23 o10=-298,107 o0=76,107
+    o7=450,107 o14=824,107 o12=1414,107 o5=-298,237 o23=146,237 o24=520,237 o22=894,237 o8=1268,237 o4=-298,367 o11=292,367 o3=736,367 o13=1566,367 o15=1940,367
+    o2=-298,497
+  sides: none"
+`;
+
+exports[`components and loose cards > 30 loose cards wrap into rows of up to five 1`] = `
+"30 loose:
+  target (30):
+    o14=-289,-195 o12=85,-195 o21=529,-195 o1=1359,-195 o13=1733,-195 o17=-289,-65 o22=21,-65 o19=411,-65 o24=785,-65 o16=1229,-65 o18=-289,65 o7=541,65
+    o26=915,65 o3=1745,65 o2=2119,65 o5=-289,195 o27=101,195 o11=931,195 o28=1305,195 o9=1679,195 o10=-289,325 o29=541,325 o25=1371,325 o23=1761,325 o4=2135,325
+    o15=-289,455 o0=85,455 o8=395,455 o20=1225,455 o6=1669,455
+  sides: none"
+`;
+
+exports[`components and loose cards > 37 loose cards wrap into rows of up to five 1`] = `
+"37 loose:
+  target (37):
+    o33=-264,-191 o14=46,-191 o36=420,-191 o19=794,-191 o6=1184,-191 o11=-264,-61 o10=110,-61 o28=484,-61 o13=858,-61 o1=1232,-61 o34=-264,69 o5=46,69 o35=420,69
+    o7=1010,69 o22=1600,69 o9=-264,199 o25=110,199 o23=420,199 o27=794,199 o26=1104,199 o21=-264,329 o32=126,329 o8=956,329 o0=1330,329 o2=1920,329 o30=-264,459
+    o12=126,459 o24=500,459 o31=890,459 o17=1264,459 o3=-264,589 o29=110,589 o20=700,589 o16=1074,589 o15=1664,589 o4=-264,719 o18=110,719
+  sides: none"
+`;
+
+exports[`components and loose cards > 50 loose cards wrap into rows of up to five 1`] = `
+"50 loose:
+  target (50):
+    o43=-299,-191 o13=75,-191 o1=905,-191 o35=1295,-191 o14=1669,-191 o34=-299,-61 o7=75,-61 o3=465,-61 o15=1055,-61 o24=1365,-61 o31=-299,69 o49=75,69 o16=449,69
+    o39=1279,69 o36=1589,69 o5=-299,199 o19=531,199 o32=905,199 o41=1279,199 o22=1723,199 o4=-299,329 o40=75,329 o20=449,329 o48=823,329 o0=1213,329 o46=-299,459
+    o27=11,459 o9=385,459 o47=775,459 o25=1605,459 o17=-299,589 o38=75,589 o42=449,589 o37=823,589 o11=1653,589 o12=-299,719 o26=11,719 o29=455,719 o23=829,719
+    o21=1203,719 o2=-299,849 o6=11,849 o33=601,849 o30=975,849 o28=1285,849 o18=-299,979 o10=291,979 o45=665,979 o44=1055,979 o8=1499,979
+  sides: none"
+`;
+
+exports[`components and loose cards > groups are ordered by their first card in position order, not by card order 1`] = `
+"group order:
+  target (4):
+    a1=0,0 a2=374,0 b1=0,210 b2=374,210
+  sides (2):
+    lb=right/left la=right/left"
+`;
+
+exports[`components and loose cards > groups of one are left for the rows below the groups 1`] = `
+"groups then loose:
+  target (4):
+    a=0,0 b=374,0 s1=0,210 s2=374,210
+  sides (1):
+    l=right/left"
+`;
+
+exports[`components and loose cards > loose cards that share a position keep their card order (stable sort) 1`] = `
+"same spot:
+  target (4):
+    p=50,50 q=424,50 r=50,180 s=424,180
+  sides: none"
+`;
+
+exports[`components and loose cards > loose cards with the same x are ordered by y 1`] = `
+"same x:
+  target (4):
+    s=20,10 q=394,10 r=20,140 p=394,140
+  sides: none"
+`;
+
+exports[`components and loose cards > several groups stack top to bottom, GC apart, in the order of their leftmost card 1`] = `
+"stacked:
+  target (11):
+    g1a=0,48 g1b=374,0 g1c=374,240 g2a=0,537 g2b=374,450 g3a=0,1018 g3b=374,1018 g3c=374,1163 g3d=1204,870 z1=0,1390 z2=374,1390
+  sides (7):
+    a1=right/left a2=right/left b1=right/left c1=right/left c2=right/left c3=right/left c4=right/left"
+`;
+
+exports[`constants > v1 spaces two linked cards by the column width plus GX, and a second group by GC 1`] = `
+"one pair:
+  target (2):
+    a=0,0 b=374,0
+  sides (1):
+    l=right/left
+two pairs:
+  target (4):
+    a=0,0 b=374,0 c=0,210 d=374,210
+  sides (2):
+    l1=right/left l2=right/left
+loose pair:
+  target (2):
+    o0=997,-158 o1=1307,-158
+  sides: none"
+`;
+
+exports[`degenerate boards > no cards: nothing is placed 1`] = `
+"empty:
+  target: none
+  sides: none"
+`;
+
+exports[`degenerate boards > one card and a dangling link throws 1`] = `"one dangling: threw TypeError"`;
+
+exports[`degenerate boards > one card with a self-link 1`] = `
+"one self:
+  target (1):
+    a=5,9
+  sides: none"
+`;
+
+exports[`degenerate boards > one card: placed at its own position, rounded 1`] = `
+"one:
+  target (1):
+    a=5,10
+  sides: none"
+`;
+
+exports[`degenerate boards > two cards and nothing else 1`] = `
+"two:
+  target (2):
+    a=5,1 b=379,1
+  sides: none"
+`;
+
+exports[`ids and duplicates > duplicate ids on loose cards 1`] = `
+"duplicate loose:
+  target (2):
+    b=0,0 a=374,0
+  sides: none"
+`;
+
+exports[`ids and duplicates > duplicate ids with the first one leftmost and the second one the origin 1`] = `
+"duplicate ids 2:
+  target (2):
+    a=-50,-50 b=324,-50
+  sides (1):
+    l1=right/left"
+`;
+
+exports[`ids and duplicates > ids that are property names of Object.prototype 1`] = `
+"prototype names:
+  target (5):
+    "__proto__"=0,0 constructor=374,0 toString=748,0 hasOwnProperty=1122,0 length=0,210
+  sides (3):
+    l1=right/left l2=right/left toString=right/left"
+`;
+
+exports[`ids and duplicates > ids that look like numbers, are empty or falsy (an object keyed by id would reorder them) 1`] = `
+"numeric ids:
+  target (6):
+    "10"=0,0 "2"=374,0 ""=748,0 "0"=1122,0 "1"=0,210 "-1"=374,210
+  sides (3):
+    "3"=right/left ""=right/left "0"=right/left"
+`;
+
+exports[`ids and duplicates > two cards with the same id use the first one’s position and share a target 1`] = `
+"duplicate ids:
+  target (3):
+    a=0,0 b=374,0 c=748,0
+  sides (2):
+    l1=right/left l2=right/left"
+`;
+
+exports[`self-links and bad links > a dangling link that comes after others throws as well 1`] = `"late dangling: threw TypeError"`;
+
+exports[`self-links and bad links > a link whose end does not exist (a is missing) throws a TypeError 1`] = `"dangling: threw TypeError"`;
+
+exports[`self-links and bad links > a link whose end does not exist (b is missing) throws a TypeError 1`] = `"dangling: threw TypeError"`;
+
+exports[`self-links and bad links > a link whose end does not exist (both are missing) throws a TypeError 1`] = `"dangling: threw TypeError"`;
+
+exports[`self-links and bad links > a link whose end does not exist (the ends are not strings) throws a TypeError 1`] = `"dangling: threw TypeError"`;
+
+exports[`self-links and bad links > a self-link is the only link: the card stays loose 1`] = `
+"only a self-link:
+  target (2):
+    a=0,0 b=374,0
+  sides: none"
+`;
+
+exports[`self-links and bad links > a self-link on a card that has other links: bottom/top (the centre-y tie takes \`<=\`) 1`] = `
+"self-link in a group:
+  target (2):
+    a=0,0 b=374,0
+  sides (2):
+    l1=right/left s=bottom/top"
+`;
+
+exports[`self-links and bad links > a self-link on a loose card is not touched 1`] = `
+"loose self-link:
+  target (3):
+    a=0,0 b=374,0 c=0,210
+  sides (1):
+    l1=right/left"
+`;
+
+exports[`self-links and bad links > self-links on every card of a group 1`] = `
+"self-links in a group:
+  target (3):
+    a=0,0 b=374,0 c=748,0
+  sides (4):
+    l1=right/left l2=right/left s1=bottom/top s2=bottom/top"
+`;
+
+exports[`sizes and coordinates > a NaN height upstream makes the centre-y comparison false: a self-link gets top/bottom 1`] = `
+"nan height:
+  target (2):
+    a=0,NaN b=374,NaN
+  sides (2):
+    l1=right/left s=top/bottom"
+`;
+
+exports[`sizes and coordinates > custom widths on loose cards move the next card of the row 1`] = `
+"loose widths:
+  target (4):
+    a=0,0 b=830,0 c=0,130 d=374,130
+  sides: none"
+`;
+
+exports[`sizes and coordinates > custom widths set the column width (c.w || 264) 1`] = `
+"widths:
+  target (5):
+    a=0,0 b=310,0 c=1140,0 d=1514,0 e=1958,0
+  sides (4):
+    l1=right/left l2=right/left l3=right/left l4=right/left"
+`;
+
+exports[`sizes and coordinates > heights from the page: zero, fractional and very large 1`] = `
+"odd heights:
+  target (4):
+    a=0,1 b=374,0 c=374,41 d=748,1254
+  sides (4):
+    l1=right/left l2=right/left l3=right/left l4=right/left"
+`;
+
+exports[`sizes and coordinates > negative, fractional and large coordinates round the way Math.round does 1`] = `
+"coordinates:
+  target (5):
+    a=-1234,-1000000000 b=-860,-1000000000 c=-486,-1000000000 d=-1234,-999999790 e=-860,-999999790
+  sides (2):
+    l1=right/left l2=right/left"
+`;
+
+exports[`sizes and coordinates > origin at fractions: -0.4 rounds to -0 in the target (as v1 builds it) 1`] = `
+"minus zero:
+  target (2):
+    a=-0,-0 b=374,-0
+  sides: none"
+`;
+
+exports[`sizes and coordinates > the widest card of a column sets that column’s width 1`] = `
+"widest wins:
+  target (3):
+    a=0,0 b=0,130 c=710,65
+  sides (2):
+    l1=right/left l2=right/left"
+`;
+
+exports[`the e2e boards > the 6 card board (D -> A -> B, C; two loose cards) 1`] = `
+"six:
+  target (6):
+    D=60,120 A=434,120 C=808,120 B=808,250 F=60,460 E=434,460
+  sides (3):
+    l1=right/left l2=right/left l3=right/left"
+`;
+
+exports[`the e2e boards > the 6 card board with the browser heights 1`] = `
+"six measured:
+  target (6):
+    D=60,131 A=434,131 C=808,120 B=808,286 F=60,511 E=434,511
+  sides (3):
+    l1=right/left l2=right/left l3=right/left"
+`;
+
+exports[`the e2e boards > the 12 card board: a cycle, two groups and five loose cards 1`] = `
+"twelve:
+  target (12):
+    X1=100,100 X2=474,100 X3=848,100 A1=100,310 B2=474,310 A2=100,520 B1=474,520 L1=100,730 L4=474,730 L2=848,730 L3=100,860 L5=474,860
+  sides (5):
+    x12=right/left x23=right/left x31=left/right a1b2=right/left a2b1=right/left
+twelve measured:
+  target (12):
+    X1=100,100 X2=474,100 X3=848,100 A1=100,325 B2=474,325 A2=100,550 B1=474,550 L1=100,775 L4=474,775 L2=848,775 L3=100,920 L5=474,920
+  sides (5):
+    x12=right/left x23=right/left x31=left/right a1b2=right/left a2b1=right/left"
+`;
+
+exports[`the walk: roots, cycles, back edges > a link that points at an earlier (finished) branch is a cross edge 1`] = `
+"cross edge:
+  target (4):
+    r1=0,0 r2=0,130 m=374,65 n=374,195
+  sides (4):
+    l1=right/left l2=right/left l3=right/left l4=right/left"
+`;
+
+exports[`the walk: roots, cycles, back edges > a long chain: layers deepen with every step 1`] = `
+"chain 9:
+  target (9):
+    k0=0,0 k1=374,0 k2=748,0 k3=1122,0 k4=1496,0 k5=1870,0 k6=2244,0 k7=2618,0 k8=2992,0
+  sides (8):
+    kl0=right/left kl1=right/left kl2=right/left kl3=right/left kl4=right/left kl5=right/left kl6=right/left kl7=right/left"
+`;
+
+exports[`the walk: roots, cycles, back edges > a ring has no root: the walk starts at the leftmost card and the closing link is a back edge 1`] = `
+"ring:
+  target (3):
+    q=0,0 r=374,0 p=748,0
+  sides (3):
+    l1=left/right l2=right/left l3=right/left"
+`;
+
+exports[`the walk: roots, cycles, back edges > a ring of 2 cards 1`] = `
+"ring 2:
+  target (2):
+    r0=0,0 r1=374,0
+  sides (2):
+    rl0=right/left rl1=left/right"
+`;
+
+exports[`the walk: roots, cycles, back edges > a ring of 3 cards 1`] = `
+"ring 3:
+  target (3):
+    r0=0,0 r1=374,0 r2=748,0
+  sides (3):
+    rl0=right/left rl1=right/left rl2=left/right"
+`;
+
+exports[`the walk: roots, cycles, back edges > a ring of 4 cards 1`] = `
+"ring 4:
+  target (4):
+    r0=0,0 r1=374,0 r2=748,0 r3=1122,0
+  sides (4):
+    rl0=right/left rl1=right/left rl2=right/left rl3=left/right"
+`;
+
+exports[`the walk: roots, cycles, back edges > a ring of 7 cards 1`] = `
+"ring 7:
+  target (7):
+    r0=0,0 r1=374,0 r2=748,0 r3=1122,0 r4=1496,0 r5=1870,0 r6=2244,0
+  sides (7):
+    rl0=right/left rl1=right/left rl2=right/left rl3=right/left rl4=right/left rl5=right/left rl6=left/right"
+`;
+
+exports[`the walk: roots, cycles, back edges > a ring of 12 cards 1`] = `
+"ring 12:
+  target (12):
+    r0=0,0 r1=374,0 r2=748,0 r3=1122,0 r4=1496,0 r5=1870,0 r6=2244,0 r7=2618,0 r8=2992,0 r9=3366,0 r10=3740,0 r11=4114,0
+  sides (12):
+    rl0=right/left rl1=right/left rl2=right/left rl3=right/left rl4=right/left rl5=right/left rl6=right/left rl7=right/left rl8=right/left rl9=right/left
+    rl10=right/left rl11=left/right"
+`;
+
+exports[`the walk: roots, cycles, back edges > a root that is not the leftmost card, and a card reached from two parents (a forward edge) 1`] = `
+"forward and cross edges:
+  target (4):
+    a=0,0 b=374,0 c=748,0 d=1122,0
+  sides (5):
+    l1=right/left l2=right/left l3=right/left l4=right/left l5=right/left"
+`;
+
+exports[`the walk: roots, cycles, back edges > duplicate links and a reversed twin between the same cards 1`] = `
+"multi-edges:
+  target (3):
+    a=0,0 b=374,0 c=748,0
+  sides (5):
+    l1=right/left l2=right/left l3=left/right l4=right/left l5=left/right"
+`;
+
+exports[`the walk: roots, cycles, back edges > two cards linked both ways: one link is a back edge 1`] = `
+"both ways:
+  target (2):
+    a=0,0 b=374,0
+  sides (2):
+    l1=right/left l2=left/right"
+`;

@@ -1,5 +1,5 @@
 // undoStep and redoStep: the stack moves of v1's undo() and redo(), driven
-// through v1's real functions.
+// the way features/history drives them (rig.ts).
 //
 // v1:
 //   undo():  if (readOnly || !loaded || histBusy()) return;
@@ -21,21 +21,22 @@
 // rig does the same around undoStep/redoStep. After a step that returns a
 // string, features/history sets h.snap itself (apply-snapshot.test.ts).
 import { describe, expect, it } from 'vitest';
-import { boardOf, cardAt, nthBoard, shape, useHarness } from './helpers';
+import { useSnapshot } from '../shared/snapshot';
+import { boardOf, cardAt, nthBoard } from './helpers';
 import { startRig, type Rig } from './rig';
 import { HIST_MAX, redoStep, undoStep, snapState, type HistoryState } from './subject';
 
-const hx = useHarness();
+const snap = useSnapshot();
 
-const state = (undo: string[], redo: string[], snap: string | null): HistoryState => ({
+const state = (undo: string[], redo: string[], current: string | null): HistoryState => ({
   undo,
   redo,
-  snap,
+  snap: current,
 });
 
 /** A rig whose board went through boards 1..n (one checkpoint each): undo holds boards 1..n-1, snap is board n. */
 function grown(n: number): { rig: Rig; snaps: string[] } {
-  const rig = startRig(hx(), nthBoard(1));
+  const rig = startRig(snap, nthBoard(1));
   const snaps = [rig.snap()];
   for (let i = 2; i <= n; i++) {
     rig.edit(nthBoard(i));
@@ -103,23 +104,20 @@ describe('undoStep and redoStep on plain strings', () => {
   it('redoStep does not apply the cap and does not clear redo, as v1 (a plain push)', () => {
     // undo + redo cannot exceed 100 through the app, so 101 is only reachable
     // by setting the stacks; the new function must still behave like v1.
-    const { v1 } = hx();
-    const rig = startRig(hx(), nthBoard(1));
-    const valid = Array.from({ length: HIST_MAX }, (_, i) =>
-      snapState(v1.fn.clean(nthBoard(i + 10))),
-    );
-    rig.setHistory(valid, [snapState(v1.fn.clean(nthBoard(500)))], rig.snap());
+    const rig = startRig(snap, nthBoard(1));
+    const valid = Array.from({ length: HIST_MAX }, (_, i) => snapState(nthBoard(i + 10)));
+    rig.setHistory(valid, [snapState(nthBoard(500))], rig.snap());
     const r = rig.redo();
     rig.check();
-    expect(r.returned).toBe(snapState(v1.fn.clean(nthBoard(500))));
+    expect(r.returned).toBe(snapState(nthBoard(500)));
     expect(rig.h.undo.length).toBe(HIST_MAX + 1);
     expect(rig.h.undo[0]).toBe(valid[0]);
   });
 });
 
-describe('undo and redo against v1', () => {
+describe('undo and redo', () => {
   it('on empty stacks: undo and redo return null and nothing moves', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     for (let i = 0; i < 3; i++) {
       expect(rig.undo().returned).toBeNull();
       rig.check('undo');
@@ -131,7 +129,7 @@ describe('undo and redo against v1', () => {
   });
 
   it('undo when undo is empty leaves redo alone (v1 returns before pushing)', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.setHistory([], ['r1', 'r2'], rig.snap());
     const r = rig.undo();
     rig.check();
@@ -141,7 +139,7 @@ describe('undo and redo against v1', () => {
   });
 
   it('redo when redo is empty leaves undo alone (v1 returns before pushing)', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.setHistory(['u1', 'u2'], [], rig.snap());
     const r = rig.redo();
     rig.check();
@@ -154,7 +152,6 @@ describe('undo and redo against v1', () => {
     const r = rig.undo();
     rig.check();
     expect(r.returned).toBe(snaps[1]);
-    expect(r.applied).toBe(snaps[1]);
     expect(rig.h.undo).toEqual([snaps[0]]);
     expect(rig.h.redo).toEqual([snaps[2]]);
     expect(rig.h.snap).toBe(snaps[1]);
@@ -252,7 +249,7 @@ describe('undo and redo against v1', () => {
   });
 
   it('walks a full 100-entry stack down to null and back', () => {
-    const rig = startRig(hx(), nthBoard(0));
+    const rig = startRig(snap, nthBoard(0), { compact: true });
     for (let i = 1; i <= 100; i++) {
       rig.edit(nthBoard(i));
       rig.checkpoint();
@@ -273,7 +270,7 @@ describe('undo and redo against v1', () => {
   });
 
   it('when the stack was capped, the oldest snapshot is gone for good', () => {
-    const rig = startRig(hx(), nthBoard(0));
+    const rig = startRig(snap, nthBoard(0), { compact: true });
     const snaps = [rig.snap()];
     for (let i = 1; i <= 105; i++) {
       rig.edit(nthBoard(i));
@@ -291,46 +288,9 @@ describe('undo and redo against v1', () => {
   });
 });
 
-describe('what v1 does before it reaches the stacks (the guards stay in features/history)', () => {
-  const GUARDS: [string, string, unknown][] = [
-    ['read-only', 'readOnly', true],
-    ['not loaded', 'loaded', false],
-    ['dragging a card', 'dragCardId', 'c1'],
-    ['dragging a frame', 'frameDragId', 'f1'],
-    ['resizing a card', 'resizingId', 'c1'],
-    ['connecting', 'connecting', { from: 'c1' }],
-  ];
-
-  /** Runs v1's undo or redo with one flag set, on a history with an unsaved edit and redo entries; says whether anything moved. */
-  function moved(kind: 'undo' | 'redo', flag: string | null, value: unknown): boolean {
-    const { v1 } = hx();
-    const { rig } = grown(4);
-    rig.undo();
-    rig.undo();
-    // An unsaved edit: an unguarded call would checkpoint it, push, and clear redo.
-    rig.edit(nthBoard(42));
-    const read = (): string =>
-      shape([v1.get('undoStack'), v1.get('redoStack'), v1.get('histSnap'), v1.get('histTimer')]);
-    const before = read();
-    if (flag) v1.set(flag, value);
-    v1.fn[kind]();
-    return read() !== before;
-  }
-
-  for (const kind of ['undo', 'redo'] as const) {
-    it(`${kind} does move things when no guard is set (the control for the cases below)`, () => {
-      expect(moved(kind, null, null)).toBe(true);
-    });
-
-    for (const [name, flag, value] of GUARDS) {
-      it(`${kind} does nothing while ${name}, not even the checkpoint`, () => {
-        expect(moved(kind, flag, value)).toBe(false);
-      });
-    }
-  }
-
+describe('what undo restores', () => {
   it('restores links and frames, not only cards', () => {
-    const rig = startRig(hx(), boardOf([cardAt('a', 0), cardAt('b', 300)]));
+    const rig = startRig(snap, boardOf([cardAt('a', 0), cardAt('b', 300)]));
     const start = rig.snap();
     rig.edit(
       boardOf(

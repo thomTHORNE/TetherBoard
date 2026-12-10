@@ -1,11 +1,12 @@
-// Shared helpers for the sync tests: exact comparison, a seeded generator, and
-// small builders. The generator, deepFreeze and the error-name reader come from
-// ../shared/helpers. Nothing here imports the module under test; that is
+// Shared helpers for the sync tests: exact comparison, and small builders. The
+// seeded generator, deepFreeze and the error-name reader come from
+// ../shared/common, the snapshot recorder (and `outcome`) from
+// ../shared/snapshot. Nothing here imports the module under test; that is
 // subject.ts.
 
 import { expect } from 'vitest';
-import { errorName } from '../shared/helpers';
-export { errorName, deepFreeze, type Rng, makeRng } from '../shared/helpers';
+export { errorName, deepFreeze, type Rng, makeRng } from '../shared/common';
+export { outcome } from '../shared/snapshot';
 
 // ---------------------------------------------------------------------------
 // Exact comparison.
@@ -54,26 +55,6 @@ export function shape(v: unknown): string {
 export function expectShape(actual: unknown, expected: unknown, message?: string): void {
   expect(shape(actual), message).toBe(shape(expected));
 }
-
-/** What a call returned (as exact shape text) or the name of what it threw. */
-export type Outcome = { ok: unknown; shape: string } | { threw: string };
-
-// Not shared: it builds on this area's `shape` (Map and Set handling differs by area).
-export function outcome(run: () => unknown): Outcome {
-  try {
-    const value = run();
-    return { ok: value, shape: shape(value) };
-  } catch (e) {
-    return { threw: errorName(e) };
-  }
-}
-
-/** The comparable part of an outcome: the shape text, or the error name. */
-export const comparable = (o: Outcome): string =>
-  'threw' in o ? `threw ${o.threw}` : `ok ${o.shape}`;
-
-// ---------------------------------------------------------------------------
-// Seeded randomness (mulberry32). Fixed seeds, so a failure reproduces.
 
 // ---------------------------------------------------------------------------
 // Builders.

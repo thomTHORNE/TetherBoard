@@ -4,18 +4,19 @@
 // touched. An id-keyed Map (layoutBoard's `sides`) cannot say that; layoutLinks
 // returns the sides per link, in link order, with null for an untouched link.
 import { describe, expect, it } from 'vitest';
+import { useSnapshot } from '../shared/snapshot';
 import { checkLinkSides } from './rig';
-import { card, genScene, link, makeRng, useHarness } from './helpers';
+import { card, genScene, link, makeRng } from './helpers';
 
-const hx = useHarness();
+const snap = useSnapshot();
 
 const sidesOf = (run: { links: Record<string, unknown>[] }) =>
   run.links.map((l) => `${String(l.as)}`);
 
 describe('layoutLinks: sides per link, not per id', () => {
-  it('two links with one id between the same cards, opposite ways: right then left, not left twice', async () => {
-    const { run, want } = await checkLinkSides(
-      hx(),
+  it('two links with one id between the same cards, opposite ways: right then left, not left twice', () => {
+    const { run, want } = checkLinkSides(
+      snap,
       {
         cards: [card('a', 0, 0), card('b', 300, 0), card('c', 0, 400), card('d', 300, 400)],
         links: [link('L', 'a', 'b'), link('L', 'b', 'a'), link('M', 'c', 'd')],
@@ -30,9 +31,9 @@ describe('layoutLinks: sides per link, not per id', () => {
   // tidyBoard skips a link whose ends are not both in an arranged group. Links
   // build the groups, so that happens only to a self-link on a loose card (a
   // link between two groups cannot exist: its ends would be one group).
-  it('one copy of an id is re-sided and the other is a link v1 never touches', async () => {
-    const { run, want } = await checkLinkSides(
-      hx(),
+  it('one copy of an id is re-sided and the other is a link v1 never touches', () => {
+    const { run, want } = checkLinkSides(
+      snap,
       {
         cards: [card('a', 0, 0), card('b', 300, 0), card('z', 100, 400)],
         links: [link('L', 'a', 'b'), link('L', 'z', 'z')],
@@ -43,9 +44,9 @@ describe('layoutLinks: sides per link, not per id', () => {
     expect(run.links[1]).toMatchObject({ as: 'keep-a', bs: 'keep-b' });
   });
 
-  it('the untouched copy comes first', async () => {
-    const { want } = await checkLinkSides(
-      hx(),
+  it('the untouched copy comes first', () => {
+    const { want } = checkLinkSides(
+      snap,
       {
         cards: [card('a', 0, 0), card('b', 300, 0), card('z', 100, 400)],
         links: [link('L', 'z', 'z'), link('L', 'a', 'b')],
@@ -55,9 +56,9 @@ describe('layoutLinks: sides per link, not per id', () => {
     expect(want).toEqual([null, { as: 'right', bs: 'left' }]);
   });
 
-  it('a self-link copy on a group card is touched (bottom to top) and differs from its twin', async () => {
-    const { want } = await checkLinkSides(
-      hx(),
+  it('a self-link copy on a group card is touched (bottom to top) and differs from its twin', () => {
+    const { want } = checkLinkSides(
+      snap,
       {
         cards: [card('a', 0, 0), card('b', 300, 0), card('c', 0, 400), card('d', 300, 400)],
         links: [link('L', 'a', 'b'), link('M', 'c', 'd'), link('L', 'a', 'a')],
@@ -68,9 +69,9 @@ describe('layoutLinks: sides per link, not per id', () => {
     expect(want[2]).toEqual({ as: 'bottom', bs: 'top' });
   });
 
-  it('three links with one id: sides from each link’s own ends', async () => {
-    await checkLinkSides(
-      hx(),
+  it('three links with one id: sides from each link’s own ends', () => {
+    checkLinkSides(
+      snap,
       {
         cards: [card('a', 0, 0), card('b', 300, 0), card('c', 600, 0), card('z', 0, 500)],
         links: [link('L', 'a', 'b'), link('L', 'c', 'b'), link('L', 'z', 'z'), link('L', 'b', 'c')],
@@ -79,9 +80,9 @@ describe('layoutLinks: sides per link, not per id', () => {
     );
   });
 
-  it('distinct ids, a ring, loose self-links and an empty id agree with v1 too', async () => {
-    await checkLinkSides(
-      hx(),
+  it('distinct ids, a ring, loose self-links and an empty id', () => {
+    checkLinkSides(
+      snap,
       {
         cards: [card('p', 0, 0), card('q', 300, 0), card('r', 600, 0), card('s', 0, 500)],
         links: [
@@ -95,9 +96,9 @@ describe('layoutLinks: sides per link, not per id', () => {
     );
   });
 
-  it('a dangling link throws in both, before any side is written', async () => {
-    const { run } = await checkLinkSides(
-      hx(),
+  it('a dangling link throws, before any side is written', () => {
+    const { run } = checkLinkSides(
+      snap,
       {
         cards: [card('a', 0, 0), card('b', 300, 0)],
         links: [link('L', 'a', 'b'), link('L', 'a', 'gone')],
@@ -107,7 +108,7 @@ describe('layoutLinks: sides per link, not per id', () => {
     expect(run.threw).toBe('TypeError');
   });
 
-  it('about 50 random boards with duplicate link ids', async () => {
+  it('about 50 random boards with duplicate link ids', () => {
     let shared = 0;
     let differing = 0;
     let mixed = 0;
@@ -145,7 +146,7 @@ describe('layoutLinks: sides per link, not per id', () => {
           b: 'zz',
         });
       }
-      const { run, want } = await checkLinkSides(hx(), scene, `duplicate link ids seed ${seed}`);
+      const { run, want } = checkLinkSides(snap, scene, `duplicate link ids seed ${seed}`);
       if (run.threw) continue;
       const byId = new Map<string, string[]>();
       scene.links.forEach((l, i) => {

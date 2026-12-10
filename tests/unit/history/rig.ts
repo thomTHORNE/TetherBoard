@@ -1,20 +1,29 @@
-// The rig: drives v1's real history functions through the oracle and replays
-// the same step on a HistoryState with the new module's pure cores, then
-// compares v1's `undoStack`, `redoStack` and `histSnap` with `h.undo`,
-// `h.redo` and `h.snap`.
-//
-// How v1's functions map onto the new module (modules.md section 3.5):
+// The rig: a history and the board it belongs to, driven the way
+// features/history drives the pure cores (modules.md section 3.5):
 //   histReset                 -> resetHistory(snapState(state))
 //   histPush(prev)            -> histPush(h, prev)
 //   histCheckpoint, histRemote-> commit(h, snapState(state))
 //   undo / redo               -> commit, then undoStep / redoStep, then what
 //                                features/history does around histApply:
 //                                  keep = h.redo; ...apply...; h.redo = keep;
+//                                  state = clean(JSON.parse(applied)), rendered;
 //                                  h.snap = snapState(state)  (recomputed)
-// The `state` the new side snapshots is v1's own, so both sides see the same board.
-import { expect } from 'vitest';
-import type { V1Oracle } from '../../support/v1-oracle';
-import { readyV1, shape, v1Board, type Harness, type PlainBoard } from './helpers';
+// `state` stands in for v1's `state`; `render()` for what syncAll does to it
+// (renderLinks fills missing link sides, renderFrames rewrites frame boxes
+// from the cards, which have no size here). The 500 ms checkpoint timer runs
+// on a clock of its own that only `advance` moves.
+//
+// `check()` records the three history values, the timer and the snapshot text
+// of the board. A rig made with `compact` records them as ids of the texts
+// seen so far, and only what changed since the previous check, so a long
+// sequence stays readable and small.
+import { createHash } from 'node:crypto';
+import { clean } from '../../../src/schema/clean';
+import { frameRect } from '../../../src/geometry/frames';
+import { ensureSides } from '../../../src/geometry/links';
+import type { Board, Rect } from '../../../src/schema/types';
+import type { Snapshotter } from '../shared/snapshot';
+import type { PlainBoard } from './helpers';
 import {
   commit,
   histPush,
@@ -29,71 +38,164 @@ import {
 export type Applied = {
   /** What undoStep/redoStep returned: the snapshot to apply, null for nothing. */
   returned: string | null;
-  /** The text v1 handed to JSON.parse in histApply, null when it applied nothing. */
-  applied: string | null;
   /** snapState() just before the call: what the checkpoint at the start of undo/redo saw. */
   before: string;
-  /** v1's histSnap after the call: snapState() taken after v1 had rendered the applied snapshot. */
+  /** The history's snapshot after the call: snapState() taken after the applied board was rendered. */
   after: string;
 };
 
 export type Rig = {
-  readonly v1: V1Oracle;
-  /** The new module's history, kept in step with v1's. Replaced by reset(). */
+  /** The history, kept as features/history keeps it. Replaced by reset(). */
   readonly h: HistoryState;
-  /** Gives v1 a new board (made by v1's clean()) and records nothing: an edit before its checkpoint. */
+  /** Gives the rig a new board (cleaned, as the app holds it) and records nothing: an edit before its checkpoint. */
   edit(board: PlainBoard): void;
-  /** Gives v1 any value as `state`, as it is. */
+  /** Gives the rig any value as `state`, as it is. */
   editRaw(board: unknown): void;
-  /** v1's current board as plain data. */
+  /** The current board as plain data. */
   plain(): PlainBoard;
-  /** snapState of v1's current state, by the new module. */
+  /** snapState of the current board. */
   snap(): string;
+  /** What syncAll does to the board: link sides and frame boxes get filled in. */
+  render(): void;
   checkpoint(): void;
   remote(): void;
   push(prev: string): void;
   reset(): void;
-  /** v1's histTouch: arms the 500 ms checkpoint timer. */
+  /** histTouch: arms the 500 ms checkpoint timer. */
   touch(): void;
-  /** Moves v1's clock; a checkpoint timer that falls due runs histCheckpoint, and the new side commits. */
-  advance(ms: number): Promise<void>;
+  /** Whether the checkpoint timer is armed. */
+  timerPending(): boolean;
+  /** Moves the clock; a checkpoint timer that falls due runs the checkpoint. */
+  advance(ms: number): void;
   /** Forgets the last checkpoint (histSnap = null), as before the first board opens. */
   forget(): void;
-  /** Writes the three history values into v1 and into h (copies of the arrays). */
+  /** Writes the three history values (copies of the arrays). */
   setHistory(undo: readonly string[], redo: readonly string[], snap: string | null): void;
-  /** v1's undo(); `during` runs on the new side where v1's histApply runs (between the stack move and the snap recompute). */
+  /** undo(); `during` runs where histApply runs (between the stack move and the snap recompute). */
   undo(during?: () => void): Applied;
   redo(during?: () => void): Applied;
-  /** Fails unless v1's stacks, snapshot and timer equal the new side's. */
+  /** Records the state of the history (see the header). */
   check(label?: string): void;
 };
 
-/** Starts v1 ready for undo/redo with `board` as its state and an empty history, and the new side in step. */
-export function startRig(hx: Harness, board: PlainBoard): Rig {
-  const { v1, parsed } = hx;
-  readyV1(v1, v1Board(v1, board));
-  v1.fn.histReset();
-  let h: HistoryState = resetHistory(snapState(v1.get('state')));
-  // When v1's checkpoint timer is due (null: no timer). histRemote leaves it armed.
-  let timerDue: number | null = null;
+/** A board as the app renders it, without a DOM: cards measure 0 by 0. */
+function renderBoard(board: Board): void {
+  const byId = (id: string): Board['cards'][number] | undefined =>
+    board.cards.find((c) => c.id === id);
+  // v1's rectOf reads the card element; there is no layout, so it is 0 by 0.
+  const rectOf = (id: string): Rect => {
+    const c = byId(id) as Board['cards'][number];
+    return { x: c.x, y: c.y, w: 0, h: 0 };
+  };
+  board.links.forEach((l) => ensureSides(l, rectOf));
+  board.frames.forEach((fr) =>
+    Object.assign(
+      fr,
+      frameRect(fr, rectOf, (id) => !!byId(id)),
+    ),
+  );
+}
 
-  const snap = (): string => snapState(v1.get('state'));
-
-  function check(label = ''): void {
-    const tag = label ? `${label}: ` : '';
-    expect(shape(v1.get('undoStack')), `${tag}undo stack`).toBe(shape(h.undo));
-    expect(shape(v1.get('redoStack')), `${tag}redo stack`).toBe(shape(h.redo));
-    expect(shape(v1.get('histSnap')), `${tag}histSnap`).toBe(shape(h.snap));
-    expect(v1.get('histTimer') !== null, `${tag}checkpoint timer pending`).toBe(timerDue !== null);
-    expect(snap(), `${tag}snapState`).toBe(v1.fn.snapState());
-    expect(v1.errors, `${tag}errors in v1`).toEqual([]);
+/** A snapshot or history text as the snapshot file writes it: a saved board as the JSON it is, anything else quoted. */
+function plainText(t: string | null): string {
+  if (t === null) return 'null';
+  if (t.startsWith('{')) {
+    try {
+      // Only text that JSON.stringify would write again can stand for itself.
+      if (JSON.stringify(JSON.parse(t)) === t) return t;
+    } catch {
+      /* not JSON: quoted below */
+    }
   }
+  return JSON.stringify(t);
+}
+
+/** What a full check writes: every value, one text per line. */
+function fullEntry(h: HistoryState, timer: boolean, current: string): string {
+  const list = (name: string, items: readonly string[]): string =>
+    items.length
+      ? `${name} (${items.length}):\n${items.map((t) => `  ${plainText(t)}`).join('\n')}`
+      : `${name}: []`;
+  return [
+    list('undo', h.undo),
+    list('redo', h.redo),
+    `snap: ${plainText(h.snap)}`,
+    `timer: ${timer}`,
+    `board: ${current === h.snap ? '=snap' : plainText(current)}`,
+  ].join('\n');
+}
+
+/** A list of ids, with each run of three or more consecutive numbers written `from..to`. */
+function ids(items: readonly string[]): string {
+  const out: string[] = [];
+  for (let i = 0; i < items.length;) {
+    const first = items[i] as string;
+    let j = i;
+    if (/^\d+$/.test(first)) {
+      while (j + 1 < items.length && items[j + 1] === String(Number(items[j]) + 1)) j++;
+    }
+    if (j - i >= 2) out.push(`${first}..${items[j]}`);
+    else for (let k = i; k <= j; k++) out.push(items[k] as string);
+    i = j + 1;
+  }
+  return `[${out.join(', ')}]`;
+}
+
+/**
+ * What a compact check writes: texts of 40 characters or more are numbered in
+ * order of first appearance (the first entry that has one lists it as
+ * `+ n = digest`, the digest being the start of its SHA-1, so two different
+ * texts never share a number), shorter ones are written as they are, and only
+ * what changed since the previous check is written.
+ */
+class Pool {
+  private readonly ids = new Map<string, number>();
+  private last: Record<string, string> = {};
+  entry(h: HistoryState, timer: boolean, current: string): string {
+    const fresh: string[] = [];
+    const id = (t: string | null): string => {
+      if (t === null || t.length < 40) return plainText(t);
+      let n = this.ids.get(t);
+      if (n === undefined) {
+        n = this.ids.size + 1;
+        this.ids.set(t, n);
+        fresh.push(`+ ${n} = ${createHash('sha1').update(t).digest('hex').slice(0, 10)}`);
+      }
+      return String(n);
+    };
+    const full: Record<string, string> = {
+      undo: ids(h.undo.map(id)),
+      redo: ids(h.redo.map(id)),
+      snap: id(h.snap),
+      timer: String(timer),
+      board: id(current),
+    };
+    const lines = [...fresh];
+    for (const k of Object.keys(full)) {
+      if (full[k] !== this.last[k]) lines.push(`${k}: ${full[k]}`);
+    }
+    this.last = full;
+    return lines.length ? lines.join('\n') : 'same';
+  }
+}
+
+/** Starts a rig on `board` with an empty history. */
+export function startRig(
+  snap: Snapshotter,
+  board: PlainBoard,
+  options: { compact?: boolean } = {},
+): Rig {
+  let state: unknown = clean(board);
+  let h: HistoryState = resetHistory(snapState(state));
+  // The time the checkpoint timer is due at (null: no timer). histRemote leaves it armed.
+  let timerDue: number | null = null;
+  let now = 0;
+  const pool = options.compact ? new Pool() : null;
+
+  const current = (): string => snapState(state);
 
   function step(kind: 'undo' | 'redo', during?: () => void): Applied {
-    const before = snap();
-    parsed.length = 0;
-    v1.fn[kind]();
-    const applied = parsed[0] ?? null;
+    const before = current();
     // histCheckpoint, the first thing undo and redo do, clears the timer.
     timerDue = null;
     commit(h, before);
@@ -101,67 +203,69 @@ export function startRig(hx: Harness, board: PlainBoard): Rig {
     if (returned !== null) {
       const keep = h.redo;
       during?.();
+      state = clean(JSON.parse(returned));
+      renderBoard(state as Board);
       h.redo = keep;
-      h.snap = snap();
+      h.snap = current();
     }
-    expect(applied, `${kind}: the snapshot v1 applied`).toBe(returned);
-    return { returned, applied, before, after: v1.get('histSnap') as string };
+    return { returned, before, after: h.snap as string };
   }
 
   const rig: Rig = {
-    v1,
     get h() {
       return h;
     },
-    edit: (b) => v1.set('state', v1Board(v1, b)),
-    editRaw: (b) => v1.set('state', b),
-    plain: () => JSON.parse(snap()) as PlainBoard,
-    snap,
+    edit: (b) => {
+      state = clean(b);
+    },
+    editRaw: (b) => {
+      state = b;
+    },
+    plain: () => JSON.parse(current()) as PlainBoard,
+    snap: current,
+    render() {
+      renderBoard(state as Board);
+    },
     checkpoint() {
-      v1.fn.histCheckpoint();
       timerDue = null;
-      commit(h, snap());
+      commit(h, current());
     },
     remote() {
-      v1.fn.histRemote();
-      commit(h, snap());
+      commit(h, current());
     },
     push(prev) {
-      v1.fn.histPush(prev);
       histPush(h, prev);
     },
     reset() {
-      v1.fn.histReset();
       timerDue = null;
-      h = resetHistory(snap());
+      h = resetHistory(current());
     },
     touch() {
-      v1.fn.histTouch();
-      timerDue = v1.now() + 500;
+      timerDue = now + 500;
     },
-    async advance(ms) {
-      await v1.advance(ms);
-      if (timerDue !== null && v1.now() >= timerDue) {
+    timerPending: () => timerDue !== null,
+    advance(ms) {
+      now += ms;
+      if (timerDue !== null && now >= timerDue) {
         timerDue = null;
-        commit(h, snap());
+        commit(h, current());
       }
     },
     forget() {
-      v1.set('histSnap', null);
       h.snap = null;
     },
     setHistory(undo, redo, snapText) {
-      v1.set('undoStack', [...undo]);
-      v1.set('redoStack', [...redo]);
-      v1.set('histSnap', snapText);
       h.undo = [...undo];
       h.redo = [...redo];
       h.snap = snapText;
     },
     undo: (during) => step('undo', during),
     redo: (during) => step('redo', during),
-    check,
+    check(label) {
+      const timer = timerDue !== null;
+      snap.addJson(pool ? pool.entry(h, timer, current()) : fullEntry(h, timer, current()), label);
+    },
   };
-  check('start');
+  rig.check('start');
   return rig;
 }

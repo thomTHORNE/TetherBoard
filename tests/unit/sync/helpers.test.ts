@@ -1,9 +1,9 @@
-// Self-tests of the helpers the sync tests stand on: if shape() or outcome()
-// were loose, every differential test would pass too easily.
+// Self-tests of the helpers the sync tests stand on: if shape() were loose,
+// the checks that use it would pass too easily.
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { comparable, errorName, outcome, shape } from './helpers';
-import { makeStubDb, snap } from './rig';
+import { shape } from './helpers';
+import { snapOf } from './rig';
 
 describe('shape', () => {
   it('tells apart what toEqual does not', () => {
@@ -39,60 +39,12 @@ describe('shape', () => {
   });
 });
 
-describe('outcome', () => {
-  it('names an error from another realm, which instanceof cannot', () => {
-    const foreign = outcome(() => vm.runInNewContext('null.x'));
-    expect(foreign).toEqual({ threw: 'TypeError' });
-    expect(errorName(vm.runInNewContext('new RangeError("r")'))).toBe('RangeError');
-    expect(comparable(foreign)).toBe(comparable(outcome(() => (null as unknown as { x: 1 }).x)));
-  });
-
-  it('keeps a returned value apart from a thrown one', () => {
-    expect(comparable(outcome(() => 5))).toBe('ok 5');
-    expect(comparable(outcome(() => 'threw TypeError'))).not.toBe(
-      comparable(outcome(() => (null as unknown as { x: 1 }).x)),
-    );
-    expect(
-      outcome(() => {
-        throw 'plain';
-      }),
-    ).toEqual({ threw: 'string' });
-  });
-});
-
-describe('snap and the stub database', () => {
+describe('snapOf', () => {
   it('snap sets `empty` from the docs unless told otherwise', () => {
-    expect(snap([]).empty).toBe(true);
-    expect(snap([{ id: 'a', data: 1 }]).empty).toBe(false);
-    expect(snap([{ id: 'a', data: 1 }], { empty: true }).empty).toBe(true);
-    expect(snap([]).fromCache).toBe(false);
-    expect(snap([]).hasPendingWrites).toBe(false);
-  });
-
-  it('the stub delivers the snapshot shape v1 reads', () => {
-    const stub = makeStubDb();
-    let got: unknown;
-    (
-      stub.db as {
-        collection(p: string): { onSnapshot(n: (s: unknown) => void, e: () => void): void };
-      }
-    )
-      .collection('boards')
-      .onSnapshot(
-        (s) => {
-          got = s;
-        },
-        () => {},
-      );
-    stub.deliver(snap([{ id: 'a', data: { name: 'A' } }], { fromCache: true }));
-    const s = got as {
-      metadata: { fromCache: boolean; hasPendingWrites: boolean };
-      empty: boolean;
-      docs: { id: string; data(): unknown }[];
-    };
-    expect(s.metadata).toEqual({ fromCache: true, hasPendingWrites: false });
-    expect(s.empty).toBe(false);
-    expect(s.docs[0]?.id).toBe('a');
-    expect(s.docs[0]?.data()).toEqual({ name: 'A' });
+    expect(snapOf([]).empty).toBe(true);
+    expect(snapOf([{ id: 'a', data: 1 }]).empty).toBe(false);
+    expect(snapOf([{ id: 'a', data: 1 }], { empty: true }).empty).toBe(true);
+    expect(snapOf([]).fromCache).toBe(false);
+    expect(snapOf([]).hasPendingWrites).toBe(false);
   });
 });

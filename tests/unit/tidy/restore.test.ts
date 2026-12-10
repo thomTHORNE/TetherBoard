@@ -3,20 +3,12 @@
 // delete links and cards, edit a label, switch boards), runs v1's undoTidy and
 // compares restoreTidy's `{ target, links }` with what v1 animated to and kept.
 import { describe, expect, it } from 'vitest';
+import { useSnapshot } from '../shared/snapshot';
 import { checkRestore, type Mutation } from './rig';
-import {
-  card,
-  genScene,
-  link,
-  makeRng,
-  useHarness,
-  type Rec,
-  type Rng,
-  type Scene,
-} from './helpers';
+import { card, genScene, link, makeRng, type Rec, type Rng, type Scene } from './helpers';
 import { loose, SIX, TWELVE } from './scenes';
 
-const hx = useHarness();
+const snap = useSnapshot();
 const SLOW = 300_000;
 
 /** The e2e board with real link fields: sides, directions, a label and a pin. */
@@ -32,25 +24,25 @@ const SIDED: Scene = {
 const ids = (links: Rec[]): string[] => links.map((l) => l.id as string);
 
 describe('undoTidy: nothing changed since the tidy', () => {
-  it('every link comes back, with the sides it had before the tidy', async () => {
-    const run = await checkRestore(hx(), SIDED, 'plain', undefined, { sentinel: false });
+  it('every link comes back, with the sides it had before the tidy', () => {
+    const run = checkRestore(snap, SIDED, 'plain', undefined, { sentinel: false });
     expect(ids(run.linksAfter)).toEqual(['l1', 'l2', 'l3']);
     expect(run.linksAfter.map((l) => l.as)).toEqual(['left', 'right', 'top']);
     expect(run.positionsAfter.map((p) => [p.x, p.y])).toEqual(SIDED.cards.map((c) => [c.x, c.y]));
   });
 
-  it('the 12 card board', async () => {
-    await checkRestore(hx(), TWELVE, 'twelve');
+  it('the 12 card board', () => {
+    checkRestore(snap, TWELVE, 'twelve');
   });
 
-  it('a board without links', async () => {
-    const run = await checkRestore(hx(), loose(6, 4), 'loose');
+  it('a board without links', () => {
+    const run = checkRestore(snap, loose(6, 4), 'loose');
     expect(run.linksAfter).toEqual([]);
   });
 
-  it('fractional positions: the target holds them as they were, the card ends up rounded', async () => {
-    const run = await checkRestore(
-      hx(),
+  it('fractional positions: the target holds them as they were, the card ends up rounded', () => {
+    const run = checkRestore(
+      snap,
       { cards: [card('a', 10.5, -3.25), card('b', 200.4, 7.5)], links: [link('l', 'a', 'b')] },
       'fractions',
     );
@@ -69,15 +61,13 @@ describe('undoTidy: the board changed since the tidy', () => {
   // v1-quirk (modules.md section 8, bug 2): undoTidy puts back the snapshot's
   // links, keeping only those whose id still exists. A link created after the
   // tidy is not in the snapshot, so Undo deletes it.
-  it('a link made after the tidy is dropped', async () => {
-    const run = await checkRestore(
-      hx(),
+  it('a link made after the tidy is dropped', () => {
+    const run = checkRestore(
+      snap,
       SIDED,
       'new link',
-      ({ state, v1 }) => {
-        state.links.push(
-          v1({ id: 'new', a: 'B', b: 'C', dir: 'forward', as: 'right', bs: 'left' }),
-        );
+      ({ state }) => {
+        state.links.push({ id: 'new', a: 'B', b: 'C', dir: 'forward', as: 'right', bs: 'left' });
       },
       { sentinel: false },
     );
@@ -87,9 +77,9 @@ describe('undoTidy: the board changed since the tidy', () => {
 
   // v1-quirk (same bug): the snapshot's copy replaces the live link, so edits
   // made after the tidy (label, direction, sides) are reverted.
-  it('a label, a direction and sides edited after the tidy go back to their old values', async () => {
-    const run = await checkRestore(
-      hx(),
+  it('a label, a direction and sides edited after the tidy go back to their old values', () => {
+    const run = checkRestore(
+      snap,
       SIDED,
       'edited',
       ({ state }) => {
@@ -103,9 +93,9 @@ describe('undoTidy: the board changed since the tidy', () => {
     expect(run.linksAfter[0]).toMatchObject({ id: 'l1', label: 'one', dir: 'forward', as: 'left' });
   });
 
-  it('a link deleted after the tidy stays deleted', async () => {
-    const run = await checkRestore(
-      hx(),
+  it('a link deleted after the tidy stays deleted', () => {
+    const run = checkRestore(
+      snap,
       SIDED,
       'deleted link',
       ({ state }) => {
@@ -116,9 +106,9 @@ describe('undoTidy: the board changed since the tidy', () => {
     expect(ids(run.linksAfter)).toEqual(['l1', 'l3']);
   });
 
-  it('every link deleted: none come back', async () => {
-    const run = await checkRestore(
-      hx(),
+  it('every link deleted: none come back', () => {
+    const run = checkRestore(
+      snap,
       SIDED,
       'all deleted',
       ({ state }) => {
@@ -129,9 +119,9 @@ describe('undoTidy: the board changed since the tidy', () => {
     expect(run.linksAfter).toEqual([]);
   });
 
-  it('the links come back in the snapshot order, not the order they have now', async () => {
-    const run = await checkRestore(
-      hx(),
+  it('the links come back in the snapshot order, not the order they have now', () => {
+    const run = checkRestore(
+      snap,
       SIDED,
       'reordered',
       ({ state }) => {
@@ -142,9 +132,9 @@ describe('undoTidy: the board changed since the tidy', () => {
     expect(ids(run.linksAfter)).toEqual(['l1', 'l2', 'l3']);
   });
 
-  it('a card deleted after the tidy: its links go (the app deletes them too), its position is still in the target', async () => {
-    const run = await checkRestore(
-      hx(),
+  it('a card deleted after the tidy: its links go (the app deletes them too), its position is still in the target', () => {
+    const run = checkRestore(
+      snap,
       SIDED,
       'card deleted',
       ({ state }) => {
@@ -157,9 +147,9 @@ describe('undoTidy: the board changed since the tidy', () => {
     expect(run.target.map(([id]) => id)).toContain('A');
   });
 
-  it('a card deleted but its link left in the board: the link is dropped by the card check', async () => {
-    const run = await checkRestore(
-      hx(),
+  it('a card deleted but its link left in the board: the link is dropped by the card check', () => {
+    const run = checkRestore(
+      snap,
       SIDED,
       'card gone, link left',
       ({ state }) => {
@@ -170,13 +160,13 @@ describe('undoTidy: the board changed since the tidy', () => {
     expect(ids(run.linksAfter)).toEqual(['l2', 'l3']);
   });
 
-  it('a card added after the tidy is not moved', async () => {
-    const run = await checkRestore(
-      hx(),
+  it('a card added after the tidy is not moved', () => {
+    const run = checkRestore(
+      snap,
       SIDED,
       'card added',
-      ({ state, v1 }) => {
-        state.cards.push(v1({ id: 'N', x: 5, y: 6 }));
+      ({ state }) => {
+        state.cards.push({ id: 'N', x: 5, y: 6 });
       },
       { sentinel: false },
     );
@@ -184,9 +174,9 @@ describe('undoTidy: the board changed since the tidy', () => {
     expect(run.target.map(([id]) => id)).not.toContain('N');
   });
 
-  it('a link that now has the same id but other ends: the snapshot’s link replaces it', async () => {
-    const run = await checkRestore(
-      hx(),
+  it('a link that now has the same id but other ends: the snapshot’s link replaces it', () => {
+    const run = checkRestore(
+      snap,
       SIDED,
       'same id',
       ({ state }) => {
@@ -201,14 +191,14 @@ describe('undoTidy: the board changed since the tidy', () => {
 
   // v1-quirk (modules.md section 8, bug 2, board switch): the toast outlives a
   // board switch and tidyUndo is never reset, so Undo then works on the new board.
-  it('another board whose links have other ids: every link is dropped, the new board loses all its links', async () => {
-    const run = await checkRestore(
-      hx(),
+  it('another board whose links have other ids: every link is dropped, the new board loses all its links', () => {
+    const run = checkRestore(
+      snap,
       SIDED,
       'other board',
-      ({ state, v1 }) => {
-        state.cards = v1([card('X', 0, 0), card('Y', 300, 0)]);
-        state.links = v1([{ id: 'n1', a: 'X', b: 'Y', dir: 'forward' }]);
+      ({ state }) => {
+        state.cards = [card('X', 0, 0), card('Y', 300, 0)];
+        state.links = [{ id: 'n1', a: 'X', b: 'Y', dir: 'forward' }];
       },
       { sentinel: false },
     );
@@ -221,17 +211,17 @@ describe('undoTidy: the board changed since the tidy', () => {
     ]);
   });
 
-  it('another board with the same card and link ids: the old links are brought back onto it', async () => {
-    const run = await checkRestore(
-      hx(),
+  it('another board with the same card and link ids: the old links are brought back onto it', () => {
+    const run = checkRestore(
+      snap,
       SIDED,
       'colliding ids',
-      ({ state, v1 }) => {
-        state.cards = v1([card('A', 0, 0), card('B', 300, 0), card('C', 600, 0)]);
-        state.links = v1([
+      ({ state }) => {
+        state.cards = [card('A', 0, 0), card('B', 300, 0), card('C', 600, 0)];
+        state.links = [
           { id: 'l2', a: 'B', b: 'C', dir: 'none' },
           { id: 'zz', a: 'A', b: 'C' },
-        ]);
+        ];
       },
       { sentinel: false },
     );
@@ -241,9 +231,9 @@ describe('undoTidy: the board changed since the tidy', () => {
     ]);
   });
 
-  it('all cards deleted: nothing comes back', async () => {
-    const run = await checkRestore(
-      hx(),
+  it('all cards deleted: nothing comes back', () => {
+    const run = checkRestore(
+      snap,
       SIDED,
       'no cards',
       ({ state }) => {
@@ -256,13 +246,13 @@ describe('undoTidy: the board changed since the tidy', () => {
     expect(run.positionsAfter).toEqual([]);
   });
 
-  it('the new links of a measured board (cards with sizes) behave the same', async () => {
-    await checkRestore(
-      hx(),
+  it('the new links of a measured board (cards with sizes) behave the same', () => {
+    checkRestore(
+      snap,
       { ...SIX, sizes: Object.fromEntries(SIX.cards.map((c) => [c.id, { w: 264, h: 105 }])) },
       'measured',
-      ({ state, v1 }) => {
-        state.links.push(v1({ id: 'extra', a: 'E', b: 'F', dir: 'forward' }));
+      ({ state }) => {
+        state.links.push({ id: 'extra', a: 'E', b: 'F', dir: 'forward' });
       },
     );
   });
@@ -271,14 +261,14 @@ describe('undoTidy: the board changed since the tidy', () => {
 describe('undoTidy: random changes', () => {
   /** Applies a random mix of the changes above. */
   function randomMutation(rng: Rng): Mutation {
-    return ({ state, v1 }) => {
+    return ({ state }) => {
       const cardIds = state.cards.map((c) => c.id as string);
       if (rng.chance(0.3)) state.links = state.links.filter(() => rng.chance(0.7));
       if (rng.chance(0.4)) {
         for (let k = 0; k < 1 + rng.int(3); k++) {
           const a = rng.pick(cardIds);
           const b = rng.pick(cardIds);
-          state.links.push(v1({ id: `new${k}`, a, b, dir: 'forward' }));
+          state.links.push({ id: `new${k}`, a, b, dir: 'forward' });
         }
       }
       if (rng.chance(0.4)) {
@@ -294,7 +284,7 @@ describe('undoTidy: random changes', () => {
           );
       }
       if (rng.chance(0.3))
-        state.cards.push(v1({ id: `added${rng.int(3)}`, x: rng.int(500), y: rng.int(500) }));
+        state.cards.push({ id: `added${rng.int(3)}`, x: rng.int(500), y: rng.int(500) });
       if (rng.chance(0.3)) state.links = rng.shuffle(state.links);
       if (rng.chance(0.15)) {
         // reuse a snapshot id for a link with other ends
@@ -302,17 +292,17 @@ describe('undoTidy: random changes', () => {
         if (l) l.b = rng.pick(cardIds);
       }
       if (rng.chance(0.1)) {
-        state.cards = v1([
+        state.cards = [
           { id: rng.pick(cardIds), x: 1, y: 2 },
           { id: 'other', x: 9, y: 9 },
-        ]);
+        ];
       }
     };
   }
 
   it(
     '150 seeded boards and changes',
-    async () => {
+    () => {
       for (let seed = 0; seed < 150; seed++) {
         const rng = makeRng(20_000 + seed);
         const scene = genScene(rng, {
@@ -332,7 +322,7 @@ describe('undoTidy: random changes', () => {
           Object.assign(l, { as: rng.pick(sides), bs: rng.pick(sides) });
           if (rng.chance(0.4)) l.label = rng.chance(0.5) ? 'lbl' : undefined;
         });
-        await checkRestore(hx(), scene, `restore seed ${seed}`, randomMutation(rng), {
+        checkRestore(snap, scene, `restore seed ${seed}`, randomMutation(rng), {
           sentinel: false,
         });
       }

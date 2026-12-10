@@ -1,0 +1,538 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`bug 9: {"boards": null} crashes boot > booting throws a TypeError, and so does the module 1`] = `
+"0: {"threw": "TypeError"}
+1: {"threw": "TypeError"}"
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > a single card is enough, even an unusable one (the length is what counts) 1`] = `
+"store: {"boards": {"main": {"name": "My board", "createdAt": 0, "cards": [], "seq": 2, "frames": [], "links": []}}}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > cleans the old body like any other 1`] = `
+"store: {
+  "boards": {
+    "main": {
+      "name": "My board",
+      "createdAt": 0,
+      "cards": [
+        {"id": "k1", "x": 5, "y": 0, "title": "7", "desc": "", "done": false, "tags": [], "num": 1},
+        {"id": "k2", "x": 10, "y": 10, "title": "", "desc": "", "done": false, "tags": [], "w": 720, "num": 2}
+      ],
+      "seq": 2,
+      "frames": [],
+      "links": [{"id": "l1", "a": "k1", "b": "k2", "dir": "none"}]
+    }
+  }
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > is not migrated when "null" 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > is not migrated when a number 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > is not migrated when a string 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > is not migrated when an array 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > is not migrated when an empty string 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > is not migrated when cards is an object 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > is not migrated when cards is not an array 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > is not migrated when cards is null 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > is not migrated when no cards 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > is not migrated when no cards key 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > is not migrated when not JSON 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > is not repeated once a store exists 1`] = `
+"store: {"boards": {"a": {"name": "A", "createdAt": 1, "cards": [], "seq": 0, "frames": [], "links": []}}}
+entries (1):
+  "a": id="a" name="A" createdAt=1 unsaved=false data=store[a]
+pick: "a""
+`;
+
+exports[`migration of the old single-board key (tether-board-v1) > one or more cards: becomes the board "main", named "My board", createdAt 0 1`] = `
+"store: {
+  "boards": {
+    "main": {
+      "name": "My board",
+      "createdAt": 0,
+      "cards": [
+        {"id": "o1", "x": 10, "y": 20, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1},
+        {"id": "o2", "x": 30, "y": 40, "title": "T-o2", "desc": "", "done": false, "tags": [], "num": 2}
+      ],
+      "seq": 2,
+      "frames": [],
+      "links": []
+    }
+  }
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`startLocal reads tether-boards-v2 > a board id that is an Object.prototype member, or __proto__ 1`] = `
+"store: {"boards": {"toString": {"name": "T", "createdAt": 1}, "__proto__": {"name": "P", "createdAt": 2}}}
+entries (2):
+  "toString": id="toString" name="T" createdAt=1 unsaved=false data=store[toString]
+  "__proto__": id="__proto__" name="P" createdAt=2 unsaved=false data=store[__proto__]
+pick: "toString""
+`;
+
+exports[`startLocal reads tether-boards-v2 > a boards array is accepted: ids are the indexes 1`] = `
+"0:
+  store: {"boards": [{"name": "Zero", "createdAt": 5, "cards": [], "seq": 0, "frames": [], "links": []}, null, {"name": "Two", "createdAt": 1, "cards": [], "seq": 0, "frames": [], "links": []}]}
+  entries (3):
+    "0": id="0" name="Zero" createdAt=5 unsaved=false data=store[0]
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data={}
+    "2": id="2" name="Two" createdAt=1 unsaved=false data=store[2]
+  pick: "1"
+1:
+  store: {"boards": []}
+  entries: none
+  pick: null"
+`;
+
+exports[`startLocal reads tether-boards-v2 > a stored store: its boards, in key order, and the oldest opens 1`] = `
+"store: {
+  "boards": {
+    "b2": {"name": "Second", "createdAt": 20, "cards": [{"id": "x", "x": 0, "y": 0, "title": "T-x", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 0, "frames": [], "links": []},
+    "b1": {"name": "First", "createdAt": 10, "cards": [], "seq": 0, "frames": [], "links": []},
+    "b3": {"name": "Third", "createdAt": 30, "cards": [], "seq": 0, "frames": [], "links": []}
+  }
+}
+entries (3):
+  "b2": id="b2" name="Second" createdAt=20 unsaved=false data=store[b2]
+  "b1": id="b1" name="First" createdAt=10 unsaved=false data=store[b1]
+  "b3": id="b3" name="Third" createdAt=30 unsaved=false data=store[b3]
+pick: "b1""
+`;
+
+exports[`startLocal reads tether-boards-v2 > an empty boards object is a valid store: no migration even with an old board 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`startLocal reads tether-boards-v2 > boards with equal createdAt: the name breaks the tie, then the oldest opens 1`] = `
+"store: {
+  "boards": {
+    "z": {"name": "Zed", "createdAt": 5, "cards": [], "seq": 0, "frames": [], "links": []},
+    "a": {"name": "Beta", "createdAt": 5, "cards": [], "seq": 0, "frames": [], "links": []},
+    "m": {"name": "Alpha", "createdAt": 5, "cards": [], "seq": 0, "frames": [], "links": []}
+  }
+}
+entries (3):
+  "z": id="z" name="Zed" createdAt=5 unsaved=false data=store[z]
+  "a": id="a" name="Beta" createdAt=5 unsaved=false data=store[a]
+  "m": id="m" name="Alpha" createdAt=5 unsaved=false data=store[m]
+pick: "m""
+`;
+
+exports[`startLocal reads tether-boards-v2 > falsy and non-object board bodies 1`] = `
+"store: {"boards": {"n": null, "z": 0, "e": "", "f": false, "five": 5, "s": "str", "t": true, "arr": [], "obj": {"name": "  Named  ", "createdAt": "9"}}}
+entries (9):
+  "n": id="n" name="Untitled board" createdAt=0 unsaved=false data={}
+  "z": id="z" name="Untitled board" createdAt=0 unsaved=false data={}
+  "e": id="e" name="Untitled board" createdAt=0 unsaved=false data={}
+  "f": id="f" name="Untitled board" createdAt=0 unsaved=false data={}
+  "five": id="five" name="Untitled board" createdAt=0 unsaved=false data=5
+  "s": id="s" name="Untitled board" createdAt=0 unsaved=false data="str"
+  "t": id="t" name="Untitled board" createdAt=0 unsaved=false data=true
+  "arr": id="arr" name="Untitled board" createdAt=0 unsaved=false data=store[arr]
+  "obj": id="obj" name="Named" createdAt=9 unsaved=false data=store[obj]
+pick: "n""
+`;
+
+exports[`startLocal reads tether-boards-v2 > keeps top-level keys it does not know (v1 writes the whole object back) 1`] = `
+"store: {"boards": {"a": {"name": "A", "createdAt": 1, "cards": [], "seq": 0, "frames": [], "links": []}}, "theme": "dark", "n": 3}
+entries (1):
+  "a": id="a" name="A" createdAt=1 unsaved=false data=store[a]
+pick: "a""
+`;
+
+exports[`startLocal reads tether-boards-v2 > nothing stored: an empty store, so v1 creates "My first board" 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`startLocal reads tether-boards-v2 > numeric-looking ids come first, in numeric order (object key order) 1`] = `
+"store: {
+  "boards": {
+    "2": {"name": "Two", "createdAt": 3, "cards": [], "seq": 0, "frames": [], "links": []},
+    "10": {"name": "Ten", "createdAt": 2, "cards": [], "seq": 0, "frames": [], "links": []},
+    "z": {"name": "Z", "createdAt": 1, "cards": [], "seq": 0, "frames": [], "links": []}
+  }
+}
+entries (3):
+  "2": id="2" name="Two" createdAt=3 unsaved=false data=store[2]
+  "10": id="10" name="Ten" createdAt=2 unsaved=false data=store[10]
+  "z": id="z" name="Z" createdAt=1 unsaved=false data=store[z]
+pick: "z""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > "0" 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > "0", with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > "false" 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > "false", with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > "null" 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > "null", with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > a number 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > a number, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > a string 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > a string with a boards-like property 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > a string with a boards-like property, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > a string, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > an array 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > an array, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > an empty string 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > an empty string, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > an object without boards 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > an object without boards, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > boards as 0 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > boards as 0, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > boards as a number 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > boards as a number, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > boards as a string 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > boards as a string, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > boards as false 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > boards as false, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > boards as true 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > boards as true, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > not JSON 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > not JSON, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > true 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > true, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > truncated JSON 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`storage that is not a usable store is replaced by an empty one > truncated JSON, with an old board to migrate 1`] = `
+"store: {
+  "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+}
+entries (1):
+  "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+pick: "main""
+`;
+
+exports[`which board opens > a hash naming a missing board falls back to the last board 1`] = `
+"store: {"boards": {"a": {"name": "Alpha", "createdAt": 10, "cards": [], "seq": 0, "frames": [], "links": []}, "b": {"name": "Beta", "createdAt": 20, "cards": [], "seq": 0, "frames": [], "links": []}}}
+entries (2):
+  "a": id="a" name="Alpha" createdAt=10 unsaved=false data=store[a]
+  "b": id="b" name="Beta" createdAt=20 unsaved=false data=store[b]
+pick: "b""
+`;
+
+exports[`which board opens > a last board that is missing falls back to the oldest 1`] = `
+"store: {"boards": {"a": {"name": "Alpha", "createdAt": 10, "cards": [], "seq": 0, "frames": [], "links": []}, "b": {"name": "Beta", "createdAt": 20, "cards": [], "seq": 0, "frames": [], "links": []}}}
+entries (2):
+  "a": id="a" name="Alpha" createdAt=10 unsaved=false data=store[a]
+  "b": id="b" name="Beta" createdAt=20 unsaved=false data=store[b]
+pick: "a""
+`;
+
+exports[`which board opens > no boards: the hash and the last board are ignored and a board is created 1`] = `
+"store: {"boards": {}}
+entries: none
+pick: null"
+`;
+
+exports[`which board opens > the board in the hash wins over the last board 1`] = `
+"store: {"boards": {"a": {"name": "Alpha", "createdAt": 10, "cards": [], "seq": 0, "frames": [], "links": []}, "b": {"name": "Beta", "createdAt": 20, "cards": [], "seq": 0, "frames": [], "links": []}}}
+entries (2):
+  "a": id="a" name="Alpha" createdAt=10 unsaved=false data=store[a]
+  "b": id="b" name="Beta" createdAt=20 unsaved=false data=store[b]
+pick: "b""
+`;
+
+exports[`which board opens > the migrated board can be reached through the hash or the last board 1`] = `
+"0:
+  store: {
+    "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+1:
+  store: {
+    "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+2:
+  store: {
+    "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "o1", "x": 0, "y": 0, "title": "T-o1", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}}
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main""
+`;

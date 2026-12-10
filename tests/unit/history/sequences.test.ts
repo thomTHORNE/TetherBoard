@@ -1,6 +1,6 @@
 // Seeded random sequences of edits, checkpoints, remote snapshots, undos and
-// redos, replayed step by step on v1 and on the new module, plus properties
-// that hold for every sequence.
+// redos, replayed step by step on the rig, plus properties that hold for every
+// sequence.
 //
 // Each step is one of the operations v1's UI produces:
 //   edit        the user changes the board (no history call yet)
@@ -14,21 +14,15 @@
 //   advance     moves the clock; a due timer runs histCheckpoint
 //   forget      histSnap = null (before the first board opens)
 //   revert      an edit that returns the board to an earlier snapshot
-// After every step the three values and the timer are compared.
+// After every step the three values and the timer are recorded (in the snapshot).
 import { describe, expect, it } from 'vitest';
-import {
-  editBoard,
-  genSmallBoard,
-  makeRng,
-  useHarness,
-  v1Board,
-  type Harness,
-  type Rng,
-} from './helpers';
+import { clean } from '../../../src/schema/clean';
+import { useSnapshot } from '../shared/snapshot';
+import { editBoard, genSmallBoard, makeRng, type Rng } from './helpers';
 import { startRig, type Rig } from './rig';
 import { HIST_MAX, snapState } from './subject';
 
-const hx = useHarness();
+const snap = useSnapshot();
 
 type Stats = Record<string, number>;
 
@@ -37,18 +31,17 @@ const bump = (stats: Stats, key: string): void => {
 };
 
 /** A valid snapshot text of a board other than the current one. */
-const otherSnap = (h: Harness, rig: Rig, rng: Rng): string =>
-  snapState(v1Board(h.v1, editBoard(rng, rig.plain())));
+const otherSnap = (rig: Rig, rng: Rng): string => snapState(clean(editBoard(rng, rig.plain())));
 
 /** Runs one random sequence, checking after every step, and counts what it did in `stats`. */
-async function runSequence(h: Harness, seed: number, stats: Stats): Promise<void> {
+function runSequence(seed: number, stats: Stats): void {
   const rng = makeRng(seed);
-  const rig = startRig(h, genSmallBoard(rng));
+  const rig = startRig(snap, genSmallBoard(rng), { compact: true });
   const known: string[] = [rig.snap()];
   const steps = 8 + rng.int(40);
   for (let i = 0; i < steps; i++) {
     const roll = rng.next();
-    const label = `seed ${seed} step ${i}`;
+    const label = `${seed}.${i}`;
     if (roll < 0.28) {
       rig.edit(editBoard(rng, rig.plain()));
       bump(stats, 'edit');
@@ -76,12 +69,12 @@ async function runSequence(h: Harness, seed: number, stats: Stats): Promise<void
     } else if (roll < 0.77) {
       if (rig.h.undo.length === HIST_MAX) bump(stats, 'pushShifts');
       if (rig.h.redo.length) bump(stats, 'pushClearsRedo');
-      rig.push(otherSnap(h, rig, rng));
+      rig.push(otherSnap(rig, rng));
     } else if (roll < 0.79) {
       const n = 20 + rng.int(100);
       for (let k = 0; k < n; k++) {
         if (rig.h.undo.length === HIST_MAX) bump(stats, 'pushShifts');
-        rig.push(otherSnap(h, rig, rng));
+        rig.push(otherSnap(rig, rng));
       }
       bump(stats, 'burst');
     } else if (roll < 0.81) {
@@ -91,11 +84,11 @@ async function runSequence(h: Harness, seed: number, stats: Stats): Promise<void
       rig.touch();
       bump(stats, 'touch');
     } else if (roll < 0.97) {
-      const armed = h.v1.get('histTimer') !== null;
-      await rig.advance(rng.pick([1, 250, 499, 500, 501, 1000]));
+      const armed = rig.timerPending();
+      rig.advance(rng.pick([1, 250, 499, 500, 501, 1000]));
       bump(stats, armed ? 'advanceWithTimer' : 'advanceNoTimer');
-      if (armed && h.v1.get('histTimer') === null) bump(stats, 'timerFired');
-      if (armed && h.v1.get('histTimer') !== null) bump(stats, 'timerStillArmed');
+      if (armed && !rig.timerPending()) bump(stats, 'timerFired');
+      if (armed && rig.timerPending()) bump(stats, 'timerStillArmed');
     } else if (roll < 0.98) {
       rig.forget();
       bump(stats, 'forget');
@@ -137,18 +130,18 @@ const MUST_REACH = [
   'revert',
 ];
 
-// Each test drives a hundred sequences through v1's render (happy-dom), which is slow.
+// Each test drives a hundred sequences.
 const SLOW = 120_000;
 
-describe('random sequences, step by step against v1', () => {
+describe('random sequences, step by step', () => {
   const stats: Stats = {};
   for (const [from, to] of [
     [1, 100],
     [101, 200],
     [201, 300],
   ] as const) {
-    it(`seeds ${from} to ${to} agree after every step`, { timeout: SLOW }, async () => {
-      for (let seed = from; seed <= to; seed++) await runSequence(hx(), seed, stats);
+    it(`seeds ${from} to ${to} agree after every step`, { timeout: SLOW }, () => {
+      for (let seed = from; seed <= to; seed++) runSequence(seed, stats);
     });
   }
 

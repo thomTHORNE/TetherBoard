@@ -1,0 +1,147 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a first visit > ignores the empty cached snapshot and creates a board after the confirmed one 1`] = `
+"0: "skipped"
+1:
+  merged: none
+  pick: null"
+`;
+
+exports[`a returning viewer > a stale cache is replaced by the confirmed snapshot 1`] = `
+"0:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "gone": id="gone" name="Gone" createdAt=50 unsaved=false data=doc#1
+  pick: "gone"
+1:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  action: reopen
+  oldest: "a""
+`;
+
+exports[`a returning viewer > loads from the cached snapshot, then the confirmed one changes nothing 1`] = `
+"0:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  pick: "a"
+1:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  action: none"
+`;
+
+exports[`other viewers > a new board appears in the list 1`] = `
+"0:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  pick: "a"
+1:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  action: none
+2:
+  merged (3):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+    "c": id="c" name="Gamma" createdAt=300 unsaved=false data=doc#2
+  action: none"
+`;
+
+exports[`other viewers > an edit to another board only refreshes the list 1`] = `
+"0:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  pick: "a"
+1:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  action: none
+2:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta 2" createdAt=200 unsaved=false data=doc#1
+  action: none"
+`;
+
+exports[`other viewers > an edit to the open board is applied 1`] = `
+"0:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  pick: "a"
+1:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  action: none
+2:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  action: apply data=doc#0"
+`;
+
+exports[`other viewers > an edit while the page has unsaved work is parked, not applied 1`] = `
+"0:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  pick: "a"
+1:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  action: none
+2:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  action: defer data=doc#0"
+`;
+
+exports[`other viewers > deleting every board creates an "Untitled board" 1`] = `
+"0:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  pick: "a"
+1:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  action: none
+2:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+  action: none
+3:
+  merged: none
+  action: reopen
+  oldest: null"
+`;
+
+exports[`other viewers > deleting the open board opens the oldest remaining one 1`] = `
+"0:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  pick: "a"
+1:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=100 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#1
+  action: none
+2:
+  merged (1):
+    "b": id="b" name="Beta" createdAt=200 unsaved=false data=doc#0
+  action: reopen
+  oldest: "b""
+`;

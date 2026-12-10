@@ -1,0 +1,709 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`commit as histCheckpoint and histRemote use it > a change only in the part of the board that a render fills in still counts after the render 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  timer: false
+  board: =snap
+1:
+  undo (1):
+    {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward"}]}
+  redo: []
+  snap: {"cards":[{"id":"c1","x":0,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"c2","x":400,"y":0,"title":"b","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[{"id":"l1","a":"c1","b":"c2","dir":"forward","as":"right","bs":"left"}]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`commit as histCheckpoint and histRemote use it > a change that clean() makes invisible is no change: junk fields do not push 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+1:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`commit as histCheckpoint and histRemote use it > a checkpoint after a change pushes the old snapshot and clears redo 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+1:
+  undo (2):
+    "u"
+    {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  redo: []
+  snap: {"cards":[{"id":"c1","x":9,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`commit as histCheckpoint and histRemote use it > a checkpoint with nothing changed keeps redo, and the very same array 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+1:
+  undo (1):
+    "u"
+  redo (1):
+    "r"
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`commit as histCheckpoint and histRemote use it > a checkpoint with nothing changed leaves the stacks and the snapshot alone 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+1:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`commit as histCheckpoint and histRemote use it > a remote commit after a change does the same (it is the same rule) 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+1:
+  undo (2):
+    "u"
+    {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  redo: []
+  snap: {"cards":[{"id":"c1","x":9,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`commit as histCheckpoint and histRemote use it > a remote commit with nothing changed behaves the same 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+1:
+  undo (1):
+    "u"
+  redo (1):
+    "r"
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`commit as histCheckpoint and histRemote use it > an empty-string snapshot is pushed, not skipped 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+1:
+  undo (1):
+    ""
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`commit as histCheckpoint and histRemote use it > first checkpoint after a change pushes the reset snapshot 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+1:
+  undo (1):
+    {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  redo: []
+  snap: {"cards":[{"id":"c1","x":2,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`commit as histCheckpoint and histRemote use it > keeps the card order and content of the snapshot it pushes (a text, not a reference) 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"a","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"b","x":2,"y":0,"title":"","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+1:
+  undo (1):
+    {"cards":[{"id":"a","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"b","x":2,"y":0,"title":"","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[]}
+  redo: []
+  snap: {"cards":[{"id":"b","x":2,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1},{"id":"a","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":2}],"seq":2,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;
+
+exports[`commit as histCheckpoint and histRemote use it > pushes through the cap when commits differ 101 times 1`] = `
+"start:
+  + 1 = 94944db2e6
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+commit 1:
+  + 2 = 37d8a092ad
+  undo: [1]
+  snap: 2
+  board: 2
+commit 2:
+  + 3 = ac75e53035
+  undo: [1, 2]
+  snap: 3
+  board: 3
+commit 3:
+  + 4 = 3ba613b216
+  undo: [1..3]
+  snap: 4
+  board: 4
+commit 4:
+  + 5 = 13ed1d5ef5
+  undo: [1..4]
+  snap: 5
+  board: 5
+commit 5:
+  + 6 = 3363cf0d38
+  undo: [1..5]
+  snap: 6
+  board: 6
+commit 6:
+  + 7 = c7c7727452
+  undo: [1..6]
+  snap: 7
+  board: 7
+commit 7:
+  + 8 = fd2594e3bf
+  undo: [1..7]
+  snap: 8
+  board: 8
+commit 8:
+  + 9 = 4eeee82c60
+  undo: [1..8]
+  snap: 9
+  board: 9
+commit 9:
+  + 10 = 8f0be1e82d
+  undo: [1..9]
+  snap: 10
+  board: 10
+commit 10:
+  + 11 = 88bc2f8083
+  undo: [1..10]
+  snap: 11
+  board: 11
+commit 11:
+  + 12 = 128dc2ebbd
+  undo: [1..11]
+  snap: 12
+  board: 12
+commit 12:
+  + 13 = abea38a61b
+  undo: [1..12]
+  snap: 13
+  board: 13
+commit 13:
+  + 14 = a6cbf4eff8
+  undo: [1..13]
+  snap: 14
+  board: 14
+commit 14:
+  + 15 = 669d128b75
+  undo: [1..14]
+  snap: 15
+  board: 15
+commit 15:
+  + 16 = 84e5f1cf86
+  undo: [1..15]
+  snap: 16
+  board: 16
+commit 16:
+  + 17 = 107e260640
+  undo: [1..16]
+  snap: 17
+  board: 17
+commit 17:
+  + 18 = 780e73cd38
+  undo: [1..17]
+  snap: 18
+  board: 18
+commit 18:
+  + 19 = 1497865d7b
+  undo: [1..18]
+  snap: 19
+  board: 19
+commit 19:
+  + 20 = 23a5d05f02
+  undo: [1..19]
+  snap: 20
+  board: 20
+commit 20:
+  + 21 = e42e735076
+  undo: [1..20]
+  snap: 21
+  board: 21
+commit 21:
+  + 22 = b1a9117045
+  undo: [1..21]
+  snap: 22
+  board: 22
+commit 22:
+  + 23 = 1cdeeb19bb
+  undo: [1..22]
+  snap: 23
+  board: 23
+commit 23:
+  + 24 = a0590a899e
+  undo: [1..23]
+  snap: 24
+  board: 24
+commit 24:
+  + 25 = d4eae8b7c3
+  undo: [1..24]
+  snap: 25
+  board: 25
+commit 25:
+  + 26 = 6c9cfec899
+  undo: [1..25]
+  snap: 26
+  board: 26
+commit 26:
+  + 27 = 4e369fba8f
+  undo: [1..26]
+  snap: 27
+  board: 27
+commit 27:
+  + 28 = a9063e0a91
+  undo: [1..27]
+  snap: 28
+  board: 28
+commit 28:
+  + 29 = 630f94b219
+  undo: [1..28]
+  snap: 29
+  board: 29
+commit 29:
+  + 30 = c50f030091
+  undo: [1..29]
+  snap: 30
+  board: 30
+commit 30:
+  + 31 = e277c9a063
+  undo: [1..30]
+  snap: 31
+  board: 31
+commit 31:
+  + 32 = e07a09dc12
+  undo: [1..31]
+  snap: 32
+  board: 32
+commit 32:
+  + 33 = 90dbd470aa
+  undo: [1..32]
+  snap: 33
+  board: 33
+commit 33:
+  + 34 = 894b487286
+  undo: [1..33]
+  snap: 34
+  board: 34
+commit 34:
+  + 35 = bca734ccaa
+  undo: [1..34]
+  snap: 35
+  board: 35
+commit 35:
+  + 36 = a91e9aeb48
+  undo: [1..35]
+  snap: 36
+  board: 36
+commit 36:
+  + 37 = b52bda029a
+  undo: [1..36]
+  snap: 37
+  board: 37
+commit 37:
+  + 38 = 50f30d9299
+  undo: [1..37]
+  snap: 38
+  board: 38
+commit 38:
+  + 39 = 5e234015d4
+  undo: [1..38]
+  snap: 39
+  board: 39
+commit 39:
+  + 40 = 5b99b77d55
+  undo: [1..39]
+  snap: 40
+  board: 40
+commit 40:
+  + 41 = db46d6cb76
+  undo: [1..40]
+  snap: 41
+  board: 41
+commit 41:
+  + 42 = 373667b080
+  undo: [1..41]
+  snap: 42
+  board: 42
+commit 42:
+  + 43 = 29ebd33c66
+  undo: [1..42]
+  snap: 43
+  board: 43
+commit 43:
+  + 44 = db017d8530
+  undo: [1..43]
+  snap: 44
+  board: 44
+commit 44:
+  + 45 = 05ee72a63a
+  undo: [1..44]
+  snap: 45
+  board: 45
+commit 45:
+  + 46 = 5c27380241
+  undo: [1..45]
+  snap: 46
+  board: 46
+commit 46:
+  + 47 = 7c02279055
+  undo: [1..46]
+  snap: 47
+  board: 47
+commit 47:
+  + 48 = 58384308f8
+  undo: [1..47]
+  snap: 48
+  board: 48
+commit 48:
+  + 49 = ea1ee860f5
+  undo: [1..48]
+  snap: 49
+  board: 49
+commit 49:
+  + 50 = 67c4ce2fc7
+  undo: [1..49]
+  snap: 50
+  board: 50
+commit 50:
+  + 51 = 0ebdfd332e
+  undo: [1..50]
+  snap: 51
+  board: 51
+commit 51:
+  + 52 = 3e63be876d
+  undo: [1..51]
+  snap: 52
+  board: 52
+commit 52:
+  + 53 = 3c1735cc42
+  undo: [1..52]
+  snap: 53
+  board: 53
+commit 53:
+  + 54 = 3376a3d16c
+  undo: [1..53]
+  snap: 54
+  board: 54
+commit 54:
+  + 55 = 8989b48a86
+  undo: [1..54]
+  snap: 55
+  board: 55
+commit 55:
+  + 56 = 180e2d87f0
+  undo: [1..55]
+  snap: 56
+  board: 56
+commit 56:
+  + 57 = acac3a3c5d
+  undo: [1..56]
+  snap: 57
+  board: 57
+commit 57:
+  + 58 = 659bc3ab89
+  undo: [1..57]
+  snap: 58
+  board: 58
+commit 58:
+  + 59 = 867bb07e77
+  undo: [1..58]
+  snap: 59
+  board: 59
+commit 59:
+  + 60 = 30f62bdb19
+  undo: [1..59]
+  snap: 60
+  board: 60
+commit 60:
+  + 61 = 44cdb1f799
+  undo: [1..60]
+  snap: 61
+  board: 61
+commit 61:
+  + 62 = 2c7385cec7
+  undo: [1..61]
+  snap: 62
+  board: 62
+commit 62:
+  + 63 = ac61638c8b
+  undo: [1..62]
+  snap: 63
+  board: 63
+commit 63:
+  + 64 = b0e67b7812
+  undo: [1..63]
+  snap: 64
+  board: 64
+commit 64:
+  + 65 = b8dac4de2f
+  undo: [1..64]
+  snap: 65
+  board: 65
+commit 65:
+  + 66 = 00661dd5fa
+  undo: [1..65]
+  snap: 66
+  board: 66
+commit 66:
+  + 67 = 4f1855e04b
+  undo: [1..66]
+  snap: 67
+  board: 67
+commit 67:
+  + 68 = 8eb5eb51fd
+  undo: [1..67]
+  snap: 68
+  board: 68
+commit 68:
+  + 69 = 6946c9bff0
+  undo: [1..68]
+  snap: 69
+  board: 69
+commit 69:
+  + 70 = 31ad87093b
+  undo: [1..69]
+  snap: 70
+  board: 70
+commit 70:
+  + 71 = d71010a0c2
+  undo: [1..70]
+  snap: 71
+  board: 71
+commit 71:
+  + 72 = 0cf65cc033
+  undo: [1..71]
+  snap: 72
+  board: 72
+commit 72:
+  + 73 = c3417b404b
+  undo: [1..72]
+  snap: 73
+  board: 73
+commit 73:
+  + 74 = 4b3e83acd3
+  undo: [1..73]
+  snap: 74
+  board: 74
+commit 74:
+  + 75 = 9e70e945af
+  undo: [1..74]
+  snap: 75
+  board: 75
+commit 75:
+  + 76 = 181b2eb956
+  undo: [1..75]
+  snap: 76
+  board: 76
+commit 76:
+  + 77 = 6deff9db65
+  undo: [1..76]
+  snap: 77
+  board: 77
+commit 77:
+  + 78 = 02f6d6022a
+  undo: [1..77]
+  snap: 78
+  board: 78
+commit 78:
+  + 79 = ae2c857435
+  undo: [1..78]
+  snap: 79
+  board: 79
+commit 79:
+  + 80 = 54b21c6ad1
+  undo: [1..79]
+  snap: 80
+  board: 80
+commit 80:
+  + 81 = accfa217c9
+  undo: [1..80]
+  snap: 81
+  board: 81
+commit 81:
+  + 82 = 567814f52b
+  undo: [1..81]
+  snap: 82
+  board: 82
+commit 82:
+  + 83 = a464942084
+  undo: [1..82]
+  snap: 83
+  board: 83
+commit 83:
+  + 84 = 987d24914a
+  undo: [1..83]
+  snap: 84
+  board: 84
+commit 84:
+  + 85 = b21eefb238
+  undo: [1..84]
+  snap: 85
+  board: 85
+commit 85:
+  + 86 = 793652709e
+  undo: [1..85]
+  snap: 86
+  board: 86
+commit 86:
+  + 87 = 3533bbda4b
+  undo: [1..86]
+  snap: 87
+  board: 87
+commit 87:
+  + 88 = 4ba601510f
+  undo: [1..87]
+  snap: 88
+  board: 88
+commit 88:
+  + 89 = 8b09d52fee
+  undo: [1..88]
+  snap: 89
+  board: 89
+commit 89:
+  + 90 = 9de51c8a01
+  undo: [1..89]
+  snap: 90
+  board: 90
+commit 90:
+  + 91 = 6e91a382e2
+  undo: [1..90]
+  snap: 91
+  board: 91
+commit 91:
+  + 92 = 7f157da0f8
+  undo: [1..91]
+  snap: 92
+  board: 92
+commit 92:
+  + 93 = 83e9bc3641
+  undo: [1..92]
+  snap: 93
+  board: 93
+commit 93:
+  + 94 = 796fdd9640
+  undo: [1..93]
+  snap: 94
+  board: 94
+commit 94:
+  + 95 = 80e90e008b
+  undo: [1..94]
+  snap: 95
+  board: 95
+commit 95:
+  + 96 = c2ac4e3248
+  undo: [1..95]
+  snap: 96
+  board: 96
+commit 96:
+  + 97 = 404258148b
+  undo: [1..96]
+  snap: 97
+  board: 97
+commit 97:
+  + 98 = ab2ce63d34
+  undo: [1..97]
+  snap: 98
+  board: 98
+commit 98:
+  + 99 = 41976ebd3f
+  undo: [1..98]
+  snap: 99
+  board: 99
+commit 99:
+  + 100 = e57579b5b8
+  undo: [1..99]
+  snap: 100
+  board: 100
+commit 100:
+  + 101 = 90a3fe01d5
+  undo: [1..100]
+  snap: 101
+  board: 101
+commit 101:
+  + 102 = eb991836fa
+  undo: [2..101]
+  snap: 102
+  board: 102"
+`;
+
+exports[`commit as histCheckpoint and histRemote use it > with no snapshot (null) it only records one: nothing is pushed and redo stays 1`] = `
+"start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+checkpoint:
+  undo (1):
+    "u"
+  redo (1):
+    "r"
+  snap: {"cards":[{"id":"c1","x":5,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+start:
+  undo: []
+  redo: []
+  snap: {"cards":[{"id":"c1","x":1,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap
+remote:
+  undo (1):
+    "u"
+  redo (1):
+    "r"
+  snap: {"cards":[{"id":"c1","x":5,"y":0,"title":"","desc":"","done":false,"tags":[],"num":1}],"seq":1,"frames":[],"links":[]}
+  timer: false
+  board: =snap"
+`;

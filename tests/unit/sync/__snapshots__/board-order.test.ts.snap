@@ -1,0 +1,1413 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`compareBoards > 300 generated lists: the order and the numbers 1`] = `
+"list 0: {"order": ["id0"], "numbers": [[0]]}
+list 1:
+  {
+    "order": ["id2", "id0", "id4", "id5", "id1", "id6", "id3"],
+    "numbers": [[0, 1, 8, 5, 5, 4, 4], [-1, 0, -1, -1, -1, -1, -1], [-8, 1, 0, -3, -3, -4, -4], [-5, 1, 3, 0, -1, -1, -1], [-5, 1, 3, 1, 0, -1, -1], [-4, 1, 4, 1, 1, 0, -1], [-4, 1, 4, 1, 1, 1, 0]]
+  }
+list 2:
+  {
+    "order": ["id1", "id3", "id2", "id4", "id0"],
+    "numbers": [[0, -1, -1, -1, -1], [1, 0, 4, -0.5, -Infinity], [1, -4, 0, -4.5, -Infinity], [1, 0.5, 4.5, 0, -Infinity], [1, Infinity, Infinity, Infinity, 0]]
+  }
+list 3: {"order": ["id0", "id1"], "numbers": [[0, -1], [1, 0]]}
+list 4:
+  {
+    "order": ["id3", "id6", "id5", "id4", "id2", "id1", "id0"],
+    "numbers": [
+      [0, -Infinity, -100, -1.5, -2, -5, -1],
+      [Infinity, 0, Infinity, Infinity, Infinity, Infinity, Infinity],
+      [100, -Infinity, 0, 98.5, 98, 95, 100],
+      [1.5, -Infinity, -98.5, 0, -0.5, -3.5, 1.5],
+      [2, -Infinity, -98, 0.5, 0, -3, 2],
+      [5, -Infinity, -95, 3.5, 3, 0, 5],
+      [1, -Infinity, -100, -1.5, -2, -5, 0]
+    ]
+  }
+list 5:
+  {
+    "order": ["id4", "id1", "id5", "id7", "id3", "id6", "id0", "id2"],
+    "numbers": [
+      [0, -95, 4, 8, 4, 1, -1, 3],
+      [95, 0, 99, 103, 99, 1, -1, 98],
+      [-4, -99, 0, 4, -1, 1, -1, -1],
+      [-8, -103, -4, 0, -4, 1, -1, -5],
+      [-4, -99, 1, 4, 0, 1, -1, -1],
+      [-1, -1, -1, -1, -1, 0, -1, -1],
+      [1, 1, 1, 1, 1, 1, 0, 0],
+      [-3, -98, 1, 5, 1, 1, 0, 0]
+    ]
+  }
+list 6: {"order": [], "numbers": []}
+list 7: {"order": ["id0"], "numbers": [[0]]}
+list 8: {"order": ["id0", "id1", "id2"], "numbers": [[0, 5, 2], [-5, 0, -3], [-2, 3, 0]]}
+list 9: {"order": [], "numbers": []}
+list 10:
+  {
+    "order": ["id6", "id0", "id5", "id4", "id2", "id1", "id3"],
+    "numbers": [
+      [0, 0.5, 1.5, -1, -3.5, 0.5, 0.5],
+      [-0.5, 0, 1, -1, -4, -1, -1],
+      [-1.5, -1, 0, -1, -5, -1, -1],
+      [1, 1, 1, 0, -1, 1, -1],
+      [3.5, 4, 5, 1, 0, 4, 4],
+      [-0.5, 1, 1, -1, -4, 0, -1],
+      [-0.5, 1, 1, 1, -4, 1, 0]
+    ]
+  }
+list 11: {"order": ["id2", "id1", "id0"], "numbers": [[0, 5, 5], [-5, 0, 0], [-5, 0, 0]]}
+list 12:
+  {
+    "order": ["id4", "id5", "id2", "id0", "id6", "id3", "id1"],
+    "numbers": [
+      [0, 1, 1, 5, -Infinity, -3, -98],
+      [-1, 0, 1, 4, -Infinity, -4, -99],
+      [-1, -1, 0, 4, -Infinity, -4, -99],
+      [-5, -4, -4, 0, -Infinity, -8, -103],
+      [Infinity, Infinity, Infinity, Infinity, 0, Infinity, Infinity],
+      [3, 4, 4, 8, -Infinity, 0, -95],
+      [98, 99, 99, 103, -Infinity, 95, 0]
+    ]
+  }
+list 13:
+  {
+    "order": ["id3", "id5", "id1", "id4", "id0", "id2"],
+    "numbers": [
+      [0, 1, Infinity, Infinity, Infinity, Infinity],
+      [-1, 0, Infinity, Infinity, Infinity, Infinity],
+      [-Infinity, -Infinity, 0, -99, -1, -1],
+      [-Infinity, -Infinity, 99, 0, 99, 99],
+      [-Infinity, -Infinity, 1, -99, 0, 1],
+      [-Infinity, -Infinity, 1, -99, -1, 0]
+    ]
+  }
+list 14: {"order": [], "numbers": []}
+list 15: {"order": [], "numbers": []}
+list 16: {"order": ["id0"], "numbers": [[0]]}
+list 17:
+  {
+    "order": ["id6", "id0", "id7", "id2", "id1", "id4", "id5", "id3"],
+    "numbers": [
+      [0, 3.5, -1, -Infinity, 3, 4, -95, 5],
+      [-3.5, 0, -3.5, -Infinity, -0.5, 0.5, -98.5, 1.5],
+      [1, 3.5, 0, -Infinity, 3, 4, -95, 5],
+      [Infinity, Infinity, Infinity, 0, Infinity, Infinity, Infinity, Infinity],
+      [-3, 0.5, -3, -Infinity, 0, 1, -98, 2],
+      [-4, -0.5, -4, -Infinity, -1, 0, -99, 1],
+      [95, 98.5, 95, -Infinity, 98, 99, 0, 100],
+      [-5, -1.5, -5, -Infinity, -2, -1, -100, 0]
+    ]
+  }
+list 18: {"order": [], "numbers": []}
+list 19: {"order": ["id1", "id0", "id3", "id2"], "numbers": [[0, -5, -5, -3], [5, 0, 0, 2], [5, 0, 0, 2], [3, -2, -2, 0]]}
+list 20: {"order": [], "numbers": []}
+list 21: {"order": [], "numbers": []}
+list 22:
+  {
+    "order": ["id5", "id1", "id2", "id0", "id4", "id3"],
+    "numbers": [[0, -0.5, 1, -4, 1, 4], [0.5, 0, 1.5, -3.5, 1, 4.5], [-1, -1.5, 0, -5, 1, 3], [4, 3.5, 5, 0, -1, 8], [-1, -1, -1, 1, 0, -1], [-4, -4.5, -3, -8, 1, 0]]
+  }
+list 23: {"order": ["id0"], "numbers": [[0]]}
+list 24: {"order": ["id2", "id4", "id0", "id3", "id1"], "numbers": [[0, -1, -1, -1, -1], [1, 0, 0, 4, 4], [1, 0, 0, 4, 4], [1, -4, -4, 0, 1], [1, -4, -4, -1, 0]]}
+list 25:
+  {
+    "order": ["id3", "id0", "id5", "id2", "id1", "id4", "id6"],
+    "numbers": [
+      [0, 5, 4, -Infinity, -1, -1, 5],
+      [-5, 0, -1, -Infinity, 1, -5, 1],
+      [-4, 1, 0, -Infinity, -1, -4, 1],
+      [Infinity, Infinity, Infinity, 0, 1, Infinity, Infinity],
+      [1, -1, 1, -1, 0, 1, 1],
+      [1, 5, 4, -Infinity, -1, 0, 5],
+      [-5, -1, -1, -Infinity, -1, -5, 0]
+    ]
+  }
+list 26:
+  {
+    "order": ["id3", "id2", "id4", "id5", "id1", "id0"],
+    "numbers": [
+      [0, Infinity, Infinity, Infinity, Infinity, Infinity],
+      [-Infinity, 0, 1, -4.5, -5, -1],
+      [-Infinity, -1, 0, -4.5, -5, -1],
+      [-Infinity, 4.5, 4.5, 0, -0.5, 4.5],
+      [-Infinity, 5, 5, 0.5, 0, 5],
+      [-Infinity, 1, 1, -4.5, -5, 0]
+    ]
+  }
+list 27:
+  {
+    "order": ["id1", "id3", "id4", "id5", "id6", "id0", "id2"],
+    "numbers": [
+      [0, -Infinity, -1, 3.5, 4, 3, 5],
+      [Infinity, 0, Infinity, Infinity, Infinity, Infinity, Infinity],
+      [1, -Infinity, 0, 3.5, 4, 3, 5],
+      [-3.5, -Infinity, -3.5, 0, 0.5, -0.5, 1.5],
+      [-4, -Infinity, -4, -0.5, 0, -1, 1],
+      [-3, -Infinity, -3, 0.5, 1, 0, 2],
+      [-5, -Infinity, -5, -1.5, -1, -2, 0]
+    ]
+  }
+list 28: {"order": ["id3", "id2", "id1", "id0"], "numbers": [[0, 5, 4, 3], [-5, 0, -1, -2], [-4, 1, 0, -1], [-3, 2, 1, 0]]}
+list 29:
+  {
+    "order": ["id4", "id5", "id1", "id0", "id2", "id3"],
+    "numbers": [[0, -3, -1, 1, 0.5, 5], [3, 0, -1, 0, 3.5, 8], [1, 1, 0, 1, -1, 1], [-1, 0, -1, 0, -1, -1], [-0.5, -3.5, 1, 1, 0, 4.5], [-5, -8, -1, 1, -4.5, 0]]
+  }
+list 30:
+  {
+    "order": ["id1", "id0", "id6", "id5", "id4", "id2", "id3", "id7"],
+    "numbers": [
+      [0, 5, -1, 3.5, 3.5, 5, 0, -1],
+      [-5, 0, -5, -1.5, -1.5, 1, 1, -5],
+      [1, 5, 0, 3.5, 3.5, 5, 1, -1],
+      [-3.5, 1.5, -3.5, 0, -1, 1.5, 1, -3.5],
+      [-3.5, 1.5, -3.5, 1, 0, 1.5, 1, -3.5],
+      [-5, -1, -5, -1.5, -1.5, 0, 1, -5],
+      [0, -1, -1, -1, -1, -1, 0, -1],
+      [1, 5, 1, 3.5, 3.5, 5, 1, 0]
+    ]
+  }
+list 31: {"order": ["id1", "id0"], "numbers": [[0, -1], [1, 0]]}
+list 32: {"order": ["id0", "id1"], "numbers": [[0, -3], [3, 0]]}
+list 33:
+  {
+    "order": ["id4", "id5", "id1", "id2", "id0", "id3"],
+    "numbers": [[0, -2, -2, -1, -2, -5], [2, 0, -1, 1, 1, -3], [2, 1, 0, 1, 1, -3], [1, -1, -1, 0, -1, -4], [2, -1, -1, 1, 0, -3], [5, 3, 3, 4, 3, 0]]
+  }
+list 34: {"order": ["id1", "id3", "id0", "id2"], "numbers": [[0, 1, -4, -1], [-1, 0, -4, -1], [4, 4, 0, 4], [1, 1, -4, 0]]}
+list 35: {"order": ["id0"], "numbers": [[0]]}
+list 36: {"order": ["id0", "id3", "id2", "id1"], "numbers": [[0, -5, -1, -100], [5, 0, 4, -95], [1, -4, 0, -99], [100, 95, 99, 0]]}
+list 37:
+  {
+    "order": ["id5", "id1", "id3", "id4", "id0", "id2"],
+    "numbers": [[0, -1, -1, 4, -95, 3.5], [1, 0, -1, 4, -95, 3.5], [1, 1, 0, 4, -95, 3.5], [-4, -4, -4, 0, -99, -0.5], [95, 95, 95, 99, 0, 98.5], [-3.5, -3.5, -3.5, 0.5, -98.5, 0]]
+  }
+list 38: {"order": ["id0"], "numbers": [[0]]}
+list 39:
+  {
+    "order": ["id3", "id4", "id1", "id5", "id2", "id0", "id6"],
+    "numbers": [
+      [0, -1, -Infinity, -4, 1, 1, -Infinity],
+      [1, 0, 1, 1, 1, 1, 1],
+      [Infinity, -1, 0, Infinity, Infinity, Infinity, -1],
+      [4, -1, -Infinity, 0, 5, 5, -Infinity],
+      [-1, -1, -Infinity, -5, 0, 1, -Infinity],
+      [-1, -1, -Infinity, -5, -1, 0, -Infinity],
+      [Infinity, -1, 1, Infinity, Infinity, Infinity, 0]
+    ]
+  }
+list 40: {"order": ["id0"], "numbers": [[0]]}
+list 41: {"order": [], "numbers": []}
+list 42:
+  {
+    "order": ["id2", "id7", "id1", "id4", "id3", "id6", "id5", "id0"],
+    "numbers": [
+      [0, -1, -2, -1, -1, -1, 1, -Infinity],
+      [1, 0, -2, -1, 1, 1, 1, -Infinity],
+      [2, 2, 0, 1, 2, 2, 2, -Infinity],
+      [1, 1, -1, 0, 1, 1, 1, -Infinity],
+      [1, -1, -2, -1, 0, -1, 1, -Infinity],
+      [1, -1, -2, -1, 1, 0, 1, -Infinity],
+      [-1, -1, -2, -1, -1, -1, 0, -Infinity],
+      [Infinity, Infinity, Infinity, Infinity, Infinity, Infinity, Infinity, 0]
+    ]
+  }
+list 43: {"order": ["id0", "id1", "id2", "id3"], "numbers": [[0, -98.5, 1.5, -3.5], [98.5, 0, 100, 95], [-1.5, -100, 0, -5], [3.5, -95, 5, 0]]}
+list 44:
+  {
+    "order": ["id0", "id4", "id2", "id1", "id5", "id3"],
+    "numbers": [[0, 1, -1.5, 1, -1.5, -1.5], [-1, 0, -1.5, 1, -1.5, -1.5], [1.5, 1.5, 0, 1.5, 1, 1], [-1, -1, -1.5, 0, -1.5, -1.5], [1.5, 1.5, -1, 1.5, 0, -1], [1.5, 1.5, -1, 1.5, 1, 0]]
+  }
+list 45: {"order": ["id4", "id2", "id1", "id3", "id0"], "numbers": [[0, 3, 3, -1.5, -100], [-3, 0, 1, -4.5, -103], [-3, -1, 0, -4.5, -103], [1.5, 4.5, 4.5, 0, -98.5], [100, 103, 103, 98.5, 0]]}
+list 46: {"order": ["id0", "id2", "id3", "id1"], "numbers": [[0, 1.5, 1.5, -98.5], [-1.5, 0, -1, -100], [-1.5, 1, 0, -100], [98.5, 100, 100, 0]]}
+list 47: {"order": ["id1", "id0", "id2"], "numbers": [[0, 98, -1], [-98, 0, 1], [1, -1, 0]]}
+list 48:
+  {
+    "order": ["id5", "id3", "id0", "id2", "id4", "id1", "id6"],
+    "numbers": [
+      [0, 1, 2, 5, -Infinity, 2, -3],
+      [-1, 0, 1, 4, -Infinity, 1, -4],
+      [-2, -1, 0, 3, -Infinity, 0, -5],
+      [-5, -4, -3, 0, -Infinity, -3, -8],
+      [Infinity, Infinity, Infinity, Infinity, 0, Infinity, Infinity],
+      [-2, -1, 0, 3, -Infinity, 0, -5],
+      [3, 4, 5, 8, -Infinity, 5, 0]
+    ]
+  }
+list 49:
+  {
+    "order": ["id6", "id7", "id2", "id4", "id1", "id3", "id5", "id0"],
+    "numbers": [
+      [0, -103, -4, -4, -Infinity, -103, -103, -1],
+      [103, 0, 99, 99, -Infinity, -1, 0, 103],
+      [4, -99, 0, 1, -Infinity, -99, -99, 4],
+      [4, -99, -1, 0, -Infinity, -99, -99, 4],
+      [Infinity, Infinity, Infinity, Infinity, 0, Infinity, Infinity, Infinity],
+      [103, 1, 99, 99, -Infinity, 0, 1, 103],
+      [103, 0, 99, 99, -Infinity, -1, 0, 103],
+      [1, -103, -4, -4, -Infinity, -103, -103, 0]
+    ]
+  }
+list 50:
+  {
+    "order": ["id1", "id4", "id0", "id3", "id6", "id5", "id2"],
+    "numbers": [
+      [0, -1, -Infinity, -2, -Infinity, 3, -2],
+      [1, 0, 1, -1, 1, 1, 1],
+      [Infinity, -1, 0, Infinity, 1, Infinity, Infinity],
+      [2, 1, -Infinity, 0, -Infinity, 5, 1],
+      [Infinity, -1, -1, Infinity, 0, Infinity, Infinity],
+      [-3, -1, -Infinity, -5, -Infinity, 0, -5],
+      [2, -1, -Infinity, -1, -Infinity, 5, 0]
+    ]
+  }
+list 51:
+  {
+    "order": ["id1", "id3", "id2", "id0", "id4"],
+    "numbers": [[0, 0, 3.5, -Infinity, 5], [0, 0, 3.5, -Infinity, 5], [-3.5, -3.5, 0, -Infinity, 1.5], [Infinity, Infinity, Infinity, 0, Infinity], [-5, -5, -1.5, -Infinity, 0]]
+  }
+list 52:
+  {
+    "order": ["id0", "id1", "id4", "id3", "id2"],
+    "numbers": [[0, -3, -Infinity, 0.5, -1], [3, 0, -Infinity, 3.5, -1], [Infinity, Infinity, 0, Infinity, 0], [-0.5, -3.5, -Infinity, 0, -1], [1, 1, 0, 1, 0]]
+  }
+list 53:
+  {
+    "order": ["id2", "id3", "id1", "id0", "id4"],
+    "numbers": [[0, -4, -1, -Infinity, 4], [4, 0, 3, -Infinity, 8], [1, -3, 0, -Infinity, 5], [Infinity, Infinity, Infinity, 0, Infinity], [-4, -8, -5, -Infinity, 0]]
+  }
+list 54: {"order": [], "numbers": []}
+list 55: {"order": ["id3", "id1", "id0", "id2"], "numbers": [[0, -8, -1, -4.5], [8, 0, -1, 3.5], [1, 1, 0, 1], [4.5, -3.5, -1, 0]]}
+list 56: {"order": ["id0", "id2", "id1"], "numbers": [[0, 103, -Infinity], [-103, 0, -Infinity], [Infinity, Infinity, 0]]}
+list 57: {"order": ["id0"], "numbers": [[0]]}
+list 58: {"order": ["id2", "id3", "id1", "id0"], "numbers": [[0, -0.5, -4, 1], [0.5, 0, -3.5, 1.5], [4, 3.5, 0, 5], [-1, -1.5, -5, 0]]}
+list 59: {"order": ["id0", "id2", "id1"], "numbers": [[0, -1, -1], [1, 0, 1], [1, -1, 0]]}
+list 60: {"order": ["id0", "id1", "id2"], "numbers": [[0, -Infinity, -1], [Infinity, 0, Infinity], [1, -Infinity, 0]]}
+list 61: {"order": ["id3", "id0", "id1", "id2", "id4"], "numbers": [[0, 1, -0.5, 0.5, -1], [-1, 0, -0.5, 0.5, -1], [0.5, 0.5, 0, 1, 0], [-0.5, -0.5, -1, 0, 1], [1, 1, 0, -1, 0]]}
+list 62: {"order": ["id0", "id2", "id1", "id3"], "numbers": [[0, 0.5, 1, 5], [-0.5, 0, -0.5, 4.5], [-1, 0.5, 0, 5], [-5, -4.5, -5, 0]]}
+list 63:
+  {
+    "order": ["id0", "id5", "id1", "id6", "id2", "id3", "id4"],
+    "numbers": [
+      [0, 3, 8, 3, 0, -Infinity, 4],
+      [-3, 0, 5, -1, -3, -Infinity, 1],
+      [-8, -5, 0, -5, -8, -Infinity, -4],
+      [-3, 1, 5, 0, -3, -Infinity, 1],
+      [0, 3, 8, 3, 0, -Infinity, 4],
+      [Infinity, Infinity, Infinity, Infinity, Infinity, 0, Infinity],
+      [-4, -1, 4, -1, -4, -Infinity, 0]
+    ]
+  }
+list 64:
+  {
+    "order": ["id7", "id2", "id0", "id4", "id5", "id3", "id6", "id1"],
+    "numbers": [
+      [0, 5, 4, -1, -95, 5, -95, 5],
+      [-5, 0, -1, -5, -100, 1, -100, -1],
+      [-4, 1, 0, -4, -99, 1, -99, 1],
+      [1, 5, 4, 0, -95, 5, -95, 5],
+      [95, 100, 99, 95, 0, 100, -1, 100],
+      [-5, -1, -1, -5, -100, 0, -100, -1],
+      [95, 100, 99, 95, 1, 100, 0, 100],
+      [-5, 1, -1, -5, -100, 1, -100, 0]
+    ]
+  }
+list 65:
+  {
+    "order": ["id1", "id5", "id0", "id3", "id2", "id4"],
+    "numbers": [[0, -1.5, -5, -1, -5, -1], [1.5, 0, -3.5, 0.5, -3.5, -1], [5, 3.5, 0, 4, -1, -1], [1, -0.5, -4, 0, -4, -1], [5, 3.5, 1, 4, 0, -1], [1, 1, 1, 1, 1, 0]]
+  }
+list 66:
+  {
+    "order": ["id0", "id6", "id2", "id3", "id1", "id7", "id4", "id5"],
+    "numbers": [
+      [0, -1, Infinity, Infinity, Infinity, Infinity, -1, Infinity],
+      [1, 0, Infinity, Infinity, Infinity, Infinity, 1, Infinity],
+      [-Infinity, -Infinity, 0, 4, -1, -1, -1, -1],
+      [-Infinity, -Infinity, -4, 0, -4, -5, -1, -4],
+      [-Infinity, -Infinity, 1, 4, 0, -1, 1, 1],
+      [-Infinity, -Infinity, 1, 5, 1, 0, 1, 1],
+      [1, -1, 1, 1, -1, -1, 0, -1],
+      [-Infinity, -Infinity, 1, 4, -1, -1, 1, 0]
+    ]
+  }
+list 67:
+  {
+    "order": ["id4", "id2", "id1", "id6", "id0", "id7", "id3", "id5"],
+    "numbers": [
+      [0, -100, -Infinity, 0, -100, -1, -1, -5],
+      [100, 0, -Infinity, 100, -1, 100, 100, 95],
+      [Infinity, Infinity, 0, Infinity, Infinity, Infinity, Infinity, Infinity],
+      [0, -100, -Infinity, 0, -100, -1, -1, -5],
+      [100, 1, -Infinity, 100, 0, 100, 100, 95],
+      [1, -100, -Infinity, 1, -100, 0, 1, -5],
+      [1, -100, -Infinity, 1, -100, -1, 0, -5],
+      [5, -95, -Infinity, 5, -95, 5, 5, 0]
+    ]
+  }
+list 68: {"order": ["id0"], "numbers": [[0]]}
+list 69: {"order": ["id1", "id0"], "numbers": [[0, 1], [-1, 0]]}
+list 70:
+  {
+    "order": ["id3", "id4", "id0", "id2", "id1"],
+    "numbers": [[0, -Infinity, 95, 100, 95], [Infinity, 0, Infinity, Infinity, Infinity], [-95, -Infinity, 0, 5, 1], [-100, -Infinity, -5, 0, -5], [-95, -Infinity, -1, 5, 0]]
+  }
+list 71: {"order": ["id4", "id5", "id2", "id0", "id3", "id1"], "numbers": [[0, -1, 0, -4, 1, 1], [1, 0, -1, -3, 1, 1], [0, 1, 0, 1, 1, 1], [4, 3, -1, 0, 4, 4], [-1, -1, -1, -4, 0, 1], [-1, -1, -1, -4, -1, 0]]}
+list 72: {"order": ["id0"], "numbers": [[0]]}
+list 73:
+  {
+    "order": ["id4", "id5", "id2", "id3", "id1", "id0"],
+    "numbers": [
+      [0, 0, 1, -1, -1, -1],
+      [0, 0, -1.5, -5, -1, -Infinity],
+      [-1, 1.5, 0, -3.5, 0.5, -Infinity],
+      [1, 5, 3.5, 0, 4, -Infinity],
+      [1, 1, -0.5, -4, 0, -Infinity],
+      [1, Infinity, Infinity, Infinity, Infinity, 0]
+    ]
+  }
+list 74:
+  {
+    "order": ["id4", "id0", "id3", "id1", "id5", "id2"],
+    "numbers": [
+      [0, Infinity, Infinity, Infinity, Infinity, Infinity],
+      [-Infinity, 0, -95, -95, 3, 3],
+      [-Infinity, 95, 0, 1, 98, 98],
+      [-Infinity, 95, -1, 0, 98, 98],
+      [-Infinity, -3, -98, -98, 0, -1],
+      [-Infinity, -3, -98, -98, 1, 0]
+    ]
+  }
+list 75: {"order": [], "numbers": []}
+list 76:
+  {
+    "order": ["id2", "id0", "id5", "id1", "id6", "id4", "id7", "id3"],
+    "numbers": [
+      [0, 8, 4, 1, -1, 4, -95, 0],
+      [-8, 0, -4, -8, -1, -4, -103, -8],
+      [-4, 4, 0, -4, -1, 1, -99, -4],
+      [-1, 8, 4, 0, -1, 4, -95, -1],
+      [1, 1, 1, 1, 0, 1, 0, 1],
+      [-4, 4, -1, -4, -1, 0, -99, -4],
+      [95, 103, 99, 95, 0, 99, 0, 95],
+      [0, 8, 4, 1, -1, 4, -95, 0]
+    ]
+  }
+list 77: {"order": ["id2", "id0", "id1"], "numbers": [[0, -1, 1], [1, 0, 1], [-1, -1, 0]]}
+list 78: {"order": ["id1", "id2", "id0"], "numbers": [[0, -8, -3], [8, 0, 5], [3, -5, 0]]}
+list 79: {"order": ["id3", "id1", "id0", "id2"], "numbers": [[0, 8, 1, 5], [-8, 0, -1, -3], [-1, 1, 0, 1], [-5, 3, -1, 0]]}
+list 80: {"order": [], "numbers": []}
+list 81:
+  {
+    "order": ["id1", "id3", "id2", "id4", "id0", "id5"],
+    "numbers": [[0, -98, 2, -3, 5, -3], [98, 0, 100, 95, 103, 95], [-2, -100, 0, -5, 3, -5], [3, -95, 5, 0, 8, 1], [-5, -103, -3, -8, 0, -8], [3, -95, 5, -1, 8, 0]]
+  }
+list 82:
+  {
+    "order": ["id3", "id1", "id4", "id6", "id0", "id5", "id2"],
+    "numbers": [[0, -3, -8, -8, -8, -8, -103], [3, 0, -5, -5, -5, -5, -100], [8, 5, 0, 1, 1, 1, -95], [8, 5, -1, 0, 0, -1, -95], [8, 5, -1, 0, 0, -1, -95], [8, 5, -1, 1, 1, 0, -95], [103, 100, 95, 95, 95, 95, 0]]
+  }
+list 83: {"order": ["id0", "id1", "id2"], "numbers": [[0, 95, 100], [-95, 0, 5], [-100, -5, 0]]}
+list 84: {"order": ["id3", "id0", "id4", "id1", "id2", "id5"], "numbers": [[0, -1, 0, -1, 1, 1], [1, 0, 1, 1, 2, 1], [0, -1, 0, -1, 1, 1], [1, -1, 1, 0, 1, 1], [-1, -2, -1, -1, 0, -1], [-1, -1, -1, -1, 1, 0]]}
+list 85:
+  {
+    "order": ["id2", "id1", "id3", "id4", "id0"],
+    "numbers": [[0, 1, -Infinity, -4, -103], [-1, 0, -1, -1, 1], [Infinity, 1, 0, Infinity, Infinity], [4, 1, -Infinity, 0, -99], [103, -1, -Infinity, 99, 0]]
+  }
+list 86:
+  {
+    "order": ["id3", "id5", "id0", "id6", "id1", "id2", "id4"],
+    "numbers": [
+      [0, 0.5, -3, 1, 5, -3, -Infinity],
+      [-0.5, 0, -3.5, -1, 4.5, -3.5, -Infinity],
+      [3, 3.5, 0, 0, 8, -1, -Infinity],
+      [-1, 1, 0, 0, -1, -1, 1],
+      [-5, -4.5, -8, 1, 0, -8, -Infinity],
+      [3, 3.5, 1, 1, 8, 0, -Infinity],
+      [Infinity, Infinity, Infinity, -1, Infinity, Infinity, 0]
+    ]
+  }
+list 87: {"order": ["id0"], "numbers": [[0]]}
+list 88: {"order": ["id0"], "numbers": [[0]]}
+list 89:
+  {
+    "order": ["id1", "id4", "id2", "id3", "id5", "id0", "id6"],
+    "numbers": [
+      [0, Infinity, Infinity, Infinity, Infinity, Infinity, Infinity],
+      [-Infinity, 0, -3, -4.5, 0, -3, -103],
+      [-Infinity, 3, 0, -1.5, 3, 1, -100],
+      [-Infinity, 4.5, 1.5, 0, 4.5, 1.5, -98.5],
+      [-Infinity, 0, -3, -4.5, 0, -3, -103],
+      [-Infinity, 3, -1, -1.5, 3, 0, -100],
+      [-Infinity, 103, 100, 98.5, 103, 100, 0]
+    ]
+  }
+list 90:
+  {
+    "order": ["id7", "id6", "id2", "id0", "id3", "id5", "id1", "id4"],
+    "numbers": [
+      [0, 1, -98, -3, 2, 1, -3, -Infinity],
+      [-1, 0, -98, -3, 2, 1, -3, -Infinity],
+      [98, 98, 0, 95, 100, 99, 95, -Infinity],
+      [3, 3, -95, 0, 5, 4, -1, -Infinity],
+      [-2, -2, -100, -5, 0, -1, -5, -Infinity],
+      [-1, -1, -99, -4, 1, 0, -4, -Infinity],
+      [3, 3, -95, 1, 5, 4, 0, -Infinity],
+      [Infinity, Infinity, Infinity, Infinity, Infinity, Infinity, Infinity, 0]
+    ]
+  }
+list 91: {"order": [], "numbers": []}
+list 92:
+  {
+    "order": ["id0", "id3", "id4", "id1", "id2"],
+    "numbers": [[0, -5, -4, -8, -Infinity], [5, 0, 1, -3, -Infinity], [4, -1, 0, -4, -Infinity], [8, 3, 4, 0, -Infinity], [Infinity, Infinity, Infinity, Infinity, 0]]
+  }
+list 93: {"order": ["id0", "id2", "id3", "id4", "id1"], "numbers": [[0, 1, 1, -0.5, -99], [-1, 0, -1, -1, -1], [-1, 1, 0, -1.5, -100], [0.5, 1, 1.5, 0, -98.5], [99, 1, 100, 98.5, 0]]}
+list 94: {"order": ["id0", "id1"], "numbers": [[0, -1], [1, 0]]}
+list 95: {"order": ["id0"], "numbers": [[0]]}
+list 96:
+  {
+    "order": ["id6", "id3", "id7", "id2", "id0", "id5", "id1", "id4"],
+    "numbers": [
+      [0, Infinity, Infinity, 1, Infinity, Infinity, Infinity, Infinity],
+      [-Infinity, 0, -5, -Infinity, -4.5, -8, -4, -8],
+      [-Infinity, 5, 0, -Infinity, 0.5, -3, 1, -3],
+      [-1, Infinity, Infinity, 0, Infinity, Infinity, Infinity, Infinity],
+      [-Infinity, 4.5, -0.5, -Infinity, 0, -3.5, 0.5, -3.5],
+      [-Infinity, 8, 3, -Infinity, 3.5, 0, 4, 1],
+      [-Infinity, 4, -1, -Infinity, -0.5, -4, 0, -4],
+      [-Infinity, 8, 3, -Infinity, 3.5, -1, 4, 0]
+    ]
+  }
+list 97:
+  {
+    "order": ["id2", "id0", "id5", "id6", "id1", "id7", "id4", "id3"],
+    "numbers": [
+      [0, 1, -1, 103, -Infinity, 98, -Infinity, 99],
+      [-1, 0, -1, -1, -1, -1, -1, -1],
+      [1, 1, 0, 103, -Infinity, 98, -Infinity, 99],
+      [-103, 1, -103, 0, -Infinity, -5, -Infinity, -4],
+      [Infinity, 1, Infinity, Infinity, 0, Infinity, 0, Infinity],
+      [-98, 1, -98, 5, -Infinity, 0, -Infinity, 1],
+      [Infinity, 1, Infinity, Infinity, 0, Infinity, 0, Infinity],
+      [-99, 1, -99, 4, -Infinity, -1, -Infinity, 0]
+    ]
+  }
+list 98:
+  {
+    "order": ["id6", "id2", "id0", "id4", "id5", "id3", "id1"],
+    "numbers": [
+      [0, 0, -1, -1, -1, -1, 1],
+      [0, 0, 95, 98.5, 100, 99, -Infinity],
+      [1, -95, 0, 3.5, 5, 4, -Infinity],
+      [1, -98.5, -3.5, 0, 1.5, 0.5, -Infinity],
+      [1, -100, -5, -1.5, 0, -1, -Infinity],
+      [1, -99, -4, -0.5, 1, 0, -Infinity],
+      [-1, Infinity, Infinity, Infinity, Infinity, Infinity, 0]
+    ]
+  }
+list 99:
+  {
+    "order": ["id1", "id0", "id4", "id5", "id2", "id3"],
+    "numbers": [[0, -1, -1, Infinity, -1, Infinity], [1, 0, 1, 1, 1, 1], [1, -1, 0, 1, -1, 1], [-Infinity, -1, -1, 0, -1, -1], [1, -1, 1, 1, 0, 1], [-Infinity, -1, -1, 1, -1, 0]]
+  }
+list 100: {"order": [], "numbers": []}
+list 101:
+  {
+    "order": ["id2", "id1", "id0", "id3", "id5", "id4"],
+    "numbers": [[0, -4, -4.5, -4.5, -3, -8], [4, 0, -0.5, -0.5, 1, -4], [4.5, 0.5, 0, 1, 1.5, -3.5], [4.5, 0.5, -1, 0, 1.5, -3.5], [3, -1, -1.5, -1.5, 0, -5], [8, 4, 3.5, 3.5, 5, 0]]
+  }
+list 102: {"order": ["id2", "id1", "id0"], "numbers": [[0, 1, -1], [-1, 0, -1], [1, 1, 0]]}
+list 103:
+  {
+    "order": ["id4", "id0", "id2", "id3", "id5", "id6", "id1"],
+    "numbers": [
+      [0, -1, 1, -0.5, -1, 1, 1],
+      [1, 0, 1, -0.5, -1, 1, 1],
+      [-1, -1, 0, -1.5, -2, -1, -1],
+      [0.5, 0.5, 1.5, 0, -0.5, 1.5, 1.5],
+      [1, 1, 2, 0.5, 0, 2, 2],
+      [-1, -1, 1, -1.5, -2, 0, -1],
+      [-1, -1, 1, -1.5, -2, 1, 0]
+    ]
+  }
+list 104: {"order": ["id1", "id0"], "numbers": [[0, -1.5], [1.5, 0]]}
+list 105: {"order": ["id0"], "numbers": [[0]]}
+list 106: {"order": ["id0", "id3", "id2", "id1", "id4"], "numbers": [[0, -1, 3, 8, -1], [1, 0, -1, -1, 1], [-3, 1, 0, 5, 1], [-8, 1, -5, 0, 1], [1, -1, -1, -1, 0]]}
+list 107: {"order": [], "numbers": []}
+list 108: {"order": [], "numbers": []}
+list 109: {"order": [], "numbers": []}
+list 110: {"order": ["id0", "id2", "id3", "id1", "id4"], "numbers": [[0, 1, -5, -2, -1], [-1, 0, -5, -2, -1], [5, 5, 0, 3, 4], [2, 2, -3, 0, 1], [1, 1, -4, -1, 0]]}
+list 111:
+  {
+    "order": ["id3", "id1", "id4", "id2", "id5", "id0"],
+    "numbers": [[0, 103, 103, 99, 100, 98.5], [-103, 0, -1, -4, -3, -4.5], [-103, 1, 0, -4, -3, -4.5], [-99, 4, 4, 0, 1, -0.5], [-100, 3, 3, -1, 0, -1.5], [-98.5, 4.5, 4.5, 0.5, 1.5, 0]]
+  }
+list 112:
+  {
+    "order": ["id0", "id1", "id5", "id2", "id6", "id4", "id3"],
+    "numbers": [
+      [0, -3, -Infinity, 1, 5, -3, -3],
+      [3, 0, -Infinity, 4, 8, -1, 0],
+      [Infinity, Infinity, 0, Infinity, Infinity, Infinity, Infinity],
+      [-1, -4, -Infinity, 0, 4, -4, -4],
+      [-5, -8, -Infinity, -4, 0, -8, -8],
+      [3, 1, -Infinity, 4, 8, 0, 1],
+      [3, 0, -Infinity, 4, 8, -1, 0]
+    ]
+  }
+list 113: {"order": ["id1", "id0", "id2"], "numbers": [[0, Infinity, Infinity], [-Infinity, 0, 1], [-Infinity, -1, 0]]}
+list 114: {"order": ["id3", "id0", "id2", "id1"], "numbers": [[0, -1, -1, -1], [1, 0, -1, -1], [1, 1, 0, 1], [1, 1, -1, 0]]}
+list 115:
+  {
+    "order": ["id7", "id3", "id1", "id6", "id4", "id5", "id0", "id2"],
+    "numbers": [
+      [0, -1, -1, -1, -1, -1, -1, 0],
+      [1, 0, -2, -1, 0, -5, -5, 3],
+      [1, 2, 0, 2, 2, -3, -3, 5],
+      [1, 1, -2, 0, 1, -5, -5, 3],
+      [1, 0, -2, -1, 0, -5, -5, 3],
+      [1, 5, 3, 5, 5, 0, 1, 8],
+      [1, 5, 3, 5, 5, -1, 0, 8],
+      [0, -3, -5, -3, -3, -8, -8, 0]
+    ]
+  }
+list 116: {"order": ["id3", "id1", "id0", "id2"], "numbers": [[0, -95, 4, -Infinity], [95, 0, 99, -Infinity], [-4, -99, 0, -Infinity], [Infinity, Infinity, Infinity, 0]]}
+list 117: {"order": ["id0"], "numbers": [[0]]}
+list 118:
+  {
+    "order": ["id0", "id2", "id5", "id7", "id1", "id4", "id3", "id6"],
+    "numbers": [
+      [0, Infinity, 1, Infinity, Infinity, Infinity, Infinity, Infinity],
+      [-Infinity, 0, -Infinity, 0.5, -3, -1, -3, 2],
+      [-1, Infinity, 0, Infinity, Infinity, Infinity, Infinity, Infinity],
+      [-Infinity, -0.5, -Infinity, 0, -3.5, -0.5, -3.5, 1.5],
+      [-Infinity, 3, -Infinity, 3.5, 0, 3, 0, 5],
+      [-Infinity, 1, -Infinity, 0.5, -3, 0, -3, 2],
+      [-Infinity, 3, -Infinity, 3.5, 0, 3, 0, 5],
+      [-Infinity, -2, -Infinity, -1.5, -5, -2, -5, 0]
+    ]
+  }
+list 119:
+  {
+    "order": ["id1", "id0", "id5", "id6", "id4", "id3", "id2"],
+    "numbers": [
+      [0, 1, 1, 1, 1, 1, 1],
+      [-1, 0, -1, -1, -1, -1, -1],
+      [-1, 1, 0, Infinity, Infinity, 1, Infinity],
+      [-1, 1, -Infinity, 0, 4.5, 1, 0.5],
+      [-1, 1, -Infinity, -4.5, 0, 1, -4],
+      [-1, 1, -1, -1, -1, 0, -1],
+      [-1, 1, -Infinity, -0.5, 4, 1, 0]
+    ]
+  }
+list 120: {"order": ["id1", "id0", "id2", "id3"], "numbers": [[0, -1, -1, -1], [1, 0, -1, -1], [1, 1, 0, 1], [1, 1, -1, 0]]}
+list 121:
+  {
+    "order": ["id7", "id6", "id0", "id4", "id3", "id1", "id5", "id2"],
+    "numbers": [
+      [0, -0.5, -0.5, -3.5, 1.5, 1, -98.5, -98.5],
+      [0.5, 0, -1, -3, 2, -1, -98, -98],
+      [0.5, 1, 0, -3, 2, 0, -98, -98],
+      [3.5, 3, 3, 0, 5, 1, -95, -95],
+      [-1.5, -2, -2, -5, 0, 1, -100, -100],
+      [-1, 1, 0, -1, -1, 0, 1, 1],
+      [98.5, 98, 98, 95, 100, -1, 0, 1],
+      [98.5, 98, 98, 95, 100, -1, -1, 0]
+    ]
+  }
+list 122: {"order": [], "numbers": []}
+list 123: {"order": ["id2", "id0", "id1", "id3"], "numbers": [[0, Infinity, Infinity, 1], [-Infinity, 0, 1, -Infinity], [-Infinity, -1, 0, -Infinity], [-1, Infinity, Infinity, 0]]}
+list 124: {"order": ["id2", "id1", "id3", "id0"], "numbers": [[0, -5, -1, -2], [5, 0, 4, 3], [1, -4, 0, -1], [2, -3, 1, 0]]}
+list 125:
+  {
+    "order": ["id2", "id4", "id3", "id1", "id0"],
+    "numbers": [[0, 99, -Infinity, -Infinity, 103], [-99, 0, -Infinity, -Infinity, 4], [Infinity, Infinity, 0, 1, Infinity], [Infinity, Infinity, -1, 0, Infinity], [-103, -4, -Infinity, -Infinity, 0]]
+  }
+list 126: {"order": ["id0", "id1", "id2"], "numbers": [[0, 1, 1], [-1, 0, 1], [-1, -1, 0]]}
+list 127: {"order": ["id2", "id0", "id4", "id1", "id3"], "numbers": [[0, 2, -1, 2, -3], [-2, 0, -1, 1, -5], [1, 1, 0, 1, 1], [-2, -1, -1, 0, -5], [3, 5, -1, 5, 0]]}
+list 128:
+  {
+    "order": ["id2", "id1", "id6", "id7", "id4", "id3", "id5", "id0"],
+    "numbers": [
+      [0, 3, -100, -1, -100, -1.5, -100, 3],
+      [-3, 0, -103, -4, -103, -4.5, -103, -1],
+      [100, 103, 0, 99, -1, 98.5, 1, 103],
+      [1, 4, -99, 0, -99, -0.5, -99, 4],
+      [100, 103, 1, 99, 0, 98.5, 1, 103],
+      [1.5, 4.5, -98.5, 0.5, -98.5, 0, -98.5, 4.5],
+      [100, 103, -1, 99, -1, 98.5, 0, 103],
+      [-3, 1, -103, -4, -103, -4.5, -103, 0]
+    ]
+  }
+list 129:
+  {
+    "order": ["id0", "id3", "id1", "id4", "id6", "id2", "id5"],
+    "numbers": [
+      [0, -1, 1, 1, -1, -1, 1],
+      [1, 0, 4, 3.5, -1, 4, -Infinity],
+      [-1, -4, 0, -0.5, -4, -1, -Infinity],
+      [-1, -3.5, 0.5, 0, -3.5, 0.5, -Infinity],
+      [1, 1, 4, 3.5, 0, 4, -Infinity],
+      [1, -4, 1, -0.5, -4, 0, -Infinity],
+      [-1, Infinity, Infinity, Infinity, Infinity, Infinity, 0]
+    ]
+  }
+list 130:
+  {
+    "order": ["id4", "id3", "id2", "id7", "id0", "id5", "id6", "id1"],
+    "numbers": [
+      [0, -95, -95, 3.5, -95, 1, 5, -Infinity],
+      [95, 0, 1, 98.5, -1, 95, 100, -Infinity],
+      [95, -1, 0, 98.5, -1, 95, 100, -Infinity],
+      [-3.5, -98.5, -98.5, 0, -98.5, -3.5, 1.5, -Infinity],
+      [95, 1, 1, 98.5, 0, 95, 100, -Infinity],
+      [-1, -95, -95, 3.5, -95, 0, 5, -Infinity],
+      [-5, -100, -100, -1.5, -100, -5, 0, -Infinity],
+      [Infinity, Infinity, Infinity, Infinity, Infinity, Infinity, Infinity, 0]
+    ]
+  }
+list 131:
+  {
+    "order": ["id5", "id0", "id6", "id2", "id1", "id3", "id4"],
+    "numbers": [[0, 1, 1, 1, 1, 1, 1], [-1, 0, 1, 5, 2, -3, -1], [-1, -1, 0, 4, 1, -4, -1], [-1, -5, -4, 0, -3, -8, -5], [-1, -2, -1, 3, 0, -5, -2], [-1, 3, 4, 8, 5, 0, 3], [-1, 1, 1, 5, 2, -3, 0]]
+  }
+list 132:
+  {
+    "order": ["id6", "id5", "id4", "id0", "id1", "id2", "id7", "id3"],
+    "numbers": [
+      [0, -1, 4, 1, -0.5, -99, 1, 4],
+      [1, 0, 5, 2, 0.5, -98, 2, 5],
+      [-4, -5, 0, -3, -4.5, -103, -3, 1],
+      [-1, -2, 3, 0, -1.5, -100, -1, 3],
+      [0.5, -0.5, 4.5, 1.5, 0, -98.5, 1.5, 4.5],
+      [99, 98, 103, 100, 98.5, 0, 100, 103],
+      [-1, -2, 3, 1, -1.5, -100, 0, 3],
+      [-4, -5, -1, -3, -4.5, -103, -3, 0]
+    ]
+  }
+list 133: {"order": ["id4", "id3", "id2", "id0", "id1"], "numbers": [[0, 0, 0, 0, -1], [0, 0, 3.5, 3.5, -Infinity], [0, -3.5, 0, 0, -Infinity], [0, -3.5, 0, 0, -Infinity], [1, Infinity, Infinity, Infinity, 0]]}
+list 134: {"order": [], "numbers": []}
+list 135:
+  {
+    "order": ["id5", "id4", "id3", "id1", "id2", "id6", "id0"],
+    "numbers": [
+      [0, 1, -5, -2, -1.5, -5, -100],
+      [-1, 0, -5, -2, -1.5, -5, -100],
+      [5, 5, 0, 3, 3.5, 1, -95],
+      [2, 2, -3, 0, 0.5, -3, -98],
+      [1.5, 1.5, -3.5, -0.5, 0, -3.5, -98.5],
+      [5, 5, -1, 3, 3.5, 0, -95],
+      [100, 100, 95, 98, 98.5, 95, 0]
+    ]
+  }
+list 136:
+  {
+    "order": ["id2", "id5", "id4", "id0", "id1", "id3"],
+    "numbers": [[0, 0.5, -3, 0.5, -3, 2], [-0.5, 0, -3.5, 1, -3.5, 1.5], [3, 3.5, 0, 3.5, 1, 5], [-0.5, -1, -3.5, 0, -3.5, 1.5], [3, 3.5, -1, 3.5, 0, 5], [-2, -1.5, -5, -1.5, -5, 0]]
+  }
+list 137: {"order": ["id0", "id1", "id2", "id3"], "numbers": [[0, 1, -3, 1], [-1, 0, -4, -1], [3, 4, 0, 4], [-1, 1, -4, 0]]}
+list 138:
+  {
+    "order": ["id1", "id3", "id6", "id5", "id2", "id4", "id0"],
+    "numbers": [
+      [0, 4, 4, 1, -99, -4, -4],
+      [-4, 0, 1, -3, -103, -8, -8],
+      [-4, -1, 0, -3, -103, -8, -8],
+      [-1, 3, 3, 0, -100, -5, -5],
+      [99, 103, 103, 100, 0, 95, 95],
+      [4, 8, 8, 5, -95, 0, 1],
+      [4, 8, 8, 5, -95, -1, 0]
+    ]
+  }
+list 139:
+  {
+    "order": ["id3", "id0", "id2", "id6", "id7", "id1", "id4", "id5"],
+    "numbers": [
+      [0, 1, 1, 1, 1, 1, 1, 1],
+      [-1, 0, -99, 4, -4, -1, -1, -99],
+      [-1, 99, 0, 103, 95, 98, 99, 0],
+      [-1, -4, -103, 0, -8, -5, -4, -103],
+      [-1, 4, -95, 8, 0, 3, 4, -95],
+      [-1, 1, -98, 5, -3, 0, 1, -98],
+      [-1, 1, -99, 4, -4, -1, 0, -99],
+      [-1, 99, 0, 103, 95, 98, 99, 0]
+    ]
+  }
+list 140:
+  {
+    "order": ["id4", "id5", "id2", "id0", "id1", "id3"],
+    "numbers": [[0, 95, 95, 95, 100, 98], [-95, 0, -1, 1, 5, 3], [-95, 1, 0, 1, 5, 3], [-95, -1, -1, 0, 5, 3], [-100, -5, -5, -5, 0, -2], [-98, -3, -3, -3, 2, 0]]
+  }
+list 141:
+  {
+    "order": ["id7", "id6", "id0", "id4", "id5", "id2", "id3", "id1"],
+    "numbers": [
+      [0, Infinity, Infinity, Infinity, -1, Infinity, Infinity, Infinity],
+      [-Infinity, 0, 8, 3.5, -Infinity, 1, -95, -1],
+      [-Infinity, -8, 0, -4.5, -Infinity, -8, -103, -8],
+      [-Infinity, -3.5, 4.5, 0, -Infinity, -3.5, -98.5, -3.5],
+      [1, Infinity, Infinity, Infinity, 0, Infinity, Infinity, Infinity],
+      [-Infinity, -1, 8, 3.5, -Infinity, 0, -95, -1],
+      [-Infinity, 95, 103, 98.5, -Infinity, 95, 0, 95],
+      [-Infinity, 1, 8, 3.5, -Infinity, 1, -95, 0]
+    ]
+  }
+list 142: {"order": ["id0", "id1", "id2", "id3"], "numbers": [[0, -1, -Infinity, -1], [1, 0, -Infinity, 0], [Infinity, Infinity, 0, -1], [1, 0, 1, 0]]}
+list 143: {"order": ["id0", "id1"], "numbers": [[0, 1], [-1, 0]]}
+list 144: {"order": ["id1", "id0", "id2"], "numbers": [[0, -1, 1], [1, 0, -Infinity], [-1, Infinity, 0]]}
+list 145:
+  {
+    "order": ["id4", "id1", "id0", "id5", "id2", "id3"],
+    "numbers": [
+      [0, -Infinity, -1, 1, 3, -Infinity],
+      [Infinity, 0, Infinity, Infinity, Infinity, -1],
+      [1, -Infinity, 0, 1, 4, -Infinity],
+      [-1, -Infinity, -1, 0, 3, -Infinity],
+      [-3, -Infinity, -4, -3, 0, -Infinity],
+      [Infinity, 1, Infinity, Infinity, Infinity, 0]
+    ]
+  }
+list 146:
+  {
+    "order": ["id5", "id1", "id6", "id2", "id4", "id0", "id3"],
+    "numbers": [
+      [0, 1, 1, 1, -1, 1, 0],
+      [-1, 0, -5, -1, -1, -1, -1.5],
+      [-1, 5, 0, 4, 5, 5, 3.5],
+      [-1, 1, -4, 0, 1, 1, -0.5],
+      [1, 1, -5, -1, 0, 1, -1.5],
+      [-1, 1, -5, -1, -1, 0, -1.5],
+      [0, 1.5, -3.5, 0.5, 1.5, 1.5, 0]
+    ]
+  }
+list 147: {"order": ["id2", "id0", "id1"], "numbers": [[0, -98.5, -Infinity], [98.5, 0, -Infinity], [Infinity, Infinity, 0]]}
+list 148: {"order": ["id0", "id1"], "numbers": [[0, -1], [1, 0]]}
+list 149: {"order": ["id0", "id1"], "numbers": [[0, -1], [1, 0]]}
+list 150: {"order": ["id2", "id3", "id1", "id0"], "numbers": [[0, -Infinity, -3, -Infinity], [Infinity, 0, Infinity, -1], [3, -Infinity, 0, -Infinity], [Infinity, 1, Infinity, 0]]}
+list 151:
+  {
+    "order": ["id5", "id4", "id1", "id2", "id3", "id6", "id0"],
+    "numbers": [
+      [0, -1, -Infinity, 0, -1, -1, -1.5],
+      [1, 0, -Infinity, 1, 1, 1, -0.5],
+      [Infinity, Infinity, 0, 1, Infinity, Infinity, Infinity],
+      [0, -1, -1, 0, -1, -1, -1],
+      [1, -1, -Infinity, 1, 0, -1, -1.5],
+      [1, -1, -Infinity, 1, 1, 0, -0.5],
+      [1.5, 0.5, -Infinity, 1, 1.5, 0.5, 0]
+    ]
+  }
+list 152: {"order": [], "numbers": []}
+list 153: {"order": ["id0", "id1"], "numbers": [[0, -1], [1, 0]]}
+list 154: {"order": ["id3", "id1", "id2", "id0"], "numbers": [[0, -1, 1, Infinity], [1, 0, 1, Infinity], [-1, -1, 0, Infinity], [-Infinity, -Infinity, -Infinity, 0]]}
+list 155: {"order": ["id0"], "numbers": [[0]]}
+list 156: {"order": ["id4", "id2", "id0", "id1", "id3"], "numbers": [[0, -1, -95, 4, -95], [1, 0, -95, 4, -95], [95, 95, 0, 99, 1], [-4, -4, -99, 0, -99], [95, 95, -1, 99, 0]]}
+list 157:
+  {
+    "order": ["id0", "id7", "id6", "id2", "id5", "id1", "id4", "id3"],
+    "numbers": [
+      [0, Infinity, Infinity, -1, Infinity, Infinity, 1, Infinity],
+      [-Infinity, 0, -0.5, -1, -4, 1, -Infinity, -1],
+      [-Infinity, 0.5, 0, 1, -3.5, 1.5, -Infinity, -0.5],
+      [1, 1, -1, 0, 1, 1, 1, 1],
+      [-Infinity, 4, 3.5, -1, 0, 5, -Infinity, 3],
+      [-Infinity, -1, -1.5, -1, -5, 0, -Infinity, -2],
+      [-1, Infinity, Infinity, -1, Infinity, Infinity, 0, Infinity],
+      [-Infinity, 1, 0.5, -1, -3, 2, -Infinity, 0]
+    ]
+  }
+list 158:
+  {
+    "order": ["id1", "id0", "id6", "id3", "id2", "id5", "id4"],
+    "numbers": [
+      [0, -99, -4, -4, -0.5, 1, -0.5],
+      [99, 0, 95, 95, 98.5, 100, 98.5],
+      [4, -95, 0, -1, 3.5, 5, 3.5],
+      [4, -95, 1, 0, 3.5, 5, 3.5],
+      [0.5, -98.5, -3.5, -3.5, 0, 1.5, 1],
+      [-1, -100, -5, -5, -1.5, 0, -1.5],
+      [0.5, -98.5, -3.5, -3.5, -1, 1.5, 0]
+    ]
+  }
+list 159:
+  {
+    "order": ["id3", "id4", "id0", "id6", "id5", "id1", "id2"],
+    "numbers": [
+      [0, -8, -4, -4.5, -4, -8, -5],
+      [8, 0, 4, 3.5, 4, 1, 3],
+      [4, -4, 0, -0.5, 1, -4, -1],
+      [4.5, -3.5, 0.5, 0, 0.5, -3.5, -0.5],
+      [4, -4, -1, -0.5, 0, -4, -1],
+      [8, -1, 4, 3.5, 4, 0, 3],
+      [5, -3, 1, 0.5, 1, -3, 0]
+    ]
+  }
+list 160:
+  {
+    "order": ["id6", "id3", "id2", "id7", "id4", "id5", "id1", "id0"],
+    "numbers": [
+      [0, 1, -Infinity, -1, 0, 4, -1, -0.5],
+      [-1, 0, -Infinity, -1, -1, 4, -1, -0.5],
+      [Infinity, Infinity, 0, Infinity, 1, Infinity, Infinity, Infinity],
+      [1, 1, -Infinity, 0, 1, 4, 0, -0.5],
+      [0, 1, -1, -1, 0, 1, -1, 1],
+      [-4, -4, -Infinity, -4, -1, 0, -4, -4.5],
+      [1, 1, -Infinity, 0, 1, 4, 0, -0.5],
+      [0.5, 0.5, -Infinity, 0.5, -1, 4.5, 0.5, 0]
+    ]
+  }
+list 161: {"order": ["id3", "id0", "id2", "id1"], "numbers": [[0, 100, 99, 100], [-100, 0, -1, 0], [-99, 1, 0, 1], [-100, 0, -1, 0]]}
+list 162:
+  {
+    "order": ["id4", "id5", "id3", "id2", "id6", "id1", "id0"],
+    "numbers": [
+      [0, -Infinity, -1, -100, -5, -1, -1],
+      [Infinity, 0, Infinity, Infinity, Infinity, Infinity, Infinity],
+      [1, -Infinity, 0, -99, -4, 1, 1],
+      [100, -Infinity, 99, 0, 95, 99, 100],
+      [5, -Infinity, 4, -95, 0, 4, 5],
+      [1, -Infinity, -1, -99, -4, 0, 1],
+      [1, -Infinity, -1, -100, -5, -1, 0]
+    ]
+  }
+list 163: {"order": ["id0", "id1"], "numbers": [[0, -1], [1, 0]]}
+list 164:
+  {
+    "order": ["id1", "id5", "id2", "id7", "id4", "id3", "id6", "id0"],
+    "numbers": [
+      [0, 0, 1, 1, -98, 0.5, 1, 1],
+      [0, 0, 1, 1, -98, 0.5, 1, 1],
+      [-1, -1, 0, 1, -99, -0.5, 1, -1],
+      [-1, -1, -1, 0, -99, -0.5, 1, -1],
+      [98, 98, 99, 99, 0, 98.5, 99, 98],
+      [-0.5, -0.5, 0.5, 0.5, -98.5, 0, 0.5, -0.5],
+      [-1, -1, -1, -1, -99, -0.5, 0, -1],
+      [-1, -1, 1, 1, -98, 0.5, 1, 0]
+    ]
+  }
+list 165: {"order": ["id0", "id1"], "numbers": [[0, 100], [-100, 0]]}
+list 166: {"order": ["id0"], "numbers": [[0]]}
+list 167:
+  {
+    "order": ["id0", "id3", "id4", "id2", "id6", "id1", "id5"],
+    "numbers": [[0, -1, 95, -1, -1, -1, 99], [1, 0, -1, 1, 1, -1, -1], [-95, 1, 0, 1, -95, -95, 4], [1, -1, -1, 0, -1, -1, -1], [1, -1, 95, 1, 0, -1, 99], [1, 1, 95, 1, 1, 0, 99], [-99, 1, -4, 1, -99, -99, 0]]
+  }
+list 168: {"order": [], "numbers": []}
+list 169: {"order": ["id2", "id3", "id0", "id1", "id4"], "numbers": [[0, -1, -1, 1, -1], [1, 0, -1.5, -5, -1], [1, 1.5, 0, -3.5, 0.5], [-1, 5, 3.5, 0, 4], [1, 1, -0.5, -4, 0]]}
+list 170:
+  {
+    "order": ["id3", "id2", "id1", "id0", "id4"],
+    "numbers": [[0, 99, -Infinity, 99, -1], [-99, 0, -Infinity, -1, -99], [Infinity, Infinity, 0, Infinity, Infinity], [-99, 1, -Infinity, 0, -99], [1, 99, -Infinity, 99, 0]]
+  }
+list 171:
+  {
+    "order": ["id5", "id2", "id7", "id6", "id4", "id0", "id3", "id1"],
+    "numbers": [
+      [0, 1, 1, 0, 1, 1, 1, 1],
+      [-1, 0, 103, -Infinity, 98.5, 103, 103, 95],
+      [-1, -103, 0, -Infinity, -4.5, 0, 1, -8],
+      [0, Infinity, Infinity, 0, Infinity, Infinity, Infinity, Infinity],
+      [-1, -98.5, 4.5, -Infinity, 0, 4.5, 4.5, -3.5],
+      [-1, -103, 0, -Infinity, -4.5, 0, 1, -8],
+      [-1, -103, -1, -Infinity, -4.5, -1, 0, -8],
+      [-1, -95, 8, -Infinity, 3.5, 8, 8, 0]
+    ]
+  }
+list 172: {"order": ["id0", "id1"], "numbers": [[0, -98.5], [98.5, 0]]}
+list 173: {"order": ["id2", "id4", "id1", "id3", "id0"], "numbers": [[0, -103, -8, -8, -3], [103, 0, 95, 95, 100], [8, -95, 0, -1, 5], [8, -95, 1, 0, 5], [3, -100, -5, -5, 0]]}
+list 174: {"order": ["id4", "id0", "id3", "id2", "id1"], "numbers": [[0, -1.5, -2, -1, -1], [1.5, 0, -0.5, 0.5, 1.5], [2, 0.5, 0, 1, 2], [1, -0.5, -1, 0, 1], [1, -1.5, -2, -1, 0]]}
+list 175: {"order": ["id2", "id3", "id4", "id0", "id1"], "numbers": [[0, 1.5, -0.5, -3.5, 1.5], [-1.5, 0, -2, -5, -1], [0.5, 2, 0, -3, 2], [3.5, 5, 3, 0, 5], [-1.5, 1, -2, -5, 0]]}
+list 176: {"order": ["id4", "id3", "id2", "id0", "id1"], "numbers": [[0, -5, -100, -1, -1], [5, 0, -95, 4, 4], [100, 95, 0, 99, 99], [1, -4, -99, 0, 0], [1, -4, -99, 0, 0]]}
+list 177: {"order": ["id1", "id2", "id0", "id3"], "numbers": [[0, -1, -95, -1], [1, 0, 1, 1], [95, -1, 0, 95], [1, -1, -95, 0]]}
+list 178:
+  {
+    "order": ["id5", "id0", "id2", "id4", "id6", "id1", "id3"],
+    "numbers": [
+      [0, 0, -1, -1, -1, -1, -1],
+      [0, 0, -4, -Infinity, -1, 1, -1],
+      [1, 4, 0, -Infinity, 4, 5, -1],
+      [1, Infinity, Infinity, 0, Infinity, Infinity, 0],
+      [1, 1, -4, -Infinity, 0, 1, -1],
+      [1, -1, -5, -Infinity, -1, 0, -1],
+      [1, 1, 1, 0, 1, 1, 0]
+    ]
+  }
+list 179: {"order": ["id1", "id3", "id4", "id0", "id2"], "numbers": [[0, -98.5, -98.5, -3.5, 1.5], [98.5, 0, -1, 95, 100], [98.5, 1, 0, 95, 100], [3.5, -95, -95, 0, 5], [-1.5, -100, -100, -5, 0]]}
+list 180: {"order": ["id0"], "numbers": [[0]]}
+list 181: {"order": ["id3", "id2", "id0", "id1", "id4"], "numbers": [[0, -1, -1, 95, 99], [1, 0, -1, -1, 1], [1, 1, 0, 1, 1], [-95, 1, -1, 0, 4], [-99, -1, -1, -4, 0]]}
+list 182:
+  {
+    "order": ["id3", "id2", "id5", "id0", "id4", "id1"],
+    "numbers": [[0, -8, -3, -8, 1, -103], [8, 0, 5, 1, 8, -95], [3, -5, 0, -5, 3, -100], [8, -1, 5, 0, 8, -95], [-1, -8, -3, -8, 0, -103], [103, 95, 100, 95, 103, 0]]
+  }
+list 183:
+  {
+    "order": ["id3", "id5", "id0", "id2", "id4", "id1"],
+    "numbers": [[0, -3, -5, -4, -3, -4.5], [3, 0, -2, -1, 0, -1.5], [5, 2, 0, 1, 2, 0.5], [4, 1, -1, 0, 1, -0.5], [3, 0, -2, -1, 0, -1.5], [4.5, 1.5, -0.5, 0.5, 1.5, 0]]
+  }
+list 184: {"order": [], "numbers": []}
+list 185: {"order": ["id0"], "numbers": [[0]]}
+list 186: {"order": ["id0", "id1", "id2"], "numbers": [[0, -99, 4], [99, 0, 103], [-4, -103, 0]]}
+list 187:
+  {
+    "order": ["id1", "id2", "id3", "id4", "id0"],
+    "numbers": [[0, -4, 4, -Infinity, -99], [4, 0, 8, -Infinity, -95], [-4, -8, 0, -Infinity, -103], [Infinity, Infinity, Infinity, 0, Infinity], [99, 95, 103, -Infinity, 0]]
+  }
+list 188: {"order": ["id1", "id2", "id3", "id0"], "numbers": [[0, 3, -1, -Infinity], [-3, 0, -4, -Infinity], [1, 4, 0, -Infinity], [Infinity, Infinity, Infinity, 0]]}
+list 189: {"order": ["id3", "id1", "id4", "id0", "id2"], "numbers": [[0, 0, 3, -1, 1], [0, 0, 3, -1, 1], [-3, -3, 0, -4, -3], [1, 1, 4, 0, 1], [-1, -1, 3, -1, 0]]}
+list 190: {"order": ["id0"], "numbers": [[0]]}
+list 191: {"order": ["id0"], "numbers": [[0]]}
+list 192: {"order": ["id0", "id1", "id2", "id3"], "numbers": [[0, 1.5, 4.5, 1.5], [-1.5, 0, 3, 1], [-4.5, -3, 0, -3], [-1.5, -1, 3, 0]]}
+list 193: {"order": ["id1", "id0", "id2"], "numbers": [[0, 95, 100], [-95, 0, 5], [-100, -5, 0]]}
+list 194: {"order": [], "numbers": []}
+list 195: {"order": [], "numbers": []}
+list 196: {"order": [], "numbers": []}
+list 197: {"order": ["id1", "id0", "id2"], "numbers": [[0, -1, 4], [1, 0, 4], [-4, -4, 0]]}
+list 198:
+  {
+    "order": ["id6", "id1", "id2", "id5", "id4", "id3", "id0"],
+    "numbers": [
+      [0, -3.5, -Infinity, -Infinity, -3.5, 4.5, -0.5],
+      [3.5, 0, -Infinity, -Infinity, -1, 8, 3],
+      [Infinity, Infinity, 0, -1, Infinity, Infinity, Infinity],
+      [Infinity, Infinity, 1, 0, Infinity, Infinity, Infinity],
+      [3.5, 1, -Infinity, -Infinity, 0, 8, 3],
+      [-4.5, -8, -Infinity, -Infinity, -8, 0, -5],
+      [0.5, -3, -Infinity, -Infinity, -3, 5, 0]
+    ]
+  }
+list 199:
+  {
+    "order": ["id4", "id2", "id1", "id3", "id0"],
+    "numbers": [[0, -Infinity, 8, 3.5, 4], [Infinity, 0, Infinity, Infinity, Infinity], [-8, -Infinity, 0, -4.5, -4], [-3.5, -Infinity, 4.5, 0, 0.5], [-4, -Infinity, 4, -0.5, 0]]
+  }
+list 200: {"order": ["id0", "id1"], "numbers": [[0, 1], [-1, 0]]}
+list 201:
+  {
+    "order": ["id0", "id3", "id5", "id4", "id1", "id2"],
+    "numbers": [[0, 1, 1, 1, -1, -1], [-1, 0, -0.5, -4, 1, 1], [-1, 0.5, 0, -3.5, 1.5, 1.5], [-1, 4, 3.5, 0, 5, 5], [1, -1, -1.5, -5, 0, 1], [1, -1, -1.5, -5, -1, 0]]
+  }
+list 202: {"order": ["id2", "id0", "id1"], "numbers": [[0, 95, 95], [-95, 0, 1], [-95, -1, 0]]}
+list 203:
+  {
+    "order": ["id0", "id1", "id3", "id4", "id5", "id2"],
+    "numbers": [
+      [0, -Infinity, 3, 3.5, 4, 4],
+      [Infinity, 0, Infinity, Infinity, Infinity, Infinity],
+      [-3, -Infinity, 0, 0.5, 1, 1],
+      [-3.5, -Infinity, -0.5, 0, 0.5, 0.5],
+      [-4, -Infinity, -1, -0.5, 0, -1],
+      [-4, -Infinity, -1, -0.5, 1, 0]
+    ]
+  }
+list 204: {"order": ["id0"], "numbers": [[0]]}
+list 205: {"order": ["id1", "id4", "id3", "id0", "id2"], "numbers": [[0, 1, -4, -0.5, -1], [-1, 0, -5, -1.5, -2], [4, 5, 0, 3.5, 3], [0.5, 1.5, -3.5, 0, -0.5], [1, 2, -3, 0.5, 0]]}
+list 206: {"order": [], "numbers": []}
+list 207:
+  {
+    "order": ["id2", "id6", "id4", "id1", "id5", "id0", "id3"],
+    "numbers": [
+      [0, -98.5, 1.5, -1, -98.5, 0, -1],
+      [98.5, 0, 100, 1, 1, 98.5, 1],
+      [-1.5, -100, 0, 0, -100, -1.5, -1],
+      [1, -1, 0, 0, 0, 1, -1],
+      [98.5, -1, 100, 0, 0, 98.5, -1],
+      [0, -98.5, 1.5, -1, -98.5, 0, -1],
+      [1, -1, 1, 1, 1, 1, 0]
+    ]
+  }
+list 208: {"order": ["id1", "id2", "id0"], "numbers": [[0, -100, 1], [100, 0, 100], [-1, -100, 0]]}
+list 209: {"order": ["id0"], "numbers": [[0]]}
+list 210:
+  {
+    "order": ["id1", "id3", "id4", "id2", "id5", "id6", "id0"],
+    "numbers": [[0, 3, -1, -1, 3, 3, -1], [-3, 0, -3, -3, 1, 1, -3], [1, 3, 0, 0, 3, 3, -1], [1, 3, 0, 0, 3, 3, -1], [-3, -1, -3, -3, 0, 1, -3], [-3, -1, -3, -3, -1, 0, -3], [1, 3, 1, 1, 3, 3, 0]]
+  }
+list 211: {"order": ["id0", "id1", "id3", "id4", "id2"], "numbers": [[0, 3.5, 1, 5, 5], [-3.5, 0, -3.5, 1.5, 1.5], [-1, 3.5, 0, 5, 5], [-5, -1.5, -5, 0, 0], [-5, -1.5, -5, 0, 0]]}
+list 212: {"order": ["id2", "id1", "id3", "id0"], "numbers": [[0, 98, 99, 0], [-98, 0, 1, -1], [-99, -1, 0, 1], [0, 1, -1, 0]]}
+list 213:
+  {
+    "order": ["id0", "id5", "id6", "id4", "id1", "id2", "id3"],
+    "numbers": [[0, 1, 1, -1, -99, 0, -4], [-1, 0, -1, -1, -1, -1, -1], [-1, 1, 0, -1, -100, -1, -5], [1, 1, 1, 0, -99, 1, -4], [99, 1, 100, 99, 0, 1, 95], [0, 1, 1, -1, -1, 0, 0], [4, 1, 5, 4, -95, 0, 0]]
+  }
+list 214: {"order": ["id0"], "numbers": [[0]]}
+list 215: {"order": [], "numbers": []}
+list 216: {"order": ["id2", "id1", "id3", "id4", "id0"], "numbers": [[0, 4.5, 1.5, 1.5, 0.5], [-4.5, 0, -3, -3, -4], [-1.5, 3, 0, 1, -1], [-1.5, 3, -1, 0, -1], [-0.5, 4, 1, 1, 0]]}
+list 217: {"order": ["id0", "id2", "id1"], "numbers": [[0, 1, 1], [-1, 0, -100], [-1, 100, 0]]}
+list 218: {"order": ["id0", "id1"], "numbers": [[0, 1], [-1, 0]]}
+list 219: {"order": ["id1", "id0", "id2"], "numbers": [[0, 1, 1], [-1, 0, 99], [-1, -99, 0]]}
+list 220: {"order": ["id4", "id3", "id1", "id0", "id2"], "numbers": [[0, -1, 1, 1, -1], [1, 0, 3, 1, 5], [-1, -3, 0, 0, 2], [-1, -1, 0, 0, -1], [1, -5, -2, 1, 0]]}
+list 221:
+  {
+    "order": ["id1", "id5", "id0", "id2", "id4", "id3"],
+    "numbers": [
+      [0, 99, -Infinity, 1, 98.5, 100],
+      [-99, 0, -Infinity, -99, -0.5, 1],
+      [Infinity, Infinity, 0, Infinity, Infinity, Infinity],
+      [-1, 99, -Infinity, 0, 98.5, 100],
+      [-98.5, 0.5, -Infinity, -98.5, 0, 1.5],
+      [-100, -1, -Infinity, -100, -1.5, 0]
+    ]
+  }
+list 222: {"order": ["id3", "id0", "id1", "id2"], "numbers": [[0, -5, -5, 1], [5, 0, -1, 1], [5, 1, 0, 1], [-1, -1, -1, 0]]}
+list 223:
+  {
+    "order": ["id2", "id3", "id5", "id1", "id4", "id7", "id0", "id6"],
+    "numbers": [
+      [0, -1, 1, 1, -4, 1, 1, -1],
+      [1, 0, 2, 2, -3, -1, 2, 1],
+      [-1, -2, 0, 1, -5, 0, -1, -1],
+      [-1, -2, -1, 0, -5, -1, -1, -1],
+      [4, 3, 5, 5, 0, -1, 5, 4],
+      [-1, 1, 0, 1, 1, 0, -1, -1],
+      [-1, -2, 1, 1, -5, 1, 0, -1],
+      [1, -1, 1, 1, -4, 1, 1, 0]
+    ]
+  }
+list 224: {"order": [], "numbers": []}
+list 225: {"order": ["id0"], "numbers": [[0]]}
+list 226: {"order": ["id1", "id0", "id2"], "numbers": [[0, 98.5, 100], [-98.5, 0, 1.5], [-100, -1.5, 0]]}
+list 227: {"order": ["id0"], "numbers": [[0]]}
+list 228: {"order": ["id0", "id1", "id3", "id2"], "numbers": [[0, 1, -1, -1], [-1, 0, -1, -1], [1, 1, 0, -1], [1, 1, 1, 0]]}
+list 229:
+  {
+    "order": ["id6", "id0", "id1", "id4", "id3", "id5", "id2"],
+    "numbers": [[0, 0, 1, -1, -1, 1, 1], [0, 0, 1, -1, -1, 1, 1], [-1, -1, 0, -1, -95, 1, 5], [1, 1, 1, 0, -95, 1, 5], [1, 1, 95, 95, 0, 1, 100], [-1, -1, -1, -1, -1, 0, -1], [-1, -1, -5, -5, -100, 1, 0]]
+  }
+list 230:
+  {
+    "order": ["id3", "id1", "id7", "id6", "id4", "id5", "id2", "id0"],
+    "numbers": [
+      [0, Infinity, Infinity, Infinity, Infinity, Infinity, Infinity, 1],
+      [-Infinity, 0, 1, 98, 100, 100, 103, 1],
+      [-Infinity, -1, 0, 98, 100, 100, 103, 0],
+      [-Infinity, -98, -98, 0, 2, 2, 5, 1],
+      [-Infinity, -100, -100, -2, 0, 0, 3, 1],
+      [-Infinity, -100, -100, -2, 0, 0, 3, 1],
+      [-Infinity, -103, -103, -5, -3, -3, 0, 1],
+      [-1, -1, 0, -1, -1, -1, -1, 0]
+    ]
+  }
+list 231: {"order": ["id1", "id0", "id2", "id3"], "numbers": [[0, -5, 3, -1], [5, 0, 8, 4], [-3, -8, 0, -4], [1, -4, 4, 0]]}
+list 232: {"order": ["id0"], "numbers": [[0]]}
+list 233:
+  {
+    "order": ["id0", "id3", "id2", "id4", "id1"],
+    "numbers": [[0, 1, -0.5, -Infinity, -4], [-1, 0, -0.5, -Infinity, -4], [0.5, 0.5, 0, -Infinity, -3.5], [Infinity, Infinity, Infinity, 0, Infinity], [4, 4, 3.5, -Infinity, 0]]
+  }
+list 234: {"order": [], "numbers": []}
+list 235: {"order": [], "numbers": []}
+list 236: {"order": ["id0"], "numbers": [[0]]}
+list 237: {"order": ["id0", "id1", "id2"], "numbers": [[0, -5, -5], [5, 0, -1], [5, 1, 0]]}
+list 238:
+  {
+    "order": ["id3", "id5", "id1", "id4", "id0", "id2"],
+    "numbers": [
+      [0, -1, -1, -1, -1, 1],
+      [1, 0, -100, -2, -Infinity, 1],
+      [1, 100, 0, 98, -Infinity, 100],
+      [1, 2, -98, 0, -Infinity, 2],
+      [1, Infinity, Infinity, Infinity, 0, Infinity],
+      [-1, -1, -100, -2, -Infinity, 0]
+    ]
+  }
+list 239: {"order": ["id0"], "numbers": [[0]]}
+list 240: {"order": ["id0", "id2", "id1"], "numbers": [[0, 0.5, 4.5], [-0.5, 0, 4], [-4.5, -4, 0]]}
+list 241: {"order": ["id0", "id1", "id2"], "numbers": [[0, Infinity, Infinity], [-Infinity, 0, 4], [-Infinity, -4, 0]]}
+list 242:
+  {
+    "order": ["id0", "id4", "id1", "id3", "id2"],
+    "numbers": [[0, 1, -1, -1, -1], [-1, 0, 3, -Infinity, 3.5], [1, -3, 0, -Infinity, 0.5], [1, Infinity, Infinity, 0, Infinity], [1, -3.5, -0.5, -Infinity, 0]]
+  }
+list 243:
+  {
+    "order": ["id2", "id4", "id5", "id1", "id7", "id6", "id3", "id0"],
+    "numbers": [
+      [0, 1, Infinity, Infinity, Infinity, -1, Infinity, Infinity],
+      [-1, 0, 1, -1, -1, -1, 1, -1],
+      [-Infinity, -1, 0, -3, 2, -1, -98, 1],
+      [-Infinity, 1, 3, 0, 5, -1, -95, 4],
+      [-Infinity, 1, -2, -5, 0, 0, -100, -1],
+      [1, 1, 1, 1, 0, 0, 1, 0],
+      [-Infinity, -1, 98, 95, 100, -1, 0, 99],
+      [-Infinity, 1, -1, -4, 1, 0, -99, 0]
+    ]
+  }
+list 244:
+  {
+    "order": ["id6", "id3", "id5", "id2", "id0", "id1", "id4"],
+    "numbers": [
+      [0, -0.5, 4.5, 4.5, -98.5, -3.5, -1],
+      [0.5, 0, 5, 5, -98, -3, 0.5],
+      [-4.5, -5, 0, 1, -103, -8, -4.5],
+      [-4.5, -5, -1, 0, -103, -8, -4.5],
+      [98.5, 98, 103, 103, 0, 95, 98.5],
+      [3.5, 3, 8, 8, -95, 0, 3.5],
+      [1, -0.5, 4.5, 4.5, -98.5, -3.5, 0]
+    ]
+  }
+list 245:
+  {
+    "order": ["id0", "id4", "id5", "id2", "id3", "id1", "id7", "id6"],
+    "numbers": [
+      [0, 0, 4.5, 0.5, 1.5, 0.5, 0.5, 0.5],
+      [0, 0, 4.5, 0.5, 1.5, 0.5, 0.5, 0.5],
+      [-4.5, -4.5, 0, -4, -3, -4, -4, -4],
+      [-0.5, -0.5, 4, 0, 1, -1, 1, 1],
+      [-1.5, -1.5, 3, -1, 0, -1, -1, -1],
+      [-0.5, -0.5, 4, 1, 1, 0, 1, 1],
+      [-0.5, -0.5, 4, -1, 1, -1, 0, -1],
+      [-0.5, -0.5, 4, -1, 1, -1, 1, 0]
+    ]
+  }
+list 246:
+  {
+    "order": ["id3", "id0", "id6", "id5", "id4", "id7", "id1", "id2"],
+    "numbers": [
+      [0, Infinity, Infinity, Infinity, Infinity, -1, Infinity, Infinity],
+      [-Infinity, 0, 3, 4, 4, -1, 4, -1],
+      [-Infinity, -3, 0, 1, 1, -1, 1, -3],
+      [-Infinity, -4, -1, 0, -1, -1, -1, -4],
+      [-Infinity, -4, -1, 1, 0, -1, -1, -4],
+      [1, 1, 1, 1, 1, 0, -1, -1],
+      [-Infinity, -4, -1, 1, 1, 1, 0, -4],
+      [-Infinity, 1, 3, 4, 4, 1, 4, 0]
+    ]
+  }
+list 247:
+  {
+    "order": ["id2", "id1", "id4", "id0", "id6", "id3", "id5"],
+    "numbers": [
+      [0, -Infinity, 1, -1, -4, 1, -4],
+      [Infinity, 0, Infinity, Infinity, Infinity, Infinity, Infinity],
+      [-1, -Infinity, 0, -1, -4, 1, -4],
+      [1, -Infinity, 1, 0, -4, 1, -4],
+      [4, -Infinity, 4, 4, 0, 5, 1],
+      [-1, -Infinity, -1, -1, -5, 0, -5],
+      [4, -Infinity, 4, 4, -1, 5, 0]
+    ]
+  }
+list 248: {"order": ["id0"], "numbers": [[0]]}
+list 249: {"order": ["id4", "id2", "id0", "id1", "id3"], "numbers": [[0, 5, 3, 3.5, 1], [-5, 0, -2, -1.5, -5], [-3, 2, 0, 0.5, -3], [-3.5, 1.5, -0.5, 0, -3.5], [-1, 5, 3, 3.5, 0]]}
+list 250: {"order": ["id1", "id0", "id2", "id3"], "numbers": [[0, -0.5, -0.5, -Infinity], [0.5, 0, -1, -Infinity], [0.5, 1, 0, -Infinity], [Infinity, Infinity, Infinity, 0]]}
+list 251: {"order": ["id0"], "numbers": [[0]]}
+list 252:
+  {
+    "order": ["id4", "id3", "id6", "id0", "id5", "id2", "id1"],
+    "numbers": [
+      [0, Infinity, Infinity, Infinity, Infinity, Infinity, Infinity],
+      [-Infinity, 0, 4, 1, -95, 3, 5],
+      [-Infinity, -4, 0, -4, -99, -1, 1],
+      [-Infinity, -1, 4, 0, -95, 3, 5],
+      [-Infinity, 95, 99, 95, 0, 98, 100],
+      [-Infinity, -3, 1, -3, -98, 0, 2],
+      [-Infinity, -5, -1, -5, -100, -2, 0]
+    ]
+  }
+list 253: {"order": ["id1", "id0"], "numbers": [[0, -Infinity], [Infinity, 0]]}
+list 254:
+  {
+    "order": ["id6", "id3", "id2", "id7", "id1", "id0", "id5", "id4"],
+    "numbers": [
+      [0, 0, 1, 4, -1, -4, -1, 1],
+      [0, 0, 1, 4, -1, -4, -1, 1],
+      [-1, -1, 0, 3, -1, -5, -2, -1],
+      [-4, -4, -3, 0, -4, -8, -5, -3],
+      [1, 1, 1, 4, 0, -4, -1, 1],
+      [4, 4, 5, 8, 4, 0, 3, 5],
+      [1, 1, 2, 5, 1, -3, 0, 2],
+      [-1, -1, 1, 3, -1, -5, -2, 0]
+    ]
+  }
+list 255:
+  {
+    "order": ["id2", "id4", "id0", "id3", "id5", "id1"],
+    "numbers": [
+      [0, 8, 5, -Infinity, -Infinity, 3.5],
+      [-8, 0, -3, -Infinity, -Infinity, -4.5],
+      [-5, 3, 0, -Infinity, -Infinity, -1.5],
+      [Infinity, Infinity, Infinity, 0, 1, Infinity],
+      [Infinity, Infinity, Infinity, -1, 0, Infinity],
+      [-3.5, 4.5, 1.5, -Infinity, -Infinity, 0]
+    ]
+  }
+list 256: {"order": ["id2", "id3", "id1", "id0"], "numbers": [[0, -1, -Infinity, -1], [1, 0, -Infinity, -1], [Infinity, Infinity, 0, Infinity], [1, 1, -Infinity, 0]]}
+list 257:
+  {
+    "order": ["id3", "id1", "id0", "id4", "id2"],
+    "numbers": [[0, -1, 103, 95, -Infinity], [1, 0, 103, 95, -Infinity], [-103, -103, 0, -8, -Infinity], [-95, -95, 8, 0, -Infinity], [Infinity, Infinity, Infinity, Infinity, 0]]
+  }
+list 258: {"order": ["id3", "id2", "id0", "id1", "id4"], "numbers": [[0, -99, -1, 4, -99], [99, 0, 99, 103, 1], [1, -99, 0, 4, -99], [-4, -103, -4, 0, -103], [99, -1, 99, 103, 0]]}
+list 259: {"order": ["id1", "id0", "id2"], "numbers": [[0, -100, -5], [100, 0, 95], [5, -95, 0]]}
+list 260: {"order": ["id3", "id4", "id0", "id1", "id2"], "numbers": [[0, 8, 1, 5, 4], [-8, 0, -8, -3, -4], [-1, 8, 0, 5, 4], [-5, 3, -5, 0, -1], [-4, 4, -4, 1, 0]]}
+list 261:
+  {
+    "order": ["id4", "id2", "id5", "id6", "id3", "id1", "id0"],
+    "numbers": [
+      [0, -99, -0.5, -Infinity, -0.5, 1, -99],
+      [99, 0, 98.5, -Infinity, 98.5, -1, -1],
+      [0.5, -98.5, 0, -Infinity, 1, 1, -98.5],
+      [Infinity, Infinity, Infinity, 0, Infinity, 1, Infinity],
+      [0.5, -98.5, -1, -Infinity, 0, 1, -98.5],
+      [-1, 1, -1, -1, -1, 0, 0],
+      [99, 1, 98.5, -Infinity, 98.5, 0, 0]
+    ]
+  }
+list 262: {"order": ["id1", "id0"], "numbers": [[0, -1], [1, 0]]}
+list 263: {"order": ["id0"], "numbers": [[0]]}
+list 264: {"order": ["id0"], "numbers": [[0]]}
+list 265:
+  {
+    "order": ["id5", "id2", "id3", "id0", "id1", "id4"],
+    "numbers": [
+      [0, Infinity, Infinity, Infinity, 1, Infinity],
+      [-Infinity, 0, -3, -4.5, -Infinity, -4.5],
+      [-Infinity, 3, 0, -1.5, -Infinity, -1.5],
+      [-Infinity, 4.5, 1.5, 0, -Infinity, 1],
+      [-1, Infinity, Infinity, Infinity, 0, Infinity],
+      [-Infinity, 4.5, 1.5, -1, -Infinity, 0]
+    ]
+  }
+list 266: {"order": ["id0"], "numbers": [[0]]}
+list 267: {"order": ["id3", "id2", "id1", "id0"], "numbers": [[0, 1, -Infinity, -1], [-1, 0, -Infinity, -1], [Infinity, Infinity, 0, Infinity], [1, 1, -Infinity, 0]]}
+list 268: {"order": [], "numbers": []}
+list 269: {"order": ["id0"], "numbers": [[0]]}
+list 270: {"order": ["id3", "id2", "id0", "id1"], "numbers": [[0, -3, -3, 2], [3, 0, -1, 5], [3, 1, 0, 5], [-2, -5, -5, 0]]}
+list 271: {"order": ["id0"], "numbers": [[0]]}
+list 272: {"order": ["id0", "id2", "id1", "id3"], "numbers": [[0, -1, -1, -1], [1, 0, -1, -1], [1, 1, 0, 1], [1, 1, -1, 0]]}
+list 273: {"order": ["id0", "id2", "id1", "id3"], "numbers": [[0, 3.5, -Infinity, -Infinity], [-3.5, 0, -Infinity, -Infinity], [Infinity, Infinity, 0, -1], [Infinity, Infinity, 1, 0]]}
+list 274:
+  {
+    "order": ["id6", "id3", "id2", "id7", "id5", "id1", "id4", "id0"],
+    "numbers": [
+      [0, 4, 8, 5, -Infinity, 3, 3, -1],
+      [-4, 0, 4, 1, -Infinity, -1, -1, -4],
+      [-8, -4, 0, -3, -Infinity, -5, -5, -8],
+      [-5, -1, 3, 0, -Infinity, -2, -2, -5],
+      [Infinity, Infinity, Infinity, Infinity, 0, Infinity, Infinity, Infinity],
+      [-3, 1, 5, 2, -Infinity, 0, -1, -3],
+      [-3, 1, 5, 2, -Infinity, 1, 0, -3],
+      [1, 4, 8, 5, -Infinity, 3, 3, 0]
+    ]
+  }
+list 275: {"order": [], "numbers": []}
+list 276:
+  {
+    "order": ["id5", "id0", "id4", "id3", "id2", "id1", "id6"],
+    "numbers": [[0, 1, 1, 3, -1, 1, 1], [-1, 0, -1, 3, -1, -1, -1], [-1, 1, 0, 3, -1, -1, -1], [-3, -3, -3, 0, -4, -3, -3], [1, 1, 1, 4, 0, 1, 1], [-1, 1, 1, 3, -1, 0, -1], [-1, 1, 1, 3, -1, 1, 0]]
+  }
+list 277:
+  {
+    "order": ["id0", "id5", "id4", "id1", "id6", "id2", "id3"],
+    "numbers": [[0, -95, 1, 4, 5, 5, 4], [95, 0, 95, 99, 100, 100, 99], [-1, -95, 0, 4, 5, 5, 4], [-4, -99, -4, 0, 1, 1, 1], [-5, -100, -5, -1, 0, 1, -1], [-5, -100, -5, -1, -1, 0, -1], [-4, -99, -4, -1, 1, 1, 0]]
+  }
+list 278: {"order": ["id3", "id0", "id1", "id2"], "numbers": [[0, -95, 4, -Infinity], [95, 0, 99, -Infinity], [-4, -99, 0, -Infinity], [Infinity, Infinity, Infinity, 0]]}
+list 279: {"order": ["id4", "id2", "id0", "id1", "id3"], "numbers": [[0, 1, 1, 1, 1], [-1, 0, 2, -Infinity, -1], [-1, -2, 0, -Infinity, -2], [-1, Infinity, Infinity, 0, Infinity], [-1, 1, 2, -Infinity, 0]]}
+list 280: {"order": ["id1", "id0", "id2"], "numbers": [[0, -Infinity, -1], [Infinity, 0, Infinity], [1, -Infinity, 0]]}
+list 281: {"order": ["id0"], "numbers": [[0]]}
+list 282: {"order": ["id2", "id0", "id1", "id3"], "numbers": [[0, 2, 0.5, 0.5], [-2, 0, -1.5, -1.5], [-0.5, 1.5, 0, -1], [-0.5, 1.5, 1, 0]]}
+list 283: {"order": ["id0", "id1"], "numbers": [[0, -4], [4, 0]]}
+list 284:
+  {
+    "order": ["id2", "id4", "id1", "id3", "id0"],
+    "numbers": [[0, 3, -Infinity, 4, -95], [-3, 0, -Infinity, 1, -98], [Infinity, Infinity, 0, Infinity, Infinity], [-4, -1, -Infinity, 0, -99], [95, 98, -Infinity, 99, 0]]
+  }
+list 285: {"order": ["id0", "id4", "id2", "id3", "id1"], "numbers": [[0, 95, 103, 99, 100], [-95, 0, 8, 4, 5], [-103, -8, 0, -4, -3], [-99, -4, 4, 0, 1], [-100, -5, 3, -1, 0]]}
+list 286: {"order": ["id1", "id0"], "numbers": [[0, 1], [-1, 0]]}
+list 287: {"order": ["id0", "id1"], "numbers": [[0, 1], [-1, 0]]}
+list 288: {"order": ["id0"], "numbers": [[0]]}
+list 289: {"order": ["id1", "id2", "id0"], "numbers": [[0, -3, 2], [3, 0, 5], [-2, -5, 0]]}
+list 290:
+  {
+    "order": ["id1", "id5", "id3", "id6", "id2", "id0", "id4"],
+    "numbers": [
+      [0, 1, -4, -4, 1, -Infinity, -0.5],
+      [-1, 0, -1, -1, -1, 0, -1],
+      [4, 1, 0, -1, 4, -Infinity, 3.5],
+      [4, 1, 1, 0, 4, -Infinity, 3.5],
+      [-1, 1, -4, -4, 0, -Infinity, -0.5],
+      [Infinity, 0, Infinity, Infinity, Infinity, 0, Infinity],
+      [0.5, 1, -3.5, -3.5, 0.5, -Infinity, 0]
+    ]
+  }
+list 291: {"order": ["id0", "id2", "id3", "id4", "id1"], "numbers": [[0, 8, 5, 1, -1], [-8, 0, -3, -8, -8], [-5, 3, 0, -5, -5], [-1, 8, 5, 0, -1], [1, 8, 5, 1, 0]]}
+list 292: {"order": ["id1", "id0", "id2"], "numbers": [[0, 0, -1], [0, 0, -1], [1, 1, 0]]}
+list 293: {"order": ["id0"], "numbers": [[0]]}
+list 294:
+  {
+    "order": ["id1", "id0", "id5", "id3", "id2", "id4"],
+    "numbers": [[0, 4, 3, 1, 1, 5], [-4, 0, -1, -4, -4, 1], [-3, 1, 0, -3, -3, 2], [-1, 4, 3, 0, 1, 5], [-1, 4, 3, -1, 0, 5], [-5, -1, -2, -5, -5, 0]]
+  }
+list 295: {"order": ["id0", "id1"], "numbers": [[0, 1], [-1, 0]]}
+list 296: {"order": ["id0", "id1", "id2", "id4", "id3"], "numbers": [[0, -5, -3, -5, -8], [5, 0, 2, 1, -3], [3, -2, 0, -2, -5], [5, -1, 2, 0, -3], [8, 3, 5, 3, 0]]}
+list 297:
+  {
+    "order": ["id3", "id0", "id5", "id1", "id6", "id2", "id4"],
+    "numbers": [
+      [0, -1, 1, 1, 1, 0, 1],
+      [1, 0, 98, -Infinity, 100, -Infinity, 1],
+      [-1, -98, 0, -Infinity, 2, -Infinity, 0],
+      [-1, Infinity, Infinity, 0, Infinity, -1, 0],
+      [-1, -100, -2, -Infinity, 0, -Infinity, -1],
+      [0, Infinity, Infinity, 1, Infinity, 0, 1],
+      [-1, -1, 0, 0, 1, -1, 0]
+    ]
+  }
+list 298: {"order": [], "numbers": []}
+list 299:
+  {
+    "order": ["id1", "id5", "id0", "id3", "id2", "id4", "id6"],
+    "numbers": [
+      [0, 3.5, 8, -95, 8, 3, 5],
+      [-3.5, 0, 4.5, -98.5, 4.5, -0.5, 1.5],
+      [-8, -4.5, 0, -103, -1, -5, -3],
+      [95, 98.5, 103, 0, 103, 98, 100],
+      [-8, -4.5, 1, -103, 0, -5, -3],
+      [-3, 0.5, 5, -98, 5, 0, 2],
+      [-5, -1.5, 3, -100, 3, -2, 0]
+    ]
+  }"
+`;
+
+exports[`compareBoards > boards equal in createdAt and name compare as 0 and keep their list order 1`] = `
+"list order: {"order": ["x", "y", "w"], "numbers": [[0, 0, 0], [0, 0, 0], [0, 0, 0]]}
+reversed: {"order": ["w", "y", "x"], "numbers": [[0, 0, 0], [0, 0, 0], [0, 0, 0]]}"
+`;
+
+exports[`compareBoards > breaks createdAt ties by name.localeCompare 1`] = `"name ties: {"order": ["a", "m", "z"], "numbers": [[0, 1, 1], [-1, 0, -1], [-1, 1, 0]]}"`;
+
+exports[`compareBoards > empty names, empty and one-board lists 1`] = `
+"empty list: {"order": [], "numbers": []}
+one board: {"order": ["only"], "numbers": [[0]]}
+empty name: {"order": ["b", "a"], "numbers": [[0, -1], [1, 0]]}"
+`;
+
+exports[`compareBoards > is not numeric-aware: "10" sorts before "9" 1`] = `"{"order": ["n10", "n2", "n9"], "numbers": [[0, 1, 1], [-1, 0, -1], [-1, 1, 0]]}"`;
+
+exports[`compareBoards > name ties use locale order, not code unit order 1`] = `"locale: {"order": ["a", "A", "B", "e1", "e2", "f"], "numbers": [[0, 1, -1, -1, -1, 1], [-1, 0, -1, -1, -1, -1], [1, 1, 0, 1, -1, 1], [1, 1, -1, 0, -1, 1], [1, 1, 1, 1, 0, 1], [-1, 1, -1, -1, -1, 0]]}"`;
+
+exports[`compareBoards > orders by createdAt first, oldest first 1`] = `"createdAt: {"order": ["a", "b", "c"], "numbers": [[0, 20, 10], [-20, 0, -10], [-10, 10, 0]]}"`;
+
+exports[`compareBoards > returns the createdAt difference itself, not just its sign 1`] = `"difference: {"order": ["b", "a"], "numbers": [[0, 42], [-42, 0]]}"`;
+
+exports[`compareBoards > unusual createdAt values fall through to the name where the difference is 0 or NaN 1`] = `
+"odd createdAt:
+  {
+    "order": ["ninf", "neg", "negzero", "zero", "frac", "big", "huge", "inf1", "inf2", "nan"],
+    "numbers": [
+      [0, 1, 1, -1, -1, -1, -1, 1, 1, 1],
+      [-1, 0, -1, Infinity, Infinity, Infinity, Infinity, Infinity, Infinity, Infinity],
+      [-1, 1, 0, Infinity, Infinity, Infinity, Infinity, Infinity, Infinity, Infinity],
+      [1, -Infinity, -Infinity, 0, -Infinity, -Infinity, -Infinity, -Infinity, -Infinity, -Infinity],
+      [1, -Infinity, -Infinity, Infinity, 0, 1, 5, -0.5, -1e+300, -1.7976931348623157e+308],
+      [1, -Infinity, -Infinity, Infinity, -1, 0, 5, -0.5, -1e+300, -1.7976931348623157e+308],
+      [1, -Infinity, -Infinity, Infinity, -5, -5, 0, -5.5, -1e+300, -1.7976931348623157e+308],
+      [-1, -Infinity, -Infinity, Infinity, 0.5, 0.5, 5.5, 0, -1e+300, -1.7976931348623157e+308],
+      [-1, -Infinity, -Infinity, Infinity, 1e+300, 1e+300, 1e+300, 1e+300, 0, -1.7976931248623157e+308],
+      [-1, -Infinity, -Infinity, Infinity, 1.7976931348623157e+308, 1.7976931348623157e+308, 1.7976931348623157e+308, 1.7976931348623157e+308, 1.7976931248623157e+308, 0]
+    ]
+  }"
+`;

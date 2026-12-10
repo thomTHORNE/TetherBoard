@@ -1,0 +1,3688 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`random localStorage contents > cases 0 to 99 1`] = `
+"0:
+  store: {
+    "boards": {
+      "1": {
+        "name": 7,
+        "createdAt": 2,
+        "cards": [
+          {"id": "c0", "x": 63, "y": 46, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 87, "y": 37, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 135, "y": 260, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 3
+      },
+      "2": {"name": "b", "createdAt": [4], "cards": []},
+      "a": {
+        "name": "B",
+        "createdAt": false,
+        "cards": [
+          {"id": "c0", "x": 304, "y": 54, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 216, "y": 106, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 4
+      },
+      "c": {"name": 7, "createdAt": "abc", "cards": []}
+    }
+  }
+  entries (4):
+    "1": id="1" name="7" createdAt=2 unsaved=false data=store[1]
+    "2": id="2" name="b" createdAt=4 unsaved=false data=store[2]
+    "a": id="a" name="B" createdAt=0 unsaved=false data=store[a]
+    "c": id="c" name="7" createdAt=0 unsaved=false data=store[c]
+  pick: "c"
+1:
+  store: {
+    "boards": {
+      "1": {"name": "Beta", "createdAt": -3, "cards": [], "links": []},
+      "2": {
+        "name": "Alpha",
+        "createdAt": "abc",
+        "cards": [
+          {"id": "c0", "x": 49, "y": 252, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 387, "y": 233, "title": "", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 1
+      },
+      "d": {"name": ["x"], "createdAt": true, "cards": [{"id": "c0", "x": 104, "y": 251, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 3, "links": []},
+      "f": {"createdAt": -3, "cards": [{"id": "c0", "x": 153, "y": 18, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}]}
+    }
+  }
+  entries (4):
+    "1": id="1" name="Beta" createdAt=-3 unsaved=false data=store[1]
+    "2": id="2" name="Alpha" createdAt=0 unsaved=false data=store[2]
+    "d": id="d" name="x" createdAt=1 unsaved=false data=store[d]
+    "f": id="f" name="Untitled board" createdAt=-3 unsaved=false data=store[f]
+  pick: "1"
+2:
+  store: {"boards": {"10": {"name": "alpha", "createdAt": 0, "cards": [], "seq": 4, "links": []}, "c": {"name": "B", "createdAt": null, "cards": [], "seq": 2, "extra": "x"}}}
+  entries (2):
+    "10": id="10" name="alpha" createdAt=0 unsaved=false data=store[10]
+    "c": id="c" name="B" createdAt=0 unsaved=false data=store[c]
+  pick: "10"
+3:
+  store: {
+    "boards": {
+      "10": {"name": null, "createdAt": -3, "cards": [{"id": "c0", "x": 153, "y": 33, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "extra": [1]},
+      "b": "str",
+      "e": {
+        "name": null,
+        "createdAt": [4],
+        "cards": [
+          {"id": "c0", "x": 171, "y": 160, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 253, "y": 277, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}}
+        ],
+        "frames": [],
+        "extra": "x"
+      },
+      "toString": "str"
+    }
+  }
+  entries (4):
+    "10": id="10" name="Untitled board" createdAt=-3 unsaved=false data=store[10]
+    "b": id="b" name="Untitled board" createdAt=0 unsaved=false data="str"
+    "e": id="e" name="Untitled board" createdAt=4 unsaved=false data=store[e]
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data="str"
+  pick: "toString"
+4:
+  store: {"boards": [{"name": "b", "createdAt": 1, "cards": []}, null]}
+  entries (2):
+    "0": id="0" name="b" createdAt=1 unsaved=false data=store[0]
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "1"
+5:
+  store: {
+    "boards": {
+      "10": {
+        "name": "Beta",
+        "createdAt": "",
+        "cards": [
+          {"id": "c0", "x": 335, "y": 290, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 353, "y": 284, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}}
+        ],
+        "seq": 3,
+        "frames": [],
+        "extra": "x"
+      },
+      "a": {"name": "alpha", "createdAt": 2, "cards": [{"id": "c0", "x": 125, "y": 229, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "toString": {"name": "  Gamma  ", "createdAt": [], "cards": [{"id": "c0", "x": 258, "y": 154, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "frames": [], "extra": null},
+      "b": {"name": "", "createdAt": 2, "cards": [], "seq": 4}
+    }
+  }
+  entries (4):
+    "10": id="10" name="Beta" createdAt=0 unsaved=false data=store[10]
+    "a": id="a" name="alpha" createdAt=2 unsaved=false data=store[a]
+    "toString": id="toString" name="Gamma" createdAt=0 unsaved=false data=store[toString]
+    "b": id="b" name="Untitled board" createdAt=2 unsaved=false data=store[b]
+  pick: "10"
+6:
+  store: {"boards": {"toString": {"name": "Same", "cards": []}, "f": {"cards": [], "seq": 5}}}
+  entries (2):
+    "toString": id="toString" name="Same" createdAt=0 unsaved=false data=store[toString]
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data=store[f]
+  pick: "toString"
+7:
+  store: {"boards": {"e": true, "toString": {"name": "Alpha", "createdAt": "", "cards": [], "seq": 4, "links": [], "extra": null}}}
+  entries (2):
+    "e": id="e" name="Untitled board" createdAt=0 unsaved=false data=true
+    "toString": id="toString" name="Alpha" createdAt=0 unsaved=false data=store[toString]
+  pick: "toString"
+8:
+  store: {
+    "boards": {
+      "2": {
+        "name": null,
+        "createdAt": 0,
+        "cards": [
+          {"id": "c0", "x": 249, "y": 232, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 349, "y": 276, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 0,
+        "extra": null
+      },
+      "toString": {
+        "name": "Same",
+        "createdAt": false,
+        "cards": [
+          {"id": "c0", "x": 151, "y": 49, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 133, "y": 169, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 4
+      },
+      "e": {"name": "Same", "createdAt": "Infinity", "cards": [{"id": "c0", "x": 141, "y": 43, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 5, "frames": []}
+    }
+  }
+  entries (3):
+    "2": id="2" name="Untitled board" createdAt=0 unsaved=false data=store[2]
+    "toString": id="toString" name="Same" createdAt=0 unsaved=false data=store[toString]
+    "e": id="e" name="Same" createdAt=Infinity unsaved=false data=store[e]
+  pick: "toString"
+9:
+  store: {"boards": []}
+  entries: none
+  pick: null
+10:
+  store: {
+    "boards": {
+      "1": {"name": "", "createdAt": 3, "cards": [{"id": "c0", "x": 263, "y": 162, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 4, "links": []},
+      "d": 0,
+      "f": {"createdAt": 2, "cards": [{"id": "c0", "x": 27, "y": 198, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "frames": []},
+      "a": {
+        "createdAt": 1000000000000000,
+        "cards": [{"id": "c0", "x": 176, "y": 136, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}],
+        "seq": 1,
+        "links": []
+      }
+    }
+  }
+  entries (4):
+    "1": id="1" name="Untitled board" createdAt=3 unsaved=false data=store[1]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data={}
+    "f": id="f" name="Untitled board" createdAt=2 unsaved=false data=store[f]
+    "a": id="a" name="Untitled board" createdAt=1000000000000000 unsaved=false data=store[a]
+  pick: "f"
+11:
+  store: {
+    "boards": {
+      "2": {
+        "name": "Beta",
+        "cards": [
+          {"id": "c0", "x": 326, "y": 91, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 298, "y": 2, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 230, "y": 13, "title": "", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "frames": [],
+        "links": []
+      },
+      "f": {"name": "b", "createdAt": [], "cards": [{"id": "c0", "x": 229, "y": 100, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "links": []}
+    }
+  }
+  entries (2):
+    "2": id="2" name="Beta" createdAt=0 unsaved=false data=store[2]
+    "f": id="f" name="b" createdAt=0 unsaved=false data=store[f]
+  pick: "f"
+12:
+  store: {
+    "boards": {
+      "2": "str",
+      "10": {
+        "name": "Same",
+        "createdAt": "",
+        "cards": [
+          {"id": "c0", "x": 195, "y": 43, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 361, "y": 166, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 391, "y": 89, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      },
+      "c": {"name": "Same", "createdAt": "5", "cards": [], "links": []},
+      "a": {"name": "B", "cards": [{"id": "c0", "x": 231, "y": 27, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "frames": []}
+    },
+    "other": {"a": 1}
+  }
+  entries (4):
+    "2": id="2" name="Untitled board" createdAt=0 unsaved=false data="str"
+    "10": id="10" name="Same" createdAt=0 unsaved=false data=store[10]
+    "c": id="c" name="Same" createdAt=5 unsaved=false data=store[c]
+    "a": id="a" name="B" createdAt=0 unsaved=false data=store[a]
+  pick: "a"
+13:
+  store: {
+    "boards": {
+      "2": {"name": "alpha", "createdAt": [], "cards": [], "links": []},
+      "toString": {
+        "name": null,
+        "cards": [{"id": "c0", "x": 338, "y": 223, "title": "", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 277, "y": 109, "title": "", "desc": "", "done": false, "tags": [], "num": 1}],
+        "seq": 5
+      }
+    }
+  }
+  entries (2):
+    "2": id="2" name="alpha" createdAt=0 unsaved=false data=store[2]
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data=store[toString]
+  pick: "2"
+14:
+  store: {
+    "boards": {
+      "2": {
+        "name": "  Gamma  ",
+        "createdAt": [4],
+        "cards": [
+          {"id": "c0", "x": 132, "y": 224, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 292, "y": 231, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 180, "y": 264, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      },
+      "10": {"name": {"n": 1}, "createdAt": 1, "cards": [{"id": "c0", "x": 341, "y": 227, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}]},
+      "c": {"name": "   ", "createdAt": false, "cards": [{"id": "c0", "x": 4, "y": 23, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}], "frames": []},
+      "b": {"name": 0, "cards": [], "seq": 1, "frames": []}
+    }
+  }
+  entries (4):
+    "2": id="2" name="Gamma" createdAt=4 unsaved=false data=store[2]
+    "10": id="10" name="[object Object]" createdAt=1 unsaved=false data=store[10]
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=store[c]
+    "b": id="b" name="Untitled board" createdAt=0 unsaved=false data=store[b]
+  pick: "c"
+15:
+  store: {"boards": {"f": {"name": 7, "cards": [], "frames": []}}}
+  entries (1):
+    "f": id="f" name="7" createdAt=0 unsaved=false data=store[f]
+  pick: "f"
+16:
+  store: {
+    "boards": {
+      "10": {"name": "Beta", "createdAt": [4], "cards": []},
+      "c": {"name": true, "createdAt": null, "cards": [], "frames": []},
+      "f": {"createdAt": 0, "cards": [{"id": "c0", "x": 5, "y": 182, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "a": {"name": "Ünï", "createdAt": "Infinity", "cards": [{"id": "c0", "x": 326, "y": 76, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "frames": [], "extra": "x"}
+    }
+  }
+  entries (4):
+    "10": id="10" name="Beta" createdAt=4 unsaved=false data=store[10]
+    "c": id="c" name="true" createdAt=0 unsaved=false data=store[c]
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data=store[f]
+    "a": id="a" name="Ünï" createdAt=Infinity unsaved=false data=store[a]
+  pick: "c"
+17:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+18:
+  store: {
+    "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "l0", "x": 237, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}}
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+19:
+  store: {"boards": {"c": {"createdAt": 1000000000000000, "cards": [], "links": []}}}
+  entries (1):
+    "c": id="c" name="Untitled board" createdAt=1000000000000000 unsaved=false data=store[c]
+  pick: "c"
+20:
+  store: {
+    "boards": {
+      "f": {
+        "name": "B",
+        "cards": [
+          {"id": "c0", "x": 197, "y": 163, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 284, "y": 27, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}},
+          {"id": "c2", "x": 268, "y": 176, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 1
+      }
+    }
+  }
+  entries (1):
+    "f": id="f" name="B" createdAt=0 unsaved=false data=store[f]
+  pick: "f"
+21:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+22:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+23:
+  store: {
+    "boards": {
+      "toString": {
+        "name": "Same",
+        "createdAt": 3,
+        "cards": [
+          {"id": "c0", "x": 320, "y": 220, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 263, "y": 241, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "frames": []
+      },
+      "d": {"createdAt": 0, "cards": [{"id": "c0", "x": 6, "y": 80, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 5, "frames": []}
+    }
+  }
+  entries (2):
+    "toString": id="toString" name="Same" createdAt=3 unsaved=false data=store[toString]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data=store[d]
+  pick: "toString"
+24:
+  store: {"boards": {"b": {"name": "B", "createdAt": "Infinity", "cards": [], "seq": 0}}, "other": "x"}
+  entries (1):
+    "b": id="b" name="B" createdAt=Infinity unsaved=false data=store[b]
+  pick: "b"
+25:
+  store: {
+    "boards": {
+      "c": {
+        "name": "",
+        "createdAt": "",
+        "cards": [{"id": "c0", "x": 21, "y": 104, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 325, "y": 237, "title": "", "desc": "", "done": false, "tags": [], "num": 1}],
+        "frames": [],
+        "links": []
+      },
+      "b": {"name": "Ünï", "createdAt": "Infinity", "cards": [{"id": "c0", "x": 93, "y": 258, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "frames": []}
+    }
+  }
+  entries (2):
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=store[c]
+    "b": id="b" name="Ünï" createdAt=Infinity unsaved=false data=store[b]
+  pick: "c"
+26:
+  store: {
+    "boards": {
+      "10": {"name": "x" * 90, "createdAt": null, "cards": [], "seq": 4, "frames": [], "links": []},
+      "toString": null,
+      "a": {
+        "name": "",
+        "createdAt": 3,
+        "cards": [
+          {"id": "c0", "x": 369, "y": 165, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 181, "y": 179, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 0,
+        "links": []
+      },
+      "f": {"name": "Same", "cards": [{"id": "c0", "x": 227, "y": 52, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": [], "links": []}
+    }
+  }
+  entries (4):
+    "10": id="10" name="x" * 80 createdAt=0 unsaved=false data=store[10]
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data={}
+    "a": id="a" name="Untitled board" createdAt=3 unsaved=false data=store[a]
+    "f": id="f" name="Same" createdAt=0 unsaved=false data=store[f]
+  pick: "f"
+27:
+  store: {
+    "boards": {
+      "main": {
+        "name": "My board",
+        "createdAt": 0,
+        "cards": [
+          {"id": "l0", "x": 75, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "l1", "x": 31, "y": 10, "title": "T-l1", "desc": "", "done": false, "tags": [], "num": 2}
+        ],
+        "seq": 2,
+        "frames": [],
+        "links": []
+      }
+    }
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+28:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+29:
+  store: {
+    "boards": {
+      "1": 5,
+      "b": {"name": {"n": 1}, "createdAt": 2, "cards": [{"id": "c0", "x": 36, "y": 275, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "links": []},
+      "f": {"createdAt": "5", "cards": [{"id": "c0", "x": 268, "y": 211, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "c": []
+    }
+  }
+  entries (4):
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data=5
+    "b": id="b" name="[object Object]" createdAt=2 unsaved=false data=store[b]
+    "f": id="f" name="Untitled board" createdAt=5 unsaved=false data=store[f]
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=store[c]
+  pick: "1"
+30:
+  store: {
+    "boards": {
+      "f": {"name": "  Gamma  ", "cards": []},
+      "toString": {"name": "   ", "createdAt": true, "cards": [{"id": "c0", "x": 135, "y": 109, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "links": []},
+      "a": {"name": {"n": 1}, "cards": [{"id": "c0", "x": 112, "y": 67, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1},
+      "c": {"name": 7, "createdAt": 2, "cards": [], "seq": 3}
+    }
+  }
+  entries (4):
+    "f": id="f" name="Gamma" createdAt=0 unsaved=false data=store[f]
+    "toString": id="toString" name="Untitled board" createdAt=1 unsaved=false data=store[toString]
+    "a": id="a" name="[object Object]" createdAt=0 unsaved=false data=store[a]
+    "c": id="c" name="7" createdAt=2 unsaved=false data=store[c]
+  pick: "a"
+31:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+32:
+  store: {
+    "boards": {
+      "toString": {
+        "name": "   ",
+        "createdAt": true,
+        "cards": [
+          {"id": "c0", "x": 69, "y": 282, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 56, "y": 244, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 68, "y": 220, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 1
+      },
+      "b": {
+        "name": "B",
+        "createdAt": 2,
+        "cards": [
+          {"id": "c0", "x": 187, "y": 218, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 110, "y": 261, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 4
+      },
+      "c": {
+        "name": "alpha",
+        "createdAt": false,
+        "cards": [
+          {"id": "c0", "x": 323, "y": 159, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 62, "y": 221, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 77, "y": 149, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 5,
+        "links": []
+      }
+    }
+  }
+  entries (3):
+    "toString": id="toString" name="Untitled board" createdAt=1 unsaved=false data=store[toString]
+    "b": id="b" name="B" createdAt=2 unsaved=false data=store[b]
+    "c": id="c" name="alpha" createdAt=0 unsaved=false data=store[c]
+  pick: "c"
+33:
+  store: {
+    "boards": {
+      "d": {
+        "name": "alpha",
+        "createdAt": -3,
+        "cards": [
+          {"id": "c0", "x": 220, "y": 118, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 303, "y": 117, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 220, "y": 123, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 0
+      }
+    }
+  }
+  entries (1):
+    "d": id="d" name="alpha" createdAt=-3 unsaved=false data=store[d]
+  pick: "d"
+34:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+35:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+36: {"threw": "TypeError"}
+37:
+  store: {
+    "boards": {
+      "10": {
+        "name": "Same",
+        "createdAt": 0,
+        "cards": [
+          {"id": "c0", "x": 265, "y": 145, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 361, "y": 226, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}}
+        ],
+        "seq": 0
+      },
+      "f": null,
+      "e": {"name": "alpha", "createdAt": 1000000000000000, "cards": [{"id": "c0", "x": 170, "y": 32, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "links": []},
+      "b": {"name": "  Gamma  ", "createdAt": 1.5, "cards": [{"id": "c0", "x": 279, "y": 187, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "links": []}
+    }
+  }
+  entries (4):
+    "10": id="10" name="Same" createdAt=0 unsaved=false data=store[10]
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data={}
+    "e": id="e" name="alpha" createdAt=1000000000000000 unsaved=false data=store[e]
+    "b": id="b" name="Gamma" createdAt=1.5 unsaved=false data=store[b]
+  pick: "10"
+38:
+  store: {"boards": {"f": {"name": "x" * 90, "createdAt": [], "cards": [{"id": "c0", "x": 26, "y": 42, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 4}}}
+  entries (1):
+    "f": id="f" name="x" * 80 createdAt=0 unsaved=false data=store[f]
+  pick: "f"
+39:
+  store: {
+    "boards": {
+      "10": {"name": "Ünï", "createdAt": "abc", "cards": [{"id": "c0", "x": 363, "y": 16, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1},
+      "c": {"name": "Alpha", "createdAt": "5", "cards": [{"id": "c0", "x": 292, "y": 275, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}]}
+    }
+  }
+  entries (2):
+    "10": id="10" name="Ünï" createdAt=0 unsaved=false data=store[10]
+    "c": id="c" name="Alpha" createdAt=5 unsaved=false data=store[c]
+  pick: "10"
+40:
+  store: {
+    "boards": {
+      "2": {"name": {"n": 1}, "createdAt": 3, "cards": [], "frames": [], "links": [], "extra": [1]},
+      "b": {"createdAt": 0, "cards": []},
+      "c": {"createdAt": 5, "cards": [], "seq": 5},
+      "d": {
+        "name": "Same",
+        "createdAt": 2,
+        "cards": [
+          {"id": "c0", "x": 322, "y": 280, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 160, "y": 225, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 227, "y": 160, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "extra": "x"
+      }
+    }
+  }
+  entries (4):
+    "2": id="2" name="[object Object]" createdAt=3 unsaved=false data=store[2]
+    "b": id="b" name="Untitled board" createdAt=0 unsaved=false data=store[b]
+    "c": id="c" name="Untitled board" createdAt=5 unsaved=false data=store[c]
+    "d": id="d" name="Same" createdAt=2 unsaved=false data=store[d]
+  pick: "b"
+41:
+  store: {
+    "boards": [{"createdAt": 3, "cards": [{"id": "c0", "x": 63, "y": 105, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}], "seq": 4, "links": []}, null]
+  }
+  entries (2):
+    "0": id="0" name="Untitled board" createdAt=3 unsaved=false data=store[0]
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "1"
+42:
+  store: {
+    "boards": {
+      "10": {
+        "createdAt": "",
+        "cards": [{"id": "c0", "x": 19, "y": 225, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 79, "y": 252, "title": "", "desc": "", "done": false, "tags": [], "num": 1}]
+      },
+      "toString": []
+    }
+  }
+  entries (2):
+    "10": id="10" name="Untitled board" createdAt=0 unsaved=false data=store[10]
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data=store[toString]
+  pick: "10"
+43:
+  store: {
+    "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "l0", "x": 58, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 3, "frames": [], "links": []}}
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+44:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+45:
+  store: {"boards": {"2": "", "c": {"name": "Same", "createdAt": 5, "cards": [{"id": "c0", "x": 332, "y": 180, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 3, "links": []}}}
+  entries (2):
+    "2": id="2" name="Untitled board" createdAt=0 unsaved=false data={}
+    "c": id="c" name="Same" createdAt=5 unsaved=false data=store[c]
+  pick: "2"
+46:
+  store: {"boards": {"b": {"name": "Same", "createdAt": 1, "cards": [{"id": "c0", "x": 333, "y": 34, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "links": []}}}
+  entries (1):
+    "b": id="b" name="Same" createdAt=1 unsaved=false data=store[b]
+  pick: "b"
+47:
+  store: {
+    "boards": {
+      "10": {"name": {"n": 1}, "createdAt": 2, "cards": [{"id": "c0", "x": 196, "y": 16, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "links": []},
+      "toString": {"name": "x" * 90, "createdAt": "abc", "cards": []},
+      "d": null
+    },
+    "other": "x"
+  }
+  entries (3):
+    "10": id="10" name="[object Object]" createdAt=2 unsaved=false data=store[10]
+    "toString": id="toString" name="x" * 80 createdAt=0 unsaved=false data=store[toString]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "toString"
+48:
+  store: {"boards": {}, "other": "x"}
+  entries: none
+  pick: null
+49:
+  store: {"boards": {"10": [], "c": {"name": null, "createdAt": 1.5, "cards": [], "seq": 3, "extra": 1}}}
+  entries (2):
+    "10": id="10" name="Untitled board" createdAt=0 unsaved=false data=store[10]
+    "c": id="c" name="Untitled board" createdAt=1.5 unsaved=false data=store[c]
+  pick: "10"
+50:
+  store: {
+    "boards": {
+      "main": {
+        "name": "My board",
+        "createdAt": 0,
+        "cards": [
+          {"id": "l0", "x": 64, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "l1", "x": 125, "y": 10, "title": "T-l1", "desc": "", "done": false, "tags": [], "num": 2},
+          {"id": "l2", "x": 205, "y": 10, "title": "T-l2", "desc": "", "done": false, "tags": [], "num": 3}
+        ],
+        "seq": 3,
+        "frames": [],
+        "links": []
+      }
+    }
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+51:
+  store: {"boards": {"toString": 5, "c": {"name": "Same", "createdAt": [], "cards": [], "links": []}, "f": {"createdAt": 2, "cards": [], "links": []}}, "other": "x"}
+  entries (3):
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data=5
+    "c": id="c" name="Same" createdAt=0 unsaved=false data=store[c]
+    "f": id="f" name="Untitled board" createdAt=2 unsaved=false data=store[f]
+  pick: "c"
+52:
+  store: {"boards": []}
+  entries: none
+  pick: null
+53:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+54: {"threw": "TypeError"}
+55:
+  store: {
+    "boards": {
+      "10": {"name": null, "createdAt": -3, "cards": [{"id": "c0", "x": 279, "y": 61, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2},
+      "f": {"createdAt": "abc", "cards": [{"id": "c0", "x": 107, "y": 289, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "links": []},
+      "a": {
+        "name": "   ",
+        "createdAt": 1.5,
+        "cards": [{"id": "c0", "x": 263, "y": 270, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}],
+        "seq": 2,
+        "links": [],
+        "extra": 1
+      }
+    }
+  }
+  entries (3):
+    "10": id="10" name="Untitled board" createdAt=-3 unsaved=false data=store[10]
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data=store[f]
+    "a": id="a" name="Untitled board" createdAt=1.5 unsaved=false data=store[a]
+  pick: "10"
+56:
+  store: {"boards": [null, null]}
+  entries (2):
+    "0": id="0" name="Untitled board" createdAt=0 unsaved=false data={}
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "0"
+57:
+  store: {"boards": {}, "other": "x"}
+  entries: none
+  pick: null
+58:
+  store: {
+    "boards": {
+      "1": {"name": "", "createdAt": 2, "cards": [{"id": "c0", "x": 15, "y": 115, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "links": [], "extra": [1]},
+      "2": null,
+      "toString": {
+        "name": "x" * 90,
+        "createdAt": 2,
+        "cards": [
+          {"id": "c0", "x": 22, "y": 250, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 162, "y": 133, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 170, "y": 185, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 5,
+        "frames": [],
+        "links": []
+      },
+      "f": {"createdAt": [], "cards": [], "seq": 4, "links": [], "extra": 1}
+    }
+  }
+  entries (4):
+    "1": id="1" name="Untitled board" createdAt=2 unsaved=false data=store[1]
+    "2": id="2" name="Untitled board" createdAt=0 unsaved=false data={}
+    "toString": id="toString" name="x" * 80 createdAt=2 unsaved=false data=store[toString]
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data=store[f]
+  pick: "2"
+59:
+  store: {"boards": {"2": {"name": "alpha", "cards": [], "seq": 0}}}
+  entries (1):
+    "2": id="2" name="alpha" createdAt=0 unsaved=false data=store[2]
+  pick: "2"
+60:
+  store: {
+    "boards": {
+      "2": 0,
+      "c": {
+        "name": 0,
+        "createdAt": [],
+        "cards": [{"id": "c0", "x": 334, "y": 80, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 274, "y": 45, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}],
+        "seq": 3
+      }
+    }
+  }
+  entries (2):
+    "2": id="2" name="Untitled board" createdAt=0 unsaved=false data={}
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=store[c]
+  pick: "2"
+61:
+  store: {"boards": {"f": "str", "d": {"createdAt": "Infinity", "cards": [{"id": "c0", "x": 223, "y": 235, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]}}}
+  entries (2):
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data="str"
+    "d": id="d" name="Untitled board" createdAt=Infinity unsaved=false data=store[d]
+  pick: "f"
+62:
+  store: {"boards": {"main": {"name": "My board", "createdAt": 0, "cards": [], "seq": 4, "frames": [], "links": []}}}
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+63:
+  store: {
+    "boards": {
+      "1": {"name": true, "createdAt": 1000000000000000, "cards": [{"id": "c0", "x": 348, "y": 143, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "frames": []},
+      "c": {
+        "name": "Ünï",
+        "createdAt": "abc",
+        "cards": [
+          {"id": "c0", "x": 100, "y": 96, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 146, "y": 227, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "links": []
+      }
+    }
+  }
+  entries (2):
+    "1": id="1" name="true" createdAt=1000000000000000 unsaved=false data=store[1]
+    "c": id="c" name="Ünï" createdAt=0 unsaved=false data=store[c]
+  pick: "c"
+64:
+  store: {"boards": {"toString": {"createdAt": 5, "cards": [{"id": "c0", "x": 187, "y": 256, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1}}}
+  entries (1):
+    "toString": id="toString" name="Untitled board" createdAt=5 unsaved=false data=store[toString]
+  pick: "toString"
+65:
+  store: {
+    "boards": {
+      "2": {"name": "Same", "cards": [], "seq": 0, "frames": []},
+      "toString": {"name": 7, "createdAt": -3, "cards": [{"id": "c0", "x": 109, "y": 221, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 0, "frames": []}
+    }
+  }
+  entries (2):
+    "2": id="2" name="Same" createdAt=0 unsaved=false data=store[2]
+    "toString": id="toString" name="7" createdAt=-3 unsaved=false data=store[toString]
+  pick: "toString"
+66:
+  store: {
+    "boards": {
+      "1": {"name": "Same", "createdAt": null, "cards": [{"id": "c0", "x": 228, "y": 0, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2},
+      "c": {"name": null, "createdAt": 3, "cards": [{"id": "c0", "x": 334, "y": 84, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 5, "frames": []},
+      "toString": {
+        "name": {"n": 1},
+        "createdAt": [4],
+        "cards": [
+          {"id": "c0", "x": 98, "y": 110, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 150, "y": 30, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 84, "y": 107, "title": "", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      }
+    }
+  }
+  entries (3):
+    "1": id="1" name="Same" createdAt=0 unsaved=false data=store[1]
+    "c": id="c" name="Untitled board" createdAt=3 unsaved=false data=store[c]
+    "toString": id="toString" name="[object Object]" createdAt=4 unsaved=false data=store[toString]
+  pick: "1"
+67:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+68:
+  store: {
+    "boards": {
+      "main": {
+        "name": "My board",
+        "createdAt": 0,
+        "cards": [
+          {"id": "l0", "x": 238, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "l2", "x": 37, "y": 10, "title": "T-l2", "desc": "", "done": false, "tags": [], "num": 2}
+        ],
+        "seq": 2,
+        "frames": [],
+        "links": []
+      }
+    }
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+69:
+  store: {
+    "boards": {
+      "main": {
+        "name": "My board",
+        "createdAt": 0,
+        "cards": [
+          {"id": "l0", "x": 56, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "l1", "x": 233, "y": 10, "title": "T-l1", "desc": "", "done": false, "tags": [], "num": 4},
+          {"id": "l2", "x": 158, "y": 10, "title": "T-l2", "desc": "", "done": false, "tags": [], "num": 5}
+        ],
+        "seq": 5,
+        "frames": [],
+        "links": []
+      }
+    }
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+70: {"threw": "TypeError"}
+71:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+72:
+  store: {
+    "boards": {
+      "2": {
+        "name": "Ünï",
+        "cards": [
+          {"id": "c0", "x": 58, "y": 188, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 299, "y": 294, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}}
+        ],
+        "seq": 0,
+        "links": []
+      },
+      "toString": {"name": {"n": 1}, "createdAt": 1.5, "cards": [{"id": "c0", "x": 62, "y": 142, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1},
+      "c": {
+        "createdAt": true,
+        "cards": [
+          {"id": "c0", "x": 12, "y": 78, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 323, "y": 7, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 1
+      }
+    },
+    "other": "x"
+  }
+  entries (3):
+    "2": id="2" name="Ünï" createdAt=0 unsaved=false data=store[2]
+    "toString": id="toString" name="[object Object]" createdAt=1.5 unsaved=false data=store[toString]
+    "c": id="c" name="Untitled board" createdAt=1 unsaved=false data=store[c]
+  pick: "2"
+73:
+  store: {
+    "boards": {
+      "f": {
+        "name": "Alpha",
+        "createdAt": 5,
+        "cards": [{"id": "c0", "x": 66, "y": 108, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}],
+        "seq": 1,
+        "frames": []
+      },
+      "e": {
+        "name": "alpha",
+        "createdAt": [],
+        "cards": [
+          {"id": "c0", "x": 129, "y": 56, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 359, "y": 108, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 198, "y": 248, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 2,
+        "extra": [1]
+      },
+      "b": {
+        "name": "Same",
+        "createdAt": 3,
+        "cards": [
+          {"id": "c0", "x": 212, "y": 40, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 72, "y": 201, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 175, "y": 78, "title": "", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 4,
+        "links": []
+      },
+      "a": {
+        "createdAt": "5",
+        "cards": [
+          {"id": "c0", "x": 395, "y": 193, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 30, "y": 95, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 191, "y": 128, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "links": []
+      }
+    }
+  }
+  entries (4):
+    "f": id="f" name="Alpha" createdAt=5 unsaved=false data=store[f]
+    "e": id="e" name="alpha" createdAt=0 unsaved=false data=store[e]
+    "b": id="b" name="Same" createdAt=3 unsaved=false data=store[b]
+    "a": id="a" name="Untitled board" createdAt=5 unsaved=false data=store[a]
+  pick: "e"
+74:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+75:
+  store: {
+    "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "l0", "x": 100, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}}
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+76:
+  store: {
+    "boards": {
+      "d": {
+        "name": "B",
+        "createdAt": 2,
+        "cards": [
+          {"id": "c0", "x": 145, "y": 134, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 143, "y": 98, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 334, "y": 204, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 0
+      },
+      "e": {
+        "name": null,
+        "cards": [
+          {"id": "c0", "x": 220, "y": 268, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 269, "y": 192, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}},
+          {"id": "c2", "x": 0, "y": 114, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "extra": null
+      },
+      "c": {"createdAt": 5, "cards": [{"id": "c0", "x": 292, "y": 115, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 0, "frames": [], "extra": 1}
+    }
+  }
+  entries (3):
+    "d": id="d" name="B" createdAt=2 unsaved=false data=store[d]
+    "e": id="e" name="Untitled board" createdAt=0 unsaved=false data=store[e]
+    "c": id="c" name="Untitled board" createdAt=5 unsaved=false data=store[c]
+  pick: "e"
+77:
+  store: {
+    "boards": {
+      "10": {
+        "name": "Same",
+        "cards": [
+          {"id": "c0", "x": 320, "y": 18, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 90, "y": 27, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 284, "y": 101, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      }
+    },
+    "other": {"a": 1}
+  }
+  entries (1):
+    "10": id="10" name="Same" createdAt=0 unsaved=false data=store[10]
+  pick: "10"
+78:
+  store: {
+    "boards": {
+      "2": {"name": "Same", "createdAt": 3, "cards": [], "seq": 0, "links": [], "extra": [1]},
+      "10": {
+        "name": "Same",
+        "cards": [
+          {"id": "c0", "x": 59, "y": 122, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 144, "y": 276, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 228, "y": 185, "title": "", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "links": []
+      },
+      "toString": {
+        "createdAt": null,
+        "cards": [
+          {"id": "c0", "x": 296, "y": 86, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 276, "y": 89, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}},
+          {"id": "c2", "x": 105, "y": 31, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-2", "w": 100, "h": 80}}
+        ],
+        "seq": 3
+      },
+      "b": {"name": true, "cards": [{"id": "c0", "x": 269, "y": 96, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "frames": []}
+    }
+  }
+  entries (4):
+    "2": id="2" name="Same" createdAt=3 unsaved=false data=store[2]
+    "10": id="10" name="Same" createdAt=0 unsaved=false data=store[10]
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data=store[toString]
+    "b": id="b" name="true" createdAt=0 unsaved=false data=store[b]
+  pick: "2"
+79:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+80:
+  store: {
+    "boards": {
+      "1": {"name": "alpha", "cards": [{"id": "c0", "x": 40, "y": 163, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1},
+      "2": {"name": 7, "createdAt": "Infinity", "cards": [{"id": "c0", "x": 185, "y": 248, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 0},
+      "e": {"name": "Same", "createdAt": true, "cards": [], "frames": []}
+    }
+  }
+  entries (3):
+    "1": id="1" name="alpha" createdAt=0 unsaved=false data=store[1]
+    "2": id="2" name="7" createdAt=Infinity unsaved=false data=store[2]
+    "e": id="e" name="Same" createdAt=1 unsaved=false data=store[e]
+  pick: "1"
+81:
+  store: {
+    "boards": {
+      "10": {"name": "Same", "createdAt": 5, "cards": [{"id": "c0", "x": 123, "y": 273, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 4, "frames": [], "links": []},
+      "d": {
+        "createdAt": [],
+        "cards": [
+          {"id": "c0", "x": 16, "y": 177, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 93, "y": 219, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}},
+          {"id": "c2", "x": 173, "y": 55, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      }
+    }
+  }
+  entries (2):
+    "10": id="10" name="Same" createdAt=5 unsaved=false data=store[10]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data=store[d]
+  pick: "d"
+82:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+83:
+  store: {
+    "boards": {
+      "1": null,
+      "10": {
+        "name": "B",
+        "createdAt": null,
+        "cards": [
+          {"id": "c0", "x": 124, "y": 63, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 304, "y": 34, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 184, "y": 222, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 5
+      },
+      "toString": {
+        "name": ["x"],
+        "createdAt": "",
+        "cards": [
+          {"id": "c0", "x": 322, "y": 151, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 366, "y": 169, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 235, "y": 127, "title": "", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 0,
+        "frames": []
+      }
+    }
+  }
+  entries (3):
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data={}
+    "10": id="10" name="B" createdAt=0 unsaved=false data=store[10]
+    "toString": id="toString" name="x" createdAt=0 unsaved=false data=store[toString]
+  pick: "10"
+84:
+  store: {"boards": {"1": {"name": true, "createdAt": 2, "cards": [{"id": "c0", "x": 11, "y": 243, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 4}}}
+  entries (1):
+    "1": id="1" name="true" createdAt=2 unsaved=false data=store[1]
+  pick: "1"
+85:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+86:
+  store: {"boards": {"c": {"name": "Same", "createdAt": "abc", "cards": [{"id": "c0", "x": 254, "y": 142, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 4, "frames": []}}}
+  entries (1):
+    "c": id="c" name="Same" createdAt=0 unsaved=false data=store[c]
+  pick: "c"
+87:
+  store: {"boards": {"b": {"name": "Alpha", "createdAt": "5", "cards": [{"id": "c0", "x": 33, "y": 79, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2}}}
+  entries (1):
+    "b": id="b" name="Alpha" createdAt=5 unsaved=false data=store[b]
+  pick: "b"
+88:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+89:
+  store: {"boards": {"a": {"name": null, "createdAt": 1, "cards": [{"id": "c0", "x": 195, "y": 168, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 4, "extra": [1]}}}
+  entries (1):
+    "a": id="a" name="Untitled board" createdAt=1 unsaved=false data=store[a]
+  pick: "a"
+90:
+  store: {"boards": {"10": {"name": "Same", "cards": [], "seq": 0}}, "other": 1}
+  entries (1):
+    "10": id="10" name="Same" createdAt=0 unsaved=false data=store[10]
+  pick: "10"
+91:
+  store: {
+    "boards": {
+      "main": {
+        "name": "My board",
+        "createdAt": 0,
+        "cards": [
+          {"id": "l1", "x": 100, "y": 10, "title": "T-l1", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "l2", "x": 300, "y": 10, "title": "T-l2", "desc": "", "done": false, "tags": [], "num": 5}
+        ],
+        "seq": 5,
+        "frames": [],
+        "links": []
+      }
+    }
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+92:
+  store: {"boards": {"d": {"name": "  Gamma  ", "createdAt": 1000000000000000, "cards": [{"id": "c0", "x": 254, "y": 254, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 4}}}
+  entries (1):
+    "d": id="d" name="Gamma" createdAt=1000000000000000 unsaved=false data=store[d]
+  pick: "d"
+93:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+94:
+  store: {
+    "boards": {
+      "10": {
+        "name": true,
+        "createdAt": [4],
+        "cards": [
+          {"id": "c0", "x": 375, "y": 58, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 327, "y": 246, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 390, "y": 121, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      },
+      "c": {"name": "Same", "createdAt": 2, "cards": [{"id": "c0", "x": 161, "y": 193, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}]},
+      "toString": {"name": "Ünï", "createdAt": [4], "cards": []},
+      "f": []
+    }
+  }
+  entries (4):
+    "10": id="10" name="true" createdAt=4 unsaved=false data=store[10]
+    "c": id="c" name="Same" createdAt=2 unsaved=false data=store[c]
+    "toString": id="toString" name="Ünï" createdAt=4 unsaved=false data=store[toString]
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data=store[f]
+  pick: "f"
+95:
+  store: {"boards": {"e": {"name": "  Gamma  ", "cards": [{"id": "c0", "x": 378, "y": 280, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}]}}}
+  entries (1):
+    "e": id="e" name="Gamma" createdAt=0 unsaved=false data=store[e]
+  pick: "e"
+96:
+  store: {
+    "boards": {
+      "a": {
+        "name": "alpha",
+        "createdAt": "Infinity",
+        "cards": [{"id": "c0", "x": 94, "y": 68, "title": "", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 96, "y": 285, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}],
+        "seq": 1
+      },
+      "e": "str",
+      "toString": {"name": "b", "createdAt": 1.5, "cards": [{"id": "c0", "x": 115, "y": 23, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 3, "frames": [], "links": []}
+    }
+  }
+  entries (3):
+    "a": id="a" name="alpha" createdAt=Infinity unsaved=false data=store[a]
+    "e": id="e" name="Untitled board" createdAt=0 unsaved=false data="str"
+    "toString": id="toString" name="b" createdAt=1.5 unsaved=false data=store[toString]
+  pick: "a"
+97:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+98:
+  store: {
+    "boards": {
+      "b": {"createdAt": "Infinity", "cards": [], "seq": 3},
+      "a": {
+        "name": "b",
+        "createdAt": true,
+        "cards": [
+          {"id": "c0", "x": 353, "y": 124, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 3, "y": 296, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}}
+        ]
+      }
+    }
+  }
+  entries (2):
+    "b": id="b" name="Untitled board" createdAt=Infinity unsaved=false data=store[b]
+    "a": id="a" name="b" createdAt=1 unsaved=false data=store[a]
+  pick: "a"
+99:
+  store: {
+    "boards": {
+      "1": {
+        "name": "",
+        "createdAt": "5",
+        "cards": [
+          {"id": "c0", "x": 235, "y": 237, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 35, "y": 62, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 1
+      },
+      "10": {"name": "Same", "createdAt": 1, "cards": [], "seq": 4},
+      "d": false,
+      "b": {"name": ["x"], "cards": [], "seq": 5}
+    }
+  }
+  entries (4):
+    "1": id="1" name="Untitled board" createdAt=5 unsaved=false data=store[1]
+    "10": id="10" name="Same" createdAt=1 unsaved=false data=store[10]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data={}
+    "b": id="b" name="x" createdAt=0 unsaved=false data=store[b]
+  pick: "d""
+`;
+
+exports[`random localStorage contents > cases 100 to 199 1`] = `
+"0:
+  store: {
+    "boards": {
+      "toString": {
+        "name": "B",
+        "createdAt": true,
+        "cards": [
+          {"id": "c0", "x": 339, "y": 230, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 280, "y": 110, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 95, "y": 36, "title": "", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      }
+    },
+    "other": 1
+  }
+  entries (1):
+    "toString": id="toString" name="B" createdAt=1 unsaved=false data=store[toString]
+  pick: "toString"
+1:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+2:
+  store: {"boards": {"c": {"name": "  Gamma  ", "createdAt": 2, "cards": [{"id": "c0", "x": 16, "y": 25, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "links": []}}}
+  entries (1):
+    "c": id="c" name="Gamma" createdAt=2 unsaved=false data=store[c]
+  pick: "c"
+3:
+  store: {"boards": {"f": "str"}}
+  entries (1):
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data="str"
+  pick: "f"
+4:
+  store: {
+    "boards": {
+      "a": {
+        "name": 0,
+        "createdAt": true,
+        "cards": [
+          {"id": "c0", "x": 79, "y": 86, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 158, "y": 299, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 311, "y": 206, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "frames": [],
+        "extra": 1
+      }
+    }
+  }
+  entries (1):
+    "a": id="a" name="Untitled board" createdAt=1 unsaved=false data=store[a]
+  pick: "a"
+5:
+  store: {"boards": {"10": {"name": "alpha", "createdAt": 1, "cards": [], "extra": null}}}
+  entries (1):
+    "10": id="10" name="alpha" createdAt=1 unsaved=false data=store[10]
+  pick: "10"
+6:
+  store: {"boards": {"a": {"name": true, "createdAt": 1.5, "cards": [], "seq": 0}}}
+  entries (1):
+    "a": id="a" name="true" createdAt=1.5 unsaved=false data=store[a]
+  pick: "a"
+7:
+  store: {
+    "boards": {
+      "2": {"name": "B", "createdAt": 0, "cards": []},
+      "10": {
+        "name": 7,
+        "createdAt": false,
+        "cards": [
+          {"id": "c0", "x": 283, "y": 220, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 321, "y": 27, "title": "", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "links": [],
+        "extra": 1
+      },
+      "toString": false,
+      "c": {"name": 0, "createdAt": 3, "cards": [], "seq": 5}
+    }
+  }
+  entries (4):
+    "2": id="2" name="B" createdAt=0 unsaved=false data=store[2]
+    "10": id="10" name="7" createdAt=0 unsaved=false data=store[10]
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data={}
+    "c": id="c" name="Untitled board" createdAt=3 unsaved=false data=store[c]
+  pick: "toString"
+8: {"threw": "TypeError"}
+9:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+10:
+  store: {"boards": {"toString": true, "a": null}}
+  entries (2):
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data=true
+    "a": id="a" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "toString"
+11:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+12:
+  store: {
+    "boards": {
+      "1": {"name": "Ünï", "createdAt": [4], "cards": [{"id": "c0", "x": 310, "y": 65, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "frames": [], "extra": "x"},
+      "10": {
+        "name": true,
+        "createdAt": 1.5,
+        "cards": [
+          {"id": "c0", "x": 284, "y": 218, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 335, "y": 226, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 1,
+        "frames": []
+      },
+      "b": {
+        "name": "Ünï",
+        "createdAt": 2,
+        "cards": [
+          {"id": "c0", "x": 33, "y": 3, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 9, "y": 108, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 317, "y": 213, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 5,
+        "extra": 1
+      },
+      "a": {
+        "name": "b",
+        "createdAt": 0,
+        "cards": [
+          {"id": "c0", "x": 101, "y": 54, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 289, "y": 276, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 184, "y": 82, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      }
+    }
+  }
+  entries (4):
+    "1": id="1" name="Ünï" createdAt=4 unsaved=false data=store[1]
+    "10": id="10" name="true" createdAt=1.5 unsaved=false data=store[10]
+    "b": id="b" name="Ünï" createdAt=2 unsaved=false data=store[b]
+    "a": id="a" name="b" createdAt=0 unsaved=false data=store[a]
+  pick: "a"
+13:
+  store: {"boards": {"f": {"name": "Ünï", "createdAt": "5", "cards": [], "frames": []}}}
+  entries (1):
+    "f": id="f" name="Ünï" createdAt=5 unsaved=false data=store[f]
+  pick: "f"
+14:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+15:
+  store: {
+    "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "l0", "x": 36, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}}
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+16:
+  store: {
+    "boards": {
+      "main": {
+        "name": "My board",
+        "createdAt": 0,
+        "cards": [
+          {"id": "l0", "x": 248, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "l1", "x": 33, "y": 10, "title": "T-l1", "desc": "", "done": false, "tags": [], "num": 2}
+        ],
+        "seq": 2,
+        "frames": [],
+        "links": []
+      }
+    }
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+17: {"threw": "TypeError"}
+18:
+  store: {
+    "boards": {
+      "c": {"name": "x" * 90, "createdAt": 0, "cards": []},
+      "b": {"name": "alpha", "createdAt": [4], "cards": [{"id": "c0", "x": 125, "y": 224, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2}
+    }
+  }
+  entries (2):
+    "c": id="c" name="x" * 80 createdAt=0 unsaved=false data=store[c]
+    "b": id="b" name="alpha" createdAt=4 unsaved=false data=store[b]
+  pick: "c"
+19:
+  store: {"boards": {"10": {"name": 0, "createdAt": "Infinity", "cards": [], "seq": 1}}}
+  entries (1):
+    "10": id="10" name="Untitled board" createdAt=Infinity unsaved=false data=store[10]
+  pick: "10"
+20:
+  store: {
+    "boards": {
+      "b": {
+        "name": {"n": 1},
+        "createdAt": "5",
+        "cards": [
+          {"id": "c0", "x": 240, "y": 30, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 308, "y": 296, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      },
+      "toString": {
+        "name": true,
+        "createdAt": null,
+        "cards": [{"id": "c0", "x": 159, "y": 279, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}],
+        "seq": 2,
+        "frames": [],
+        "links": []
+      }
+    }
+  }
+  entries (2):
+    "b": id="b" name="[object Object]" createdAt=5 unsaved=false data=store[b]
+    "toString": id="toString" name="true" createdAt=0 unsaved=false data=store[toString]
+  pick: "toString"
+21:
+  store: {
+    "boards": {
+      "f": {"name": "  Gamma  ", "createdAt": "Infinity", "cards": [{"id": "c0", "x": 139, "y": 212, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}]}
+    }
+  }
+  entries (1):
+    "f": id="f" name="Gamma" createdAt=Infinity unsaved=false data=store[f]
+  pick: "f"
+22:
+  store: {
+    "boards": {
+      "toString": {"name": "   ", "createdAt": 5, "cards": [{"id": "c0", "x": 92, "y": 107, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}], "seq": 4}
+    }
+  }
+  entries (1):
+    "toString": id="toString" name="Untitled board" createdAt=5 unsaved=false data=store[toString]
+  pick: "toString"
+23:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+24:
+  store: {"boards": {"toString": {"name": "", "cards": [], "seq": 1}, "d": {"name": "alpha", "createdAt": [], "cards": []}}}
+  entries (2):
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data=store[toString]
+    "d": id="d" name="alpha" createdAt=0 unsaved=false data=store[d]
+  pick: "d"
+25:
+  store: {
+    "boards": {
+      "10": {"name": "", "createdAt": 5, "cards": [{"id": "c0", "x": 118, "y": 132, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1},
+      "c": {"name": ["x"], "createdAt": 0, "cards": [{"id": "c0", "x": 178, "y": 254, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "frames": []},
+      "f": {
+        "name": "x" * 90,
+        "createdAt": false,
+        "cards": [
+          {"id": "c0", "x": 32, "y": 58, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 319, "y": 252, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}},
+          {"id": "c2", "x": 254, "y": 187, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-2", "w": 100, "h": 80}}
+        ],
+        "frames": []
+      },
+      "e": {"name": "   ", "createdAt": "", "cards": [], "seq": 3, "frames": []}
+    }
+  }
+  entries (4):
+    "10": id="10" name="Untitled board" createdAt=5 unsaved=false data=store[10]
+    "c": id="c" name="x" createdAt=0 unsaved=false data=store[c]
+    "f": id="f" name="x" * 80 createdAt=0 unsaved=false data=store[f]
+    "e": id="e" name="Untitled board" createdAt=0 unsaved=false data=store[e]
+  pick: "e"
+26:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+27:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+28:
+  store: {
+    "boards": {
+      "10": {"name": "Alpha", "createdAt": 1.5, "cards": [{"id": "c0", "x": 390, "y": 278, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "links": []},
+      "toString": {"name": "Alpha", "createdAt": 1, "cards": [], "seq": 0},
+      "f": {
+        "name": null,
+        "cards": [{"id": "c0", "x": 29, "y": 36, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 135, "y": 15, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}],
+        "links": []
+      }
+    }
+  }
+  entries (3):
+    "10": id="10" name="Alpha" createdAt=1.5 unsaved=false data=store[10]
+    "toString": id="toString" name="Alpha" createdAt=1 unsaved=false data=store[toString]
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data=store[f]
+  pick: "f"
+29:
+  store: {"boards": {"2": {"name": "Same", "createdAt": [], "cards": [{"id": "c0", "x": 265, "y": 239, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 3}}}
+  entries (1):
+    "2": id="2" name="Same" createdAt=0 unsaved=false data=store[2]
+  pick: "2"
+30:
+  store: {
+    "boards": {
+      "1": {"name": "alpha", "createdAt": "Infinity", "cards": [{"id": "c0", "x": 53, "y": 59, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "2": {
+        "createdAt": -3,
+        "cards": [
+          {"id": "c0", "x": 258, "y": 176, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 341, "y": 185, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "frames": []
+      },
+      "c": {"createdAt": 3, "cards": []},
+      "d": 0
+    }
+  }
+  entries (4):
+    "1": id="1" name="alpha" createdAt=Infinity unsaved=false data=store[1]
+    "2": id="2" name="Untitled board" createdAt=-3 unsaved=false data=store[2]
+    "c": id="c" name="Untitled board" createdAt=3 unsaved=false data=store[c]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "2"
+31:
+  store: {
+    "boards": {
+      "10": {
+        "name": "alpha",
+        "createdAt": false,
+        "cards": [
+          {"id": "c0", "x": 183, "y": 140, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 79, "y": 5, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}}
+        ],
+        "seq": 2
+      }
+    }
+  }
+  entries (1):
+    "10": id="10" name="alpha" createdAt=0 unsaved=false data=store[10]
+  pick: "10"
+32:
+  store: {
+    "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "l0", "x": 249, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}}
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+33:
+  store: {
+    "boards": {
+      "d": {
+        "name": null,
+        "createdAt": 5,
+        "cards": [
+          {"id": "c0", "x": 252, "y": 134, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 392, "y": 26, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      },
+      "e": {
+        "name": "",
+        "createdAt": [],
+        "cards": [{"id": "c0", "x": 285, "y": 192, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 132, "y": 180, "title": "", "desc": "", "done": false, "tags": [], "num": 1}],
+        "frames": []
+      }
+    },
+    "other": 1
+  }
+  entries (2):
+    "d": id="d" name="Untitled board" createdAt=5 unsaved=false data=store[d]
+    "e": id="e" name="Untitled board" createdAt=0 unsaved=false data=store[e]
+  pick: "e"
+34:
+  store: {
+    "boards": {
+      "10": {"createdAt": -3, "cards": [{"id": "c0", "x": 114, "y": 137, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "f": {"name": 0, "createdAt": 2, "cards": [{"id": "c0", "x": 284, "y": 172, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}]},
+      "b": {"name": {"n": 1}, "createdAt": 1.5, "cards": [{"id": "c0", "x": 190, "y": 212, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}]},
+      "e": {
+        "name": 7,
+        "createdAt": true,
+        "cards": [
+          {"id": "c0", "x": 356, "y": 70, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 400, "y": 4, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 102, "y": 199, "title": "", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 5,
+        "frames": [],
+        "extra": 1
+      }
+    }
+  }
+  entries (4):
+    "10": id="10" name="Untitled board" createdAt=-3 unsaved=false data=store[10]
+    "f": id="f" name="Untitled board" createdAt=2 unsaved=false data=store[f]
+    "b": id="b" name="[object Object]" createdAt=1.5 unsaved=false data=store[b]
+    "e": id="e" name="7" createdAt=1 unsaved=false data=store[e]
+  pick: "10"
+35:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+36:
+  store: {
+    "boards": {
+      "b": {
+        "name": null,
+        "createdAt": [],
+        "cards": [
+          {"id": "c0", "x": 370, "y": 259, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 258, "y": 234, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 1
+      },
+      "f": null
+    }
+  }
+  entries (2):
+    "b": id="b" name="Untitled board" createdAt=0 unsaved=false data=store[b]
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "b"
+37:
+  store: {
+    "boards": {
+      "10": {
+        "createdAt": "",
+        "cards": [
+          {"id": "c0", "x": 58, "y": 293, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 6, "y": 69, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}},
+          {"id": "c2", "x": 160, "y": 209, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 0,
+        "frames": [],
+        "links": []
+      },
+      "f": {
+        "name": 0,
+        "createdAt": 1.5,
+        "cards": [{"id": "c0", "x": 129, "y": 122, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 70, "y": 250, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}],
+        "extra": [1]
+      },
+      "d": {"name": "Alpha", "createdAt": "", "cards": [{"id": "c0", "x": 69, "y": 192, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 5}
+    }
+  }
+  entries (3):
+    "10": id="10" name="Untitled board" createdAt=0 unsaved=false data=store[10]
+    "f": id="f" name="Untitled board" createdAt=1.5 unsaved=false data=store[f]
+    "d": id="d" name="Alpha" createdAt=0 unsaved=false data=store[d]
+  pick: "d"
+38:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+39:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+40:
+  store: {"boards": [], "other": {"a": 1}}
+  entries: none
+  pick: null
+41:
+  store: {
+    "boards": {
+      "10": {"createdAt": 2, "cards": []},
+      "a": {
+        "name": "Beta",
+        "createdAt": 2,
+        "cards": [
+          {"id": "c0", "x": 176, "y": 11, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 298, "y": 293, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}}
+        ],
+        "links": []
+      },
+      "b": {
+        "cards": [
+          {"id": "c0", "x": 197, "y": 280, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 3, "y": 143, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 4, "y": 24, "title": "", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      }
+    }
+  }
+  entries (3):
+    "10": id="10" name="Untitled board" createdAt=2 unsaved=false data=store[10]
+    "a": id="a" name="Beta" createdAt=2 unsaved=false data=store[a]
+    "b": id="b" name="Untitled board" createdAt=0 unsaved=false data=store[b]
+  pick: "b"
+42:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+43:
+  store: {
+    "boards": {
+      "1": {
+        "name": ["x"],
+        "createdAt": 5,
+        "cards": [
+          {"id": "c0", "x": 104, "y": 17, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 358, "y": 122, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 223, "y": 184, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      },
+      "a": {
+        "name": {"n": 1},
+        "cards": [
+          {"id": "c0", "x": 139, "y": 67, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 123, "y": 151, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 300, "y": 198, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 1
+      },
+      "c": 5,
+      "d": {"name": 0, "createdAt": -3, "cards": [{"id": "c0", "x": 20, "y": 145, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 3}
+    }
+  }
+  entries (4):
+    "1": id="1" name="x" createdAt=5 unsaved=false data=store[1]
+    "a": id="a" name="[object Object]" createdAt=0 unsaved=false data=store[a]
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=5
+    "d": id="d" name="Untitled board" createdAt=-3 unsaved=false data=store[d]
+  pick: "d"
+44:
+  store: {
+    "boards": {
+      "b": {"name": "Same", "createdAt": null, "cards": [], "seq": 0},
+      "f": {
+        "cards": [{"id": "c0", "x": 345, "y": 108, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 268, "y": 244, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}],
+        "seq": 5
+      },
+      "toString": [1, 2],
+      "e": {"name": "   ", "createdAt": "", "cards": [], "seq": 4, "frames": []}
+    }
+  }
+  entries (4):
+    "b": id="b" name="Same" createdAt=0 unsaved=false data=store[b]
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data=store[f]
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data=store[toString]
+    "e": id="e" name="Untitled board" createdAt=0 unsaved=false data=store[e]
+  pick: "b"
+45:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+46:
+  store: {"boards": {"1": [1, 2]}}
+  entries (1):
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data=store[1]
+  pick: "1"
+47:
+  store: {
+    "boards": {
+      "1": [],
+      "2": [],
+      "b": {"name": "   ", "createdAt": 3, "cards": [{"id": "c0", "x": 165, "y": 104, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "c": {"name": true, "createdAt": 2, "cards": [{"id": "c0", "x": 62, "y": 15, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "links": []}
+    }
+  }
+  entries (4):
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data=store[1]
+    "2": id="2" name="Untitled board" createdAt=0 unsaved=false data=store[2]
+    "b": id="b" name="Untitled board" createdAt=3 unsaved=false data=store[b]
+    "c": id="c" name="true" createdAt=2 unsaved=false data=store[c]
+  pick: "b"
+48:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+49:
+  store: {
+    "boards": {
+      "10": {
+        "name": "Beta",
+        "createdAt": false,
+        "cards": [
+          {"id": "c0", "x": 389, "y": 2, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 59, "y": 192, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 140, "y": 213, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-2", "w": 100, "h": 80}}
+        ]
+      },
+      "c": 5,
+      "b": {"name": "Ünï", "createdAt": true, "cards": [], "seq": 4, "frames": []},
+      "a": {"name": "Alpha", "createdAt": -3, "cards": []}
+    }
+  }
+  entries (4):
+    "10": id="10" name="Beta" createdAt=0 unsaved=false data=store[10]
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=5
+    "b": id="b" name="Ünï" createdAt=1 unsaved=false data=store[b]
+    "a": id="a" name="Alpha" createdAt=-3 unsaved=false data=store[a]
+  pick: "a"
+50:
+  store: {
+    "boards": {
+      "1": {"name": ["x"], "cards": [], "seq": 2, "links": [], "extra": "x"},
+      "a": {"name": "Beta", "createdAt": 1, "cards": [{"id": "c0", "x": 275, "y": 129, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 4, "frames": [], "extra": "x"}
+    }
+  }
+  entries (2):
+    "1": id="1" name="x" createdAt=0 unsaved=false data=store[1]
+    "a": id="a" name="Beta" createdAt=1 unsaved=false data=store[a]
+  pick: "1"
+51:
+  store: {
+    "boards": {
+      "b": {"name": "Same", "createdAt": "Infinity", "cards": [{"id": "c0", "x": 340, "y": 149, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 4},
+      "c": {"name": "Alpha", "cards": []}
+    }
+  }
+  entries (2):
+    "b": id="b" name="Same" createdAt=Infinity unsaved=false data=store[b]
+    "c": id="c" name="Alpha" createdAt=0 unsaved=false data=store[c]
+  pick: "c"
+52:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+53:
+  store: {"boards": {"d": [1, 2]}, "other": 1}
+  entries (1):
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data=store[d]
+  pick: "d"
+54:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+55:
+  store: {
+    "boards": {
+      "a": {
+        "createdAt": 0,
+        "cards": [
+          {"id": "c0", "x": 336, "y": 181, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 33, "y": 275, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}},
+          {"id": "c2", "x": 63, "y": 89, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-2", "w": 100, "h": 80}}
+        ],
+        "frames": []
+      },
+      "toString": {"name": "alpha", "createdAt": -3, "cards": [{"id": "c0", "x": 80, "y": 170, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "links": []},
+      "d": 5,
+      "b": true
+    },
+    "other": {"a": 1}
+  }
+  entries (4):
+    "a": id="a" name="Untitled board" createdAt=0 unsaved=false data=store[a]
+    "toString": id="toString" name="alpha" createdAt=-3 unsaved=false data=store[toString]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data=5
+    "b": id="b" name="Untitled board" createdAt=0 unsaved=false data=true
+  pick: "toString"
+56:
+  store: {
+    "boards": {
+      "main": {
+        "name": "My board",
+        "createdAt": 0,
+        "cards": [
+          {"id": "l0", "x": 237, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "l2", "x": 112, "y": 10, "title": "T-l2", "desc": "", "done": false, "tags": [], "num": 2}
+        ],
+        "seq": 2,
+        "frames": [],
+        "links": []
+      }
+    }
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+57:
+  store: {
+    "boards": {
+      "2": {"name": ["x"], "createdAt": -3, "cards": [{"id": "c0", "x": 251, "y": 40, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "extra": [1]},
+      "b": {"name": null, "createdAt": 1.5, "cards": []},
+      "f": {"name": "Alpha", "createdAt": [4], "cards": [{"id": "c0", "x": 165, "y": 287, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 5}
+    }
+  }
+  entries (3):
+    "2": id="2" name="x" createdAt=-3 unsaved=false data=store[2]
+    "b": id="b" name="Untitled board" createdAt=1.5 unsaved=false data=store[b]
+    "f": id="f" name="Alpha" createdAt=4 unsaved=false data=store[f]
+  pick: "2"
+58:
+  store: {"boards": {"1": ""}}
+  entries (1):
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "1"
+59:
+  store: {
+    "boards": {
+      "main": {
+        "name": "My board",
+        "createdAt": 0,
+        "cards": [
+          {"id": "l0", "x": 3, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "l2", "x": 275, "y": 10, "title": "T-l2", "desc": "", "done": false, "tags": [], "num": 2}
+        ],
+        "seq": 2,
+        "frames": [],
+        "links": []
+      }
+    }
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+60: {"threw": "TypeError"}
+61:
+  store: {"boards": {"10": {"name": 7, "createdAt": null, "cards": []}, "b": null}}
+  entries (2):
+    "10": id="10" name="7" createdAt=0 unsaved=false data=store[10]
+    "b": id="b" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "10"
+62:
+  store: {"boards": {"2": {"name": "alpha", "createdAt": -3, "cards": [], "extra": [1]}, "e": {"createdAt": "5", "cards": [], "seq": 0, "extra": "x"}}}
+  entries (2):
+    "2": id="2" name="alpha" createdAt=-3 unsaved=false data=store[2]
+    "e": id="e" name="Untitled board" createdAt=5 unsaved=false data=store[e]
+  pick: "2"
+63:
+  store: {"boards": {"1": {"name": "Ünï", "createdAt": "5", "cards": [], "seq": 5}}}
+  entries (1):
+    "1": id="1" name="Ünï" createdAt=5 unsaved=false data=store[1]
+  pick: "1"
+64:
+  store: {"boards": [{"name": null, "createdAt": [4], "cards": [], "seq": 4}, null]}
+  entries (2):
+    "0": id="0" name="Untitled board" createdAt=4 unsaved=false data=store[0]
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "1"
+65:
+  store: {
+    "boards": {
+      "1": {"name": ["x"], "createdAt": 2, "cards": [], "frames": []},
+      "c": {"name": "alpha", "createdAt": 2, "cards": [], "frames": []},
+      "d": {"name": "  Gamma  ", "createdAt": 5, "cards": [{"id": "c0", "x": 136, "y": 75, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}], "seq": 4},
+      "a": {"createdAt": 2, "cards": [], "seq": 4}
+    }
+  }
+  entries (4):
+    "1": id="1" name="x" createdAt=2 unsaved=false data=store[1]
+    "c": id="c" name="alpha" createdAt=2 unsaved=false data=store[c]
+    "d": id="d" name="Gamma" createdAt=5 unsaved=false data=store[d]
+    "a": id="a" name="Untitled board" createdAt=2 unsaved=false data=store[a]
+  pick: "a"
+66:
+  store: {
+    "boards": {
+      "a": {"name": {"n": 1}, "createdAt": 5, "cards": [{"id": "c0", "x": 327, "y": 269, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 5},
+      "d": {"name": "Alpha", "createdAt": [], "cards": [{"id": "c0", "x": 291, "y": 83, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}]},
+      "e": true,
+      "c": {"name": "Ünï", "createdAt": -3, "cards": [{"id": "c0", "x": 253, "y": 20, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}], "seq": 1}
+    }
+  }
+  entries (4):
+    "a": id="a" name="[object Object]" createdAt=5 unsaved=false data=store[a]
+    "d": id="d" name="Alpha" createdAt=0 unsaved=false data=store[d]
+    "e": id="e" name="Untitled board" createdAt=0 unsaved=false data=true
+    "c": id="c" name="Ünï" createdAt=-3 unsaved=false data=store[c]
+  pick: "c"
+67:
+  store: {
+    "boards": {
+      "1": {"name": "b", "createdAt": false, "cards": [{"id": "c0", "x": 303, "y": 117, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "links": []},
+      "10": {
+        "name": "x" * 90,
+        "createdAt": [4],
+        "cards": [
+          {"id": "c0", "x": 398, "y": 137, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 14, "y": 40, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 259, "y": 270, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "links": []
+      },
+      "f": {"name": "Same", "createdAt": null, "cards": [], "seq": 3, "frames": []},
+      "c": {
+        "name": "   ",
+        "cards": [
+          {"id": "c0", "x": 235, "y": 85, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 90, "y": 264, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 117, "y": 280, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      }
+    }
+  }
+  entries (4):
+    "1": id="1" name="b" createdAt=0 unsaved=false data=store[1]
+    "10": id="10" name="x" * 80 createdAt=4 unsaved=false data=store[10]
+    "f": id="f" name="Same" createdAt=0 unsaved=false data=store[f]
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=store[c]
+  pick: "1"
+68:
+  store: {
+    "boards": {
+      "a": {
+        "name": "x" * 90,
+        "createdAt": 3,
+        "cards": [
+          {"id": "c0", "x": 219, "y": 230, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 140, "y": 286, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "extra": null
+      }
+    }
+  }
+  entries (1):
+    "a": id="a" name="x" * 80 createdAt=3 unsaved=false data=store[a]
+  pick: "a"
+69:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+70:
+  store: {
+    "boards": {
+      "1": true,
+      "2": {
+        "createdAt": 2,
+        "cards": [
+          {"id": "c0", "x": 199, "y": 131, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 183, "y": 226, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 90, "y": 288, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 4,
+        "frames": []
+      },
+      "e": {"name": {"n": 1}, "createdAt": 0, "cards": [], "seq": 0, "links": []}
+    }
+  }
+  entries (3):
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data=true
+    "2": id="2" name="Untitled board" createdAt=2 unsaved=false data=store[2]
+    "e": id="e" name="[object Object]" createdAt=0 unsaved=false data=store[e]
+  pick: "e"
+71:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+72: {"threw": "TypeError"}
+73:
+  store: {"boards": {"10": null}}
+  entries (1):
+    "10": id="10" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "10"
+74:
+  store: {
+    "boards": {
+      "2": {"name": "Beta", "createdAt": 1000000000000000, "cards": [{"id": "c0", "x": 388, "y": 0, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "links": [], "extra": "x"},
+      "10": false,
+      "d": 0
+    }
+  }
+  entries (3):
+    "2": id="2" name="Beta" createdAt=1000000000000000 unsaved=false data=store[2]
+    "10": id="10" name="Untitled board" createdAt=0 unsaved=false data={}
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "10"
+75:
+  store: {
+    "boards": {
+      "1": true,
+      "c": {"name": "Same", "createdAt": 0, "cards": []},
+      "a": {
+        "name": ["x"],
+        "createdAt": null,
+        "cards": [{"id": "c0", "x": 282, "y": 131, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 196, "y": 109, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}],
+        "seq": 3,
+        "links": []
+      }
+    }
+  }
+  entries (3):
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data=true
+    "c": id="c" name="Same" createdAt=0 unsaved=false data=store[c]
+    "a": id="a" name="x" createdAt=0 unsaved=false data=store[a]
+  pick: "c"
+76:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+77:
+  store: {"boards": {"b": {"name": "alpha", "createdAt": -3, "cards": [], "seq": 2, "links": []}, "a": {"name": "", "createdAt": 1, "cards": []}}}
+  entries (2):
+    "b": id="b" name="alpha" createdAt=-3 unsaved=false data=store[b]
+    "a": id="a" name="Untitled board" createdAt=1 unsaved=false data=store[a]
+  pick: "b"
+78:
+  store: {
+    "boards": {
+      "1": {"createdAt": 0, "cards": [{"id": "c0", "x": 253, "y": 98, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}]},
+      "2": {"name": ["x"], "createdAt": "abc", "cards": []},
+      "b": "str",
+      "f": false
+    }
+  }
+  entries (4):
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data=store[1]
+    "2": id="2" name="x" createdAt=0 unsaved=false data=store[2]
+    "b": id="b" name="Untitled board" createdAt=0 unsaved=false data="str"
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "2"
+79:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+80:
+  store: {
+    "boards": {
+      "main": {
+        "name": "My board",
+        "createdAt": 0,
+        "cards": [
+          {"id": "l0", "x": 90, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "l1", "x": 187, "y": 10, "title": "T-l1", "desc": "", "done": false, "tags": [], "num": 5}
+        ],
+        "seq": 5,
+        "frames": [],
+        "links": []
+      }
+    }
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+81:
+  store: {"boards": [], "other": 1}
+  entries: none
+  pick: null
+82:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+83:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+84: {"threw": "TypeError"}
+85:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+86:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+87:
+  store: {"boards": {"f": {"name": "", "createdAt": 1, "cards": [{"id": "c0", "x": 62, "y": 215, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 5, "links": []}}}
+  entries (1):
+    "f": id="f" name="Untitled board" createdAt=1 unsaved=false data=store[f]
+  pick: "f"
+88:
+  store: {
+    "boards": {
+      "c": {
+        "name": "   ",
+        "createdAt": 3,
+        "cards": [
+          {"id": "c0", "x": 43, "y": 45, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 189, "y": 17, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 95, "y": 192, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 5
+      }
+    }
+  }
+  entries (1):
+    "c": id="c" name="Untitled board" createdAt=3 unsaved=false data=store[c]
+  pick: "c"
+89:
+  store: {
+    "boards": {
+      "f": {
+        "name": "Alpha",
+        "createdAt": 5,
+        "cards": [
+          {"id": "c0", "x": 92, "y": 219, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 225, "y": 255, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}}
+        ]
+      }
+    }
+  }
+  entries (1):
+    "f": id="f" name="Alpha" createdAt=5 unsaved=false data=store[f]
+  pick: "f"
+90:
+  store: {
+    "boards": {
+      "2": {
+        "name": "  Gamma  ",
+        "createdAt": null,
+        "cards": [
+          {"id": "c0", "x": 25, "y": 200, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 255, "y": 69, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "frames": [],
+        "links": []
+      },
+      "10": {
+        "name": "alpha",
+        "createdAt": "",
+        "cards": [
+          {"id": "c0", "x": 196, "y": 249, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 3, "y": 143, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 85, "y": 90, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-2", "w": 100, "h": 80}}
+        ]
+      },
+      "b": {"name": "alpha", "createdAt": 5, "cards": []}
+    }
+  }
+  entries (3):
+    "2": id="2" name="Gamma" createdAt=0 unsaved=false data=store[2]
+    "10": id="10" name="alpha" createdAt=0 unsaved=false data=store[10]
+    "b": id="b" name="alpha" createdAt=5 unsaved=false data=store[b]
+  pick: "10"
+91:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+92:
+  store: {"boards": {"toString": [], "c": 5, "b": {"name": 0, "createdAt": true, "cards": [{"id": "c0", "x": 333, "y": 197, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "extra": null}}}
+  entries (3):
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data=store[toString]
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=5
+    "b": id="b" name="Untitled board" createdAt=1 unsaved=false data=store[b]
+  pick: "toString"
+93:
+  store: {"boards": [{"name": {"n": 1}, "createdAt": 1.5, "cards": []}, null]}
+  entries (2):
+    "0": id="0" name="[object Object]" createdAt=1.5 unsaved=false data=store[0]
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "1"
+94:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+95:
+  store: {"boards": [null, null], "other": "x"}
+  entries (2):
+    "0": id="0" name="Untitled board" createdAt=0 unsaved=false data={}
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "1"
+96:
+  store: {
+    "boards": {
+      "a": {"name": true, "createdAt": [4], "cards": [{"id": "c0", "x": 82, "y": 231, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}], "links": []}
+    }
+  }
+  entries (1):
+    "a": id="a" name="true" createdAt=4 unsaved=false data=store[a]
+  pick: "a"
+97:
+  store: {
+    "boards": {
+      "1": {"name": "Same", "createdAt": true, "cards": [], "seq": 3},
+      "f": {
+        "name": "alpha",
+        "createdAt": 3,
+        "cards": [{"id": "c0", "x": 119, "y": 281, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 373, "y": 296, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}]
+      },
+      "c": {
+        "name": "x" * 90,
+        "createdAt": [4],
+        "cards": [
+          {"id": "c0", "x": 310, "y": 159, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 250, "y": 17, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}},
+          {"id": "c2", "x": 324, "y": 129, "title": "", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "frames": []
+      },
+      "b": {"name": 0, "createdAt": "Infinity", "cards": [{"id": "c0", "x": 69, "y": 109, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]}
+    }
+  }
+  entries (4):
+    "1": id="1" name="Same" createdAt=1 unsaved=false data=store[1]
+    "f": id="f" name="alpha" createdAt=3 unsaved=false data=store[f]
+    "c": id="c" name="x" * 80 createdAt=4 unsaved=false data=store[c]
+    "b": id="b" name="Untitled board" createdAt=Infinity unsaved=false data=store[b]
+  pick: "1"
+98:
+  store: {
+    "boards": {
+      "10": {"name": 0, "cards": [], "links": []},
+      "f": {"name": 7, "createdAt": false, "cards": [], "seq": 5},
+      "toString": {"name": "   ", "createdAt": 1000000000000000, "cards": [], "seq": 0},
+      "d": {
+        "name": "  Gamma  ",
+        "createdAt": 1000000000000000,
+        "cards": [
+          {"id": "c0", "x": 0, "y": 166, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 158, "y": 170, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 150, "y": 277, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 1
+      }
+    }
+  }
+  entries (4):
+    "10": id="10" name="Untitled board" createdAt=0 unsaved=false data=store[10]
+    "f": id="f" name="7" createdAt=0 unsaved=false data=store[f]
+    "toString": id="toString" name="Untitled board" createdAt=1000000000000000 unsaved=false data=store[toString]
+    "d": id="d" name="Gamma" createdAt=1000000000000000 unsaved=false data=store[d]
+  pick: "f"
+99:
+  store: {
+    "boards": {
+      "c": [],
+      "d": {
+        "name": "   ",
+        "createdAt": "Infinity",
+        "cards": [{"id": "c0", "x": 231, "y": 151, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 187, "y": 176, "title": "", "desc": "", "done": false, "tags": [], "num": 1}],
+        "seq": 0
+      }
+    }
+  }
+  entries (2):
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=store[c]
+    "d": id="d" name="Untitled board" createdAt=Infinity unsaved=false data=store[d]
+  pick: "c""
+`;
+
+exports[`random localStorage contents > cases 200 to 299 1`] = `
+"0:
+  store: {"boards": []}
+  entries: none
+  pick: null
+1:
+  store: {
+    "boards": {
+      "10": {"name": "b", "createdAt": false, "cards": [{"id": "c0", "x": 55, "y": 78, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 0},
+      "f": {"name": "", "createdAt": 1.5, "cards": [{"id": "c0", "x": 392, "y": 89, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "e": {"name": "b", "cards": [{"id": "c0", "x": 46, "y": 5, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "c": {"name": "alpha", "cards": [{"id": "c0", "x": 73, "y": 269, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 0}
+    },
+    "other": {"a": 1}
+  }
+  entries (4):
+    "10": id="10" name="b" createdAt=0 unsaved=false data=store[10]
+    "f": id="f" name="Untitled board" createdAt=1.5 unsaved=false data=store[f]
+    "e": id="e" name="b" createdAt=0 unsaved=false data=store[e]
+    "c": id="c" name="alpha" createdAt=0 unsaved=false data=store[c]
+  pick: "c"
+2:
+  store: {
+    "boards": {
+      "2": {
+        "name": 7,
+        "createdAt": 5,
+        "cards": [
+          {"id": "c0", "x": 136, "y": 92, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 211, "y": 101, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 399, "y": 196, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 5,
+        "links": []
+      },
+      "10": {
+        "createdAt": null,
+        "cards": [
+          {"id": "c0", "x": 44, "y": 189, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 192, "y": 7, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 345, "y": 195, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      },
+      "d": {"name": null, "cards": []},
+      "e": {"name": "   ", "createdAt": 2, "cards": [{"id": "c0", "x": 270, "y": 170, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "frames": [], "links": []}
+    }
+  }
+  entries (4):
+    "2": id="2" name="7" createdAt=5 unsaved=false data=store[2]
+    "10": id="10" name="Untitled board" createdAt=0 unsaved=false data=store[10]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data=store[d]
+    "e": id="e" name="Untitled board" createdAt=2 unsaved=false data=store[e]
+  pick: "10"
+3:
+  store: {"boards": {}, "other": "x"}
+  entries: none
+  pick: null
+4:
+  store: {
+    "boards": {
+      "1": {"name": "  Gamma  ", "createdAt": 1, "cards": []},
+      "10": {
+        "name": "Beta",
+        "createdAt": 1000000000000000,
+        "cards": [{"id": "c0", "x": 138, "y": 179, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 383, "y": 27, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}],
+        "frames": [],
+        "links": []
+      },
+      "a": true,
+      "c": {"createdAt": [], "cards": [], "seq": 3, "links": []}
+    }
+  }
+  entries (4):
+    "1": id="1" name="Gamma" createdAt=1 unsaved=false data=store[1]
+    "10": id="10" name="Beta" createdAt=1000000000000000 unsaved=false data=store[10]
+    "a": id="a" name="Untitled board" createdAt=0 unsaved=false data=true
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=store[c]
+  pick: "10"
+5:
+  store: {
+    "boards": {
+      "2": 5,
+      "10": {"name": "Alpha", "createdAt": 1.5, "cards": []},
+      "b": {"name": "B", "createdAt": 1, "cards": [], "seq": 3},
+      "toString": {
+        "name": "alpha",
+        "createdAt": [4],
+        "cards": [{"id": "c0", "x": 314, "y": 250, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}],
+        "seq": 3,
+        "frames": []
+      }
+    },
+    "other": "x"
+  }
+  entries (4):
+    "2": id="2" name="Untitled board" createdAt=0 unsaved=false data=5
+    "10": id="10" name="Alpha" createdAt=1.5 unsaved=false data=store[10]
+    "b": id="b" name="B" createdAt=1 unsaved=false data=store[b]
+    "toString": id="toString" name="alpha" createdAt=4 unsaved=false data=store[toString]
+  pick: "2"
+6:
+  store: {
+    "boards": [
+      {
+        "createdAt": "",
+        "cards": [
+          {"id": "c0", "x": 290, "y": 195, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 309, "y": 130, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 139, "y": 254, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "frames": []
+      },
+      null
+    ]
+  }
+  entries (2):
+    "0": id="0" name="Untitled board" createdAt=0 unsaved=false data=store[0]
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "0"
+7:
+  store: {
+    "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "l0", "x": 115, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 4, "frames": [], "links": []}}
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+8:
+  store: {
+    "boards": {
+      "d": null,
+      "b": "str",
+      "c": {
+        "name": "Same",
+        "createdAt": 5,
+        "cards": [
+          {"id": "c0", "x": 339, "y": 236, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 41, "y": 18, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 392, "y": 125, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 0
+      },
+      "f": null
+    }
+  }
+  entries (4):
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data={}
+    "b": id="b" name="Untitled board" createdAt=0 unsaved=false data="str"
+    "c": id="c" name="Same" createdAt=5 unsaved=false data=store[c]
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "d"
+9:
+  store: {
+    "boards": {
+      "1": {
+        "name": "Beta",
+        "createdAt": 3,
+        "cards": [
+          {"id": "c0", "x": 198, "y": 110, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 80, "y": 244, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}},
+          {"id": "c2", "x": 145, "y": 183, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-2", "w": 100, "h": 80}}
+        ],
+        "seq": 1
+      },
+      "a": {
+        "name": true,
+        "createdAt": "Infinity",
+        "cards": [
+          {"id": "c0", "x": 184, "y": 52, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 99, "y": 79, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 304, "y": 275, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      },
+      "b": {
+        "name": 0,
+        "cards": [
+          {"id": "c0", "x": 8, "y": 60, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 186, "y": 81, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}},
+          {"id": "c2", "x": 389, "y": 205, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "extra": null
+      },
+      "d": false
+    }
+  }
+  entries (4):
+    "1": id="1" name="Beta" createdAt=3 unsaved=false data=store[1]
+    "a": id="a" name="true" createdAt=Infinity unsaved=false data=store[a]
+    "b": id="b" name="Untitled board" createdAt=0 unsaved=false data=store[b]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "b"
+10:
+  store: {"boards": {"b": {"name": "Alpha", "createdAt": -3, "cards": [{"id": "c0", "x": 348, "y": 150, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}]}}, "other": {"a": 1}}
+  entries (1):
+    "b": id="b" name="Alpha" createdAt=-3 unsaved=false data=store[b]
+  pick: "b"
+11:
+  store: {
+    "boards": {
+      "1": {"name": "  Gamma  ", "createdAt": "", "cards": [], "frames": []},
+      "10": {
+        "createdAt": "",
+        "cards": [
+          {"id": "c0", "x": 79, "y": 53, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 71, "y": 244, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 231, "y": 214, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 4,
+        "links": []
+      },
+      "f": 0,
+      "b": {"name": "  Gamma  ", "createdAt": 1, "cards": [{"id": "c0", "x": 276, "y": 156, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}]}
+    }
+  }
+  entries (4):
+    "1": id="1" name="Gamma" createdAt=0 unsaved=false data=store[1]
+    "10": id="10" name="Untitled board" createdAt=0 unsaved=false data=store[10]
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data={}
+    "b": id="b" name="Gamma" createdAt=1 unsaved=false data=store[b]
+  pick: "1"
+12: {"threw": "TypeError"}
+13:
+  store: {"boards": {"a": {"name": "  Gamma  ", "createdAt": 3, "cards": [{"id": "c0", "x": 113, "y": 15, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 4}}}
+  entries (1):
+    "a": id="a" name="Gamma" createdAt=3 unsaved=false data=store[a]
+  pick: "a"
+14:
+  store: {
+    "boards": {
+      "1": {"name": "Alpha", "createdAt": 2, "cards": [], "seq": 3},
+      "a": {
+        "name": "  Gamma  ",
+        "cards": [
+          {"id": "c0", "x": 46, "y": 241, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 190, "y": 294, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 134, "y": 181, "title": "", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 2,
+        "frames": []
+      },
+      "f": "",
+      "d": {
+        "createdAt": "",
+        "cards": [
+          {"id": "c0", "x": 328, "y": 143, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 397, "y": 12, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 386, "y": 43, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-2", "w": 100, "h": 80}}
+        ],
+        "seq": 2
+      }
+    }
+  }
+  entries (4):
+    "1": id="1" name="Alpha" createdAt=2 unsaved=false data=store[1]
+    "a": id="a" name="Gamma" createdAt=0 unsaved=false data=store[a]
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data={}
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data=store[d]
+  pick: "a"
+15:
+  store: {
+    "boards": {
+      "2": {"name": 7, "createdAt": true, "cards": [{"id": "c0", "x": 262, "y": 125, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 4},
+      "f": {"createdAt": [], "cards": [], "seq": 2},
+      "d": {"name": "b", "createdAt": "", "cards": [{"id": "c0", "x": 87, "y": 123, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "b": {"name": "alpha", "createdAt": 2, "cards": [{"id": "c0", "x": 168, "y": 190, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}]}
+    }
+  }
+  entries (4):
+    "2": id="2" name="7" createdAt=1 unsaved=false data=store[2]
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data=store[f]
+    "d": id="d" name="b" createdAt=0 unsaved=false data=store[d]
+    "b": id="b" name="alpha" createdAt=2 unsaved=false data=store[b]
+  pick: "f"
+16:
+  store: {
+    "boards": {
+      "2": {
+        "name": "x" * 90,
+        "cards": [
+          {"id": "c0", "x": 398, "y": 282, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 229, "y": 119, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 119, "y": 151, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 5
+      },
+      "b": {"name": "Alpha", "createdAt": 2, "cards": [{"id": "c0", "x": 95, "y": 295, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 0},
+      "e": {"name": "Alpha", "createdAt": 3, "cards": [{"id": "c0", "x": 160, "y": 202, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}], "seq": 0}
+    },
+    "other": "x"
+  }
+  entries (3):
+    "2": id="2" name="x" * 80 createdAt=0 unsaved=false data=store[2]
+    "b": id="b" name="Alpha" createdAt=2 unsaved=false data=store[b]
+    "e": id="e" name="Alpha" createdAt=3 unsaved=false data=store[e]
+  pick: "2"
+17:
+  store: {
+    "boards": {
+      "2": {
+        "name": "",
+        "createdAt": true,
+        "cards": [{"id": "c0", "x": 60, "y": 194, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 240, "y": 69, "title": "", "desc": "", "done": false, "tags": [], "num": 1}]
+      },
+      "d": {
+        "name": null,
+        "createdAt": false,
+        "cards": [{"id": "c0", "x": 27, "y": 227, "title": "", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 270, "y": 8, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]
+      }
+    }
+  }
+  entries (2):
+    "2": id="2" name="Untitled board" createdAt=1 unsaved=false data=store[2]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data=store[d]
+  pick: "d"
+18:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+19:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+20:
+  store: {
+    "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "l0", "x": 154, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}}
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+21:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+22:
+  store: {
+    "boards": {
+      "main": {
+        "name": "My board",
+        "createdAt": 0,
+        "cards": [
+          {"id": "l0", "x": 193, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "l1", "x": 144, "y": 10, "title": "T-l1", "desc": "", "done": false, "tags": [], "num": 2}
+        ],
+        "seq": 2,
+        "frames": [],
+        "links": []
+      }
+    }
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+23:
+  store: {
+    "boards": {
+      "1": {"createdAt": true, "cards": [{"id": "c0", "x": 67, "y": 248, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1},
+      "f": {"name": 7, "createdAt": 3, "cards": [{"id": "c0", "x": 135, "y": 292, "title": "", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "b": {
+        "name": "Same",
+        "cards": [
+          {"id": "c0", "x": 136, "y": 72, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 287, "y": 290, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 5,
+        "frames": []
+      },
+      "d": {"name": "   ", "createdAt": "", "cards": [{"id": "c0", "x": 72, "y": 59, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]}
+    }
+  }
+  entries (4):
+    "1": id="1" name="Untitled board" createdAt=1 unsaved=false data=store[1]
+    "f": id="f" name="7" createdAt=3 unsaved=false data=store[f]
+    "b": id="b" name="Same" createdAt=0 unsaved=false data=store[b]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data=store[d]
+  pick: "b"
+24:
+  store: {"boards": {}, "other": 1}
+  entries: none
+  pick: null
+25:
+  store: {
+    "boards": {
+      "toString": {"name": "b", "createdAt": [], "cards": [{"id": "c0", "x": 279, "y": 87, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": []},
+      "c": {
+        "name": 7,
+        "createdAt": 1.5,
+        "cards": [
+          {"id": "c0", "x": 320, "y": 269, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 330, "y": 240, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 0,
+        "frames": []
+      }
+    }
+  }
+  entries (2):
+    "toString": id="toString" name="b" createdAt=0 unsaved=false data=store[toString]
+    "c": id="c" name="7" createdAt=1.5 unsaved=false data=store[c]
+  pick: "toString"
+26:
+  store: {
+    "boards": {
+      "a": {
+        "name": "x" * 90,
+        "createdAt": 2,
+        "cards": [
+          {"id": "c0", "x": 310, "y": 252, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 25, "y": 6, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}}
+        ],
+        "links": []
+      }
+    }
+  }
+  entries (1):
+    "a": id="a" name="x" * 80 createdAt=2 unsaved=false data=store[a]
+  pick: "a"
+27:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+28:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+29:
+  store: {"boards": []}
+  entries: none
+  pick: null
+30:
+  store: {
+    "boards": {
+      "1": {"name": true, "createdAt": 0, "cards": [], "frames": []},
+      "10": {
+        "createdAt": false,
+        "cards": [
+          {"id": "c0", "x": 198, "y": 95, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 106, "y": 201, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 10, "y": 78, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "frames": []
+      },
+      "d": {"name": "Same", "createdAt": "5", "cards": [{"id": "c0", "x": 10, "y": 248, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 5, "links": []}
+    }
+  }
+  entries (3):
+    "1": id="1" name="true" createdAt=0 unsaved=false data=store[1]
+    "10": id="10" name="Untitled board" createdAt=0 unsaved=false data=store[10]
+    "d": id="d" name="Same" createdAt=5 unsaved=false data=store[d]
+  pick: "1"
+31:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+32:
+  store: {
+    "boards": {
+      "main": {
+        "name": "My board",
+        "createdAt": 0,
+        "cards": [
+          {"id": "l1", "x": 12, "y": 10, "title": "T-l1", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "l2", "x": 68, "y": 10, "title": "T-l2", "desc": "", "done": false, "tags": [], "num": 2}
+        ],
+        "seq": 2,
+        "frames": [],
+        "links": []
+      }
+    }
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+33:
+  store: {"boards": {"toString": [], "b": ""}, "other": "x"}
+  entries (2):
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data=store[toString]
+    "b": id="b" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "toString"
+34:
+  store: {
+    "boards": {
+      "main": {
+        "name": "My board",
+        "createdAt": 0,
+        "cards": [
+          {"id": "l0", "x": 22, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "l1", "x": 154, "y": 10, "title": "T-l1", "desc": "", "done": false, "tags": [], "num": 2}
+        ],
+        "seq": 2,
+        "frames": [],
+        "links": []
+      }
+    }
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+35:
+  store: {
+    "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "l2", "x": 236, "y": 10, "title": "T-l2", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}}
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+36:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+37:
+  store: {"boards": []}
+  entries: none
+  pick: null
+38:
+  store: {
+    "boards": {
+      "d": true,
+      "f": {
+        "name": 0,
+        "createdAt": true,
+        "cards": [
+          {"id": "c0", "x": 270, "y": 2, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 378, "y": 186, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 73, "y": 180, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "frames": [],
+        "extra": null
+      }
+    }
+  }
+  entries (2):
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data=true
+    "f": id="f" name="Untitled board" createdAt=1 unsaved=false data=store[f]
+  pick: "d"
+39:
+  store: {"boards": {"f": {"name": "alpha", "createdAt": 3, "cards": [], "seq": 3, "links": []}}}
+  entries (1):
+    "f": id="f" name="alpha" createdAt=3 unsaved=false data=store[f]
+  pick: "f"
+40:
+  store: {"boards": {"1": {"name": "b", "cards": [{"id": "c0", "x": 368, "y": 36, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 0}}}
+  entries (1):
+    "1": id="1" name="b" createdAt=0 unsaved=false data=store[1]
+  pick: "1"
+41:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+42:
+  store: {
+    "boards": {
+      "b": {"name": "Ünï", "createdAt": 5, "cards": [{"id": "c0", "x": 285, "y": 284, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "toString": {"name": "Alpha", "createdAt": "abc", "cards": [{"id": "c0", "x": 339, "y": 299, "title": "", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1}
+    }
+  }
+  entries (2):
+    "b": id="b" name="Ünï" createdAt=5 unsaved=false data=store[b]
+    "toString": id="toString" name="Alpha" createdAt=0 unsaved=false data=store[toString]
+  pick: "toString"
+43:
+  store: {"boards": [{"name": "Ünï", "createdAt": 2, "cards": []}, null]}
+  entries (2):
+    "0": id="0" name="Ünï" createdAt=2 unsaved=false data=store[0]
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "1"
+44:
+  store: {
+    "boards": {
+      "e": {"name": "alpha", "createdAt": 0, "cards": [{"id": "c0", "x": 354, "y": 82, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}], "seq": 4},
+      "f": {"createdAt": 1, "cards": [{"id": "c0", "x": 158, "y": 145, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}], "seq": 5, "extra": [1]}
+    },
+    "other": 1
+  }
+  entries (2):
+    "e": id="e" name="alpha" createdAt=0 unsaved=false data=store[e]
+    "f": id="f" name="Untitled board" createdAt=1 unsaved=false data=store[f]
+  pick: "e"
+45:
+  store: {
+    "boards": {
+      "1": {
+        "name": "Alpha",
+        "createdAt": null,
+        "cards": [
+          {"id": "c0", "x": 269, "y": 290, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 308, "y": 43, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}},
+          {"id": "c2", "x": 14, "y": 54, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 0
+      },
+      "2": {"createdAt": 1.5, "cards": [], "seq": 4},
+      "a": {"name": 0, "cards": [], "seq": 1}
+    }
+  }
+  entries (3):
+    "1": id="1" name="Alpha" createdAt=0 unsaved=false data=store[1]
+    "2": id="2" name="Untitled board" createdAt=1.5 unsaved=false data=store[2]
+    "a": id="a" name="Untitled board" createdAt=0 unsaved=false data=store[a]
+  pick: "1"
+46:
+  store: {
+    "boards": {
+      "toString": {"name": "  Gamma  ", "createdAt": 0, "cards": [], "seq": 4},
+      "e": {
+        "name": 7,
+        "createdAt": [],
+        "cards": [
+          {"id": "c0", "x": 79, "y": 193, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 210, "y": 236, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 27, "y": 25, "title": "", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 1
+      },
+      "b": {"name": 0, "createdAt": 1, "cards": []},
+      "a": {"name": "Beta", "createdAt": "", "cards": [{"id": "c0", "x": 92, "y": 11, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 0}
+    }
+  }
+  entries (4):
+    "toString": id="toString" name="Gamma" createdAt=0 unsaved=false data=store[toString]
+    "e": id="e" name="7" createdAt=0 unsaved=false data=store[e]
+    "b": id="b" name="Untitled board" createdAt=1 unsaved=false data=store[b]
+    "a": id="a" name="Beta" createdAt=0 unsaved=false data=store[a]
+  pick: "e"
+47:
+  store: {"boards": {"toString": {"name": "Alpha", "createdAt": 5, "cards": [], "seq": 2}}, "other": {"a": 1}}
+  entries (1):
+    "toString": id="toString" name="Alpha" createdAt=5 unsaved=false data=store[toString]
+  pick: "toString"
+48:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+49:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+50: {"threw": "TypeError"}
+51:
+  store: {
+    "boards": {
+      "10": {
+        "name": {"n": 1},
+        "createdAt": false,
+        "cards": [
+          {"id": "c0", "x": 129, "y": 78, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 281, "y": 121, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 317, "y": 250, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 5
+      },
+      "toString": {
+        "name": null,
+        "createdAt": 1000000000000000,
+        "cards": [
+          {"id": "c0", "x": 77, "y": 231, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 21, "y": 166, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 59, "y": 147, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "extra": null
+      }
+    }
+  }
+  entries (2):
+    "10": id="10" name="[object Object]" createdAt=0 unsaved=false data=store[10]
+    "toString": id="toString" name="Untitled board" createdAt=1000000000000000 unsaved=false data=store[toString]
+  pick: "10"
+52:
+  store: {
+    "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "l0", "x": 262, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1, "frames": [], "links": []}}
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+53:
+  store: {
+    "boards": {
+      "1": {"name": "Same", "createdAt": 2, "cards": [], "seq": 4, "extra": 1},
+      "2": {"name": ["x"], "createdAt": "abc", "cards": [], "seq": 1},
+      "a": {"name": "x" * 90, "createdAt": true, "cards": []},
+      "toString": {
+        "name": 7,
+        "createdAt": "",
+        "cards": [
+          {"id": "c0", "x": 346, "y": 208, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 286, "y": 112, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 374, "y": 126, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      }
+    }
+  }
+  entries (4):
+    "1": id="1" name="Same" createdAt=2 unsaved=false data=store[1]
+    "2": id="2" name="x" createdAt=0 unsaved=false data=store[2]
+    "a": id="a" name="x" * 80 createdAt=1 unsaved=false data=store[a]
+    "toString": id="toString" name="7" createdAt=0 unsaved=false data=store[toString]
+  pick: "toString"
+54:
+  store: {"boards": []}
+  entries: none
+  pick: null
+55:
+  store: {
+    "boards": {
+      "e": {
+        "name": "",
+        "createdAt": -3,
+        "cards": [
+          {"id": "c0", "x": 234, "y": 78, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 93, "y": 137, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}}
+        ],
+        "seq": 2
+      },
+      "c": {"createdAt": 0, "cards": [], "frames": []},
+      "a": null
+    }
+  }
+  entries (3):
+    "e": id="e" name="Untitled board" createdAt=-3 unsaved=false data=store[e]
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=store[c]
+    "a": id="a" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "e"
+56:
+  store: {"boards": {"2": [], "d": {"name": true, "createdAt": "", "cards": [], "frames": [], "links": []}}}
+  entries (2):
+    "2": id="2" name="Untitled board" createdAt=0 unsaved=false data=store[2]
+    "d": id="d" name="true" createdAt=0 unsaved=false data=store[d]
+  pick: "d"
+57:
+  store: {"boards": {"b": {"name": "B", "createdAt": "abc", "cards": [], "seq": 3}}}
+  entries (1):
+    "b": id="b" name="B" createdAt=0 unsaved=false data=store[b]
+  pick: "b"
+58:
+  store: {"boards": {"10": 0, "d": {"name": "Same", "createdAt": 1.5, "cards": []}, "a": {"name": "Alpha", "cards": []}}}
+  entries (3):
+    "10": id="10" name="Untitled board" createdAt=0 unsaved=false data={}
+    "d": id="d" name="Same" createdAt=1.5 unsaved=false data=store[d]
+    "a": id="a" name="Alpha" createdAt=0 unsaved=false data=store[a]
+  pick: "a"
+59:
+  store: {"boards": []}
+  entries: none
+  pick: null
+60:
+  store: {"boards": {"main": {"name": "My board", "createdAt": 0, "cards": [], "seq": 0, "frames": [], "links": []}}}
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+61:
+  store: {"boards": []}
+  entries: none
+  pick: null
+62:
+  store: {
+    "boards": {
+      "b": {
+        "name": "Same",
+        "createdAt": 1000000000000000,
+        "cards": [{"id": "c0", "x": 65, "y": 45, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 379, "y": 97, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}],
+        "seq": 4
+      },
+      "toString": 5
+    }
+  }
+  entries (2):
+    "b": id="b" name="Same" createdAt=1000000000000000 unsaved=false data=store[b]
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data=5
+  pick: "toString"
+63:
+  store: {"boards": {"1": {"name": true, "cards": [{"id": "c0", "x": 250, "y": 128, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 2, "frames": []}, "c": 5}}
+  entries (2):
+    "1": id="1" name="true" createdAt=0 unsaved=false data=store[1]
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=5
+  pick: "1"
+64:
+  store: {"boards": []}
+  entries: none
+  pick: null
+65:
+  store: {
+    "boards": {
+      "1": {"createdAt": "abc", "cards": [{"id": "c0", "x": 304, "y": 125, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "links": []},
+      "10": {
+        "name": "Same",
+        "createdAt": 5,
+        "cards": [{"id": "c0", "x": 59, "y": 293, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}],
+        "links": [],
+        "extra": 1
+      },
+      "a": {"name": "Beta", "cards": [{"id": "c0", "x": 180, "y": 279, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 0},
+      "d": {
+        "name": "",
+        "createdAt": 0,
+        "cards": [{"id": "c0", "x": 123, "y": 192, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 90, "y": 137, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]
+      }
+    }
+  }
+  entries (4):
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data=store[1]
+    "10": id="10" name="Same" createdAt=5 unsaved=false data=store[10]
+    "a": id="a" name="Beta" createdAt=0 unsaved=false data=store[a]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data=store[d]
+  pick: "a"
+66:
+  store: {
+    "boards": {
+      "1": {
+        "name": null,
+        "createdAt": 1.5,
+        "cards": [{"id": "c0", "x": 139, "y": 207, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}],
+        "seq": 3,
+        "extra": [1]
+      },
+      "10": {
+        "createdAt": 0,
+        "cards": [
+          {"id": "c0", "x": 32, "y": 147, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 388, "y": 17, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "extra": [1]
+      },
+      "toString": {"name": ["x"], "createdAt": 5, "cards": [{"id": "c0", "x": 49, "y": 239, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 3}
+    }
+  }
+  entries (3):
+    "1": id="1" name="Untitled board" createdAt=1.5 unsaved=false data=store[1]
+    "10": id="10" name="Untitled board" createdAt=0 unsaved=false data=store[10]
+    "toString": id="toString" name="x" createdAt=5 unsaved=false data=store[toString]
+  pick: "10"
+67:
+  store: {
+    "boards": {
+      "b": {"name": "b", "createdAt": false, "cards": [{"id": "c0", "x": 270, "y": 236, "title": "", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "f": {
+        "name": "Same",
+        "createdAt": 5,
+        "cards": [
+          {"id": "c0", "x": 386, "y": 148, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 239, "y": 26, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 392, "y": 154, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 5
+      }
+    }
+  }
+  entries (2):
+    "b": id="b" name="b" createdAt=0 unsaved=false data=store[b]
+    "f": id="f" name="Same" createdAt=5 unsaved=false data=store[f]
+  pick: "b"
+68:
+  store: {
+    "boards": {
+      "1": {"name": ["x"], "createdAt": 1, "cards": [{"id": "c0", "x": 233, "y": 126, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "d": {
+        "name": "B",
+        "createdAt": 3,
+        "cards": [{"id": "c0", "x": 82, "y": 74, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 121, "y": 25, "title": "", "desc": "", "done": false, "tags": [], "num": 1}],
+        "seq": 5
+      },
+      "b": false,
+      "a": {"name": "Ünï", "createdAt": 1000000000000000, "cards": [], "seq": 0}
+    }
+  }
+  entries (4):
+    "1": id="1" name="x" createdAt=1 unsaved=false data=store[1]
+    "d": id="d" name="B" createdAt=3 unsaved=false data=store[d]
+    "b": id="b" name="Untitled board" createdAt=0 unsaved=false data={}
+    "a": id="a" name="Ünï" createdAt=1000000000000000 unsaved=false data=store[a]
+  pick: "b"
+69:
+  store: {
+    "boards": {
+      "2": {
+        "name": "Beta",
+        "cards": [
+          {"id": "c0", "x": 232, "y": 227, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 358, "y": 202, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "frames": []
+      },
+      "toString": {"name": {"n": 1}, "createdAt": "", "cards": [], "seq": 2, "links": []},
+      "d": {"createdAt": 0, "cards": [], "seq": 0, "links": []},
+      "a": {"name": "Same", "createdAt": [], "cards": [{"id": "c0", "x": 80, "y": 252, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "frames": [], "extra": [1]}
+    }
+  }
+  entries (4):
+    "2": id="2" name="Beta" createdAt=0 unsaved=false data=store[2]
+    "toString": id="toString" name="[object Object]" createdAt=0 unsaved=false data=store[toString]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data=store[d]
+    "a": id="a" name="Same" createdAt=0 unsaved=false data=store[a]
+  pick: "toString"
+70:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+71:
+  store: {
+    "boards": {
+      "10": {"name": "Same", "createdAt": 1.5, "cards": [], "links": []},
+      "c": {
+        "name": true,
+        "createdAt": 3,
+        "cards": [{"id": "c0", "x": 332, "y": 227, "title": "Idea", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}],
+        "frames": [],
+        "extra": 1
+      }
+    }
+  }
+  entries (2):
+    "10": id="10" name="Same" createdAt=1.5 unsaved=false data=store[10]
+    "c": id="c" name="true" createdAt=3 unsaved=false data=store[c]
+  pick: "10"
+72:
+  store: {"boards": []}
+  entries: none
+  pick: null
+73:
+  store: {
+    "boards": {
+      "2": {"name": "Same", "createdAt": false, "cards": [{"id": "c0", "x": 125, "y": 283, "title": "", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "a": {
+        "name": "  Gamma  ",
+        "createdAt": [4],
+        "cards": [
+          {"id": "c0", "x": 116, "y": 156, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 157, "y": 191, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 303, "y": 213, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-2", "w": 100, "h": 80}}
+        ],
+        "seq": 1,
+        "links": [],
+        "extra": null
+      }
+    }
+  }
+  entries (2):
+    "2": id="2" name="Same" createdAt=0 unsaved=false data=store[2]
+    "a": id="a" name="Gamma" createdAt=4 unsaved=false data=store[a]
+  pick: "2"
+74:
+  store: {
+    "boards": {
+      "2": "",
+      "d": {
+        "name": "Same",
+        "cards": [
+          {"id": "c0", "x": 168, "y": 170, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 354, "y": 207, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 115, "y": 136, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 4,
+        "extra": 1
+      }
+    },
+    "other": {"a": 1}
+  }
+  entries (2):
+    "2": id="2" name="Untitled board" createdAt=0 unsaved=false data={}
+    "d": id="d" name="Same" createdAt=0 unsaved=false data=store[d]
+  pick: "d"
+75:
+  store: {
+    "boards": {"main": {"name": "My board", "createdAt": 0, "cards": [{"id": "l0", "x": 126, "y": 10, "title": "T-l0", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 3, "frames": [], "links": []}}
+  }
+  entries (1):
+    "main": id="main" name="My board" createdAt=0 unsaved=false data=store[main]
+  pick: "main"
+76:
+  store: {
+    "boards": {
+      "1": {"name": "x" * 90, "createdAt": true, "cards": []},
+      "a": {"name": "Same", "cards": [{"id": "c0", "x": 136, "y": 22, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}], "links": []},
+      "c": {"name": 0, "createdAt": "", "cards": [], "seq": 2}
+    }
+  }
+  entries (3):
+    "1": id="1" name="x" * 80 createdAt=1 unsaved=false data=store[1]
+    "a": id="a" name="Same" createdAt=0 unsaved=false data=store[a]
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=store[c]
+  pick: "a"
+77:
+  store: {
+    "boards": {
+      "1": {"name": "Same", "createdAt": "", "cards": [], "seq": 1, "frames": []},
+      "toString": {"name": "Same", "createdAt": false, "cards": [{"id": "c0", "x": 181, "y": 294, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 3, "links": []},
+      "b": {"name": {"n": 1}, "createdAt": 0, "cards": [], "frames": []}
+    }
+  }
+  entries (3):
+    "1": id="1" name="Same" createdAt=0 unsaved=false data=store[1]
+    "toString": id="toString" name="Same" createdAt=0 unsaved=false data=store[toString]
+    "b": id="b" name="[object Object]" createdAt=0 unsaved=false data=store[b]
+  pick: "b"
+78:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+79:
+  store: {
+    "boards": {
+      "c": {
+        "name": ["x"],
+        "createdAt": 3,
+        "cards": [
+          {"id": "c0", "x": 63, "y": 132, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 106, "y": 49, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "frames": [],
+        "links": []
+      },
+      "a": {
+        "name": "Same",
+        "createdAt": 2,
+        "cards": [
+          {"id": "c0", "x": 248, "y": 149, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 56, "y": 39, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 90, "y": 247, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 4,
+        "frames": []
+      },
+      "e": {"name": "b", "createdAt": 1000000000000000, "cards": [], "seq": 5, "links": []},
+      "b": {"name": "b", "createdAt": 0, "cards": [], "seq": 3, "links": []}
+    }
+  }
+  entries (4):
+    "c": id="c" name="x" createdAt=3 unsaved=false data=store[c]
+    "a": id="a" name="Same" createdAt=2 unsaved=false data=store[a]
+    "e": id="e" name="b" createdAt=1000000000000000 unsaved=false data=store[e]
+    "b": id="b" name="b" createdAt=0 unsaved=false data=store[b]
+  pick: "b"
+80:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+81:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+82:
+  store: {
+    "boards": {
+      "1": {"name": "x" * 90, "createdAt": false, "cards": [{"id": "c0", "x": 228, "y": 16, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 4},
+      "toString": {"name": "B", "cards": [], "seq": 5},
+      "f": {
+        "name": true,
+        "createdAt": 1.5,
+        "cards": [{"id": "c0", "x": 176, "y": 117, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 67, "y": 13, "title": "", "desc": "", "done": false, "tags": [], "num": 1}],
+        "seq": 5,
+        "links": []
+      },
+      "d": {"name": "   ", "createdAt": false, "cards": [], "seq": 3}
+    }
+  }
+  entries (4):
+    "1": id="1" name="x" * 80 createdAt=0 unsaved=false data=store[1]
+    "toString": id="toString" name="B" createdAt=0 unsaved=false data=store[toString]
+    "f": id="f" name="true" createdAt=1.5 unsaved=false data=store[f]
+    "d": id="d" name="Untitled board" createdAt=0 unsaved=false data=store[d]
+  pick: "f"
+83:
+  store: {"boards": {"2": {"name": "Alpha", "createdAt": 2, "cards": [], "seq": 2, "frames": []}, "toString": {"name": {"n": 1}, "createdAt": "Infinity", "cards": [], "seq": 2}}}
+  entries (2):
+    "2": id="2" name="Alpha" createdAt=2 unsaved=false data=store[2]
+    "toString": id="toString" name="[object Object]" createdAt=Infinity unsaved=false data=store[toString]
+  pick: "2"
+84:
+  store: {
+    "boards": {
+      "1": {"name": "x" * 90, "createdAt": true, "cards": [], "seq": 0, "frames": [], "links": []},
+      "2": {"createdAt": 0, "cards": [{"id": "c0", "x": 78, "y": 268, "title": "", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "10": {"name": "   ", "createdAt": 1.5, "cards": [{"id": "c0", "x": 81, "y": 136, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}}], "frames": []},
+      "a": {"name": true, "cards": [], "seq": 3}
+    }
+  }
+  entries (4):
+    "1": id="1" name="x" * 80 createdAt=1 unsaved=false data=store[1]
+    "2": id="2" name="Untitled board" createdAt=0 unsaved=false data=store[2]
+    "10": id="10" name="Untitled board" createdAt=1.5 unsaved=false data=store[10]
+    "a": id="a" name="true" createdAt=0 unsaved=false data=store[a]
+  pick: "1"
+85:
+  store: {"boards": {"f": true, "toString": {"name": {"n": 1}, "createdAt": "abc", "cards": [], "seq": 2, "links": []}}}
+  entries (2):
+    "f": id="f" name="Untitled board" createdAt=0 unsaved=false data=true
+    "toString": id="toString" name="[object Object]" createdAt=0 unsaved=false data=store[toString]
+  pick: "toString"
+86:
+  store: {
+    "boards": {
+      "2": {"createdAt": 1000000000000000, "cards": [], "seq": 0},
+      "10": {"createdAt": "", "cards": [{"id": "c0", "x": 182, "y": 282, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "links": []},
+      "toString": [1, 2],
+      "b": {
+        "name": "b",
+        "createdAt": "Infinity",
+        "cards": [
+          {"id": "c0", "x": 14, "y": 11, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 157, "y": 62, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 162, "y": 220, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "frames": []
+      }
+    }
+  }
+  entries (4):
+    "2": id="2" name="Untitled board" createdAt=1000000000000000 unsaved=false data=store[2]
+    "10": id="10" name="Untitled board" createdAt=0 unsaved=false data=store[10]
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data=store[toString]
+    "b": id="b" name="b" createdAt=Infinity unsaved=false data=store[b]
+  pick: "10"
+87:
+  store: {
+    "boards": {
+      "f": {
+        "name": ["x"],
+        "createdAt": true,
+        "cards": [{"id": "c0", "x": 72, "y": 218, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 246, "y": 42, "title": "", "desc": "", "done": false, "tags": [], "num": 1}]
+      },
+      "a": {"name": {"n": 1}, "createdAt": 2, "cards": []},
+      "c": {
+        "name": true,
+        "createdAt": true,
+        "cards": [
+          {"id": "c0", "x": 180, "y": 26, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 44, "y": 272, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "links": [],
+        "extra": 1
+      }
+    }
+  }
+  entries (3):
+    "f": id="f" name="x" createdAt=1 unsaved=false data=store[f]
+    "a": id="a" name="[object Object]" createdAt=2 unsaved=false data=store[a]
+    "c": id="c" name="true" createdAt=1 unsaved=false data=store[c]
+  pick: "c"
+88:
+  store: {
+    "boards": {
+      "2": {"name": null, "createdAt": 1000000000000000, "cards": [{"id": "c0", "x": 291, "y": 93, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}], "links": []},
+      "10": {"name": 7, "createdAt": [4], "cards": [{"id": "c0", "x": 377, "y": 84, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "c": {
+        "name": ["x"],
+        "createdAt": 0,
+        "cards": [
+          {"id": "c0", "x": 302, "y": 11, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 15, "y": 248, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 2
+      },
+      "a": []
+    }
+  }
+  entries (4):
+    "2": id="2" name="Untitled board" createdAt=1000000000000000 unsaved=false data=store[2]
+    "10": id="10" name="7" createdAt=4 unsaved=false data=store[10]
+    "c": id="c" name="x" createdAt=0 unsaved=false data=store[c]
+    "a": id="a" name="Untitled board" createdAt=0 unsaved=false data=store[a]
+  pick: "a"
+89:
+  store: {
+    "boards": {
+      "1": {"name": "Ünï", "createdAt": 2, "cards": [], "seq": 4, "frames": [], "links": []},
+      "f": {
+        "createdAt": 3,
+        "cards": [
+          {"id": "c0", "x": 273, "y": 15, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 161, "y": 174, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 4
+      },
+      "toString": {
+        "name": "",
+        "createdAt": 1,
+        "cards": [
+          {"id": "c0", "x": 212, "y": 133, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 57, "y": 115, "title": "A", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 257, "y": 298, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      }
+    }
+  }
+  entries (3):
+    "1": id="1" name="Ünï" createdAt=2 unsaved=false data=store[1]
+    "f": id="f" name="Untitled board" createdAt=3 unsaved=false data=store[f]
+    "toString": id="toString" name="Untitled board" createdAt=1 unsaved=false data=store[toString]
+  pick: "toString"
+90:
+  store: {
+    "boards": {
+      "2": {"name": "", "createdAt": 1, "cards": [], "frames": []},
+      "f": {
+        "name": "b",
+        "cards": [
+          {"id": "c0", "x": 158, "y": 42, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c1", "x": 121, "y": 177, "title": "", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 177, "y": 50, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}
+        ]
+      }
+    }
+  }
+  entries (2):
+    "2": id="2" name="Untitled board" createdAt=1 unsaved=false data=store[2]
+    "f": id="f" name="b" createdAt=0 unsaved=false data=store[f]
+  pick: "f"
+91:
+  store: {
+    "boards": {
+      "d": {
+        "name": 7,
+        "createdAt": [4],
+        "cards": [
+          {"id": "c0", "x": 290, "y": 233, "title": "A", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 260, "y": 258, "title": "", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-1", "w": 100, "h": 80}}
+        ]
+      },
+      "a": {"name": "alpha", "createdAt": 0, "cards": [], "seq": 0}
+    }
+  }
+  entries (2):
+    "d": id="d" name="7" createdAt=4 unsaved=false data=store[d]
+    "a": id="a" name="alpha" createdAt=0 unsaved=false data=store[a]
+  pick: "d"
+92:
+  store: {"boards": {"toString": []}}
+  entries (1):
+    "toString": id="toString" name="Untitled board" createdAt=0 unsaved=false data=store[toString]
+  pick: "toString"
+93:
+  store: {"boards": [{"name": "", "createdAt": 3, "cards": [{"id": "c0", "x": 345, "y": 246, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}]}, null]}
+  entries (2):
+    "0": id="0" name="Untitled board" createdAt=3 unsaved=false data=store[0]
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data={}
+  pick: "1"
+94:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+95:
+  store: {"boards": {}}
+  entries: none
+  pick: null
+96:
+  store: {"boards": {}, "other": "x"}
+  entries: none
+  pick: null
+97:
+  store: {
+    "boards": {
+      "c": {
+        "createdAt": [],
+        "cards": [{"id": "c0", "x": 252, "y": 84, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}, {"id": "c1", "x": 188, "y": 109, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}],
+        "seq": 5,
+        "frames": [],
+        "links": []
+      },
+      "a": [],
+      "toString": {"name": 0, "createdAt": 2, "cards": []}
+    }
+  }
+  entries (3):
+    "c": id="c" name="Untitled board" createdAt=0 unsaved=false data=store[c]
+    "a": id="a" name="Untitled board" createdAt=0 unsaved=false data=store[a]
+    "toString": id="toString" name="Untitled board" createdAt=2 unsaved=false data=store[toString]
+  pick: "toString"
+98:
+  store: {
+    "boards": {
+      "1": {"cards": [], "frames": [], "links": []},
+      "a": {
+        "name": 7,
+        "cards": [
+          {"id": "c0", "x": 360, "y": 156, "title": "B", "desc": "", "done": false, "tags": [], "image": {"asset": "asset-0", "w": 100, "h": 80}},
+          {"id": "c1", "x": 223, "y": 269, "title": "B", "desc": "", "done": false, "tags": [], "num": 1},
+          {"id": "c2", "x": 381, "y": 63, "title": "A", "desc": "", "done": false, "tags": [], "num": 1}
+        ],
+        "seq": 2,
+        "frames": []
+      },
+      "d": {"name": "x" * 90, "cards": [{"id": "c0", "x": 345, "y": 130, "title": "B", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "b": {"name": null, "createdAt": -3, "cards": [{"id": "c0", "x": 359, "y": 135, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}], "seq": 1}
+    }
+  }
+  entries (4):
+    "1": id="1" name="Untitled board" createdAt=0 unsaved=false data=store[1]
+    "a": id="a" name="7" createdAt=0 unsaved=false data=store[a]
+    "d": id="d" name="x" * 80 createdAt=0 unsaved=false data=store[d]
+    "b": id="b" name="Untitled board" createdAt=-3 unsaved=false data=store[b]
+  pick: "b"
+99:
+  store: {
+    "boards": {
+      "1": {"name": 7, "createdAt": [4], "cards": [{"id": "c0", "x": 22, "y": 57, "title": "Idea", "desc": "", "done": false, "tags": [], "num": 1}]},
+      "e": {"name": "B", "createdAt": 2, "cards": [], "seq": 4, "links": []}
+    }
+  }
+  entries (2):
+    "1": id="1" name="7" createdAt=4 unsaved=false data=store[1]
+    "e": id="e" name="B" createdAt=2 unsaved=false data=store[e]
+  pick: "e""
+`;

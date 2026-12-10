@@ -1,0 +1,600 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`classifyWriteError > 300 generated errors 1`] = `
+"case 0: "read-only"
+case 1: "retry"
+case 2: "retry"
+case 3: "retry"
+case 4: "retry"
+case 5: "retry"
+case 6: "retry"
+case 7: "retry"
+case 8: "retry"
+case 9: "retry"
+case 10: "read-only"
+case 11: "too-large"
+case 12: "retry"
+case 13: "read-only"
+case 14: "retry"
+case 15: "retry"
+case 16: "retry"
+case 17: "retry"
+case 18: "retry"
+case 19: "retry"
+case 20: "read-only"
+case 21: "read-only"
+case 22: "retry"
+case 23: "read-only"
+case 24: "retry"
+case 25: "retry"
+case 26: "retry"
+case 27: "retry"
+case 28: "retry"
+case 29: "read-only"
+case 30: "retry"
+case 31: "retry"
+case 32: "retry"
+case 33: "retry"
+case 34: "retry"
+case 35: "retry"
+case 36: "retry"
+case 37: "retry"
+case 38: "retry"
+case 39: "retry"
+case 40: "too-large"
+case 41: "read-only"
+case 42: "retry"
+case 43: "retry"
+case 44: "retry"
+case 45: "retry"
+case 46: "read-only"
+case 47: "retry"
+case 48: "retry"
+case 49: "retry"
+case 50: "retry"
+case 51: "retry"
+case 52: "retry"
+case 53: "retry"
+case 54: "retry"
+case 55: "retry"
+case 56: "read-only"
+case 57: "retry"
+case 58: "read-only"
+case 59: "retry"
+case 60: "too-large"
+case 61: "retry"
+case 62: "read-only"
+case 63: "retry"
+case 64: "retry"
+case 65: "retry"
+case 66: "read-only"
+case 67: "retry"
+case 68: "read-only"
+case 69: "retry"
+case 70: "retry"
+case 71: "retry"
+case 72: "retry"
+case 73: "read-only"
+case 74: "retry"
+case 75: "retry"
+case 76: "retry"
+case 77: "retry"
+case 78: "retry"
+case 79: "retry"
+case 80: "retry"
+case 81: "retry"
+case 82: "retry"
+case 83: "retry"
+case 84: "retry"
+case 85: "retry"
+case 86: "retry"
+case 87: "retry"
+case 88: "retry"
+case 89: "retry"
+case 90: "retry"
+case 91: "retry"
+case 92: "retry"
+case 93: "retry"
+case 94: "retry"
+case 95: "read-only"
+case 96: "retry"
+case 97: "read-only"
+case 98: "retry"
+case 99: "retry"
+case 100: "retry"
+case 101: "retry"
+case 102: "retry"
+case 103: "retry"
+case 104: "retry"
+case 105: "retry"
+case 106: "retry"
+case 107: "retry"
+case 108: "retry"
+case 109: "read-only"
+case 110: "retry"
+case 111: "retry"
+case 112: "retry"
+case 113: "read-only"
+case 114: "retry"
+case 115: "retry"
+case 116: "retry"
+case 117: "read-only"
+case 118: "retry"
+case 119: "retry"
+case 120: "read-only"
+case 121: "retry"
+case 122: "retry"
+case 123: "retry"
+case 124: "retry"
+case 125: "retry"
+case 126: "retry"
+case 127: "too-large"
+case 128: "retry"
+case 129: "retry"
+case 130: "retry"
+case 131: "retry"
+case 132: "read-only"
+case 133: "too-large"
+case 134: "retry"
+case 135: "retry"
+case 136: "retry"
+case 137: "retry"
+case 138: "retry"
+case 139: "retry"
+case 140: "retry"
+case 141: "retry"
+case 142: "retry"
+case 143: "retry"
+case 144: "retry"
+case 145: "read-only"
+case 146: "retry"
+case 147: "retry"
+case 148: "retry"
+case 149: "retry"
+case 150: "retry"
+case 151: "read-only"
+case 152: "read-only"
+case 153: "retry"
+case 154: "retry"
+case 155: "retry"
+case 156: "retry"
+case 157: "retry"
+case 158: "read-only"
+case 159: "retry"
+case 160: "read-only"
+case 161: "retry"
+case 162: "retry"
+case 163: "retry"
+case 164: "retry"
+case 165: "retry"
+case 166: "retry"
+case 167: "retry"
+case 168: "retry"
+case 169: "retry"
+case 170: "retry"
+case 171: "retry"
+case 172: "retry"
+case 173: "retry"
+case 174: "retry"
+case 175: "retry"
+case 176: "retry"
+case 177: "retry"
+case 178: "retry"
+case 179: "read-only"
+case 180: "retry"
+case 181: "read-only"
+case 182: "retry"
+case 183: "retry"
+case 184: "retry"
+case 185: "read-only"
+case 186: "retry"
+case 187: "retry"
+case 188: "retry"
+case 189: "read-only"
+case 190: "retry"
+case 191: "retry"
+case 192: "read-only"
+case 193: "retry"
+case 194: "retry"
+case 195: "retry"
+case 196: "read-only"
+case 197: "retry"
+case 198: "retry"
+case 199: "retry"
+case 200: "retry"
+case 201: "retry"
+case 202: "retry"
+case 203: "retry"
+case 204: "retry"
+case 205: "retry"
+case 206: "read-only"
+case 207: "retry"
+case 208: "retry"
+case 209: "retry"
+case 210: "retry"
+case 211: "retry"
+case 212: "read-only"
+case 213: "retry"
+case 214: "retry"
+case 215: "read-only"
+case 216: "retry"
+case 217: "retry"
+case 218: "retry"
+case 219: "retry"
+case 220: "retry"
+case 221: "retry"
+case 222: "retry"
+case 223: "too-large"
+case 224: "retry"
+case 225: "retry"
+case 226: "read-only"
+case 227: "retry"
+case 228: "retry"
+case 229: "read-only"
+case 230: "retry"
+case 231: "retry"
+case 232: "retry"
+case 233: "retry"
+case 234: "too-large"
+case 235: "retry"
+case 236: "read-only"
+case 237: "retry"
+case 238: "retry"
+case 239: "retry"
+case 240: "retry"
+case 241: "retry"
+case 242: "retry"
+case 243: "retry"
+case 244: "retry"
+case 245: "retry"
+case 246: "retry"
+case 247: "retry"
+case 248: "retry"
+case 249: "retry"
+case 250: "retry"
+case 251: "retry"
+case 252: "retry"
+case 253: "retry"
+case 254: "retry"
+case 255: "retry"
+case 256: "retry"
+case 257: "retry"
+case 258: "retry"
+case 259: "read-only"
+case 260: "retry"
+case 261: "read-only"
+case 262: "retry"
+case 263: "read-only"
+case 264: "retry"
+case 265: "retry"
+case 266: "retry"
+case 267: "too-large"
+case 268: "retry"
+case 269: "retry"
+case 270: "retry"
+case 271: "retry"
+case 272: "retry"
+case 273: "retry"
+case 274: "retry"
+case 275: "retry"
+case 276: "retry"
+case 277: "retry"
+case 278: "retry"
+case 279: "retry"
+case 280: "retry"
+case 281: "retry"
+case 282: "read-only"
+case 283: "retry"
+case 284: "retry"
+case 285: "retry"
+case 286: "retry"
+case 287: "retry"
+case 288: "retry"
+case 289: "retry"
+case 290: "retry"
+case 291: "retry"
+case 292: "retry"
+case 293: "retry"
+case 294: "retry"
+case 295: "retry"
+case 296: "retry"
+case 297: "retry"
+case 298: "retry"
+case 299: "retry""
+`;
+
+exports[`classifyWriteError > an err whose code getter throws: the error comes out 1`] = `"{"threw": "RangeError"}"`;
+
+exports[`classifyWriteError > code "" is retry 1`] = `""retry""`;
+
+exports[`classifyWriteError > code "REVOKED" is retry 1`] = `""retry""`;
+
+exports[`classifyWriteError > code "invalid_argument" is read-only 1`] = `""read-only""`;
+
+exports[`classifyWriteError > code "not_granted" is read-only 1`] = `""read-only""`;
+
+exports[`classifyWriteError > code "permission_denied" is retry 1`] = `""retry""`;
+
+exports[`classifyWriteError > code "queue_overflow" is retry 1`] = `""retry""`;
+
+exports[`classifyWriteError > code "quota_exceeded" is too-large 1`] = `""too-large""`;
+
+exports[`classifyWriteError > code "resource_exhausted" is retry 1`] = `""retry""`;
+
+exports[`classifyWriteError > code "revoked" is read-only 1`] = `""read-only""`;
+
+exports[`classifyWriteError > code "unavailable" is retry 1`] = `""retry""`;
+
+exports[`classifyWriteError > err 0 1`] = `""retry""`;
+
+exports[`classifyWriteError > err a frozen platform error 1`] = `""read-only""`;
+
+exports[`classifyWriteError > err a function with a code 1`] = `""too-large""`;
+
+exports[`classifyWriteError > err a message naming the code 1`] = `""retry""`;
+
+exports[`classifyWriteError > err a number 1`] = `""retry""`;
+
+exports[`classifyWriteError > err an Error with a code 1`] = `""read-only""`;
+
+exports[`classifyWriteError > err an Error without a code 1`] = `""retry""`;
+
+exports[`classifyWriteError > err an array 1`] = `""retry""`;
+
+exports[`classifyWriteError > err an empty object 1`] = `""retry""`;
+
+exports[`classifyWriteError > err an inherited code 1`] = `""read-only""`;
+
+exports[`classifyWriteError > err code 0 1`] = `""retry""`;
+
+exports[`classifyWriteError > err code as a String object 1`] = `""retry""`;
+
+exports[`classifyWriteError > err code as an array 1`] = `""retry""`;
+
+exports[`classifyWriteError > err code nested one level down 1`] = `""retry""`;
+
+exports[`classifyWriteError > err code null 1`] = `""retry""`;
+
+exports[`classifyWriteError > err empty string 1`] = `""retry""`;
+
+exports[`classifyWriteError > err null 1`] = `""retry""`;
+
+exports[`classifyWriteError > err the string "revoked" 1`] = `""retry""`;
+
+exports[`classifyWriteError > err true 1`] = `""retry""`;
+
+exports[`classifyWriteError > err undefined 1`] = `""retry""`;
+
+exports[`retryDelay > 200 retries with Math.random seeded 1`] = `
+"retry 0: 2911.024694563821
+retry 1: 2364.838157314807
+retry 2: 2468.114592600614
+retry 3: 2456.489953910932
+retry 4: 2754.2861122637987
+retry 5: 2490.6201576814055
+retry 6: 1708.2750219851732
+retry 7: 2919.0584026509896
+retry 8: 1751.303595956415
+retry 9: 1962.9647734109312
+retry 10: 2765.6739049125463
+retry 11: 1935.963922413066
+retry 12: 2839.0614789677784
+retry 13: 2403.738012886606
+retry 14: 2169.9310722760856
+retry 15: 1647.0311597222462
+retry 16: 2090.2128049638122
+retry 17: 2258.4692736854777
+retry 18: 2079.1890299879014
+retry 19: 2081.6785062197596
+retry 20: 1710.7385569252074
+retry 21: 1651.6365883871913
+retry 22: 2652.336662169546
+retry 23: 2761.6503455210477
+retry 24: 2717.755892663263
+retry 25: 2819.3199627567083
+retry 26: 2317.367980722338
+retry 27: 2758.5896886885166
+retry 28: 2416.1747106118128
+retry 29: 1866.6917971568182
+retry 30: 2016.9144415995106
+retry 31: 1859.8152747144923
+retry 32: 2703.1280756928027
+retry 33: 2342.9228950990364
+retry 34: 2563.0467667942867
+retry 35: 2712.691602646373
+retry 36: 1945.0739440508187
+retry 37: 2825.5270121153444
+retry 38: 2301.118305651471
+retry 39: 2121.0687537677586
+retry 40: 1520.1585469767451
+retry 41: 2097.7099266601726
+retry 42: 2846.5143815847114
+retry 43: 1992.845518514514
+retry 44: 2378.5302290925756
+retry 45: 2128.289751824923
+retry 46: 2399.514407501556
+retry 47: 2449.746992555447
+retry 48: 2025.0391013687477
+retry 49: 2659.728604601696
+retry 50: 1840.9022701671347
+retry 51: 2143.896197201684
+retry 52: 2290.4713321477175
+retry 53: 2868.6802986776456
+retry 54: 1783.4865226177499
+retry 55: 1812.8444817848504
+retry 56: 2153.52990583051
+retry 57: 2042.5519704585895
+retry 58: 1796.4326399378479
+retry 59: 1900.5799067672342
+retry 60: 2451.7153043998405
+retry 61: 2759.7089504124597
+retry 62: 2540.894989622757
+retry 63: 2931.893094093539
+retry 64: 2589.0513129998
+retry 65: 1536.835552426055
+retry 66: 2249.961360124871
+retry 67: 2773.1492860475555
+retry 68: 1590.5963449040428
+retry 69: 2396.2641450343654
+retry 70: 2259.5730501925573
+retry 71: 2829.8201272264123
+retry 72: 1550.34214630723
+retry 73: 1771.4036634424701
+retry 74: 2850.7090805796906
+retry 75: 2955.4569422034547
+retry 76: 2985.0064124912024
+retry 77: 2622.021656599827
+retry 78: 2847.5291070062667
+retry 79: 2107.9154923791066
+retry 80: 2875.5366581026465
+retry 81: 1625.2439911477268
+retry 82: 2596.6852015117183
+retry 83: 2414.2589347902685
+retry 84: 2558.060169685632
+retry 85: 2411.086837761104
+retry 86: 1516.3177382200956
+retry 87: 2103.889402351342
+retry 88: 2440.455961623229
+retry 89: 1990.4069832991809
+retry 90: 1779.4966354267672
+retry 91: 1848.6497104167938
+retry 92: 1544.2514587193727
+retry 93: 2994.2143134539947
+retry 94: 2717.0764287002385
+retry 95: 1904.9413721077144
+retry 96: 2324.223813484423
+retry 97: 2929.423525929451
+retry 98: 2411.9660211727023
+retry 99: 2977.0010970532894
+retry 100: 2665.840076166205
+retry 101: 2600.6107355933636
+retry 102: 2244.7725562378764
+retry 103: 2474.82603485696
+retry 104: 2548.9767951657996
+retry 105: 1609.1510653495789
+retry 106: 1878.965785028413
+retry 107: 2611.631619860418
+retry 108: 2865.9150941530243
+retry 109: 2935.233681695536
+retry 110: 2201.086074113846
+retry 111: 1920.178941451013
+retry 112: 2417.629514238797
+retry 113: 2940.986852045171
+retry 114: 2405.886171734892
+retry 115: 2998.705008183606
+retry 116: 2010.466449195519
+retry 117: 2145.571051281877
+retry 118: 1686.3515430595726
+retry 119: 2240.4159960569814
+retry 120: 2689.6808421006426
+retry 121: 1888.7582668103278
+retry 122: 2176.074286107905
+retry 123: 2138.476183754392
+retry 124: 2789.5342495758086
+retry 125: 2271.8278222018853
+retry 126: 2158.0928354524076
+retry 127: 2172.015061369166
+retry 128: 1824.5878766756505
+retry 129: 2951.6170886345208
+retry 130: 2145.2451831428334
+retry 131: 1960.7685747323558
+retry 132: 1999.2302139289677
+retry 133: 1836.1924997298047
+retry 134: 2457.86831213627
+retry 135: 2512.6793294912204
+retry 136: 2839.8202070966363
+retry 137: 2748.369176639244
+retry 138: 1652.8500221902505
+retry 139: 2868.147661909461
+retry 140: 2202.0858406322077
+retry 141: 1720.0816090917215
+retry 142: 2288.23252057191
+retry 143: 2698.234295588918
+retry 144: 2541.3773950422183
+retry 145: 2921.6054489370435
+retry 146: 2069.0887437667698
+retry 147: 1805.9385556261986
+retry 148: 1764.1288238810375
+retry 149: 2280.9110353700817
+retry 150: 2276.92008682061
+retry 151: 2276.418583234772
+retry 152: 1964.1119269654155
+retry 153: 2435.001246398315
+retry 154: 2303.3097786828876
+retry 155: 2056.5350842662156
+retry 156: 2986.085158889182
+retry 157: 2345.8168791839853
+retry 158: 1974.137173150666
+retry 159: 2754.278955515474
+retry 160: 2584.8550661467016
+retry 161: 2634.625431150198
+retry 162: 2274.877535062842
+retry 163: 2726.193485199474
+retry 164: 2138.0337020382285
+retry 165: 1717.4125076271594
+retry 166: 1619.2327074240893
+retry 167: 2724.16228428483
+retry 168: 2534.1800356982276
+retry 169: 2652.30661269743
+retry 170: 2434.7684166859835
+retry 171: 2265.2809813153
+retry 172: 1586.3196408608928
+retry 173: 1803.5061524715275
+retry 174: 2148.3134189620614
+retry 175: 2374.995989142917
+retry 176: 1991.5110821602866
+retry 177: 1514.684100751765
+retry 178: 1991.1084560444579
+retry 179: 2378.2494933111593
+retry 180: 2453.4958134172484
+retry 181: 1843.252871884033
+retry 182: 2195.2696015359834
+retry 183: 2150.414420873858
+retry 184: 2947.879613027908
+retry 185: 2215.209717862308
+retry 186: 1957.7054585097358
+retry 187: 2098.764868802391
+retry 188: 1833.7914682924747
+retry 189: 1602.8992615174502
+retry 190: 2045.5253238324076
+retry 191: 2482.1497231023386
+retry 192: 1969.9296114267781
+retry 193: 2438.5386431822553
+retry 194: 1570.6880214856938
+retry 195: 1630.0355127314106
+retry 196: 2927.8678108239546
+retry 197: 2727.7597108623013
+retry 198: 1951.8128772033378
+retry 199: 2055.320124956779"
+`;
+
+exports[`retryDelay > Math.random() = 0 1`] = `"1500"`;
+
+exports[`retryDelay > Math.random() = 0.1 1`] = `"1650"`;
+
+exports[`retryDelay > Math.random() = 0.2 1`] = `"1800"`;
+
+exports[`retryDelay > Math.random() = 0.3 1`] = `"1950"`;
+
+exports[`retryDelay > Math.random() = 0.5 1`] = `"2250"`;
+
+exports[`retryDelay > Math.random() = 0.25 1`] = `"1875"`;
+
+exports[`retryDelay > Math.random() = 0.75 1`] = `"2625"`;
+
+exports[`retryDelay > Math.random() = 0.999999 1`] = `"2999.9984999999997"`;
+
+exports[`retryDelay > Math.random() = 0.3333333333333333 1`] = `"2000"`;
+
+exports[`retryDelay > Math.random() = 0.6666666666666666 1`] = `"2500"`;
+
+exports[`retryDelay > Math.random() = 1e-9 1`] = `"1500.0000015"`;
+
+exports[`retryDelay > values outside [0, 1) are not clamped (v1 does not clamp either) 1`] = `
+"1: 3000
+2: 4500
+-1: 0
+-0.5: 750
+NaN: NaN
+Infinity: Infinity"
+`;

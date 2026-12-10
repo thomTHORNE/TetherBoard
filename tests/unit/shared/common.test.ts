@@ -2,7 +2,7 @@
 // history and sync helper tests, case for case.
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { deepFreeze, errorName, makeRng } from './helpers';
+import { deepFreeze, errorName, makeRng } from './common';
 
 describe('errorName', () => {
   it('reads an error name across realms (an oracle TypeError is not an Error here)', () => {

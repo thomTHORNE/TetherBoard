@@ -1,42 +1,32 @@
-// entryFromDoc and mergeSnapshot against what v1's snapshot handler (line
-// 2983) leaves in its `boards` Map. DbSession.push already compares v1's list
-// with mergeSnapshot's for every snapshot; these tests pick the cases and also
-// state what the functions return.
+// entryFromDoc and mergeSnapshot: what v1's snapshot handler (line 2983)
+// leaves in its `boards` Map. DbSession.push records mergeSnapshot's list for
+// every snapshot; these tests pick the cases, record the answers and also state
+// what the functions return.
 import { describe, expect, it } from 'vitest';
-import {
-  body,
-  card,
-  comparable,
-  deepFreeze,
-  entry,
-  mapOf,
-  outcome,
-  shape,
-  type Entry,
-  expectShape,
-} from './helpers';
-import { snap, useSessions } from './rig';
+import { outcome, useSnapshot } from '../shared/snapshot';
+import { body, card, deepFreeze, entry, mapOf, shape, expectShape } from './helpers';
+import { snapOf, useSessions } from './rig';
 import { entryFromDoc, mergeSnapshot } from './subject';
 
-const sessions = useSessions();
+const snap = useSnapshot();
+const sessions = useSessions(snap);
 
-/** What v1 makes of one document, read from its board list. */
-async function v1EntryOf(id: string, data: unknown): Promise<Entry> {
-  const s = await sessions.primed();
-  await s.push(snap([{ id, data }]));
-  const found = s.boards().find(([k]) => k === id);
-  expect(found, 'v1 listed the document').toBeDefined();
-  return (found as [string, Entry])[1];
+/** entryFromDoc, recorded. */
+function entryOf(id: string, data: unknown, label?: string): ReturnType<typeof entryFromDoc> {
+  const e = entryFromDoc(id, data);
+  snap.add(e, label);
+  return e;
 }
 
+const show1 = (v: unknown): string => JSON.stringify(v);
+
 describe('entryFromDoc', () => {
-  it('a normal body: name, createdAt, the body itself, saved', async () => {
+  it('a normal body: name, createdAt, the body itself, saved', () => {
     const data = deepFreeze(body('  Plan  ', 42, { cards: [card('c1')] }));
-    const e = entryFromDoc('b1', data);
+    const e = entryOf('b1', data);
     expectShape(e, { id: 'b1', name: 'Plan', createdAt: 42, data, unsaved: false });
     expect(Object.keys(e)).toEqual(['id', 'name', 'createdAt', 'data', 'unsaved']);
     expect(e.data).toBe(data);
-    expect(shape(await v1EntryOf('b1', data))).toBe(shape(e));
   });
 
   const NAME_CASES: [string, unknown][] = [
@@ -56,10 +46,9 @@ describe('entryFromDoc', () => {
     ['trailing space after the cut', 'z'.repeat(79) + '  tail'],
     ['astral characters at the cut', 'a'.repeat(79) + '\u{1F600}'],
   ];
-  it.each(NAME_CASES)('name: %s', async (_label, name) => {
+  it.each(NAME_CASES)('name: %s', (_label, name) => {
     const data = { name, createdAt: 3 };
-    const e = entryFromDoc('b', data);
-    expect(shape(e)).toBe(shape(await v1EntryOf('b', data)));
+    const e = entryOf('b', data);
     expect(e.name.length).toBeLessThanOrEqual(80);
     if (name === undefined || name === null || name === '' || name === 0 || name === false) {
       expect(e.name).toBe('Untitled board');
@@ -88,18 +77,17 @@ describe('entryFromDoc', () => {
     ['hex text', '0x10'],
     ['an object', { a: 1 }],
   ];
-  it.each(CREATED_CASES)('createdAt: %s', async (_label, createdAt) => {
+  it.each(CREATED_CASES)('createdAt: %s', (_label, createdAt) => {
     const data = { name: 'N', createdAt };
-    const e = entryFromDoc('b', data);
-    expect(shape(e)).toBe(shape(await v1EntryOf('b', data)));
+    const e = entryOf('b', data);
     // `+x || 0` never gives NaN or -0.
     expect(Object.is(e.createdAt, -0)).toBe(false);
     expect(Number.isNaN(e.createdAt)).toBe(false);
   });
 
-  it('a falsy data() becomes an empty body', async () => {
+  it('a falsy data() becomes an empty body', () => {
     for (const falsy of [null, undefined, 0, '', false, NaN]) {
-      const e = entryFromDoc('b', falsy);
+      const e = entryOf('b', falsy, String(falsy));
       expectShape(e, {
         id: 'b',
         name: 'Untitled board',
@@ -107,17 +95,15 @@ describe('entryFromDoc', () => {
         data: {},
         unsaved: false,
       });
-      expect(shape(await v1EntryOf('b', falsy)), `data ${String(falsy)}`).toBe(shape(e));
     }
     // Each call makes its own empty body.
     expect(entryFromDoc('a', null).data).not.toBe(entryFromDoc('b', null).data);
   });
 
-  it('a truthy data() that is not a plain body is kept as it is', async () => {
+  it('a truthy data() that is not a plain body is kept as it is', () => {
     for (const odd of [5, 'str', true, [], [1, 2]]) {
-      const e = entryFromDoc('b', odd);
+      const e = entryOf('b', odd, show1(odd));
       expect(e.data).toBe(odd);
-      expect(shape(await v1EntryOf('b', odd))).toBe(shape(e));
     }
   });
 
@@ -126,17 +112,17 @@ describe('entryFromDoc', () => {
     expect(() => entryFromDoc('b', data)).not.toThrow();
   });
 
-  it('throws what v1 throws for a createdAt unary plus rejects', async () => {
+  it('throws a TypeError for a createdAt unary plus rejects', () => {
     for (const bad of [10n, Symbol('s')]) {
       const data = { name: 'N', createdAt: bad };
       expect(outcome(() => entryFromDoc('b', data))).toEqual({ threw: 'TypeError' });
-      const s = await sessions.primed({ boards: [entry('keep', 'Keep', 1)] });
-      const before = s.v1.get('boards');
-      const theirs = await s.deliverUnchecked(snap([{ id: 'b', data }]));
-      expect(comparable(theirs)).toBe('threw TypeError');
+      const s = sessions.primed({ boards: [entry('keep', 'Keep', 1)] });
+      const before = s.boards;
+      const theirs = s.deliverUnchecked(snapOf([{ id: 'b', data }]));
+      expect(theirs).toEqual({ threw: 'TypeError' });
       // v1 had not replaced its list yet.
-      expect(s.v1.get('boards')).toBe(before);
-      expect(s.boards().map(([k]) => k)).toEqual(['keep']);
+      expect(s.boards).toBe(before);
+      expect(s.boardList().map(([k]) => k)).toEqual(['keep']);
     }
   });
 });
@@ -147,23 +133,23 @@ describe('mergeSnapshot', () => {
     data: deepFreeze(body(name, createdAt)),
   });
 
-  it('builds the list from the documents, in document order', async () => {
+  it('builds the list from the documents, in document order', () => {
     const docs = [doc('c', 'C', 3), doc('a', 'A', 1), doc('b', 'B', 2)];
     const merged = mergeSnapshot(new Map(), docs);
     expect([...merged.keys()]).toEqual(['c', 'a', 'b']);
     expect([...merged.values()].every((e) => e.unsaved === false)).toBe(true);
     for (const d of docs) expect(shape(merged.get(d.id))).toBe(shape(entryFromDoc(d.id, d.data)));
-    const s = await sessions.primed();
-    const info = await s.push(snap(docs));
+    const s = sessions.primed();
+    const info = s.push(snapOf(docs));
     expect(shape(info.merged)).toBe(shape(merged));
   });
 
-  it('keeps document order for numeric-looking ids (it is a Map, not an object)', async () => {
+  it('keeps document order for numeric-looking ids (it is a Map, not an object)', () => {
     const docs = [doc('10', 'Ten', 1), doc('2', 'Two', 2), doc('1', 'One', 3)];
     expect([...mergeSnapshot(new Map(), docs).keys()]).toEqual(['10', '2', '1']);
-    const s = await sessions.primed();
-    await s.push(snap(docs));
-    expect(s.boards().map(([k]) => k)).toEqual(['10', '2', '1']);
+    const s = sessions.primed();
+    s.push(snapOf(docs));
+    expect(s.boardList().map(([k]) => k)).toEqual(['10', '2', '1']);
   });
 
   it('no documents and no unsaved boards: an empty list, a new Map', () => {
@@ -174,16 +160,16 @@ describe('mergeSnapshot', () => {
     expect(mergeSnapshot(new Map(), [])).not.toBe(mergeSnapshot(new Map(), []));
   });
 
-  it('drops saved boards the snapshot no longer lists', async () => {
+  it('drops saved boards the snapshot no longer lists', () => {
     const prev = mapOf([entry('a', 'A', 1), entry('b', 'B', 2)]);
     const merged = mergeSnapshot(prev, [doc('b', 'B', 2)]);
     expect([...merged.keys()]).toEqual(['b']);
-    const s = await sessions.primed({ boards: [...prev.values()] });
-    await s.push(snap([doc('b', 'B', 2)]));
-    expect(s.boards().map(([k]) => k)).toEqual(['b']);
+    const s = sessions.primed({ boards: [...prev.values()] });
+    s.push(snapOf([doc('b', 'B', 2)]));
+    expect(s.boardList().map(([k]) => k)).toEqual(['b']);
   });
 
-  it('keeps unsaved boards the snapshot does not list, after the documents, in their order', async () => {
+  it('keeps unsaved boards the snapshot does not list, after the documents, in their order', () => {
     const u1 = entry('u1', 'Draft 1', 50, { cards: [], links: [] }, true);
     const u2 = entry('u2', 'Draft 2', 60, { cards: [], links: [] }, true);
     const prev = mapOf([entry('old', 'Old', 1), u1, entry('a', 'A', 2), u2]);
@@ -192,35 +178,35 @@ describe('mergeSnapshot', () => {
     // The very same entries: v1 keeps its objects, so later writes to them show.
     expect(merged.get('u1')).toBe(prev.get('u1'));
     expect(merged.get('u2')).toBe(prev.get('u2'));
-    const s = await sessions.primed({ boards: [...prev.values()] });
-    const before = new Map(s.v1.get('boards') as Map<string, Entry>);
-    const info = await s.push(snap([doc('z', 'Z', 9), doc('a', 'A', 2)]));
+    const s = sessions.primed({ boards: [...prev.values()] });
+    const before = new Map(s.boards);
+    const info = s.push(snapOf([doc('z', 'Z', 9), doc('a', 'A', 2)]));
     expect(shape(info.merged)).toBe(shape(merged));
-    const after = s.v1.get('boards') as Map<string, Entry>;
+    const after = s.boards;
     expect(after.get('u1')).toBe(before.get('u1'));
     expect(after.get('u2')).toBe(before.get('u2'));
   });
 
-  it('a document for an unsaved board replaces it: the board counts as saved', async () => {
+  it('a document for an unsaved board replaces it: the board counts as saved', () => {
     const prev = mapOf([entry('n', 'New', 5, { cards: [], links: [] }, true)]);
     const merged = mergeSnapshot(prev, [doc('n', 'Renamed remotely', 5)]);
     expectShape(merged.get('n'), entryFromDoc('n', doc('n', 'Renamed remotely', 5).data));
     expect(merged.get('n')?.unsaved).toBe(false);
     expect(merged.get('n')).not.toBe(prev.get('n'));
-    const s = await sessions.primed({ boards: [...prev.values()] });
-    await s.push(snap([doc('n', 'Renamed remotely', 5)]));
-    expect(s.boards()[0]?.[1].name).toBe('Renamed remotely');
-    expect(s.boards()[0]?.[1].unsaved).toBe(false);
+    const s = sessions.primed({ boards: [...prev.values()] });
+    s.push(snapOf([doc('n', 'Renamed remotely', 5)]));
+    expect(s.boardList()[0]?.[1].name).toBe('Renamed remotely');
+    expect(s.boardList()[0]?.[1].unsaved).toBe(false);
   });
 
-  it('a document id listed twice: the later one wins, in the first one position', async () => {
+  it('a document id listed twice: the later one wins, in the first one position', () => {
     const docs = [doc('a', 'First', 1), doc('b', 'B', 2), doc('a', 'Second', 3)];
     const merged = mergeSnapshot(new Map(), docs);
     expect([...merged.keys()]).toEqual(['a', 'b']);
     expect(merged.get('a')?.name).toBe('Second');
-    const s = await sessions.primed();
-    await s.push(snap(docs));
-    expect(s.boards().map(([k, e]) => [k, e.name])).toEqual([
+    const s = sessions.primed();
+    s.push(snapOf(docs));
+    expect(s.boardList().map(([k, e]) => [k, e.name])).toEqual([
       ['a', 'Second'],
       ['b', 'B'],
     ]);
@@ -247,7 +233,7 @@ describe('mergeSnapshot', () => {
     expect(m1.get('a')?.data).toBe(d.data);
   });
 
-  it('a document whose data() is empty becomes an empty untitled board', async () => {
+  it('a document whose data() is empty becomes an empty untitled board', () => {
     const merged = mergeSnapshot(new Map(), [
       { id: 'n', data: null },
       { id: 'u', data: undefined },
@@ -255,22 +241,22 @@ describe('mergeSnapshot', () => {
     expect(shape([...merged.values()])).toBe(
       shape([entry('n', 'Untitled board', 0, {}), entry('u', 'Untitled board', 0, {})]),
     );
-    const s = await sessions.primed();
-    await s.push(
-      snap([
+    const s = sessions.primed();
+    s.push(
+      snapOf([
         { id: 'n', data: null },
         { id: 'u', data: undefined },
       ]),
     );
-    expect(shape(s.boards().map(([, e]) => e))).toBe(shape([...merged.values()]));
+    expect(shape(s.boardList().map(([, e]) => e))).toBe(shape([...merged.values()]));
   });
 
-  it('throws the TypeError v1 throws and v1 keeps its old list', async () => {
+  it('throws a TypeError and the page keeps its old list', () => {
     const docs = [doc('ok', 'Ok', 1), { id: 'bad', data: { name: 'x', createdAt: 1n } }];
     expect(outcome(() => mergeSnapshot(new Map(), docs))).toEqual({ threw: 'TypeError' });
-    const s = await sessions.primed({ boards: [entry('keep', 'Keep', 1)] });
-    const theirs = await s.deliverUnchecked(snap(docs));
-    expect(comparable(theirs)).toBe('threw TypeError');
-    expect(s.boards().map(([k]) => k)).toEqual(['keep']);
+    const s = sessions.primed({ boards: [entry('keep', 'Keep', 1)] });
+    const theirs = s.deliverUnchecked(snapOf(docs));
+    expect(theirs).toEqual({ threw: 'TypeError' });
+    expect(s.boardList().map(([k]) => k)).toEqual(['keep']);
   });
 });

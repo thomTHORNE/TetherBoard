@@ -1,0 +1,93 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`skipSnapshot truth table > hasPendingWrites plays no part in skipping 1`] = `""skipped""`;
+
+exports[`skipSnapshot truth table > loaded=false fromCache=false empty=false 1`] = `
+"0: false
+1:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=1 unsaved=false data=doc#0
+  pick: "a""
+`;
+
+exports[`skipSnapshot truth table > loaded=false fromCache=false empty=true 1`] = `
+"0: false
+1:
+  merged: none
+  pick: null"
+`;
+
+exports[`skipSnapshot truth table > loaded=false fromCache=true empty=false 1`] = `
+"0: false
+1:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=1 unsaved=false data=doc#0
+  pick: "a""
+`;
+
+exports[`skipSnapshot truth table > loaded=false fromCache=true empty=true 1`] = `
+"0: true
+1: "skipped""
+`;
+
+exports[`skipSnapshot truth table > loaded=true fromCache=false empty=false 1`] = `
+"0: false
+1:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=1 unsaved=false data=doc#0
+  action: none"
+`;
+
+exports[`skipSnapshot truth table > loaded=true fromCache=false empty=true 1`] = `
+"0: false
+1:
+  merged: none
+  action: none"
+`;
+
+exports[`skipSnapshot truth table > loaded=true fromCache=true empty=false 1`] = `
+"0: false
+1:
+  merged (1):
+    "a": id="a" name="Alpha" createdAt=1 unsaved=false data=doc#0
+  action: none"
+`;
+
+exports[`skipSnapshot truth table > loaded=true fromCache=true empty=true 1`] = `
+"0: false
+1:
+  merged: none
+  action: none"
+`;
+
+exports[`skipSnapshot truth table > the \`empty\` flag is read, not the document list 1`] = `
+"0: "skipped"
+1:
+  merged: none
+  pick: null"
+`;
+
+exports[`the cache before the first server answer > a confirmed empty snapshot on a first visit creates "My first board" 1`] = `
+"merged: none
+pick: null"
+`;
+
+exports[`the cache before the first server answer > after load, an empty cached snapshot is not skipped: it empties the list and reopens 1`] = `
+"merged: none
+action: reopen
+oldest: null"
+`;
+
+exports[`the cache before the first server answer > ignores an empty cached snapshot, loads a non-empty cached one, then takes the confirmed one 1`] = `
+"0: "skipped"
+1:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=1 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=1 unsaved=false data=doc#1
+  pick: "a"
+2:
+  merged (2):
+    "a": id="a" name="Alpha" createdAt=1 unsaved=false data=doc#0
+    "b": id="b" name="Beta" createdAt=1 unsaved=false data=doc#1
+  action: none"
+`;

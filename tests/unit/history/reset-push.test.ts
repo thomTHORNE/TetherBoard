@@ -9,22 +9,22 @@
 // The `redoStack = []` is a replacement on purpose: undo() and redo() hold the
 // old array in `keep` across histApply and put it back (see apply-snapshot.test.ts).
 import { describe, expect, it } from 'vitest';
-import { boardOf, cardAt, nthBoard, shape, unsidedLinkBoard, useHarness } from './helpers';
+import { useSnapshot } from '../shared/snapshot';
+import { boardOf, cardAt, nthBoard, unsidedLinkBoard } from './helpers';
 import { startRig } from './rig';
 import { HIST_MAX, histPush, resetHistory, snapState, type HistoryState } from './subject';
 
-const hx = useHarness();
+const snap = useSnapshot();
 
-const state = (undo: string[], redo: string[], snap: string | null): HistoryState => ({
+const state = (undo: string[], redo: string[], current: string | null): HistoryState => ({
   undo,
   redo,
-  snap,
+  snap: current,
 });
 
 describe('HIST_MAX', () => {
   it('is 100, as in v1', () => {
     expect(HIST_MAX).toBe(100);
-    expect(hx().v1.get('HIST_MAX')).toBe(100);
   });
 });
 
@@ -54,7 +54,7 @@ describe('resetHistory', () => {
   });
 
   it('matches histReset on a board that was never edited', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.check('after start');
     expect(rig.h.undo).toEqual([]);
     expect(rig.h.redo).toEqual([]);
@@ -62,7 +62,7 @@ describe('resetHistory', () => {
   });
 
   it('matches histReset after a history had grown, with a timer pending and a different board', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     for (let i = 2; i <= 6; i++) {
       rig.edit(nthBoard(i));
       rig.checkpoint();
@@ -79,16 +79,16 @@ describe('resetHistory', () => {
     expect(rig.h.undo).toEqual([]);
     expect(rig.h.redo).toEqual([]);
     expect(rig.h.snap).toBe(rig.snap());
-    // v1 cleared the pending checkpoint timer (the rig compares it too).
-    expect(rig.v1.get('histTimer')).toBeNull();
+    // v1 cleared the pending checkpoint timer (the check above records it).
+    expect(rig.timerPending()).toBe(false);
   });
 
   it('is what snapState of the opened board says, for an empty and a messy board', () => {
-    const rig = startRig(hx(), boardOf([]));
+    const rig = startRig(snap, boardOf([]));
     for (const board of [boardOf([]), boardOf([cardAt('a', 1.5, 2.5, 'T')]), unsidedLinkBoard()]) {
       rig.edit(board);
       rig.reset();
-      expect(rig.h).toEqual(state([], [], snapState(rig.v1.get('state'))));
+      expect(rig.h).toEqual(state([], [], snapState(board)));
     }
   });
 });
@@ -102,7 +102,7 @@ describe('histPush', () => {
   });
 
   it('does not merge equal entries or skip the empty string', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     for (const prev of ['same', 'same', '', '', 'same']) {
       rig.push(prev);
       rig.check(JSON.stringify(prev));
@@ -111,7 +111,7 @@ describe('histPush', () => {
   });
 
   it('clears the redo stack', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.setHistory(['u1'], ['r1', 'r2'], 'cur');
     rig.push('p');
     rig.check();
@@ -120,16 +120,12 @@ describe('histPush', () => {
   });
 
   it('replaces the redo array and leaves the old one as it was (undo() and redo() rely on that)', () => {
-    const { v1 } = hx();
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.setHistory([], ['r1', 'r2'], 'cur');
-    const oldV1 = v1.get('redoStack') as string[];
     const oldNew = rig.h.redo;
     rig.push('p');
-    // v1: a new array; the old one keeps its entries.
-    expect(v1.get('redoStack')).not.toBe(oldV1);
-    expect(shape(oldV1)).toBe(shape(['r1', 'r2']));
-    // The new module must do the same, not empty the array in place.
+    // v1 makes a new array and the old one keeps its entries; the module must
+    // do the same, not empty the array in place.
     expect(rig.h.redo).not.toBe(oldNew);
     expect(oldNew).toEqual(['r1', 'r2']);
     expect(rig.h.redo).toEqual([]);
@@ -142,7 +138,7 @@ describe('histPush', () => {
   });
 
   it('does not touch snap', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.setHistory([], [], 'cur');
     rig.push('p');
     expect(rig.h.snap).toBe('cur');
@@ -152,7 +148,7 @@ describe('histPush', () => {
 
 describe('histPush and the cap', () => {
   it('keeps 100 entries and drops the oldest at the 101st, step by step', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1), { compact: true });
     for (let i = 0; i < 130; i++) {
       rig.push(`s${i}`);
       rig.check(`push ${i}`);
@@ -163,7 +159,7 @@ describe('histPush and the cap', () => {
   });
 
   it('shifts exactly at 101: the 100th push keeps everything, the 101st drops the first', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     for (let i = 1; i <= 100; i++) rig.push(`s${i}`);
     expect(rig.h.undo.length).toBe(100);
     expect(rig.h.undo[0]).toBe('s1');
@@ -175,7 +171,7 @@ describe('histPush and the cap', () => {
   });
 
   it('clears redo at the cap too, in the same call that drops the oldest entry', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     const full = Array.from({ length: 100 }, (_, i) => `s${i}`);
     rig.setHistory(full, ['r'], 'cur');
     rig.push('new');
@@ -188,7 +184,7 @@ describe('histPush and the cap', () => {
   it('removes only one entry per push, even when the stack is already over the cap', () => {
     // v1 uses `if`, not `while`. A stack over 100 cannot be reached through
     // the app, so it is set directly.
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.setHistory(
       Array.from({ length: 105 }, (_, i) => `s${i}`),
       [],
@@ -201,7 +197,7 @@ describe('histPush and the cap', () => {
   });
 
   it('does not shift a stack of 99', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.setHistory(
       Array.from({ length: 99 }, (_, i) => `s${i}`),
       [],

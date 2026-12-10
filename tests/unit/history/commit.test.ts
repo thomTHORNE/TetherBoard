@@ -8,19 +8,20 @@
 // histRemote does not (see apply-snapshot.test.ts). Neither belongs to commit:
 // timers are the feature's business.
 //
-// `cur` is always snapState() of v1's state, so the differential cases set
-// v1's `state` and pass the new module the same snapshot text.
+// `cur` is always snapState() of the board, so the rig sets the board and
+// passes the module the same snapshot text.
 import { describe, expect, it } from 'vitest';
-import { boardOf, cardAt, nthBoard, shape, unsidedLinkBoard, useHarness } from './helpers';
+import { useSnapshot } from '../shared/snapshot';
+import { boardOf, cardAt, nthBoard, shape, unsidedLinkBoard } from './helpers';
 import { startRig } from './rig';
 import { commit, type HistoryState } from './subject';
 
-const hx = useHarness();
+const snap = useSnapshot();
 
-const state = (undo: string[], redo: string[], snap: string | null): HistoryState => ({
+const state = (undo: string[], redo: string[], current: string | null): HistoryState => ({
   undo,
   redo,
-  snap,
+  snap: current,
 });
 
 describe('commit on plain strings', () => {
@@ -88,9 +89,9 @@ describe('commit on plain strings', () => {
   });
 });
 
-describe('commit against histCheckpoint and histRemote', () => {
+describe('commit as histCheckpoint and histRemote use it', () => {
   it('first checkpoint after a change pushes the reset snapshot', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     const start = rig.snap();
     rig.edit(nthBoard(2));
     rig.checkpoint();
@@ -100,7 +101,7 @@ describe('commit against histCheckpoint and histRemote', () => {
   });
 
   it('a checkpoint with nothing changed leaves the stacks and the snapshot alone', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.checkpoint();
     rig.checkpoint();
     rig.check();
@@ -108,20 +109,17 @@ describe('commit against histCheckpoint and histRemote', () => {
   });
 
   it('a checkpoint with nothing changed keeps redo, and the very same array', () => {
-    const { v1 } = hx();
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.setHistory(['u'], ['r'], rig.snap());
-    const redoV1 = v1.get('redoStack');
     const redoNew = rig.h.redo;
     rig.checkpoint();
     rig.check();
-    expect(v1.get('redoStack')).toBe(redoV1);
     expect(rig.h.redo).toBe(redoNew);
     expect(rig.h.redo).toEqual(['r']);
   });
 
   it('a remote commit with nothing changed behaves the same', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.setHistory(['u'], ['r'], rig.snap());
     rig.remote();
     rig.check();
@@ -130,7 +128,7 @@ describe('commit against histCheckpoint and histRemote', () => {
   });
 
   it('a checkpoint after a change pushes the old snapshot and clears redo', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     const old = rig.snap();
     rig.setHistory(['u'], ['r1', 'r2'], old);
     rig.edit(nthBoard(9));
@@ -142,7 +140,7 @@ describe('commit against histCheckpoint and histRemote', () => {
   });
 
   it('a remote commit after a change does the same (it is the same rule)', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     const old = rig.snap();
     rig.setHistory(['u'], ['r1'], old);
     rig.edit(nthBoard(9));
@@ -154,7 +152,7 @@ describe('commit against histCheckpoint and histRemote', () => {
 
   it('with no snapshot (null) it only records one: nothing is pushed and redo stays', () => {
     for (const kind of ['checkpoint', 'remote'] as const) {
-      const rig = startRig(hx(), nthBoard(1));
+      const rig = startRig(snap, nthBoard(1));
       rig.setHistory(['u'], ['r'], null);
       rig.edit(nthBoard(5));
       rig[kind]();
@@ -166,7 +164,7 @@ describe('commit against histCheckpoint and histRemote', () => {
   });
 
   it('an empty-string snapshot is pushed, not skipped', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.setHistory([], [], '');
     rig.checkpoint();
     rig.check();
@@ -175,7 +173,7 @@ describe('commit against histCheckpoint and histRemote', () => {
   });
 
   it('a change that clean() makes invisible is no change: junk fields do not push', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     const start = rig.snap();
     // snapState drops what clean() drops, so this edit has the same snapshot.
     rig.editRaw({ cards: [{ id: 'c1', x: 1, junk: true }], name: 'renamed', createdAt: 99 });
@@ -186,11 +184,11 @@ describe('commit against histCheckpoint and histRemote', () => {
   });
 
   it('a change only in the part of the board that a render fills in still counts after the render', () => {
-    // Before v1 renders, the link has no sides; after, it has: the snapshot
+    // Before the board is rendered, the link has no sides; after, it has: the snapshot
     // text differs although the user changed nothing (v1-map T9).
-    const rig = startRig(hx(), unsidedLinkBoard());
+    const rig = startRig(snap, unsidedLinkBoard());
     const before = rig.snap();
-    rig.v1.fn.syncAll();
+    rig.render();
     const after = rig.snap();
     expect(after).not.toBe(before);
     rig.checkpoint();
@@ -199,7 +197,7 @@ describe('commit against histCheckpoint and histRemote', () => {
   });
 
   it('pushes through the cap when commits differ 101 times', () => {
-    const rig = startRig(hx(), nthBoard(0));
+    const rig = startRig(snap, nthBoard(0), { compact: true });
     const seen: string[] = [rig.snap()];
     for (let i = 1; i <= 101; i++) {
       rig.edit(nthBoard(i));
@@ -215,7 +213,7 @@ describe('commit against histCheckpoint and histRemote', () => {
   });
 
   it('keeps the card order and content of the snapshot it pushes (a text, not a reference)', () => {
-    const rig = startRig(hx(), boardOf([cardAt('a', 1), cardAt('b', 2)]));
+    const rig = startRig(snap, boardOf([cardAt('a', 1), cardAt('b', 2)]));
     const start = rig.snap();
     rig.edit(boardOf([cardAt('b', 2), cardAt('a', 1)]));
     rig.checkpoint();

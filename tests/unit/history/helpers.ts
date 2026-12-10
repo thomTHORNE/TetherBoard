@@ -1,83 +1,9 @@
-// Shared helpers for the history tests: the v1 oracle with a JSON.parse spy,
-// strict comparison, a seeded generator, the v1 scene setup and a generator of
-// small, valid boards and edits. The generator and the error-name reader come
-// from ../shared/helpers. Nothing here imports the module under test; that is
-// rig.ts.
-//
-// Why a strict comparison: stacks are arrays of JSON text, so a plain
-// toEqual would do, but `shape()` also works across realms (v1's arrays come
-// from the oracle's window) and tells null from the text "null".
-import { afterAll, beforeAll } from 'vitest';
-import { loadV1Oracle, type V1Oracle } from '../../support/v1-oracle';
-import { errorName, type Rng } from '../shared/helpers';
-export { errorName, deepFreeze, type Rng, makeRng } from '../shared/helpers';
-
-/** The oracle and the texts v1 passed to JSON.parse since the test last cleared the list. */
-export type Harness = { v1: V1Oracle; parsed: string[] };
-
-/**
- * One shared oracle per test file. v1's history functions only touch a few
- * top-level bindings, and `startRig` puts all of them back, so a fresh window
- * per test would only cost time.
- *
- * `window.JSON.parse` is wrapped so a test can see which snapshot text v1
- * applied (histApply calls `JSON.parse(json)` first). The window's JSON is its
- * own realm's object, not Node's, so nothing outside the sandbox is touched.
- */
-export function useHarness(): () => Harness {
-  let hx: Harness | null = null;
-  beforeAll(async () => {
-    const v1 = await loadV1Oracle();
-    const parsed: string[] = [];
-    const win = v1.window as unknown as { JSON: JSON };
-    const real = win.JSON;
-    win.JSON = Object.create(real, {
-      parse: {
-        configurable: true,
-        writable: true,
-        value: (text: string, reviver?: Parameters<JSON['parse']>[1]) => {
-          parsed.push(String(text));
-          return real.parse(text, reviver);
-        },
-      },
-    }) as JSON;
-    hx = { v1, parsed };
-  });
-  afterAll(async () => {
-    await hx?.v1.close();
-    hx = null;
-  });
-  return () => {
-    if (!hx) throw new Error('the v1 oracle is not loaded yet');
-    return hx;
-  };
-}
-
-/** The top-level bindings the history functions read, as the "v1 test setup" in modules.md section 3.5 needs them. */
-const READY: Readonly<Record<string, unknown>> = {
-  readOnly: false,
-  loaded: true,
-  // scheduleSave (called by histApply) returns at once while there is no current board.
-  currentId: null,
-  dragCardId: null,
-  frameDragId: null,
-  resizingId: null,
-  connecting: null,
-  editingTag: null,
-  labelEdit: null,
-  tidyUndo: null,
-  histMuted: false,
-  selected: null,
-};
-
-/** Puts v1 in the state undo/redo need, with `state` set to `board` (any value) and the history left as it is. */
-export function readyV1(v1: V1Oracle, board: unknown): void {
-  for (const [name, value] of Object.entries(READY)) v1.set(name, value);
-  v1.set('state', board);
-}
-
-/** A board as v1 itself makes it: v1's clean(), so it lives in the oracle's realm. */
-export const v1Board = (v1: V1Oracle, plain: unknown): unknown => v1.fn.clean(plain);
+// Shared helpers for the history tests: an exact text of a value and a
+// generator of small, valid boards and edits. The seeded generator comes from
+// ../shared/common, the snapshot recorder from ../shared/snapshot. Nothing
+// here imports the module under test; that is rig.ts.
+import type { Rng } from '../shared/common';
+export { deepFreeze, type Rng, makeRng } from '../shared/common';
 
 // ---------------------------------------------------------------------------
 // Exact comparison.
@@ -115,27 +41,6 @@ export function shape(v: unknown): string {
     .map((k) => `${JSON.stringify(k)}:${shape(o[k])}`)
     .join(',')}}`;
 }
-
-/** What a call returned (as exact shape text) or the name of what it threw. */
-export type Outcome = { ok: unknown; shape: string } | { threw: string };
-
-// Not shared: it builds on this area's `shape` (Map and Set handling differs by area).
-export function outcome(run: () => unknown): Outcome {
-  try {
-    const value = run();
-    return { ok: value, shape: shape(value) };
-  } catch (e) {
-    return { threw: errorName(e) };
-  }
-}
-
-/** The comparable part of an outcome: the shape text, or the error name. */
-export const comparable = (o: Outcome): string =>
-  'threw' in o ? `threw ${o.threw}` : `ok ${o.shape}`;
-
-// ---------------------------------------------------------------------------
-// Seeded randomness (mulberry32). No dependency, fixed seeds, so a failure
-// reproduces with the same index.
 
 // ---------------------------------------------------------------------------
 // Small, valid boards and edits, the kind a user makes. They are plain JSON in

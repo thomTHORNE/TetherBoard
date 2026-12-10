@@ -1,0 +1,74 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`tidySnapshot on tidied boards > a card without a position keeps its key, with the value undefined 1`] = `
+"tidySnapshot no x:
+  pos (2):
+    a=undefined,undefined b=5,5
+  links: none"
+`;
+
+exports[`tidySnapshot on tidied boards > keeps fractional and negative positions as they are (no rounding) 1`] = `
+"tidySnapshot fractions:
+  pos (2):
+    a=-0.5,2.25 b=1000000000,-1e-7
+  links: none"
+`;
+
+exports[`tidySnapshot on tidied boards > keeps the card order, duplicates included 1`] = `
+"tidySnapshot order:
+  pos (4):
+    b=5,5 a=1,1 b=9,9 c=3,3
+  links (1):
+    {"id": "l", "a": "a", "b": "b", "as": "keep-a", "bs": "keep-b"}"
+`;
+
+exports[`tidySnapshot on tidied boards > links with extra, undefined and odd fields are copied key for key 1`] = `
+"tidySnapshot odd links:
+  pos (2):
+    a=0,0 b=100,0
+  links (2):
+    {"id": "l1", "a": "a", "b": "b", "label": undefined, "zz": 1, "as": null, "n": [1, 2], "o": {"k": "v"}}
+    {"id": "l2", "a": "b", "b": "a", "dir": "both", "extra": true}"
+`;
+
+exports[`tidySnapshot on tidied boards > no cards: an empty snapshot (v1’s body past its guard) 1`] = `
+"tidySnapshot empty:
+  pos: none
+  links: none"
+`;
+
+exports[`tidySnapshot on tidied boards > no links: an empty list 1`] = `
+"tidySnapshot none:
+  pos (2):
+    a=0,0 b=1,1
+  links: none"
+`;
+
+exports[`tidySnapshot on tidied boards > real cards and links: positions only for cards, a copy of every link field 1`] = `
+"tidySnapshot real:
+  pos (3):
+    A=600.5,380 B=100,150 C=880,-120.25
+  links (3):
+    {"id": "l1", "a": "A", "b": "B", "dir": "forward", "as": "left", "bs": "right", "label": "first"}
+    {"id": "l2", "a": "A", "b": "C", "dir": "both", "as": "right", "bs": "left", "am": "p1", "bm": "p2"}
+    {"id": "l3", "a": "C", "b": "B", "dir": "none"}"
+`;
+
+exports[`tidySnapshot on tidied boards > the e2e boards 1`] = `
+"tidySnapshot six:
+  pos (6):
+    A=600,380 B=100,150 C=880,120 D=320,520 E=980,540 F=60,420
+  links (3):
+    {"id": "l1", "a": "A", "b": "B"}
+    {"id": "l2", "a": "A", "b": "C"}
+    {"id": "l3", "a": "D", "b": "A"}
+tidySnapshot twelve:
+  pos (12):
+    X1=100,100 X2=500,120 X3=300,320 A1=100,500 A2=100,650 B1=500,480 B2=500,700 L1=900,100 L2=950,250 L3=1000,400 L4=900,550 L5=1100,650
+  links (5):
+    {"id": "x12", "a": "X1", "b": "X2"}
+    {"id": "x23", "a": "X2", "b": "X3"}
+    {"id": "x31", "a": "X3", "b": "X1"}
+    {"id": "a1b2", "a": "A1", "b": "B2"}
+    {"id": "a2b1", "a": "A2", "b": "B1"}"
+`;

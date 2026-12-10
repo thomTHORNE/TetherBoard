@@ -1,0 +1,5268 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`properties on boards > redo after undo returns exactly the board the undo left, in 150 random histories 1`] = `
+"start:
+  + 1 = 70b11d5086
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 1 undo:
+  + 2 = d7ae9200e7
+  + 3 = 8420e3fb4e
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 1 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 2 undo:
+  + 2 = 0619f4c190
+  + 3 = e1428f7c1c
+  + 4 = d9b4b6449d
+  + 5 = 5e1e29761c
+  + 6 = cede0a29d2
+  + 7 = 1dbc08cf81
+  undo: [1..5]
+  redo: [6]
+  snap: 7
+  board: 7
+seed 2 redo:
+  undo: [1..5, 7]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = eaef04c6c4
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 3 undo:
+  + 2 = f0a88b0b2a
+  + 3 = 23d78c565d
+  + 4 = 91d54200e6
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 3 redo:
+  undo: [1, 2, 4]
+  redo: []
+  snap: 3
+  board: 3
+start:
+  + 1 = f274c0ee44
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 4 undo:
+  + 2 = d205b8a76d
+  + 3 = be1c3bc935
+  + 4 = a842fd109c
+  + 5 = 3041896901
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 4 redo:
+  + 6 = b894b3187f
+  undo: [1..3, 5]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = e65406fc1a
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 5 undo:
+  + 2 = 8d109c6cfd
+  + 3 = d4c7b1e54a
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 5 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 6 undo:
+  + 2 = 4554e098cf
+  + 3 = 84669ce087
+  + 4 = 9f02ae3627
+  + 5 = f7154b44f8
+  + 6 = 63a759725a
+  + 7 = 586efe2257
+  undo: [1..5]
+  redo: [6]
+  snap: 7
+  board: 7
+seed 6 redo:
+  + 8 = 5fb91e3698
+  undo: [1..5, 7]
+  redo: []
+  snap: 8
+  board: 8
+start:
+  + 1 = da8f02a441
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 7 undo:
+  + 2 = 3ebf984157
+  + 3 = 2dd02eeead
+  + 4 = af73f9cc46
+  + 5 = 81ca8e1ce8
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 7 redo:
+  undo: [1..3, 5]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = ed98db3057
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 8 undo:
+  + 2 = 8cb9ab4dfe
+  + 3 = 4a1957fc0b
+  + 4 = 6fc9b68b0e
+  + 5 = dee3c781fa
+  + 6 = 8d3d640e11
+  + 7 = d26be40232
+  + 8 = b2b7d0cc6f
+  undo: [1..6]
+  redo: [7]
+  snap: 8
+  board: 8
+seed 8 redo:
+  + 9 = 51c6a2986f
+  undo: [1..6, 8]
+  redo: []
+  snap: 9
+  board: 9
+start:
+  + 1 = 876e2a936f
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 9 undo:
+  + 2 = 939ec2de1b
+  + 3 = fa786b44ea
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 9 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 45270c3aa0
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 10 undo:
+  + 2 = 78c490a0cf
+  + 3 = 34b39fd4f1
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 10 redo:
+  + 4 = 1612de9388
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 11 undo:
+  + 2 = fcb78f260a
+  + 3 = 14d11ced48
+  + 4 = 8ea2dc3ca8
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 11 redo:
+  + 5 = 05bdeb6a72
+  undo: [1, 2, 4]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = 6248503f56
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 12 undo:
+  + 2 = 3d7a946260
+  + 3 = a16b551a2e
+  + 4 = 9835055a1f
+  + 5 = 7ddf18e75e
+  + 6 = 34a842e40d
+  + 7 = 3cfa28bd53
+  undo: [1..5]
+  redo: [6]
+  snap: 7
+  board: 7
+seed 12 redo:
+  undo: [1..5, 7]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = 977833bfbe
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 13 undo:
+  + 2 = f37014c255
+  + 3 = 8eff3876ee
+  + 4 = 1609006c72
+  + 5 = 1ec93a4296
+  + 6 = 2a3ade41ab
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 13 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = 37098d7a08
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 14 undo:
+  + 2 = b6a90f215a
+  + 3 = 02df861add
+  + 4 = 9f4b32e596
+  + 5 = cd68afb46c
+  + 6 = b83ba9559c
+  + 7 = 9680382598
+  undo: [1..5]
+  redo: [6]
+  snap: 7
+  board: 7
+seed 14 redo:
+  undo: [1..5, 7]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = 9aaa196f6b
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 15 undo:
+  + 2 = ad89a43f74
+  + 3 = ad6c815d35
+  + 4 = f7f9885858
+  + 5 = 176271cbc4
+  + 6 = 5520c09681
+  + 7 = e5000fe553
+  undo: [1..5]
+  redo: [6]
+  snap: 7
+  board: 7
+seed 15 redo:
+  undo: [1..5, 7]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = d91616c3d7
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 16 undo:
+  + 2 = 974fe0f817
+  + 3 = abb5f07a8b
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 16 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = cb4574b564
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 17 undo:
+  + 2 = f3ee8e5699
+  + 3 = c49007de30
+  + 4 = 5624814e9d
+  + 5 = 17d5658bd8
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 17 redo:
+  + 6 = a28b52290c
+  undo: [1..3, 5]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = 28885578fe
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 18 undo:
+  + 2 = 2a6c81168f
+  + 3 = 0577f7bd77
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 18 redo:
+  + 4 = 6fb148bc94
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 19 undo:
+  + 2 = 01c449a0af
+  + 3 = 7b8c56178c
+  + 4 = e1428f7c1c
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 19 redo:
+  undo: [1, 2, 4]
+  redo: []
+  snap: 3
+  board: 3
+start:
+  + 1 = 96e79f63e5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 20 undo:
+  + 2 = e22897c733
+  + 3 = de60ab86aa
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 20 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 6800c269ca
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 21 undo:
+  + 2 = 6f41676f05
+  + 3 = c34bca5d22
+  + 4 = 76a4c8b764
+  + 5 = a80c8a720d
+  + 6 = 1f87acb8d1
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 21 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = c6e54030c3
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 22 undo:
+  + 2 = 10fc881b48
+  + 3 = 3cd570cc6c
+  + 4 = 355441a4a7
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 22 redo:
+  + 5 = c1362e2434
+  undo: [1, 2, 4]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = 6abec68499
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 23 undo:
+  + 2 = 6476b13003
+  + 3 = bea855871e
+  + 4 = c03651393c
+  + 5 = af11001706
+  + 6 = 2c1de133fb
+  + 7 = a567c96986
+  undo: [1..5]
+  redo: [6]
+  snap: 7
+  board: 7
+seed 23 redo:
+  + 8 = 5cd4f845cc
+  undo: [1..5, 7]
+  redo: []
+  snap: 8
+  board: 8
+start:
+  + 1 = 6a7b5117f0
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 24 undo:
+  + 2 = 2592a9f600
+  + 3 = ab2b660130
+  + 4 = 5427e341a4
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 24 redo:
+  + 5 = 6bd76f9a81
+  undo: [1, 2, 4]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = 5cd8a82dd4
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 25 undo:
+  + 2 = 1d058e6846
+  + 3 = 8b0bc802ec
+  + 4 = df802295b3
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 25 redo:
+  + 5 = 48ee64ead0
+  undo: [1, 2, 4]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 26 undo:
+  + 2 = d0d3059883
+  + 3 = e1428f7c1c
+  + 4 = 13bca1435b
+  + 5 = fa7d369538
+  + 6 = 14210206d2
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 26 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 27 undo:
+  + 2 = 25cb1e1619
+  + 3 = 8335580325
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 27 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 732203d092
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 28 undo:
+  + 2 = 717cd428fd
+  + 3 = 1be1b084b7
+  + 4 = fdfef53908
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 28 redo:
+  + 5 = 416696752c
+  undo: [1, 2, 4]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = df25a49bf9
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 29 undo:
+  + 2 = 9f987032c6
+  + 3 = e4b80c07f5
+  + 4 = 32c78ebd9f
+  + 5 = 5f07fe6c49
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 29 redo:
+  undo: [1..3, 5]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = f206c3db72
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 30 undo:
+  + 2 = 8025897488
+  + 3 = 1dbee22991
+  + 4 = 6d0c64f75a
+  + 5 = 77d93a6d82
+  + 6 = 108849c836
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 30 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = 8cc19c10a9
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 31 undo:
+  + 2 = 8a7bb8eac7
+  + 3 = 84be5c97ae
+  + 4 = 05b033e28a
+  + 5 = f99d26fc9d
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 31 redo:
+  undo: [1..3, 5]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 4e51836268
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 32 undo:
+  + 2 = a1ace05994
+  + 3 = 0fa919ebb7
+  + 4 = c8c08379e5
+  + 5 = ad28250639
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 32 redo:
+  + 6 = 292bf007b2
+  undo: [1..3, 5]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = 3c677a6137
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 33 undo:
+  + 2 = f33c4b286b
+  + 3 = c76d20e0dd
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 33 redo:
+  + 4 = c6cf3bf030
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 34 undo:
+  + 2 = 1ed3a8f8a9
+  + 3 = f620a52162
+  + 4 = 2578d58662
+  + 5 = 2a33f60928
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 34 redo:
+  undo: [1..3, 5]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 35 undo:
+  + 2 = e1428f7c1c
+  + 3 = 2fff82a47c
+  + 4 = 95e54406a3
+  + 5 = adb9bc8b87
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 35 redo:
+  + 6 = 49f6162de1
+  undo: [1..3, 5]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = d6437160fb
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 36 undo:
+  + 2 = 8cc91b5e55
+  + 3 = c21c3d4cde
+  + 4 = 31f848a397
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 36 redo:
+  undo: [1, 2, 4]
+  redo: []
+  snap: 3
+  board: 3
+start:
+  + 1 = c0039ded64
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 37 undo:
+  + 2 = 7e6f921821
+  redo: [2]
+seed 37 redo:
+  undo: [1]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = c256be4ad3
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 38 undo:
+  + 2 = 4811b7df17
+  + 3 = 10033d3d7c
+  + 4 = 0aff18156c
+  + 5 = aa5527f76b
+  + 6 = cd921d0ebf
+  + 7 = 81518dd413
+  undo: [1..5]
+  redo: [6]
+  snap: 7
+  board: 7
+seed 38 redo:
+  undo: [1..5, 7]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = 5ee826e996
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 39 undo:
+  + 2 = d03322c5f4
+  + 3 = 9ebd8138d8
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 39 redo:
+  + 4 = edafee2f59
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = fc1ef48129
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 40 undo:
+  + 2 = 3f180c2afd
+  + 3 = 30bf42e9ff
+  + 4 = fa76823bcc
+  + 5 = eb9fe28449
+  + 6 = 05cefeac54
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 40 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = b15befaf41
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 41 undo:
+  + 2 = 47a8175503
+  + 3 = 45b045cf8c
+  + 4 = 387b00f4cb
+  + 5 = 0385c00ea8
+  + 6 = 238afc33ee
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 41 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 42 undo:
+  + 2 = 2a2b200383
+  + 3 = e1428f7c1c
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 42 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 1c5c8bb57a
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 43 undo:
+  + 2 = fc1b4b05b4
+  + 3 = 400cc0ca20
+  + 4 = ab7b65f33a
+  + 5 = 6ac1b8c178
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 43 redo:
+  + 6 = 8cc2fec475
+  undo: [1..3, 5]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = 6b5cb8198a
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 44 undo:
+  + 2 = 90df58743a
+  + 3 = 4d7fab058c
+  + 4 = b520f5e5a6
+  + 5 = def4f0da51
+  + 6 = c2d5ceceb5
+  + 7 = be283b2307
+  + 8 = cf4f214e3c
+  undo: [1..6]
+  redo: [7]
+  snap: 8
+  board: 8
+seed 44 redo:
+  + 9 = 5a372bcedc
+  undo: [1..6, 8]
+  redo: []
+  snap: 9
+  board: 9
+start:
+  + 1 = 852bb5ca6e
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 45 undo:
+  + 2 = e6dcf1f47f
+  + 3 = 7e3955d975
+  + 4 = 3a8f72e04b
+  + 5 = 5605a386e6
+  + 6 = 3c90ad6e86
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 45 redo:
+  + 7 = 3aa65dd3ab
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = ef1caca5e5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 46 undo:
+  + 2 = 3a52c23595
+  + 3 = 76bc484fa0
+  + 4 = 5a4c5f631e
+  + 5 = 8e6939ca79
+  + 6 = f765734c4b
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 46 redo:
+  + 7 = c550bf25bc
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = 03f2ed1d08
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 47 undo:
+  + 2 = 665b06e870
+  + 3 = fb9c8576cc
+  + 4 = e08e2ec620
+  + 5 = 436a9d6c64
+  + 6 = 339b30662c
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 47 redo:
+  + 7 = f44994c5de
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = 6cbeb17df7
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 48 undo:
+  + 2 = f91ae81ce9
+  + 3 = d55461d887
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 48 redo:
+  + 4 = 56261f0ec0
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 4b0280906c
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 49 undo:
+  + 2 = e4e5b39336
+  + 3 = 4a5baf7d1d
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 49 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 41fd2b0a01
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 50 undo:
+  + 2 = 2f8c0ed897
+  + 3 = 6bcd96d487
+  + 4 = 8b40ed4687
+  + 5 = 9831890712
+  + 6 = aec758794a
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 50 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = b009f6b816
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 51 undo:
+  + 2 = eec093c369
+  + 3 = 0c13165249
+  + 4 = f7f0456c2e
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 51 redo:
+  + 5 = 6c4d5ed4e5
+  undo: [1, 2, 4]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 52 undo:
+  + 2 = 4042e8c819
+  + 3 = 2658035889
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 52 redo:
+  + 4 = 4ffd20880e
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = efdbe0f209
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 53 undo:
+  + 2 = 273a6ff55b
+  + 3 = 81db8a9c22
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 53 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 612a96e6d0
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 54 undo:
+  + 2 = 2ef2025062
+  + 3 = f9cc8f9ced
+  + 4 = 2bebe43fb4
+  + 5 = c2854894dc
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 54 redo:
+  undo: [1..3, 5]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = ac8c2c9f09
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 55 undo:
+  + 2 = 53bb2798cb
+  + 3 = fdb478c9cd
+  + 4 = 57b5e3a54e
+  + 5 = 048e5d0a7e
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 55 redo:
+  undo: [1..3, 5]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = adf9da9aba
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 56 undo:
+  + 2 = c843b45e5d
+  + 3 = 17e83c4bba
+  + 4 = 0f4e13fb72
+  + 5 = c53950f1f4
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 56 redo:
+  + 6 = c5a70b0941
+  undo: [1..3, 5]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = b806147a51
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 57 undo:
+  + 2 = 385ae0e681
+  + 3 = f7ad475084
+  redo: [2]
+  snap: 3
+  board: 3
+seed 57 redo:
+  + 4 = 482e6ec7a3
+  undo: [3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 1ddf8b7597
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 58 undo:
+  + 2 = 1128fe6cd3
+  redo: [2]
+seed 58 redo:
+  undo: [1]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 13a5c7b64d
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 59 undo:
+  + 2 = c27b46f8c5
+  + 3 = 7086e9eaa1
+  + 4 = 97a2c290be
+  + 5 = e1df36039b
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 59 redo:
+  + 6 = 1301d861c3
+  undo: [1..3, 5]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 60 undo:
+  + 2 = e0a4c643ad
+  redo: [2]
+seed 60 redo:
+  undo: [1]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 2f31a08fdb
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 61 undo:
+  + 2 = 0d5d4e7c3d
+  + 3 = d80acb78b0
+  + 4 = 2ea09cbfa9
+  + 5 = 27e8c6361a
+  + 6 = e2895aaeba
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 61 redo:
+  + 7 = fe509d4c05
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = 0520ae4eb8
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 62 undo: same
+start:
+  + 1 = 0e39f71dfe
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 63 undo:
+  + 2 = bf2e50aa1b
+  + 3 = 11ee6f9b6d
+  + 4 = 6ea4c1e5e4
+  + 5 = b2fd3bf2f8
+  + 6 = 895e608384
+  + 7 = 788581d59a
+  undo: [1..5]
+  redo: [6]
+  snap: 7
+  board: 7
+seed 63 redo:
+  + 8 = 3482e2b687
+  undo: [1..5, 7]
+  redo: []
+  snap: 8
+  board: 8
+start:
+  + 1 = 4b2dd724ad
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 64 undo:
+  + 2 = 901916fde7
+  + 3 = e37afb539a
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 64 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 65 undo:
+  + 2 = 1f8f8c9774
+  + 3 = 996b009edc
+  + 4 = a0dd0c1166
+  + 5 = 55c55c9ad4
+  + 6 = cb23e22d5d
+  + 7 = b0f1c0e954
+  undo: [1..5]
+  redo: [6]
+  snap: 7
+  board: 7
+seed 65 redo:
+  undo: [1..5, 7]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = 5bbd7a449f
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 66 undo:
+  + 2 = 1836d9e630
+  + 3 = a6293a376e
+  + 4 = 0de2991814
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 66 redo:
+  + 5 = ddfe7d567b
+  undo: [1, 2, 4]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = 10d9613927
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 67 undo:
+  + 2 = 1bbebdcf2e
+  + 3 = 120f416b57
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 67 redo:
+  + 4 = 3f28063668
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 9485e7eb88
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 68 undo:
+  + 2 = 2dfffd33b7
+  + 3 = 7fe8045258
+  + 4 = 8bd02970e4
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 68 redo:
+  undo: [1, 2, 4]
+  redo: []
+  snap: 3
+  board: 3
+start:
+  + 1 = 3e8f76af1a
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 69 undo:
+  + 2 = fd4ecb7ea9
+  + 3 = 62c7af2348
+  + 4 = 485849b1b1
+  + 5 = 633af23bfa
+  + 6 = 24fbb0be65
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 69 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = 9d1c561e3b
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 70 undo:
+  + 2 = 4a2f6bf92f
+  + 3 = 1d73c385dd
+  + 4 = 7e153054ca
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 70 redo:
+  undo: [1, 2, 4]
+  redo: []
+  snap: 3
+  board: 3
+start:
+  + 1 = 76e74ec032
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 71 undo:
+  + 2 = a789632c37
+  + 3 = 4935214af5
+  + 4 = 312f289787
+  + 5 = 9e909ba510
+  + 6 = c23316875d
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 71 redo:
+  + 7 = 2efcad6b1c
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = d4bdf61fd3
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 72 undo:
+  + 2 = 8735b21018
+  + 3 = ce50a243a1
+  + 4 = a13c04d68f
+  + 5 = fedad8d90a
+  + 6 = b11383c04b
+  undo: [1..5]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 72 redo:
+  undo: [1..6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = f50a7c8d8c
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 73 undo:
+  + 2 = 03f2ee3337
+  + 3 = cb1464a99e
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 73 redo:
+  + 4 = 64c2b55eba
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 541ccdfc74
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 74 undo:
+  + 2 = 4c86216fef
+  + 3 = 31817390b2
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 74 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 3b0bc46ead
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 75 undo:
+  + 2 = 3fda927f56
+  + 3 = f8409366ad
+  + 4 = 0c6062d331
+  + 5 = f068911d5c
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 75 redo:
+  undo: [1..3, 5]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = d659e06263
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 76 undo:
+  + 2 = 5883cd55c8
+  + 3 = e593cc6322
+  + 4 = 2cbb11c8d6
+  + 5 = 9ac2399043
+  + 6 = a6b40d12fd
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 76 redo:
+  + 7 = 1945945b36
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 77 undo:
+  + 2 = 372cd543f9
+  + 3 = e00a4bf6ff
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 77 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = d652e46ed1
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 78 undo:
+  + 2 = 954c11f61f
+  + 3 = 6c4173c6c6
+  redo: [2]
+  snap: 3
+  board: 3
+seed 78 redo:
+  + 4 = 13f72b4464
+  undo: [3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = f678f0f60a
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 79 undo:
+  + 2 = 3046199bae
+  + 3 = 4b48440822
+  + 4 = 880bac9e88
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 79 redo:
+  + 5 = 962b9c0c9f
+  undo: [1, 2, 4]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = cb38a97fdd
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 80 undo:
+  + 2 = 84bffef801
+  + 3 = 5212eef29e
+  + 4 = 5f8a2c05c6
+  + 5 = 8b6512e7a8
+  + 6 = 22c49db7f7
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 80 redo:
+  + 7 = bc6561e883
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = 54c3be264e
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 81 undo:
+  + 2 = ae098a53b3
+  + 3 = be5d1e0870
+  + 4 = 24630b5549
+  + 5 = fc0f9f1bc2
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 81 redo:
+  + 6 = c0a9f2904c
+  undo: [1..3, 5]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 82 undo:
+  + 2 = 56a9119bf5
+  + 3 = ee85de21eb
+  + 4 = 723cc13f9f
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 82 redo:
+  undo: [1, 2, 4]
+  redo: []
+  snap: 3
+  board: 3
+start:
+  + 1 = 1f751c35cf
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 83 undo:
+  + 2 = 648dbb5c43
+  + 3 = 4a10075487
+  + 4 = bbfbbbe040
+  + 5 = 2dabec4258
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 83 redo:
+  undo: [1..3, 5]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 84 undo:
+  + 2 = e1428f7c1c
+  + 3 = c9c8722948
+  + 4 = 060709aa19
+  + 5 = 05ec54bfb7
+  + 6 = c661442e7b
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 84 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = b6c3ea022f
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 85 undo:
+  + 2 = 1ac1f12e69
+  + 3 = 06801abdb9
+  + 4 = 859314340f
+  + 5 = 2948f6d45d
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 85 redo:
+  + 6 = d74c434e3f
+  undo: [1..3, 5]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = 25fe7dc614
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 86 undo:
+  + 2 = d317cb8f7a
+  + 3 = a76222890f
+  + 4 = 0fc906cda7
+  + 5 = 4572f60836
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 86 redo:
+  + 6 = 1f93b0d81c
+  undo: [1..3, 5]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = e0be15ab9a
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 87 undo:
+  + 2 = ed5d66304a
+  + 3 = 0f32966879
+  + 4 = f8a750a934
+  + 5 = 6c307b7080
+  + 6 = 5c683359c2
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 87 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 88 undo:
+  + 2 = 66dc76d6cb
+  + 3 = 2aa6f13f2a
+  + 4 = 6e7e21b1a0
+  + 5 = f50e1b3950
+  + 6 = 13382e4804
+  + 7 = 252ed0d0a4
+  + 8 = 2da9220a57
+  undo: [1..6]
+  redo: [7]
+  snap: 8
+  board: 8
+seed 88 redo:
+  + 9 = 43198be491
+  undo: [1..6, 8]
+  redo: []
+  snap: 9
+  board: 9
+start:
+  + 1 = f2cc5d6dec
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 89 undo:
+  + 2 = 889fbe6838
+  + 3 = 5ccbef8e1d
+  + 4 = 511870482f
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 89 redo:
+  + 5 = 583c0ee5f7
+  undo: [1, 2, 4]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = bef65924d5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 90 undo:
+  + 2 = 409e9e3b0b
+  + 3 = 642e44495d
+  redo: [2]
+  snap: 3
+  board: 3
+seed 90 redo:
+  + 4 = 43c379b61b
+  undo: [3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = c9a517f501
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 91 undo:
+  + 2 = 556183bb61
+  + 3 = a8d90eb1f8
+  + 4 = e540fd9de2
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 91 redo:
+  undo: [1, 2, 4]
+  redo: []
+  snap: 3
+  board: 3
+start:
+  + 1 = f7003770d6
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 92 undo:
+  + 2 = 10440fd208
+  + 3 = 7b8687d795
+  + 4 = 77e1ddb963
+  + 5 = 03862d521b
+  + 6 = 0637648637
+  + 7 = 275b8cd02a
+  undo: [1..5]
+  redo: [6]
+  snap: 7
+  board: 7
+seed 92 redo:
+  undo: [1..5, 7]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = fb04d97c6d
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 93 undo:
+  + 2 = b6af17da95
+  + 3 = 906f64bcfb
+  + 4 = 3247a914a0
+  + 5 = 6d50524f8e
+  + 6 = 6270d37b8a
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 93 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = 5663ba22d2
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 94 undo:
+  + 2 = 2a7b009db9
+  + 3 = 2e15cb2101
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 94 redo:
+  + 4 = bc6d17c355
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 95 undo:
+  + 2 = 4653184361
+  redo: [2]
+seed 95 redo:
+  undo: [1]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = e64f9391a4
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 96 undo:
+  + 2 = 163cb4830e
+  + 3 = 1b01fd2d30
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 96 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 1b20b350a5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 97 undo:
+  + 2 = 1c82dcf64a
+  + 3 = 44ccc6f5c2
+  + 4 = e93608dc0a
+  + 5 = 56dce4d128
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 97 redo:
+  undo: [1..3, 5]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 450c076963
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 98 undo:
+  + 2 = 9ed89fc6fb
+  + 3 = 12404bb978
+  + 4 = f8c3885f4c
+  + 5 = 004f72ddf2
+  + 6 = 2bf3c8bf96
+  + 7 = feb3341a90
+  undo: [1..5]
+  redo: [6]
+  snap: 7
+  board: 7
+seed 98 redo:
+  undo: [1..5, 7]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = f227d28ca4
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 99 undo:
+  + 2 = ce2852f439
+  redo: [2]
+seed 99 redo:
+  undo: [1]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 100 undo:
+  + 2 = 239eefc018
+  + 3 = d48cbcb4a9
+  + 4 = a2c66424b7
+  + 5 = 8af2bc3344
+  + 6 = 7fb62b71b2
+  + 7 = 506e2e8bd1
+  undo: [1..5]
+  redo: [6]
+  snap: 7
+  board: 7
+seed 100 redo:
+  undo: [1..5, 7]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = 9482e61d2f
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 101 undo:
+  + 2 = 088ad1b9ce
+  + 3 = 3989b2438a
+  + 4 = 067b985d6d
+  + 5 = 1f0551fafd
+  + 6 = 2a6c0b2853
+  + 7 = ddf058d695
+  + 8 = 71d63ff212
+  undo: [1..6]
+  redo: [7]
+  snap: 8
+  board: 8
+seed 101 redo:
+  + 9 = 52ba31806f
+  undo: [1..6, 8]
+  redo: []
+  snap: 9
+  board: 9
+start:
+  + 1 = 857b0f46c0
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 102 undo:
+  + 2 = 85c91e1afe
+  + 3 = cf5f98d4b6
+  + 4 = 2b8a8639d1
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 102 redo:
+  + 5 = 10e8efe3a1
+  undo: [1, 2, 4]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = 8921456d18
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 103 undo:
+  + 2 = 2d99edf9d5
+  + 3 = 829fc5f21f
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 103 redo:
+  + 4 = 56646c4963
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = ab5db89cf0
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 104 undo:
+  + 2 = 3641628b8d
+  + 3 = 7204dc6f9f
+  + 4 = 42eb3486ad
+  + 5 = f8d788b68a
+  + 6 = 733b9dd383
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 104 redo:
+  + 7 = e30307c9c6
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = d57e50b6b1
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 105 undo:
+  + 2 = 7b5b47126b
+  + 3 = 2101d8d608
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 105 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 946ff1c13c
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 106 undo:
+  + 2 = 0ab713d0e8
+  + 3 = d6d48f0bbc
+  redo: [2]
+  snap: 3
+  board: 3
+seed 106 redo:
+  + 4 = 37c1fa99c6
+  undo: [3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = c5525c5466
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 107 undo:
+  + 2 = 052e0b2a3e
+  + 3 = bddcf63ef7
+  + 4 = 5500effa0f
+  + 5 = 71c3d562aa
+  + 6 = 95e83e5c80
+  + 7 = 16c69e42a5
+  undo: [1..5]
+  redo: [6]
+  snap: 7
+  board: 7
+seed 107 redo:
+  + 8 = cefef8faf4
+  undo: [1..5, 7]
+  redo: []
+  snap: 8
+  board: 8
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 108 undo:
+  + 2 = a8a7c825e6
+  redo: [2]
+seed 108 redo:
+  undo: [1]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = a86070b269
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 109 undo:
+  + 2 = 124e3f85f8
+  + 3 = 555ee10494
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 109 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 69e19b5ed4
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 110 undo:
+  + 2 = 50eec98b13
+  + 3 = e891a9fc28
+  + 4 = 75145e8f62
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 110 redo:
+  + 5 = 68dff28d93
+  undo: [1, 2, 4]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = 4a7b227185
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 111 undo:
+  + 2 = 0e21f4b076
+  redo: [2]
+seed 111 redo:
+  + 3 = aef0d75c25
+  undo: [1]
+  redo: []
+  snap: 3
+  board: 3
+start:
+  + 1 = e77ce9b9be
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 112 undo:
+  + 2 = 2aad624ced
+  + 3 = 7b5692a5d7
+  redo: [2]
+  snap: 3
+  board: 3
+seed 112 redo:
+  + 4 = fb9892720c
+  undo: [3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 3889fda3b5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 113 undo:
+  + 2 = f741c3eeab
+  + 3 = 084df493f1
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 113 redo:
+  + 4 = 7191c0fcd4
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 7d6c890eae
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 114 undo:
+  + 2 = 211b8cf4c2
+  + 3 = a41b1a34ce
+  + 4 = d2e634b774
+  + 5 = f341af7071
+  + 6 = d4a611f19f
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 114 redo:
+  + 7 = 98aca1593b
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = 13ce29f6e8
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 115 undo:
+  + 2 = 088e408168
+  + 3 = 51f35de1cd
+  + 4 = 1dfab29cfb
+  + 5 = 5cfaf8921c
+  + 6 = 09ba551e82
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 115 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = b75059a40c
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 116 undo:
+  + 2 = 1c1c460868
+  + 3 = 17ac01316a
+  + 4 = 0a178b7b35
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 116 redo:
+  + 5 = 4927a3781f
+  undo: [1, 2, 4]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 117 undo:
+  + 2 = d6bc4af057
+  + 3 = a5adc5e2ba
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 117 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 82d75c42d3
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 118 undo:
+  + 2 = 51015d479e
+  redo: [2]
+seed 118 redo:
+  undo: [1]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 13490fa590
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 119 undo:
+  + 2 = 12dca179d8
+  + 3 = 7eec6c22de
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 119 redo:
+  + 4 = 13fc8754ba
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 120 undo:
+  + 2 = 339d76fa18
+  + 3 = 7f95713d39
+  + 4 = 7a615c2834
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 120 redo:
+  undo: [1, 2, 4]
+  redo: []
+  snap: 3
+  board: 3
+start:
+  + 1 = 6931d9f0fa
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 121 undo:
+  + 2 = ce5fea883d
+  + 3 = 808a6b4864
+  redo: [2]
+  snap: 3
+  board: 3
+seed 121 redo:
+  + 4 = 9366af2249
+  undo: [3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 945c543607
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 122 undo:
+  + 2 = 576b9ce316
+  + 3 = dfa6e07a61
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 122 redo:
+  + 4 = 51cc0036fa
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = a7844c45a4
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 123 undo:
+  + 2 = b372f62722
+  + 3 = 9ceaa3a730
+  + 4 = 8d0794827b
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 123 redo:
+  undo: [1, 2, 4]
+  redo: []
+  snap: 3
+  board: 3
+start:
+  + 1 = 31fccd718d
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 124 undo:
+  + 2 = e447055d6f
+  + 3 = b77772a8d0
+  + 4 = 5a5aaf560c
+  + 5 = 903738eb30
+  + 6 = 4a2b6e6d8c
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 124 redo:
+  + 7 = 780ddaeff5
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 125 undo:
+  + 2 = 9bbb8e2d7e
+  + 3 = cf1d8f0edb
+  + 4 = d38fe1841c
+  + 5 = 38b0d27318
+  + 6 = 18b51f915a
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 125 redo:
+  + 7 = 396ddbd30d
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = 11e67ddf84
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 126 undo:
+  + 2 = 9ed3efe31b
+  + 3 = e1428f7c1c
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 126 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = 040a29962a
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 127 undo:
+  + 2 = 829bfde0bd
+  redo: [2]
+seed 127 redo:
+  undo: [1]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 128 undo:
+  + 2 = 09ce8a7211
+  + 3 = ff69d8943d
+  + 4 = e1428f7c1c
+  + 5 = a9abf37a0a
+  + 6 = 743822ece0
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 128 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = 9cb2f0918b
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 129 undo:
+  + 2 = 4abc2f8752
+  + 3 = 1254f3cc67
+  + 4 = eb5e0da817
+  + 5 = 6d0c64f75a
+  + 6 = 854c7aba25
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 129 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = 2889c7cba0
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 130 undo:
+  + 2 = a28cd642e4
+  + 3 = 8f3c400851
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 130 redo:
+  + 4 = 8e8f6944ba
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 131 undo:
+  + 2 = 401684bdb7
+  + 3 = 3ceba80f7d
+  + 4 = 079a3977af
+  + 5 = 4a73dead01
+  + 6 = 88a533ecb8
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 131 redo:
+  undo: [1..4, 6]
+  redo: []
+  snap: 5
+  board: 5
+start:
+  + 1 = d7c6479732
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 132 undo:
+  + 2 = d28292ce57
+  + 3 = bab76065bc
+  + 4 = 851f34ed7f
+  + 5 = 9fa09a6eff
+  + 6 = 94a795d505
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 132 redo:
+  + 7 = 18c875ed3d
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = ed02a39779
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 133 undo:
+  + 2 = 36a7db0c36
+  + 3 = ae1722885a
+  + 4 = 92ac3e50ac
+  + 5 = 687cd3ce83
+  + 6 = 482bfbf65b
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 133 redo:
+  + 7 = 40c294d36b
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = cbc2ac4e80
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 134 undo:
+  + 2 = 6369ddc5b7
+  + 3 = c6dafade04
+  redo: [2]
+  snap: 3
+  board: 3
+seed 134 redo:
+  + 4 = f36ef5ddb2
+  undo: [3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 911cc643d9
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 135 undo:
+  + 2 = 9c0fce947d
+  + 3 = 1dbee22991
+  + 4 = 1dffe73093
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 135 redo:
+  undo: [1, 2, 4]
+  redo: []
+  snap: 3
+  board: 3
+start:
+  + 1 = 14722da179
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 136 undo:
+  + 2 = a526bb80da
+  + 3 = 85534172c4
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 136 redo:
+  + 4 = bc2c205b3d
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 02d2e3cbee
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 137 undo:
+  + 2 = 3a67faefc5
+  + 3 = 3a0495dd98
+  + 4 = 35785ec5a4
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 137 redo:
+  undo: [1, 2, 4]
+  redo: []
+  snap: 3
+  board: 3
+start:
+  + 1 = e459a9258b
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 138 undo:
+  + 2 = a53eaa1707
+  + 3 = 13cb94515d
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 138 redo:
+  undo: [1, 3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = a9bd7f22e5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 139 undo:
+  + 2 = 5c1a43dba7
+  + 3 = b5959e9872
+  + 4 = 8165036ed9
+  + 5 = 4b7a607e85
+  + 6 = 3de6857d30
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 139 redo:
+  + 7 = d62f3685f2
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 140 undo:
+  + 2 = 4762c56f48
+  + 3 = a531679e10
+  + 4 = b319eca56a
+  undo: [1, 2]
+  redo: [3]
+  snap: 4
+  board: 4
+seed 140 redo:
+  undo: [1, 2, 4]
+  redo: []
+  snap: 3
+  board: 3
+start:
+  + 1 = 9ebe40197c
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 141 undo:
+  + 2 = 3f81bb781e
+  + 3 = 3461ff7895
+  + 4 = 18225eb7d3
+  + 5 = bdc4fb4117
+  + 6 = 9f5f825a6e
+  undo: [1..4]
+  redo: [5]
+  snap: 6
+  board: 6
+seed 141 redo:
+  + 7 = a7f8df74a4
+  undo: [1..4, 6]
+  redo: []
+  snap: 7
+  board: 7
+start:
+  + 1 = 6461a04d63
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 142 undo:
+  + 2 = 0e0b9d39ee
+  + 3 = 15026cd2bb
+  redo: [2]
+  snap: 3
+  board: 3
+seed 142 redo:
+  undo: [3]
+  redo: []
+  snap: 2
+  board: 2
+start:
+  + 1 = f37a952971
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 143 undo:
+  + 2 = f85c9ee67d
+  + 3 = e83f9f8c1a
+  + 4 = 3df99941c6
+  + 5 = 6286fe096d
+  + 6 = 7b120d8d9f
+  + 7 = f971bd851f
+  + 8 = 109680d363
+  undo: [1..6]
+  redo: [7]
+  snap: 8
+  board: 8
+seed 143 redo:
+  + 9 = cb771cd48c
+  undo: [1..6, 8]
+  redo: []
+  snap: 9
+  board: 9
+start:
+  + 1 = f6e5a564f6
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 144 undo:
+  + 2 = 0567afa159
+  + 3 = ee7fdb10e8
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 144 redo:
+  + 4 = e24487322d
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 7d37fd11f1
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 145 undo:
+  + 2 = b1f3f42364
+  + 3 = c826c13ddb
+  undo: [1]
+  redo: [2]
+  snap: 3
+  board: 3
+seed 145 redo:
+  + 4 = 1fe5b73705
+  undo: [1, 3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 146 undo:
+  + 2 = fdade46090
+  + 3 = e1428f7c1c
+  + 4 = 63de486bfd
+  + 5 = 94cf819233
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 146 redo:
+  undo: [1..3, 5]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 0541d9eda0
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 147 undo:
+  + 2 = 750ef188b5
+  + 3 = e1f4d64bff
+  + 4 = 5998c57f72
+  + 5 = 2992700810
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 147 redo:
+  undo: [1..3, 5]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = 83e67a36b6
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 148 undo:
+  + 2 = 814a8478c7
+  + 3 = f0cd5d47d1
+  redo: [2]
+  snap: 3
+  board: 3
+seed 148 redo:
+  + 4 = f9c446b761
+  undo: [3]
+  redo: []
+  snap: 4
+  board: 4
+start:
+  + 1 = a9a77a8561
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 149 undo:
+  + 2 = fabe015e11
+  + 3 = 5386943f35
+  + 4 = 33fdd1f1ea
+  + 5 = 69404e77e7
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 149 redo:
+  + 6 = 1950f5d961
+  undo: [1..3, 5]
+  redo: []
+  snap: 6
+  board: 6
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 150 undo:
+  + 2 = d1e07a2fa6
+  + 3 = bf9b134015
+  + 4 = 7f6c08b559
+  + 5 = d4eda70c8a
+  undo: [1..3]
+  redo: [4]
+  snap: 5
+  board: 5
+seed 150 redo:
+  undo: [1..3, 5]
+  redo: []
+  snap: 4
+  board: 4"
+`;
+
+exports[`properties on boards > undoing everything walks the stack to empty and loses no entry, in 150 random histories 1`] = `
+"start:
+  + 1 = 78452404a9
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 1:
+  + 2 = c871292d5e
+  + 3 = a6bf2382ae
+  + 4 = 1431941279
+  + 5 = c6cdff488d
+  + 6 = f48bfb9e0a
+  + 7 = 9fd8eaeb5f
+  redo: [2..6]
+  snap: 7
+  board: 7
+start:
+  + 1 = 6ae8517ce1
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 2:
+  + 2 = 14e629105e
+  + 3 = 730d5c045d
+  + 4 = 6346c67a61
+  + 5 = 1dbee22991
+  + 6 = e21413e00b
+  + 7 = 04468afe14
+  redo: [2..7]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 3:
+  + 2 = 455279e713
+  + 3 = e98c7e95a0
+  + 4 = c06d04c658
+  + 5 = 990f9798c5
+  redo: [2..5]
+start:
+  + 1 = 4cb87e4f9d
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 4:
+  + 2 = 1965d89273
+  redo: [2]
+start:
+  + 1 = 82415be181
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 5:
+  + 2 = 01acb85cac
+  redo: [2]
+start:
+  + 1 = 2f5c8f42da
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 6:
+  + 2 = 26f226d6fe
+  + 3 = 5463699b28
+  + 4 = 30ba456e98
+  redo: [2, 3]
+  snap: 4
+  board: 4
+start:
+  + 1 = a008980a71
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 7:
+  + 2 = 4c22796f32
+  + 3 = f1e08ca903
+  + 4 = 674bb78fa3
+  + 5 = d91d96f106
+  redo: [2..5]
+start:
+  + 1 = 9995b9400a
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 8:
+  + 2 = ef774136cb
+  + 3 = 42c4564121
+  + 4 = b8cca0353a
+  redo: [2, 3]
+  snap: 4
+  board: 4
+start:
+  + 1 = 73e64d4cb4
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 9:
+  + 2 = 30f9727c74
+  + 3 = 86b307f3cd
+  + 4 = acc2569327
+  + 5 = d17cd94a7a
+  + 6 = 7a99b2d7c3
+  + 7 = 58dc75afa3
+  redo: [2..7]
+start:
+  + 1 = 50c7a4793f
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 10:
+  + 2 = 8b6aa7417a
+  + 3 = c2e14153dc
+  + 4 = ceefff73f5
+  + 5 = f1740df78d
+  + 6 = c45d5041f4
+  redo: [2..5]
+  snap: 6
+  board: 6
+start:
+  + 1 = 8061bd2fa6
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 11:
+  + 2 = f994319035
+  + 3 = 81594966b4
+  + 4 = da3e96d316
+  + 5 = 0fe2b6b43f
+  + 6 = 3dd55914f5
+  + 7 = 683bf69c1e
+  redo: [2..6]
+  snap: 7
+  board: 7
+start:
+  + 1 = 4106c3313c
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 12:
+  + 2 = b0ac245638
+  + 3 = 1e7f3f1280
+  + 4 = cdc095cc26
+  + 5 = 20ff0307f6
+  + 6 = d394a67c36
+  redo: [2..5]
+  snap: 6
+  board: 6
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 13:
+  + 2 = 3021359ada
+  redo: [2]
+start:
+  + 1 = 097afa1f8c
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 14:
+  + 2 = bef49bc7dc
+  + 3 = 1dbee22991
+  + 4 = 8b1f269c58
+  + 5 = bacf57e94a
+  redo: [2..5]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 15:
+  + 2 = a142deb2db
+  + 3 = 64ce93c2b4
+  + 4 = 5d369cdf6c
+  + 5 = 1e33c5cea7
+  redo: [2..5]
+start:
+  + 1 = ca10d2a82d
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 16:
+  + 2 = ea167a09de
+  + 3 = 41d5c9b676
+  + 4 = c5e7268fe2
+  + 5 = b93e6773a3
+  + 6 = f1b300d3ae
+  + 7 = d4e520d8f0
+  redo: [2..6]
+  snap: 7
+  board: 7
+start:
+  + 1 = 56ab10db8f
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 17:
+  + 2 = aeb3554041
+  + 3 = f3eead014f
+  + 4 = 1dbee22991
+  + 5 = b0be36fcbc
+  + 6 = c31df6dc58
+  + 7 = e1428f7c1c
+  + 8 = f7f49642d1
+  redo: [2..8]
+start:
+  + 1 = 8e219cc081
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 18:
+  + 2 = 19654a46fb
+  + 3 = a08ddc87ee
+  + 4 = af1fb1be0b
+  + 5 = ad22f4a80a
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = 778e0bd085
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 19:
+  + 2 = 3edcb9902c
+  + 3 = 3a65ebfaab
+  + 4 = 49dc707ab7
+  + 5 = 39f220cee6
+  + 6 = c0d72e6d73
+  + 7 = 2edc628c92
+  redo: [2..6]
+  snap: 7
+  board: 7
+start:
+  + 1 = f1874bfa29
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 20:
+  + 2 = 0fd8824f05
+  + 3 = 4c22b6e929
+  + 4 = 6961ce7173
+  + 5 = 82fa1e8772
+  + 6 = f09a64807d
+  + 7 = 3d58da0d1b
+  redo: [2..7]
+start:
+  + 1 = 91399d09c5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 21:
+  + 2 = b07de7031e
+  + 3 = 5c8b6dd4a2
+  + 4 = c3994e99c3
+  redo: [2, 3]
+  snap: 4
+  board: 4
+start:
+  + 1 = 64e1e74d5b
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 22:
+  + 2 = 9abe6d46d1
+  redo: [1, 2]
+start:
+  + 1 = 7942d5e5af
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 23:
+  + 2 = 033720b32e
+  + 3 = 66d11129f6
+  + 4 = 5760c85461
+  + 5 = f43def3515
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = 63e4beecf4
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 24:
+  + 2 = 00f4112e94
+  + 3 = 05f1affafb
+  + 4 = ac93097322
+  + 5 = 77438e8322
+  + 6 = 46444629ca
+  redo: [2..5]
+  snap: 6
+  board: 6
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 25:
+  + 2 = 534f83b4d9
+  + 3 = 50c34816fa
+  + 4 = 7f8d9367e9
+  + 5 = 0e0614d995
+  + 6 = 6aab5be527
+  redo: [2..6]
+start:
+  + 1 = d7e1bb444e
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 26:
+  + 2 = bc9c1c898b
+  + 3 = c7a58381ca
+  + 4 = f23a81af67
+  + 5 = 24a3be7e4a
+  + 6 = 37181ecfec
+  + 7 = 6de67c4755
+  + 8 = 7113fa8125
+  + 9 = 2d7989bb96
+  redo: [2..8]
+  snap: 9
+  board: 9
+start:
+  + 1 = 6fb50402d8
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 27:
+  + 2 = 5b5e426a17
+  + 3 = 5d3500b397
+  + 4 = 9cf0b536d5
+  + 5 = 6adfe71fb1
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = 36d61525ce
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 28:
+  + 2 = 3a9fad7d4c
+  + 3 = 1255ea3975
+  + 4 = 6b9d3bf52d
+  + 5 = 33ccdbae71
+  + 6 = 8983298485
+  redo: [2..5]
+  snap: 6
+  board: 6
+start:
+  + 1 = 55c8c037e3
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 29:
+  + 2 = 65b1225f43
+  + 3 = ab5c09c645
+  + 4 = 4c14bd224d
+  + 5 = 7520605118
+  + 6 = 1ab6c00cfe
+  redo: [2..5]
+  snap: 6
+  board: 6
+start:
+  + 1 = fe434187c6
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 30:
+  + 2 = 7916798d44
+  + 3 = c1cf6dd2dc
+  + 4 = 419fe36295
+  + 5 = cf557a3060
+  + 6 = 21d000d8a6
+  + 7 = e7e02bf82d
+  redo: [2..6]
+  snap: 7
+  board: 7
+start:
+  + 1 = 7d769b6ce3
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 31:
+  + 2 = 0cac4e16fe
+  + 3 = 3a59b36fb1
+  + 4 = 41c5773323
+  + 5 = 92c768a1f3
+  + 6 = f3c2a95652
+  + 7 = 839dc91ed7
+  + 8 = 083833c868
+  redo: [2..7]
+  snap: 8
+  board: 8
+start:
+  + 1 = bc6e964f69
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 32:
+  + 2 = 2904c74e29
+  + 3 = 0967a35c72
+  + 4 = 64627416ba
+  + 5 = 324ce920fa
+  + 6 = 19e4e03ee5
+  + 7 = 35d062f4a8
+  redo: [2..7]
+start:
+  + 1 = 1b57c8c10a
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 33:
+  + 2 = cbb8fee5cd
+  + 3 = a510e0eb6e
+  + 4 = c0958177f9
+  + 5 = b623bb36b4
+  + 6 = ece6413542
+  + 7 = 3959caccfe
+  + 8 = 233ca0f4fa
+  redo: [2..8]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 34:
+  + 2 = 566d55db91
+  + 3 = 81308c67c7
+  + 4 = 14be39051e
+  redo: [2..4]
+start:
+  + 1 = 48db0bd9e1
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 35:
+  + 2 = 8b18e22556
+  + 3 = 8e7d8bf1ef
+  + 4 = 2451e7e9b4
+  redo: [2, 3]
+  snap: 4
+  board: 4
+start:
+  + 1 = 194f2963fa
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 36:
+  + 2 = f3d8994975
+  + 3 = 4091cda940
+  + 4 = 90dc520d98
+  redo: [2, 3]
+  snap: 4
+  board: 4
+start:
+  + 1 = 64f981b20c
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 37:
+  + 2 = 07449a20ff
+  + 3 = 960c174eea
+  + 4 = 99ec9bc4df
+  redo: [2..4]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 38:
+  + 2 = eb8571037a
+  + 3 = 662cd821c8
+  + 4 = ac0a24bd07
+  + 5 = b1b14b12c5
+  + 6 = fdb23fa93f
+  + 7 = e1428f7c1c
+  + 8 = 9187b7039a
+  redo: [2..8]
+start:
+  + 1 = 47ea12611c
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 39:
+  + 2 = 864d601ac9
+  + 3 = 32eeb920a9
+  + 4 = a6f6acc3a5
+  redo: [2, 3]
+  snap: 4
+  board: 4
+start:
+  + 1 = 41663975a2
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 40:
+  + 2 = b42a07fb7c
+  + 3 = c6ab3dd162
+  + 4 = 1c31d6cae5
+  + 5 = 4b201e4571
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = 890596e7c5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 41:
+  + 2 = 2c0ce28c76
+  + 3 = e7b014945e
+  + 4 = ce62b0a413
+  + 5 = a94e3c9bea
+  + 6 = 8f9a199989
+  + 7 = ffedbf25d5
+  + 8 = a6be923441
+  redo: [2..7]
+  snap: 8
+  board: 8
+start:
+  + 1 = 44d28b3997
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 42:
+  + 2 = 1fa92f448a
+  + 3 = d9d0aeb98f
+  + 4 = d01817c6d6
+  + 5 = 66df01e603
+  + 6 = 26de10dcce
+  + 7 = e1428f7c1c
+  redo: [2..7]
+start:
+  + 1 = 75e009436c
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 43:
+  + 2 = 46c93ba532
+  + 3 = 474bc29188
+  + 4 = c71c976fa5
+  + 5 = 0d181456e8
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = 819cd58d65
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 44:
+  + 2 = 2b6bff0bab
+  + 3 = 12e72bdce6
+  + 4 = 123a424760
+  + 5 = b86d877f8d
+  + 6 = a3c1e27ecf
+  redo: [2..6]
+start:
+  + 1 = 3d4409fb90
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 45:
+  + 2 = aeafe55902
+  + 3 = 2209d008ae
+  + 4 = c23a5315e4
+  + 5 = 48f800118e
+  redo: [2..5]
+start:
+  + 1 = d141e96ba5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 46:
+  + 2 = 56b287232f
+  + 3 = a8df465039
+  + 4 = 5edf45f3dd
+  + 5 = 09ca619cb1
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = 0873d8254f
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 47:
+  + 2 = 8168952738
+  + 3 = b0905aebb0
+  + 4 = dcc2b199e0
+  redo: [2..4]
+start:
+  + 1 = 61a62c5b90
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 48:
+  + 2 = 6595470c00
+  + 3 = 64fcb76734
+  + 4 = fc7d2388bf
+  + 5 = 940fe962d1
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = 0819ddbca8
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 49:
+  + 2 = 6d9b265500
+  + 3 = 8c4a7f195a
+  + 4 = 036209f5bb
+  + 5 = 9095f1b6ee
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 50:
+  + 2 = e1428f7c1c
+  + 3 = 110081f8c3
+  + 4 = 7145ea1b48
+  redo: [2..4]
+start:
+  + 1 = 473b368ea5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 51:
+  + 2 = 455db785d7
+  + 3 = 592ed0483f
+  + 4 = b271eb9138
+  redo: [2, 3]
+  snap: 4
+  board: 4
+start:
+  + 1 = a5df55fc29
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 52:
+  + 2 = 31802e2f82
+  + 3 = 2cbb148470
+  + 4 = 8a976a29c5
+  + 5 = ae34c1262d
+  + 6 = b2dcd24808
+  redo: [2..5]
+  snap: 6
+  board: 6
+start:
+  + 1 = 4c7770757c
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 53:
+  + 2 = 14519b9f18
+  + 3 = 9551f3e7c2
+  + 4 = 6f6a44fdbd
+  + 5 = bc995523de
+  + 6 = 9d97ad8512
+  + 7 = 102d7a15a5
+  + 8 = 9c7a0e5599
+  + 9 = 31b348154b
+  redo: [2..8]
+  snap: 9
+  board: 9
+start:
+  + 1 = 5eaed1a6a9
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 54:
+  + 2 = 3233281adb
+  + 3 = 0ff1e5117d
+  + 4 = 62aa0ebaa4
+  + 5 = dfbabf7bb1
+  + 6 = dfbd06dcdb
+  + 7 = 2f023d451c
+  + 8 = ecb4cf5560
+  + 9 = 729ea0895b
+  redo: [2..8]
+  snap: 9
+  board: 9
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 55:
+  + 2 = 947ddc0786
+  + 3 = b256c9c386
+  + 4 = e33e0cf28f
+  + 5 = 3e7c3f56d9
+  redo: [2..5]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 56:
+  + 2 = bdab1894d7
+  + 3 = b873c9ff70
+  + 4 = 990c34d938
+  + 5 = 4a9e08779b
+  + 6 = 8c6babe892
+  redo: [2..6]
+start:
+  + 1 = 22f4300f0e
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 57:
+  + 2 = 3faf01aa7c
+  + 3 = 2059711b28
+  redo: [2, 3]
+start:
+  + 1 = 1d10c29fec
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 58:
+  + 2 = fdadf2cf2d
+  + 3 = 5a3cd75676
+  + 4 = 9e51292c4a
+  + 5 = e3461906c0
+  redo: [2..5]
+start:
+  + 1 = 45e2379a28
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 59:
+  + 2 = 25f837c13d
+  + 3 = a41e63dd6d
+  redo: [2]
+  snap: 3
+  board: 3
+start:
+  + 1 = 1af1a55298
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 60:
+  + 2 = 06fd6bba44
+  + 3 = 5d14aaf06e
+  + 4 = 394d770e5d
+  + 5 = 638b5329d1
+  + 6 = 7a5cded72d
+  + 7 = 012c980ee8
+  redo: [2..7]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 61:
+  + 2 = 9a3f1df7d3
+  + 3 = 070729c454
+  + 4 = 057850597e
+  + 5 = e233da627d
+  + 6 = 783f5e1f0e
+  + 7 = 206f83bf21
+  redo: [2..7]
+start:
+  + 1 = 3bfe543c2b
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 62:
+  + 2 = 36f1770382
+  + 3 = 6d0c64f75a
+  + 4 = c5a6979af7
+  + 5 = 3a0cfaf598
+  + 6 = ba9dd0c400
+  + 7 = 0621de0864
+  redo: [2..7]
+start:
+  + 1 = c10f31c751
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 63:
+  + 2 = 3debbbf358
+  + 3 = 01d0ef356f
+  + 4 = 7666fc5349
+  + 5 = 42370742da
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = 7e2e3a8e3d
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 64:
+  + 2 = adfb3f7859
+  + 3 = f13f9027a2
+  redo: [2, 3]
+start:
+  + 1 = d63dd7740d
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 65:
+  + 2 = 6f324fb328
+  + 3 = a842608c08
+  + 4 = 8107ac010d
+  + 5 = da66d85645
+  redo: [2..5]
+start:
+  + 1 = 0692457898
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 66:
+  + 2 = aa027c4f04
+  + 3 = e7d7a53e84
+  redo: [2]
+  snap: 3
+  board: 3
+start:
+  + 1 = d27c258f06
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 67:
+  + 2 = e7043b25d4
+  + 3 = 5803787a23
+  + 4 = 17d4d2a98b
+  + 5 = 52a368bcd4
+  + 6 = 8f744a7e8b
+  + 7 = 461b9c6ee9
+  redo: [2..6]
+  snap: 7
+  board: 7
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 68:
+  + 2 = 9bd90ca821
+  + 3 = 70249288d3
+  redo: [2, 3]
+start:
+  + 1 = 569d75be3f
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 69:
+  + 2 = f98f4a5362
+  + 3 = 171468495d
+  + 4 = a345b2b073
+  + 5 = 5aff2a7984
+  + 6 = 49d1b0f507
+  + 7 = cf0fb8189f
+  redo: [2..7]
+start:
+  + 1 = ffd5ba33d6
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 70:
+  + 2 = d81ad30b4c
+  + 3 = b053e15d4a
+  + 4 = 5726a4d340
+  redo: [2..4]
+start:
+  + 1 = fb42805bd3
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 71:
+  + 2 = ce13b8941b
+  + 3 = a175cc3ed2
+  + 4 = 8e0400ebab
+  + 5 = f798573f08
+  + 6 = 9b765c08fd
+  redo: [2..5]
+  snap: 6
+  board: 6
+start:
+  + 1 = 47611913a8
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 72:
+  + 2 = 35cd55e4d9
+  + 3 = 6c7e28c650
+  + 4 = 017f4c60f7
+  + 5 = cf4d8e38b8
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 73:
+  + 2 = a7d69426b4
+  + 3 = c2ad74afa2
+  + 4 = 58be26e785
+  redo: [2..4]
+start:
+  + 1 = a7ea6fd73b
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 74:
+  + 2 = ab09216978
+  + 3 = 628d7b3d98
+  + 4 = 6365f12c59
+  redo: [2..4]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 75:
+  + 2 = fe698a81dd
+  + 3 = 973cab416e
+  redo: [2, 3]
+start:
+  + 1 = 5c5ef17cbd
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 76:
+  + 2 = 58479b5e77
+  + 3 = 22fbd444da
+  + 4 = ade7d93535
+  + 5 = 1bda9edfb6
+  + 6 = 454af43f25
+  + 7 = e2db8101df
+  + 8 = 3f6c80c8b2
+  + 9 = aa5afeef44
+  + 10 = 91c331b4d2
+  redo: [2..9]
+  snap: 10
+  board: 10
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 77:
+  + 2 = ed42cd497b
+  + 3 = 92e708b08f
+  + 4 = c9701aa070
+  + 5 = 3c5e927a58
+  + 6 = 001f7df8ae
+  redo: [2..6]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 78:
+  + 2 = beae8ef41c
+  + 3 = a14848f320
+  + 4 = 26cee37eb3
+  + 5 = 0ee0f4665a
+  + 6 = 3d5a1b0864
+  + 7 = 83eaf6237e
+  redo: [2..7]
+start:
+  + 1 = 009de907b2
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 79:
+  + 2 = c1afba7aba
+  + 3 = a7d99087e7
+  + 4 = 38d670eca3
+  + 5 = 9d85466b25
+  + 6 = 9950cb1abb
+  + 7 = 83cf40782d
+  redo: [2..6]
+  snap: 7
+  board: 7
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 80:
+  + 2 = f6b0d66df3
+  + 3 = 4f12933dd6
+  + 4 = a900634e63
+  + 5 = ab6988e167
+  + 6 = f211e4fb73
+  redo: [2..6]
+start:
+  + 1 = b9876c5a3e
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 81:
+  + 2 = fc75280a9e
+  + 3 = 734e0e20b1
+  + 4 = 1396b7871b
+  redo: [2..4]
+start:
+  + 1 = 95b49b3eac
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 82:
+  + 2 = d72c9dab0c
+  + 3 = 7f3fc4d220
+  + 4 = 7c70b9a1d3
+  + 5 = 193268f701
+  + 6 = 03200d2fea
+  redo: [2..5]
+  snap: 6
+  board: 6
+start:
+  + 1 = d2ba93d062
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 83:
+  + 2 = 148f4bb7c1
+  + 3 = f842075b81
+  + 4 = 4239b0c475
+  + 5 = e1428f7c1c
+  redo: [2..5]
+start:
+  + 1 = 0cbc4c63c7
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 84:
+  + 2 = cb4661e4bc
+  + 3 = a8f6524aab
+  + 4 = 07cef17250
+  redo: [2..4]
+start:
+  + 1 = 24f5f94127
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 85:
+  + 2 = 8dc2890698
+  + 3 = d3e555c213
+  + 4 = e85deb4c0a
+  + 5 = cbc7542ff3
+  + 6 = 8d9342f6f1
+  + 7 = f389cf657c
+  + 8 = 1b53af1f58
+  redo: [2..7]
+  snap: 8
+  board: 8
+start:
+  + 1 = 343421165c
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 86:
+  + 2 = 7d65f8db7d
+  + 3 = 5434cdb697
+  + 4 = bc1d7fdc11
+  redo: [2..4]
+start:
+  + 1 = f4afaf3719
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 87:
+  + 2 = ba7c071120
+  + 3 = b62397cbbf
+  + 4 = 2db6eae84b
+  + 5 = 7266b923d1
+  + 6 = 6d33616bdb
+  + 7 = 35eea65c74
+  + 8 = 1e2c477f12
+  redo: [2..7]
+  snap: 8
+  board: 8
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 88:
+  + 2 = e033becc77
+  + 3 = 1fb46302e9
+  + 4 = 37d1c013c4
+  + 5 = e1428f7c1c
+  + 6 = 0973589df8
+  redo: [2..6]
+start:
+  + 1 = 44e91efcd3
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 89:
+  + 2 = afd77a367b
+  + 3 = 1e818e7048
+  redo: [2, 3]
+start:
+  + 1 = e13fff1482
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 90:
+  + 2 = 75d720cde2
+  + 3 = ba9a400cf7
+  + 4 = 8dd9ddb167
+  + 5 = 435c8837d2
+  + 6 = 56e46c48e2
+  + 7 = 82b0ad4674
+  + 8 = 92caf64d58
+  redo: [2..7]
+  snap: 8
+  board: 8
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 91:
+  + 2 = 7cb8a5cbff
+  + 3 = ce1c8c720f
+  + 4 = 47a3728c3b
+  + 5 = f6fe0881cc
+  redo: [2..5]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 92:
+  + 2 = 1dbee22991
+  + 3 = b5174d112d
+  + 4 = e1428f7c1c
+  + 5 = d406a82500
+  redo: [2..5]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 93:
+  + 2 = 7658ae33ed
+  + 3 = 66c0ec2c9f
+  + 4 = b924f59408
+  + 5 = f088e18fed
+  + 6 = 7f8c126c06
+  redo: [2..6]
+start:
+  + 1 = e88f6a858f
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 94:
+  + 2 = c70ac48b75
+  + 3 = 28a3daa76d
+  + 4 = e1428f7c1c
+  + 5 = 41ffab3ec3
+  redo: [2..5]
+start:
+  + 1 = 20543d2b92
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 95:
+  + 2 = 5584a1a474
+  + 3 = a0f8d4f41e
+  + 4 = 40837fdc1a
+  + 5 = 6feaebc9de
+  + 6 = 650d34f8d1
+  + 7 = 7f6c700dfc
+  + 8 = cd16480ede
+  + 9 = 5124508562
+  redo: [2..8]
+  snap: 9
+  board: 9
+start:
+  + 1 = 052f625426
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 96:
+  + 2 = 342ec57082
+  + 3 = 31715811b1
+  + 4 = 1f88967669
+  + 5 = 2f350d1330
+  + 6 = 4231a26ac0
+  redo: [2..6]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 97:
+  + 2 = d158c37fb0
+  + 3 = 961550297e
+  + 4 = bf1cefd744
+  + 5 = b4cbb6dbe3
+  + 6 = 5147f845df
+  + 7 = 097f228a64
+  redo: [2..7]
+start:
+  + 1 = 4db1e410b5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 98:
+  + 2 = 4ddce0e777
+  + 3 = a3741f4a66
+  + 4 = d765823ee9
+  + 5 = 01b48a987a
+  + 6 = 3b552c9341
+  + 7 = 9d9182ce87
+  redo: [2..6]
+  snap: 7
+  board: 7
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 99:
+  + 2 = 40e9246b90
+  + 3 = e1428f7c1c
+  + 4 = a5de442d0b
+  + 5 = f4b040a54f
+  redo: [2..5]
+start:
+  + 1 = da226289f0
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 100:
+  + 2 = 12a8fc6505
+  + 3 = 4722ed986d
+  + 4 = 6bbeb7c522
+  + 5 = ddd7ba1e99
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = 08f52826e0
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 101:
+  + 2 = 7344fb6a08
+  + 3 = 73df0f42a1
+  + 4 = bcc4630e98
+  + 5 = 6566b6b92f
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 102:
+  + 2 = 97c2dfb601
+  + 3 = b28600fa1e
+  + 4 = b4a065722e
+  redo: [2..4]
+start:
+  + 1 = d988dfd4aa
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 103:
+  + 2 = 92db6ff713
+  redo: [2]
+start:
+  + 1 = 4d56f795d8
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 104:
+  + 2 = 1f7181d173
+  + 3 = 63276e2f24
+  + 4 = 3111746466
+  + 5 = 39fb515d73
+  + 6 = 68bf674661
+  + 7 = 5868c02132
+  redo: [2..6]
+  snap: 7
+  board: 7
+start:
+  + 1 = e631556264
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 105:
+  + 2 = 6411cb4a9c
+  + 3 = 0c6298b062
+  + 4 = e96c2eb705
+  + 5 = 66ec7965c9
+  + 6 = 5be56a6bac
+  + 7 = e6dd209ccc
+  redo: [2..7]
+start:
+  + 1 = b523711ba4
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 106:
+  + 2 = 53736f7f7a
+  redo: [2]
+start:
+  + 1 = 922bf07cdb
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 107:
+  + 2 = bf5620a139
+  + 3 = 7c732dc12e
+  + 4 = d377ec2365
+  redo: [2..4]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 108:
+  + 2 = e1428f7c1c
+  + 3 = 3c47648c40
+  + 4 = 4302d00142
+  redo: [2..4]
+start:
+  + 1 = f3d9535b7a
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 109:
+  + 2 = 972cced092
+  + 3 = 58e7d39741
+  redo: [2, 3]
+start:
+  + 1 = 3064c0c32c
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 110:
+  + 2 = aad6001740
+  + 3 = 69ab3347a6
+  + 4 = 8605a22b98
+  + 5 = c3c7c8c0a1
+  + 6 = 3e11f71e20
+  redo: [2..5]
+  snap: 6
+  board: 6
+start:
+  + 1 = 31defd6e6d
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 111:
+  + 2 = e68467fe50
+  + 3 = 9bf6e178fa
+  + 4 = e2c3b48b00
+  + 5 = 9706359eba
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = c27b3d47bf
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 112:
+  + 2 = 16bed78a25
+  + 3 = 6746724406
+  + 4 = a4da0bee1e
+  + 5 = 3d2f7d87cf
+  + 6 = 1c3d440d6b
+  redo: [2..5]
+  snap: 6
+  board: 6
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 113:
+  + 2 = 1967c31132
+  + 3 = 1dbee22991
+  + 4 = 0e0d830d90
+  + 5 = daed04102e
+  + 6 = 3580287d4a
+  redo: [2..6]
+start:
+  + 1 = ca7a537ee1
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 114:
+  + 2 = 8b14a1dffd
+  + 3 = ca90c89bdf
+  + 4 = a3e78ceabf
+  + 5 = 9aecd69c63
+  + 6 = f83ad029ce
+  + 7 = 596ae88dc5
+  + 8 = fefafee330
+  redo: [2..7]
+  snap: 8
+  board: 8
+start:
+  + 1 = 0f45e40689
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 115:
+  + 2 = 9325046e81
+  + 3 = 458e5ff2e8
+  + 4 = d27e7f0a1c
+  + 5 = 8931579cf6
+  + 6 = d076d50ab8
+  redo: [2..6]
+start:
+  + 1 = 07f9c272bf
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 116:
+  + 2 = 21343bdd36
+  + 3 = 85d5ee2339
+  + 4 = 93aca24097
+  + 5 = 1e57e5e100
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 117:
+  + 2 = e8935db23c
+  + 3 = 89842f7c0c
+  redo: [2, 3]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 118:
+  + 2 = a779910c3a
+  + 3 = e442ef6379
+  + 4 = 7772e1aa32
+  + 5 = dc05e62932
+  redo: [2..5]
+start:
+  + 1 = aa424a6aa5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 119:
+  + 2 = a7d85e2b93
+  + 3 = b29e7d0a59
+  + 4 = 3a6f592df7
+  redo: [2, 3]
+  snap: 4
+  board: 4
+start:
+  + 1 = 0bc1b37f9e
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 120:
+  + 2 = 6b184ae034
+  + 3 = 52e7ac33a6
+  + 4 = 3ea23c51cc
+  + 5 = dbb61bbace
+  + 6 = 5006f49a07
+  + 7 = eb319f368e
+  redo: [2..6]
+  snap: 7
+  board: 7
+start:
+  + 1 = 1a4f486d16
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 121:
+  + 2 = 072560ba33
+  + 3 = cab431d762
+  + 4 = ec7245f556
+  + 5 = 001e7961ff
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = 964cdb133f
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 122:
+  + 2 = df054b0599
+  + 3 = 3524c21db2
+  + 4 = 6eabe8253d
+  + 5 = 949cdae666
+  + 6 = 54f1d59426
+  + 7 = 19ba54381c
+  + 8 = 66765efd71
+  redo: [2..7]
+  snap: 8
+  board: 8
+start:
+  + 1 = c8ef2e258a
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 123:
+  + 2 = cf63345452
+  + 3 = c2ef682f6c
+  redo: [2, 3]
+start:
+  + 1 = 066d73b5b5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 124:
+  + 2 = eeb1a9fed0
+  + 3 = 3741fddbac
+  + 4 = 62a5e03a2b
+  + 5 = 4d219b22ce
+  + 6 = 6af32be159
+  redo: [2..5]
+  snap: 6
+  board: 6
+start:
+  + 1 = 713f5e50fc
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 125:
+  + 2 = 4ee92d51fc
+  + 3 = c9244ee50e
+  + 4 = cda7588600
+  + 5 = 88b5ee0c11
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = 620eb55c93
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 126:
+  + 2 = 2d5cc8e76c
+  + 3 = 3d6c4cbbed
+  + 4 = 2ee39252bd
+  + 5 = 09cb44b29a
+  redo: [2..5]
+start:
+  + 1 = 422ca714b5
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 127:
+  + 2 = fba9ec9efa
+  + 3 = 40c13d2d82
+  + 4 = 2b824b3bc8
+  + 5 = e5514c5592
+  + 6 = 3a3fbf63d7
+  redo: [2..5]
+  snap: 6
+  board: 6
+start:
+  + 1 = 0facf9f79b
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 128:
+  + 2 = b5e7fd8853
+  + 3 = 122fdbbeaf
+  + 4 = 4c3e2690d2
+  + 5 = d0c635b9a5
+  + 6 = 215f4944f4
+  + 7 = b5578a9f3d
+  redo: [2..6]
+  snap: 7
+  board: 7
+start:
+  + 1 = 685edf1bb8
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 129:
+  + 2 = 64c728c033
+  + 3 = 8699db9f8b
+  + 4 = b7adc203e3
+  redo: [2, 3]
+  snap: 4
+  board: 4
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 130:
+  + 2 = a08b5d0089
+  + 3 = 7f02c38663
+  redo: [2, 3]
+start:
+  + 1 = f9c3b536e1
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 131:
+  + 2 = 5693abe605
+  + 3 = c9d5785133
+  + 4 = aae7682f64
+  redo: [2, 3]
+  snap: 4
+  board: 4
+start:
+  + 1 = 762a994891
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 132:
+  + 2 = 81b0ff3944
+  + 3 = b542337d54
+  + 4 = f97040f653
+  redo: [2..4]
+  snap: 3
+  board: 3
+start:
+  + 1 = a618cfdf5f
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 133:
+  + 2 = e4314668d3
+  + 3 = d1137baf86
+  + 4 = 8a68562c84
+  + 5 = e46a176118
+  + 6 = e4a9c01188
+  + 7 = ba109e8d69
+  + 8 = f4336dacc8
+  redo: [2..7]
+  snap: 8
+  board: 8
+start:
+  + 1 = ef3e253553
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 134:
+  + 2 = 4e75a333b6
+  + 3 = 5feea39e73
+  + 4 = 3ac6adcfa6
+  + 5 = c188729ae2
+  + 6 = d1e7fa3b68
+  + 7 = 8a9721994a
+  redo: [2..7]
+start:
+  + 1 = e12049ee21
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 135:
+  + 2 = 79ec75c780
+  + 3 = c7e5603bc5
+  + 4 = 62b54be2a3
+  + 5 = f3121b6766
+  + 6 = a015ea16fc
+  redo: [2..5]
+  snap: 6
+  board: 6
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 136:
+  + 2 = 747fa89141
+  + 3 = b90285175d
+  + 4 = c4b382919b
+  + 5 = ddacec761a
+  redo: [2..5]
+start:
+  + 1 = 3f32ae2ab6
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 137:
+  + 2 = d1c9ccafc4
+  + 3 = c0ad3255d1
+  + 4 = 36a1fdce6a
+  redo: [2..4]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 138:
+  + 2 = a77015be7b
+  + 3 = dc777443f6
+  + 4 = b953dc6dd8
+  + 5 = 325a7e1c8c
+  + 6 = 2e328d3d68
+  + 7 = 3f0fee92f9
+  + 8 = 88fae9564a
+  redo: [2..8]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 139:
+  + 2 = 45b52d2586
+  + 3 = f3fef6f7c1
+  + 4 = 630f876905
+  redo: [2..4]
+start:
+  + 1 = 442e369f12
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 140:
+  + 2 = 295c7df3d1
+  + 3 = 9d7be00de4
+  + 4 = 2470d83fd5
+  redo: [2, 3]
+  snap: 4
+  board: 4
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 141:
+  + 2 = 315300932c
+  + 3 = 2c4f6d4613
+  redo: [2, 3]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 142:
+  + 2 = 75e57a2163
+  + 3 = d15e59fa2d
+  redo: [2, 3]
+start:
+  + 1 = 9f419b63aa
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 143:
+  + 2 = a365d83321
+  + 3 = 3966874e91
+  + 4 = 6d0c64f75a
+  + 5 = 0d8ef88882
+  + 6 = 1dbee22991
+  + 7 = 2b8c179fca
+  + 8 = 6028900183
+  redo: [2..7]
+  snap: 8
+  board: 8
+start:
+  + 1 = eb18a9fd83
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 144:
+  + 2 = 3b18b21e7e
+  + 3 = 9ca8f98f21
+  + 4 = 83fdc3cabf
+  + 5 = c22a7596a3
+  redo: [2..4]
+  snap: 5
+  board: 5
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 145:
+  + 2 = 30da5e94d7
+  + 3 = 5b52441447
+  + 4 = 8eba9d2cf9
+  + 5 = ded3046003
+  + 6 = 84e5c600fb
+  + 7 = 5995353e90
+  redo: [2..7]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 146:
+  + 2 = 774f81b748
+  + 3 = c07dc8fe98
+  + 4 = 87e79d666c
+  redo: [2..4]
+start:
+  + 1 = e2a36b3a05
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 147:
+  + 2 = 60269b6fb9
+  + 3 = 09ec429018
+  + 4 = 93c6286295
+  + 5 = 61a980c225
+  + 6 = 76c84d8cb7
+  redo: [2..6]
+start:
+  + 1 = e4a8ac3eb2
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 148:
+  + 2 = ad4a93be54
+  + 3 = ba78565940
+  + 4 = 7a6e66adb1
+  + 5 = 6e1ffd18b4
+  + 6 = 31fe3744f5
+  + 7 = c3f0c99662
+  redo: [2..7]
+start:
+  + 1 = e2737474cb
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 149:
+  + 2 = 16d6b87d2d
+  + 3 = a5340f9a54
+  + 4 = 8f4d0c8bb4
+  redo: [2, 3]
+  snap: 4
+  board: 4
+start:
+  + 1 = 72e4b6bab2
+  undo: []
+  redo: []
+  snap: 1
+  timer: false
+  board: 1
+seed 150:
+  + 2 = e1a7af8820
+  + 3 = 830a8bc636
+  + 4 = 3f135ccc9c
+  + 5 = b60e985c76
+  + 6 = 64a1513873
+  redo: [2..6]"
+`;

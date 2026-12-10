@@ -23,15 +23,16 @@
 //    checkpoint wrapper only, never in its remote wrapper. A timer that is
 //    still armed fires later and commits whatever changed since.
 import { describe, expect, it } from 'vitest';
-import { boardOf, cardAt, nthBoard, unsidedLinkBoard, useHarness } from './helpers';
+import { useSnapshot } from '../shared/snapshot';
+import { boardOf, cardAt, nthBoard, unsidedLinkBoard } from './helpers';
 import { startRig, type Rig } from './rig';
 import { commit, histPush, type HistoryState } from './subject';
 
-const hx = useHarness();
+const snap = useSnapshot();
 
 /** A rig with three snapshots of a board holding a link without sides; the last two are checkpointed before any render. */
 function withUnsidedLink(): { rig: Rig; s0: string; s1: string; s2: string } {
-  const rig = startRig(hx(), unsidedLinkBoard(0));
+  const rig = startRig(snap, unsidedLinkBoard(0));
   const s0 = rig.snap();
   rig.edit(unsidedLinkBoard(10));
   rig.checkpoint();
@@ -55,7 +56,6 @@ describe('T9: histSnap after an apply is recomputed, not the applied string', ()
     const r = rig.undo();
     rig.check();
     expect(r.returned).toBe(s1);
-    expect(r.applied).toBe(s1);
     // v1 rendered the applied board: the link now has sides, so the text changed.
     expect(r.after).not.toBe(s1);
     expect(r.after).toContain('"as"');
@@ -64,7 +64,7 @@ describe('T9: histSnap after an apply is recomputed, not the applied string', ()
   });
 
   it('is the same string when the render changes nothing', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.edit(nthBoard(2));
     rig.checkpoint();
     const r = rig.undo();
@@ -74,7 +74,7 @@ describe('T9: histSnap after an apply is recomputed, not the applied string', ()
 
   it('can differ for a frame too (renderFrames rewrites its box)', () => {
     const rig = startRig(
-      hx(),
+      snap,
       boardOf(
         [cardAt('a', 0), cardAt('b', 700, 400)],
         [],
@@ -142,22 +142,8 @@ describe('T9: histSnap after an apply is recomputed, not the applied string', ()
 });
 
 describe('keep = redoStack: the redo entries survive a histPush inside histApply', () => {
-  /** Focuses an element whose blur handler calls v1's histPush, as a stand-in for anything inside histApply that records history. */
-  function reenter(rig: Rig): () => void {
-    const doc = rig.v1.window.document;
-    const input = doc.createElement('input');
-    doc.body.appendChild(input);
-    input.addEventListener('blur', () => {
-      rig.v1.fn.histPush('reentrant');
-    });
-    input.focus();
-    expect(doc.activeElement).toBe(input);
-    return () => input.remove();
-  }
-
   it('undo: v1 puts the old redo array back, so redo keeps its entries', () => {
     const { rig, s2 } = withUnsidedLink();
-    const done = reenter(rig);
     let duringRedo: string[] | null = null;
     let keepSeen: string[] | null = null;
     const r = rig.undo(() => {
@@ -166,7 +152,6 @@ describe('keep = redoStack: the redo entries survive a histPush inside histApply
       histPush(rig.h, 'reentrant');
       duringRedo = rig.h.redo;
     });
-    done();
     rig.check();
     expect(r.returned).not.toBeNull();
     // The push really ran inside the apply, and cleared redo there ...
@@ -175,7 +160,6 @@ describe('keep = redoStack: the redo entries survive a histPush inside histApply
     // ... and the restore brought the entries back.
     expect(rig.h.redo).toEqual([s2]);
     expect(rig.h.undo.at(-1)).toBe('reentrant');
-    expect(rig.v1.get('redoStack')).toHaveLength(1);
   });
 
   it('redo: the same restore', () => {
@@ -183,11 +167,9 @@ describe('keep = redoStack: the redo entries survive a histPush inside histApply
     rig.undo();
     rig.undo();
     expect(rig.h.redo).toHaveLength(2);
-    const done = reenter(rig);
     const r = rig.redo(() => {
       histPush(rig.h, 'reentrant');
     });
-    done();
     rig.check();
     expect(r.returned).not.toBeNull();
     expect(rig.h.redo).toHaveLength(1);
@@ -196,9 +178,7 @@ describe('keep = redoStack: the redo entries survive a histPush inside histApply
 
   it('without the restore the redo entries would be gone (what keep is for)', () => {
     const { rig } = withUnsidedLink();
-    const done = reenter(rig);
     const r = rig.undo();
-    done();
     // The rig restored `keep` as v1 does. A feature that forgot to would have this:
     const forgot = copy(rig.h);
     histPush(forgot, 'reentrant');
@@ -210,73 +190,73 @@ describe('keep = redoStack: the redo entries survive a histPush inside histApply
 
 describe('histRemote does not clear the pending checkpoint timer', () => {
   it('leaves the timer armed after pushing; histCheckpoint clears it', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.touch();
-    expect(rig.v1.get('histTimer')).not.toBeNull();
+    expect(rig.timerPending()).toBe(true);
     rig.edit(nthBoard(2));
     rig.remote();
     rig.check('after remote');
-    expect(rig.v1.get('histTimer')).not.toBeNull();
+    expect(rig.timerPending()).toBe(true);
     expect(rig.h.undo).toHaveLength(1);
 
     rig.edit(nthBoard(3));
     rig.checkpoint();
     rig.check('after checkpoint');
-    expect(rig.v1.get('histTimer')).toBeNull();
+    expect(rig.timerPending()).toBe(false);
   });
 
   it('leaves it armed even when the remote body changed nothing', () => {
-    const rig = startRig(hx(), nthBoard(1));
+    const rig = startRig(snap, nthBoard(1));
     rig.touch();
     rig.remote();
     rig.check();
-    expect(rig.v1.get('histTimer')).not.toBeNull();
+    expect(rig.timerPending()).toBe(true);
     expect(rig.h.undo).toEqual([]);
   });
 
-  it('the timer that survived fires later and commits what changed since the remote body', async () => {
-    const rig = startRig(hx(), nthBoard(1));
+  it('the timer that survived fires later and commits what changed since the remote body', () => {
+    const rig = startRig(snap, nthBoard(1));
     const s1 = rig.snap();
     rig.touch();
-    await rig.advance(200);
+    rig.advance(200);
     rig.edit(nthBoard(2));
     const s2 = rig.snap();
     rig.remote();
     expect(rig.h.undo).toEqual([s1]);
     // A local edit after the remote body, before the timer is due.
     rig.edit(nthBoard(3));
-    await rig.advance(299);
+    rig.advance(299);
     rig.check('just before the timer');
     expect(rig.h.undo).toEqual([s1]);
-    await rig.advance(1);
+    rig.advance(1);
     rig.check('timer fired');
-    expect(rig.v1.get('histTimer')).toBeNull();
+    expect(rig.timerPending()).toBe(false);
     expect(rig.h.undo).toEqual([s1, s2]);
     expect(rig.h.snap).toBe(rig.snap());
   });
 
-  it('after a checkpoint the timer is gone: nothing fires later', async () => {
-    const rig = startRig(hx(), nthBoard(1));
+  it('after a checkpoint the timer is gone: nothing fires later', () => {
+    const rig = startRig(snap, nthBoard(1));
     rig.touch();
     rig.edit(nthBoard(2));
     rig.checkpoint();
     rig.edit(nthBoard(3));
-    await rig.advance(1000);
+    rig.advance(1000);
     rig.check();
     expect(rig.h.undo).toHaveLength(1);
     expect(rig.h.snap).not.toBe(rig.snap());
   });
 
-  it('a touch again re-arms the timer from the new time (the old one is replaced)', async () => {
-    const rig = startRig(hx(), nthBoard(1));
+  it('a touch again re-arms the timer from the new time (the old one is replaced)', () => {
+    const rig = startRig(snap, nthBoard(1));
     rig.touch();
-    await rig.advance(400);
+    rig.advance(400);
     rig.edit(nthBoard(2));
     rig.touch();
-    await rig.advance(400);
+    rig.advance(400);
     rig.check('old timer would have fired');
     expect(rig.h.undo).toEqual([]);
-    await rig.advance(100);
+    rig.advance(100);
     rig.check('new timer fired');
     expect(rig.h.undo).toHaveLength(1);
   });

@@ -1,9 +1,8 @@
 // Properties that state intent: what holds for any input, not just the cases
-// the differential tests pick. Seeded, so a failure reproduces. These do not
-// need v1 except for remoteBody, which is v1's own function and decides what
-// "the same body" means.
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { loadV1Oracle, type V1Oracle } from '../../support/v1-oracle';
+// the snapshot tests pick. Seeded, so a failure reproduces. remoteBody (the
+// schema module's) decides what "the same body" means.
+import { describe, expect, it } from 'vitest';
+import { remoteBody } from '../../../src/schema/body';
 import { genData, genJsonData, genLegacyRaw, genLocalRaw, IDS } from './gen';
 import {
   deepFreeze,
@@ -25,14 +24,6 @@ import {
   remoteAction,
   retryDelay,
 } from './subject';
-
-let v1: V1Oracle;
-beforeAll(async () => {
-  v1 = await loadV1Oracle();
-});
-afterAll(async () => {
-  await v1.close();
-});
 
 const N = 300;
 
@@ -248,8 +239,7 @@ describe('remoteAction', () => {
     const currentId = rng.chance(0.15) ? null : rng.chance(0.2) ? 'ghost' : rng.pick([...IDS]);
     const cur = currentId ? boards.get(currentId) : undefined;
     const r = rng.next();
-    const lastSavedJson =
-      r < 0.3 && cur ? (v1.fn.remoteBody(cur.data) as string) : r < 0.4 ? null : 'something else';
+    const lastSavedJson = r < 0.3 && cur ? remoteBody(cur.data) : r < 0.4 ? null : 'something else';
     return {
       currentId,
       hadCurrent: rng.chance(0.6),
@@ -283,7 +273,7 @@ describe('remoteAction', () => {
         seen.add('none:blocked');
         continue;
       }
-      if (input.lastSavedJson === (v1.fn.remoteBody(cur.data) as string)) {
+      if (input.lastSavedJson === remoteBody(cur.data)) {
         expectShape(action, { kind: 'none' }, label);
         seen.add('none:same');
         continue;
