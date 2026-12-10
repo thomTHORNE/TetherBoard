@@ -155,6 +155,9 @@ export function setReadOnly(on: boolean): void {
   query('#new-card', HTMLButtonElement).disabled = on || !store.loaded;
   query('#tidy', HTMLButtonElement).disabled = on || !store.loaded;
   query('#add-frame', HTMLButtonElement).disabled = on || !store.loaded;
+  // v1-quirk: only readOnly and loaded are tested, not asset access, so the Image
+  // button is enabled without it and choosing a file ends in a toast
+  // (modules.md §8, bug 23; finishLoad does the same).
   query('#add-image', HTMLButtonElement).disabled = on || !store.loaded;
   query('#clean-images', HTMLButtonElement).hidden = on;
   if (on && store.annotating) setAnnotating(null);
@@ -246,6 +249,8 @@ export async function finishLoad(): Promise<void> {
   query('#new-card', HTMLButtonElement).disabled = store.readOnly;
   query('#tidy', HTMLButtonElement).disabled = store.readOnly;
   query('#add-frame', HTMLButtonElement).disabled = store.readOnly;
+  // v1-quirk: enabled whenever the board is editable, with or without asset
+  // access (modules.md §8, bug 23; see setReadOnly).
   query('#add-image', HTMLButtonElement).disabled = store.readOnly;
   syncHistUI();
   const id = pickInitialBoard();

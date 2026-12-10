@@ -3,6 +3,7 @@
 // looking them up once on first use finds the same elements. #toast-text and
 // #toast-undo are looked up on every showToast, as v1 did.
 import { store } from '../../store/store';
+import { query } from '../../util/dom';
 
 export type StatusKind = 'idle' | 'saving' | 'saved' | 'warn' | 'error';
 
@@ -11,12 +12,6 @@ export type StatusKind = 'idle' | 'saving' | 'saved' | 'warn' | 'error';
 let statusEl: HTMLElement | null = null;
 let toastEl: HTMLElement | null = null;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
-
-function query<T extends Element>(selector: string, type: new () => T): T {
-  const el = document.querySelector(selector);
-  if (!(el instanceof type)) throw new Error('Missing element ' + selector);
-  return el;
-}
 
 export function setStatus(kind: StatusKind, text: string): void {
   statusEl ??= query('#status', HTMLElement);

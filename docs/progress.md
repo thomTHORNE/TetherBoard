@@ -11,7 +11,7 @@ A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.
 
 **State (updated after `global` + `main.ts`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 714 e2e and 22 harness tests; dist 190,535 of 202,810 bytes. No legacy code is left.
 
-**Next step:** Phase 5 (`docs/refactor-plan.md`), remaining: (1) extractor, comments only: the missing `v1-quirk` markers (Follow-ups); (2) doc-writer: `docs/board-format.md` and a JSON Schema from the types; (3) reviewer: one whole-codebase pass; (4) final parity run, and compare the build with the published artifact. Re-enabling minification and the size budget is a separate user decision. **Checkpoint: the user approves before the new version is published to the artifact.**
+**Next step:** Phase 5 (`docs/refactor-plan.md`), remaining: (2) doc-writer: `docs/board-format.md` and a JSON Schema from the types; (3) reviewer: one whole-codebase pass; (4) final parity run, and compare the build with the published artifact. Re-enabling minification and the size budget is a separate user decision. **Checkpoint: the user approves before the new version is published to the artifact.**
 
 After Phase 5: the approved post-refactor bug fixes (#7, #3, #8, #12 first) and the bugs found during the refactor, each with the user's approval.
 
@@ -345,6 +345,7 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Scaffolder: `allowJs` off; `src/legacy/` dropped from the ESLint and Prettier ignores, so all of `src/` is linted and format-checked; `.gitignore` `node_modules` (no slash) so agents' symlinks don't trip `check-scope`; ESLint `tsconfigRootDir` plus `.claude/worktrees/` ignored, so lint works while an agent worktree exists; `external-urls.mjs` also catches bracket properties, attribute maps and `data`/`ping`, and skips a localhost base in `new URL()` (self-test: 33 external fixtures, 2 clean inputs). Orchestrator self-review: `dist/index.html` byte-identical (same SHA-256), static checks and unit tests green; e2e not re-run since the build output is unchanged.
 - Orchestrator: `CLAUDE.md` layout and the extractor/reviewer role files no longer describe `src/legacy/` as current.
 - Cartographer: `modules.md` rewritten as built (layout, APIs, init functions and what they register, imports and the one 14-feature cycle that runs nothing at load, §6 marked done, §9 real homes). §8 split: 8.1 bugs 1-18, 8.2 bugs 19-49 found during Phases 2-4, each with v1 lines, its code marker and the user impact. Eleven of them (20, 23, 25, 26, 27 partly, 35, 37, 39, 41, 42, 43) have no `v1-quirk` marker in the code yet. Orchestrator spot-checked §8.2 and two API claims against the code.
+- Extractor (Sonnet): `v1-quirk` markers for bugs 20, 23, 25, 26, 27 (`h`), 35, 37, 39, 41, 42, 43 (each behaviour re-read in v1 first); `shell.ts` imports `query` from `util/dom` (identical copy removed). Orchestrator self-review: the diff is comments only apart from the import swap; dist 190,535 -> 190,198 bytes (the duplicate helper is gone). Orchestrator filled in modules.md §8.2's marker column.
 
 ## Follow-ups
 
@@ -365,9 +366,7 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | tags | `tags.spec.ts` is ~470 lines; consider splitting placement/sync tests out. | scenario-writer, optional |
 | history UI | No test for undo clearing a link-hover highlight (the toolbar under the pointer re-fires `pointerenter`; timing-dependent). `histBusy` ignores `pinDrag`, as in v1; untested. | scenario-writer, optional |
 | tidy UI | A non-drifting manual clock in the harness would allow literal mid-animation positions. Watch "Undo in the toast keeps links deleted…" for flakiness (one unexplained failure while iterating). | harness-builder, if needed; orchestrator |
-| filter UI | `shell.ts` has a private copy of `query`; import `src/util/dom.ts` instead. | extractor |
 | io | The io failure-path render-sequence test depends on the fake's snapshot timing; revisit if the fake changes. | scenario-writer |
-| Phase 5 | Add `v1-quirk` markers for bugs 20, 23, 25, 26, 27 (`h` < 0.5), 35, 37, 39, 41, 42, 43 (modules.md §8.2 names the spots). | extractor |
 | Phase 5 | `updateTag` (tags) and several other functions are exported but used only inside their module (modules.md §5 lists them); narrowing exports is an API change. | user decision |
 | Phase 5 | `v1-map.md` §4 rows for v1 2229/2233 name `features/pins` as the home of the pin-hover listeners; they live in cards. | cartographer, optional |
 | persistence | `view.spec.ts` lines ~86, 103, 131, 179 use the same first-changed `storedView` pattern that raced in the pinch test; switch them to polling for the exact value. | scenario-writer |

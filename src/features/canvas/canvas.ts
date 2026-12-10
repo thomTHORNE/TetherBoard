@@ -226,6 +226,9 @@ export function isBackground(t: EventTarget | null): boolean {
 function endPointer(e: PointerEvent): void {
   const { viewport } = els();
   pointers.delete(e.pointerId);
+  // v1-quirk: after a pinch the remaining finger neither pans (pan was nulled
+  // when the second finger went down) nor clears `.panning`, which stays until
+  // the last pointer lifts (modules.md §8, bug 35).
   if (pointers.size < 2) pinch = null;
   if (pointers.size === 0) {
     pan = null;

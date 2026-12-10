@@ -288,6 +288,8 @@ export function initTags(): void {
     // v1-quirk: no renderFilter here, unlike closeTagPop, so the filter bar's
     // count and the cards' match highlight stay stale until the next render.
     scheduleSave();
+    // v1-quirk: dead call: scheduleSave() has just set `dirty`, so a parked remote
+    // body is not applied and loses to this Remove write (modules.md §8, bug 37).
     maybeApplyPending();
   });
   // Presses inside the popover don't reach the board's pointerdown handlers.
