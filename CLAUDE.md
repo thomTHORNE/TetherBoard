@@ -22,8 +22,7 @@ v1 is being refactored into typed modules. **Until the refactor is finished, beh
 reference/v1.html          frozen v1 production file, the oracle. NEVER edit.
 reference/v1.sha256        its checksum, verified by scripts/verify-reference.mjs
 src/
-  main.ts                  boot only
-  legacy/app.js            v1's script, moved as-is; shrinks with each extraction, deleted in Phase 5
+  main.ts                  boot only (v1's script lived in legacy/app.js until Phase 4 ended)
   types/claude.d.ts        window.claude API subset the app uses
   schema/ geometry/ history/ tidy/ filter/ sync/   pure logic, no DOM
   store/                   the one place shared mutable state lives

@@ -24,7 +24,7 @@ Nothing. Use Bash only for read-only commands: `git diff`, `git log`, `git statu
 4. **Tests:** they test behaviour, not implementation; differential tests really call the oracle; nothing was weakened, skipped or deleted.
 5. **Types:** strict, no `any`, boundaries take `unknown` and narrow, no unexplained `@ts-expect-error`, types match `docs/runtime/` for platform calls.
 6. **Rules:** module boundaries per `CLAUDE.md`, no module-level mutable state in pure modules, named exports, naming conventions, no new dependency, untrusted data never becomes markup.
-7. **Leftovers:** no duplicate implementations left in `src/legacy/`, no dead code, no debugging output, no TODOs without a matching Follow-up.
+7. **Leftovers:** no duplicate implementations left behind, no dead code, no debugging output, no TODOs without a matching Follow-up.
 8. **Handoff:** v1 quirks are marked in code and listed; open questions are real questions.
 
 ## Report format
