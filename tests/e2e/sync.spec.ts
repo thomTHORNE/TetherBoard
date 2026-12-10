@@ -500,6 +500,53 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       expect(await fake.writes()).toHaveLength(1);
     });
 
+    // v1 quirk: the cursor is in a field with nothing unsaved, so a remote
+    // body is parked; the user then types and the save is confirmed. With
+    // resolve-first the confirming snapshot equals lastSavedJson, so the
+    // parked body is never cleared and blur applies it over the newer typing;
+    // the user's next edit then saves it. With snapshot-first the own
+    // confirmed snapshot replaces the parked body and the typing survives.
+    test('a body parked before typing starts replaces the typing on blur (resolve-first)', async ({
+      tb,
+    }) => {
+      const fake = await bootShared(tb);
+      const field = tb.title('c1');
+      await field.click();
+      await field.press('End'); // focused, nothing typed: interacting but clean
+      await fake.remoteSet('boards/shared', sharedWith('One', 'Two (remote)'));
+      expect(await titles(tb)).toEqual(['One', 'Two']); // parked
+      await tb.page.keyboard.type(' edited');
+      await tb.tick(460);
+      await tb.tick(50);
+      const mine = sharedWith('One edited');
+      tb.expectDoc(
+        (await fake.writes()).map((w) => [w.status, w.body]),
+        [['confirmed', mine]],
+      );
+      expect(await titles(tb)).toEqual(['One edited', 'Two']);
+
+      await tb.leaveField();
+      await tb.tick(1);
+      const lost = confirmOrder === 'resolve-first';
+      // The stale parked body replaces the typed text on screen...
+      expect(await titles(tb)).toEqual(lost ? ['One', 'Two (remote)'] : ['One edited', 'Two']);
+      // ...but applying it writes nothing by itself.
+      await tb.tick(1_000);
+      expect(await fake.writes()).toHaveLength(1);
+      tb.expectDoc(await fake.serverDoc('boards/shared'), mine);
+
+      // The next edit saves the whole board, stale text included.
+      await tb.typeTitle('c2', '!');
+      await tb.tick(460);
+      await tb.tick(50);
+      expect(await titles(tb)).toEqual(lost ? ['One', 'Two (remote)!'] : ['One edited', 'Two!']);
+      tb.expectDoc(
+        await fake.serverDoc('boards/shared'),
+        lost ? sharedWith('One', 'Two (remote)!') : sharedWith('One edited', 'Two!'),
+      );
+      expect(await fake.writes()).toHaveLength(2);
+    });
+
     test('undo after a remote write lost to unsaved typing', async ({ tb, page }) => {
       const fake = await bootShared(tb);
       await tb.typeTitle('c1', ' edited');

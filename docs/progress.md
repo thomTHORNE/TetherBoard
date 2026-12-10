@@ -11,7 +11,7 @@ A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.
 
 **State (updated after `global` + `main.ts`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 714 e2e and 22 harness tests; dist 190,535 of 202,810 bytes. No legacy code is left.
 
-**Next step:** Phase 5 (`docs/refactor-plan.md`), remaining: (a) scenario-writer: confirm the suspected stale-parked-body bug (Follow-ups) with a v1/dist parity test, then add it to modules.md §8.2; (3) reviewer: one whole-codebase pass; (4) final parity run, and compare the build with the published artifact. Re-enabling minification and the size budget is a separate user decision. **Checkpoint: the user approves before the new version is published to the artifact.**
+**Next step:** Phase 5 (`docs/refactor-plan.md`), remaining: (3) reviewer: one whole-codebase pass; (4) final parity run, and compare the build with the published artifact. Re-enabling minification and the size budget is a separate user decision. **Checkpoint: the user approves before the new version is published to the artifact.**
 
 After Phase 5: the approved post-refactor bug fixes (#7, #3, #8, #12 first) and the bugs found during the refactor, each with the user's approval.
 
@@ -353,6 +353,7 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Review: CHANGES REQUESTED. Blocking: section 7 said a remote write that meets an unsaved user edit is parked and applied later; in the code the user's save overwrites it (lost in every ordering), and the doc lacked guidance on avoiding lost writes. Plus 8 minor corrections (frames/link sides rewritten on the next save, image `w` cap on a truthy raw `image`, `update` on a missing document, delete undone by the next save, bug 27 re-applies on every snapshot, schema stricter than before but still not a `clean()` guarantee, README check list). Fix round by a fresh doc-writer applied all; the orchestrator re-read section 7.
 - Orchestrator: `npm run check` now runs `schema:check` after lint (`CLAUDE.md` checks list updated).
 - The reviewer suspects a new v1 bug: a parked remote body is not cleared when the user's own save makes it stale, so it is applied on blur over newer typing (`persistence.ts:205-209`, `sync.ts:120-128`, v1 3004-3008). Needs a parity test to confirm.
+- Scenario-writer: the suspected bug is CONFIRMED when `set()` resolves before the snapshot (refuted with the snapshot first): a body parked while a card title has focus survives the user's confirmed save, replaces the typing on blur, and the next edit saves it. One test in `sync.spec.ts`, run under both confirm orders; v1 and dist identical. Orchestrator added the `v1-quirk` marker in `maybeApplyPending` and bug 50 to modules.md §8.2. `sync.spec.ts` 72/72 on both projects.
 
 ## Follow-ups
 
@@ -374,7 +375,7 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | history UI | No test for undo clearing a link-hover highlight (the toolbar under the pointer re-fires `pointerenter`; timing-dependent). `histBusy` ignores `pinDrag`, as in v1; untested. | scenario-writer, optional |
 | tidy UI | A non-drifting manual clock in the harness would allow literal mid-animation positions. Watch "Undo in the toast keeps links deleted…" for flakiness (one unexplained failure while iterating). | harness-builder, if needed; orchestrator |
 | io | The io failure-path render-sequence test depends on the fake's snapshot timing; revisit if the fake changes. | scenario-writer |
-| Phase 5 | Suspected v1 bug: a parked remote body isn't cleared when the user's own save makes it stale; it is applied on blur over newer typing, and the next save keeps it. Confirm with a v1/dist parity test, then add to modules.md §8.2. | scenario-writer; cartographer |
+| Phase 5 | Bug 50 (stale parked body replaces typing) is data loss: a candidate for the first post-refactor fixes. A fix clears `pendingRemote` when the user's own confirmed save makes it stale (`sync.ts` ~120-128 or `maybeApplyPending`). | user decision |
 | Phase 5 | Board-format examples have no committed test; a unit test running them through `clean()` would keep the doc honest. | test-writer |
 | Phase 5 | `updateTag` (tags) and several other functions are exported but used only inside their module (modules.md §5 lists them); narrowing exports is an API change. | user decision |
 | Phase 5 | `v1-map.md` §4 rows for v1 2229/2233 name `features/pins` as the home of the pin-hover listeners; they live in cards. | cartographer, optional |

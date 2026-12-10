@@ -206,6 +206,11 @@ export function maybeApplyPending(): void {
   if (!store.pendingRemote || store.dirty || store.writing || interacting()) return;
   const data = store.pendingRemote;
   store.pendingRemote = null;
+  // v1-quirk: nothing checks that the parked body is still newer than the
+  // user's own last save. Parked while a card field had focus, it survives the
+  // user's confirmed save when set() resolves before the snapshot, and is
+  // applied here on blur over the newer typing; the next edit saves it
+  // (modules.md section 8, bug 50).
   applyRemote(data);
 }
 

@@ -780,7 +780,7 @@ Markers in code: most carry `(bug N)` or `(modules.md section 8, bug N)` in the 
 | 17 | 812–815, 822 | Repeated write failures can stack retry timers. | Each failed `flush` schedules a retry, and `finally` may start another `flush` at once when `again` is set. |
 | 18 | 894 | A stored view with `k` outside [0.2, 2.5] is accepted. | `restoreView` checks only `k > 0`; zooming then clamps from there. |
 
-### 8.2 Found while testing and extracting (19–49)
+### 8.2 Found while testing and extracting (19–50)
 
 Recorded in `docs/progress.md` (Log, Phases 2–4); none is fixed. "Marked" is the `// v1-quirk:` comment (file and line at base `95fea21`; the markers added afterwards for 20, 23, 25-27, 35, 37, 39, 41-43 at their commit); **not marked** means the code carries no `v1-quirk` comment for it. "v1 lines" are in `reference/v1.html`.
 
@@ -817,6 +817,7 @@ Recorded in `docs/progress.md` (Log, Phases 2–4); none is fixed. "Marked" is t
 | 47 | 2696, 2772 | A failed board delete (and a failed import write) passes a no-op retry to `handleWriteError`: a transient failure shows "Not saved, retrying" while nothing retries, and the board stays listed. (Rename does retry: 2685.) | `features/boards/boards.ts:318`, `features/io/io.ts:177` | The user must repeat the delete or import by hand. |
 | 48 | 2979–2981 | The 10 s "can't reach saved boards" timer in `startDb` is not cleared when `db.collection()` throws, so local mode shows "May be out of date" 10 s after boot. | `features/persistence/persistence.ts:289` | A spurious warning in the local fallback. |
 | 49 | 2879 | Ctrl+Alt+A selects every card: select-all has no `!e.altKey` test, unlike undo/redo and N/F/M. | `features/global/global.ts:97` | AltGr combinations that Windows reports as Ctrl+Alt can select everything when no field is focused. |
+| 50 | 786-860, 3004-3008 | A remote body parked while a card field has focus and nothing is unsaved is not cleared when the user then types and their save is confirmed (with `set()` resolving before the snapshot, the snapshot equals `lastSavedJson` and returns `none`). On blur `maybeApplyPending` applies the stale body over the newer typing; nothing is written then, but the next edit saves it. With the snapshot first, the page's own snapshot replaces the parked body and nothing is lost. | `features/persistence/persistence.ts:214` | The user's typed text is replaced by an older remote version on blur and saved with their next edit (Ctrl+Z recovers it). Pinned by `sync.spec.ts` "a body parked before typing...". |
 
 ---
 
