@@ -7,7 +7,7 @@ import { bodyOf, nameOf } from '../../schema/body';
 import { sortedBoards, store } from '../../store/store';
 import { collectImages, importImages } from '../images/images';
 import { openBoard, renderBoardUI } from '../boards/boards';
-import { legacy } from '../../legacy/bridge';
+import { handleWriteError, writeBoard } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 import { plural } from '../../util/text';
@@ -170,13 +170,13 @@ async function importBoards(input: HTMLInputElement): Promise<void> {
     store.boards.set(id, { id, name, createdAt, data: JSON.parse(json) as unknown, unsaved: true });
     // One write at a time; the first failure stops the import.
     try {
-      await legacy.writeBoard(id, json);
+      await writeBoard(id, json);
       created.push(id);
     } catch (err) {
       store.boards.delete(id);
       // v1-quirk: the retry is a no-op, so for an error that isn't read-only
       // or too-large the status says "Not saved, retrying" but nothing retries.
-      legacy.handleWriteError(err, () => {});
+      handleWriteError(err, () => {});
       ioNote('Import stopped after ' + plural(created.length, 'board', 'boards') + '.', 'error');
       renderBoardUI();
       return;

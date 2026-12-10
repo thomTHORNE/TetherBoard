@@ -329,6 +329,52 @@ test.describe('the board panel', () => {
     expect(await tb.boardNames()).toEqual(['Beta']);
   });
 
+  // v1 flush's `finally` starts the follow-up write (`again`) before it looks
+  // at a parked remote body. When the write in flight fails, deleteBoard has
+  // already cleared `dirty`, so applying the remote body first would make the
+  // follow-up a no-op (the body equals lastSavedJson) and lose the local edit.
+  test('a failed write with a follow-up still sends it before a parked remote body is applied', async ({
+    tb,
+  }) => {
+    const fake = await tb.boot({
+      clock: 'manual',
+      claude: { db: { docs: twoBoards, writes: 'hold' } },
+    });
+    await tb.tick(50);
+    await tb.waitForLoad();
+    await tb.typeTitle('a1', ' x');
+    await tb.tick(460);
+    await tb.page.keyboard.type('y');
+    await tb.tick(460);
+    await tb.leaveField();
+    expect((await fake.writes()).map((w) => w.status)).toEqual(['held']);
+    // Parked: the board is dirty and a write is in flight.
+    await fake.remoteSet(
+      'boards/alpha',
+      boardDoc('Alpha', 1, [cardDoc('a1', 1, 0, 0, 'First remote')]),
+    );
+    await fake.holdWrites(false);
+    await fake.failNext({ op: 'db.set', code: 'unavailable', at: 'commit' });
+
+    await tb.deleteBoard('Alpha');
+    await tb.tick(200);
+    expect(await fake.releaseWrites()).toBe(1);
+    await tb.tick(200);
+    await expect(tb.boardName).toHaveText('Beta');
+    await tb.tick(1_000);
+    expect((await fake.writes()).map((w) => [w.op, w.path, w.status])).toEqual([
+      ['set', 'boards/alpha', 'failed'],
+      ['set', 'boards/alpha', 'confirmed'],
+      ['delete', 'boards/alpha', 'confirmed'],
+    ]);
+    tb.expectDoc(
+      (await fake.writes())[1]?.body,
+      boardDoc('Alpha', 1, [cardDoc('a1', 1, 0, 0, 'First xy')]),
+    );
+    tb.expectDoc(await fake.serverDocs('boards'), { beta });
+    expect(await tb.boardNames()).toEqual(['Beta']);
+  });
+
   // v1 renderBoardUI returns early while the rename input has focus, so a save
   // ending or a remote snapshot does not replace the input under the cursor.
   test('a save ending does not replace the rename input being typed in', async ({ tb, page }) => {

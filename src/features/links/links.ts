@@ -13,7 +13,7 @@ import { rectOf, toWorld } from '../canvas/canvas';
 import { setSelected } from '../selection/selection';
 import { renderFrames } from '../frames/frames';
 import { pinRect } from '../pins/pins';
-import { legacy } from '../../legacy/bridge';
+import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 
@@ -162,7 +162,7 @@ export function initLinks(): void {
     if (btn.dataset.act === 'style')
       l.dir = l.dir === 'forward' ? 'both' : l.dir === 'both' ? 'none' : 'forward';
     renderLinks();
-    legacy.scheduleSave();
+    scheduleSave();
   });
 
   labelInput.addEventListener('keydown', (e) => {
@@ -237,7 +237,7 @@ export function initLinks(): void {
             else delete l.bm;
           }
           renderLinks();
-          legacy.scheduleSave();
+          scheduleSave();
         },
         fixedPin,
       );
@@ -442,7 +442,7 @@ export function addLink(
   if (bm) link.bm = bm;
   store.state.links.push(link);
   renderLinks();
-  legacy.scheduleSave();
+  scheduleSave();
 }
 
 /** Removes the link (no-op when view-only) and clears its hover and selection. */
@@ -453,7 +453,7 @@ export function deleteLink(id: string): void {
   // Compares the id only, whatever the selection's type, as v1 did.
   if (store.selected && store.selected.id === id) store.selected = null;
   renderLinks();
-  legacy.scheduleSave();
+  scheduleSave();
 }
 
 /** Opens the label input over the link's midpoint, with its label selected. */
@@ -492,9 +492,9 @@ export function endLabelEdit(commit: boolean): void {
     if (v) l.label = v;
     else delete l.label;
     renderLinks();
-    legacy.scheduleSave();
+    scheduleSave();
   }
-  legacy.maybeApplyPending();
+  maybeApplyPending();
 }
 
 /**
@@ -588,7 +588,7 @@ export function dragLine(
     document.body.classList.remove('connecting');
     if (!cancel && target && side) onDrop(target, side, tpin);
     else refreshHighlights();
-    legacy.maybeApplyPending();
+    maybeApplyPending();
   };
   const up = (): void => end(false);
   const cancelFn = (): void => end(true);

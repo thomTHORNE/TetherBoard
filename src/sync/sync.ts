@@ -141,7 +141,7 @@ export function parseLocalStore(raw: string | null, legacyRaw: string | null): L
     // Unreadable: replaced below.
   }
   // v1-quirk: typeof accepts an array and null as `boards` (bug 9: with null,
-  // boot throws in legacy startLocal's Object.keys loop, as v1 did; so does
+  // boot throws in persistence startLocal's Object.keys loop, as v1 did; so does
   // entriesFromLocal). Unknown top-level keys are kept, since the whole object
   // is written back.
   if (!store || typeof (store as Fields).boards !== 'object') {

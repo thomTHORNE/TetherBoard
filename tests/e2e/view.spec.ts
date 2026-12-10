@@ -221,7 +221,9 @@ test.describe('pinch', () => {
     await expect.poll(() => worldTransform(tb)).toBe('translate(-30px, 0px) scale(1)');
 
     // The saved view is the pinch's end state, not the earlier pan.
-    expect(await storedView(tb, ORIGIN)).toBe('{"x":-30,"y":0,"k":1}');
+    // Wait for the final value itself: under load the debounced save of an
+    // earlier pinch state (the pan, or k = 2) may be stored first.
+    await expect.poll(() => tb.localItem(KEYS.viewPrefix + 'b1')).toBe('{"x":-30,"y":0,"k":1}');
 
     // Lifting one finger ends the pinch and no pan takes over: the finger left
     // down moves nothing. #viewport stays .panning until the last one is up.

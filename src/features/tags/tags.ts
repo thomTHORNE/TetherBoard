@@ -8,7 +8,7 @@ import { cardById, store } from '../../store/store';
 import { renderFilter } from '../filter/filter-ui';
 import { renderLinks } from '../links/links';
 import { updateCardEl } from '../cards/cards';
-import { legacy } from '../../legacy/bridge';
+import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 
 interface TagPopEls {
@@ -146,8 +146,8 @@ export function closeTagPop(skipSave?: boolean): void {
   store.editingTag = null;
   ui().pop.hidden = true;
   renderFilter();
-  if (!skipSave) legacy.scheduleSave();
-  legacy.maybeApplyPending();
+  if (!skipSave) scheduleSave();
+  maybeApplyPending();
 }
 
 /** Applies `patch` to the tag being edited, redraws its card and saves. */
@@ -159,7 +159,7 @@ export function updateTag(patch: Partial<Pick<Tag, 'prop' | 'label' | 'color'>>)
   updateCardEl(ct.card);
   renderLinks();
   placePop();
-  legacy.scheduleSave();
+  scheduleSave();
 }
 
 /**
@@ -287,8 +287,8 @@ export function initTags(): void {
     pop.hidden = true;
     // v1-quirk: no renderFilter here, unlike closeTagPop, so the filter bar's
     // count and the cards' match highlight stay stale until the next render.
-    legacy.scheduleSave();
-    legacy.maybeApplyPending();
+    scheduleSave();
+    maybeApplyPending();
   });
   // Presses inside the popover don't reach the board's pointerdown handlers.
   pop.addEventListener('pointerdown', (e) => e.stopPropagation());

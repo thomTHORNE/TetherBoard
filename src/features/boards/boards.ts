@@ -1,7 +1,7 @@
 // Boards: the board button and panel (list, rename, delete, new board),
 // switching boards, and opening a board named in the URL hash
-// (docs/architecture/modules.md section 5.14). Saving the open board stays in
-// persistence; boards reaches it through the legacy bridge.
+// (docs/architecture/modules.md section 5.14). Saving the open board is
+// persistence's job (src/features/persistence).
 import { LAST_KEY, LOCAL_KEY, VIEW_KEY, BOARDS_COLLECTION } from '../../schema/keys';
 import { clean } from '../../schema/clean';
 import { bodyOf } from '../../schema/body';
@@ -10,7 +10,7 @@ import { clearCanvas, restoreView, syncAll } from '../canvas/canvas';
 import { closeTagPop } from '../tags/tags';
 import { histReset } from '../history/history-ui';
 import { savedStatus } from '../shell/shell';
-import { legacy } from '../../legacy/bridge';
+import { flushNow, handleWriteError, scheduleSave, writeBoard } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 import { lsRemove, lsSet } from '../../util/storage';
@@ -214,7 +214,7 @@ export async function openBoard(id: string): Promise<void> {
   closeTagPop(true);
   if (document.activeElement && els().cardsLayer.contains(document.activeElement))
     (document.activeElement as HTMLElement).blur();
-  await legacy.flushNow();
+  await flushNow();
   // The board may have been deleted (by a snapshot) during the flush.
   const b = store.boards.get(id);
   if (!b) return;
@@ -256,7 +256,7 @@ export function createBoard(name: string, quiet?: boolean): Promise<void> {
     unsaved: true,
   });
   return openBoard(id).then(() => {
-    if (!quiet) legacy.scheduleSave();
+    if (!quiet) scheduleSave();
   });
 }
 
@@ -271,7 +271,7 @@ export async function renameBoard(id: string, raw: string): Promise<void> {
     store.meta.name = name;
     const b = store.boards.get(id);
     if (b) b.name = name;
-    legacy.scheduleSave();
+    scheduleSave();
     renderBoardUI();
     syncAll();
     return;
@@ -281,10 +281,10 @@ export async function renameBoard(id: string, raw: string): Promise<void> {
   b.name = name;
   renderBoardUI();
   try {
-    await legacy.writeBoard(id, bodyOf(name, b.createdAt, b.data || {}));
+    await writeBoard(id, bodyOf(name, b.createdAt, b.data || {}));
     savedStatus();
   } catch (err) {
-    legacy.handleWriteError(err, () => renameBoard(id, name));
+    handleWriteError(err, () => renameBoard(id, name));
   }
 }
 
@@ -317,7 +317,7 @@ export async function deleteBoard(id: string): Promise<void> {
   } catch (err) {
     // v1-quirk: the retry is a no-op, so a transient failure shows "Not
     // saved, retrying" while nothing retries; the board stays listed.
-    legacy.handleWriteError(err, () => {});
+    handleWriteError(err, () => {});
     return;
   }
   store.boards.delete(id);

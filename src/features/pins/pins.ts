@@ -9,7 +9,7 @@ import { addLink, dragLine, refreshHighlights, renderLinks } from '../links/link
 import { setSelected } from '../selection/selection';
 import { assetUrl } from '../images/images';
 import { autosize, updateCardEl } from '../cards/cards';
-import { legacy } from '../../legacy/bridge';
+import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { uid } from '../../util/id';
 
 const PIN_DEL = '<svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3L3 9"/></svg>';
@@ -215,7 +215,7 @@ export function deletePin(cardId: string, pinId: string): void {
   if (store.hoverPin && store.hoverPin.pin === pinId) store.hoverPin = null;
   updateCardEl(card);
   renderLinks();
-  legacy.scheduleSave();
+  scheduleSave();
 }
 
 /** Focuses the pin's note on the next frame, first opening the notes list if the note is collapsed. */
@@ -349,10 +349,10 @@ export function startAnnotate(
       }
       updateCardEl(card);
       renderLinks();
-      legacy.scheduleSave();
+      scheduleSave();
       if (kind === 'new') focusNote(el, m.id);
     }
-    legacy.maybeApplyPending();
+    maybeApplyPending();
   };
   box.addEventListener('pointermove', move);
   box.addEventListener('pointerup', up);

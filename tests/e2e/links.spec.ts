@@ -275,6 +275,34 @@ test.describe('labels', () => {
     expect((await tb.fake.writes()).length).toBe(2);
   });
 
+  // v1 interacting(): a focused label input parks a remote update; closing the
+  // editor (endLabelEdit calls maybeApplyPending) applies it.
+  test('a remote update is parked while the label is edited, applied when it closes', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, board([ab()]), { clock: 'manual' });
+    const input = page.locator('#link-label-input');
+    await selectLink(tb, 'l1');
+    await linkTool(tb, 'label');
+    await expect(input).toBeFocused();
+
+    const remote = boardDoc('Links', 1, [A, cardDoc('B', 2, 520, 150, 'B (remote)'), C, D, E], {
+      links: [ab()],
+    });
+    await tb.fake.remoteSet('boards/' + BOARD, remote);
+    await tb.tick(2_000);
+    await expect(input).toBeFocused();
+    await expect(tb.title('B')).toHaveValue('B');
+
+    await page.keyboard.press('Escape');
+    await expect(input).toBeHidden();
+    await expect(tb.title('B')).toHaveValue('B (remote)');
+    await tb.tick(2_000);
+    expect(await tb.fake.writes()).toEqual([]);
+    tb.expectDoc(await tb.fake.serverDoc('boards/' + BOARD), remote);
+  });
+
   // The background pointerdown blurs the focused label input first, which
   // commits the label; a touch press has no mousedown to do it.
   for (const how of ['mouse', 'touch'] as const) {

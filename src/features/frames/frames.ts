@@ -15,7 +15,7 @@ import { animateCards } from '../tidy/tidy-ui';
 import { showToast } from '../shell/shell';
 import { addCard } from '../cards/cards';
 import { closeBoardPanel } from '../boards/boards';
-import { legacy } from '../../legacy/bridge';
+import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 
@@ -278,7 +278,7 @@ export function takeOutOfFrame(ids: readonly string[]): void {
   renderFrames();
   animateCards(target, () => {
     renderLinks();
-    legacy.scheduleSave();
+    scheduleSave();
   });
   // v1-quirk: n counts every id passed in, including multi-selected cards
   // that were in no frame (bug 16).
@@ -316,7 +316,7 @@ export function addFrame(): void {
   setSelected({ type: 'frame', id: fr.id });
   const el = store.frameEls.get(fr.id);
   if (el) requestAnimationFrame(() => titleOf(el).focus());
-  legacy.scheduleSave();
+  scheduleSave();
 }
 
 /** Deletes the frame; its cards stay. */
@@ -325,7 +325,7 @@ export function deleteFrame(id: string): void {
   store.state.frames = store.state.frames.filter((fr) => fr.id !== id);
   if (store.selected && store.selected.id === id) store.selected = null;
   renderFrames();
-  legacy.scheduleSave();
+  scheduleSave();
 }
 
 function startFrameDrag(e: PointerEvent, fr: Frame, el: HTMLElement): void {
@@ -369,9 +369,9 @@ function startFrameDrag(e: PointerEvent, fr: Frame, el: HTMLElement): void {
     if (moved) {
       store.frameDragId = null;
       renderFrames();
-      legacy.scheduleSave();
+      scheduleSave();
     }
-    legacy.maybeApplyPending();
+    maybeApplyPending();
   };
   el.addEventListener('pointermove', move);
   el.addEventListener('pointerup', up);
@@ -433,7 +433,7 @@ export function initFrames(): void {
     if (card) {
       fr.cards.push(card.id);
       renderFrames();
-      legacy.scheduleSave();
+      scheduleSave();
     }
   });
   framesLayer.addEventListener('input', (e) => {
@@ -444,7 +444,7 @@ export function initFrames(): void {
     if (!fr) return;
     fr.title = t.value;
     sizeTitle(t);
-    legacy.scheduleSave();
+    scheduleSave();
   });
   framesLayer.addEventListener('keydown', (e) => {
     const t = e.target;
@@ -460,7 +460,7 @@ export function initFrames(): void {
   // v1-quirk: this applies a parked remote update after a title edit, but
   // interacting() never treats a focused title as busy, so one can also land
   // while the title is being typed (bug 5).
-  framesLayer.addEventListener('focusout', () => setTimeout(() => legacy.maybeApplyPending(), 0));
+  framesLayer.addEventListener('focusout', () => setTimeout(maybeApplyPending, 0));
   framesLayer.addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return;
     const b = e.target.closest('.frame-del');

@@ -10,7 +10,7 @@ import { currentBody, store } from '../../store/store';
 import { syncAll, toWorld } from '../canvas/canvas';
 import { hideToast, showToast } from '../shell/shell';
 import { ioNote } from '../io/io';
-import { legacy } from '../../legacy/bridge';
+import { scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 import { lsGet } from '../../util/storage';
@@ -165,7 +165,7 @@ export function addImageCard(asset: string, w: number, h: number, x: number, y: 
     if (!title) throw new TypeError('Card element has no title');
     title.focus();
   });
-  legacy.scheduleSave();
+  scheduleSave();
   return card;
 }
 

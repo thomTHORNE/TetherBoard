@@ -8,7 +8,7 @@ import { syncAll } from '../canvas/canvas';
 import { hideToast } from '../shell/shell';
 import { closeTagPop } from '../tags/tags';
 import { endLabelEdit } from '../links/links';
-import { legacy } from '../../legacy/bridge';
+import { scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 
 interface HistoryEls {
@@ -88,7 +88,7 @@ function histApply(json: string): void {
   // checkpoint push a non-change and wipe redo.
   store.history.snap = snapState(store.state);
   store.histMuted = true;
-  legacy.scheduleSave();
+  scheduleSave();
   store.histMuted = false;
   syncHistUI();
 }

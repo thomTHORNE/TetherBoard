@@ -23,7 +23,7 @@ import { setMulti, setSelected } from '../selection/selection';
 import { closeTagPop, openTagPop } from '../tags/tags';
 import { showToast } from '../shell/shell';
 import { closeBoardPanel } from '../boards/boards';
-import { legacy } from '../../legacy/bridge';
+import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 
@@ -231,7 +231,7 @@ export function addCard(x: number, y: number): void {
   const el = store.cardEls.get(card.id) as HTMLElement;
   el.style.zIndex = String(++store.zTop);
   requestAnimationFrame(() => (el.querySelector('.title') as HTMLElement).focus());
-  legacy.scheduleSave();
+  scheduleSave();
 }
 
 /** Adds a card in the middle of the view, each one offset a little from the last (six steps, then round again). */
@@ -261,7 +261,7 @@ export function deleteCard(id: string): void {
     setTimeout(() => el.remove(), 150);
   }
   syncAll();
-  legacy.scheduleSave();
+  scheduleSave();
 }
 
 /** Drags one card from this pointerdown; it moves only past 3 px. */
@@ -302,9 +302,9 @@ export function startCardDrag(e: PointerEvent, id: string, el: HTMLElement): voi
       store.dragCardId = null;
       endFrameDrop();
       refreshHighlights();
-      legacy.scheduleSave();
+      scheduleSave();
     }
-    legacy.maybeApplyPending();
+    maybeApplyPending();
   };
   el.addEventListener('pointermove', move);
   el.addEventListener('pointerup', up);
@@ -372,9 +372,9 @@ export function startGroupDrag(
       store.dragCardId = null;
       endFrameDrop();
       refreshHighlights();
-      legacy.scheduleSave();
+      scheduleSave();
     } else if (collapseOnClick) setSelected({ type: 'card', id });
-    legacy.maybeApplyPending();
+    maybeApplyPending();
   };
   el.addEventListener('pointermove', move);
   el.addEventListener('pointerup', up);
@@ -432,9 +432,9 @@ export function startResize(
       if (card.h && el.offsetHeight > card.h + 1) card.h = el.offsetHeight;
       store.resizingId = null;
       refreshHighlights();
-      legacy.scheduleSave();
+      scheduleSave();
     }
-    legacy.maybeApplyPending();
+    maybeApplyPending();
   };
   handle.addEventListener('pointermove', move);
   handle.addEventListener('pointerup', up);
@@ -602,7 +602,7 @@ function onDblClick(e: MouseEvent): void {
   delete card.h;
   updateCardEl(card);
   renderLinks();
-  legacy.scheduleSave();
+  scheduleSave();
 }
 
 function onInput(e: Event): void {
@@ -620,7 +620,7 @@ function onInput(e: Event): void {
     m.note = t.value.slice(0, 500);
     autosize(t);
     renderLinks();
-    legacy.scheduleSave();
+    scheduleSave();
     return;
   }
   // A title is one line: a pasted newline is stored as a space.
@@ -628,7 +628,7 @@ function onInput(e: Event): void {
   else card.desc = t.value;
   autosize(t);
   renderLinks();
-  legacy.scheduleSave();
+  scheduleSave();
 }
 
 function onKeyDown(e: KeyboardEvent): void {
@@ -676,7 +676,7 @@ function onClick(e: MouseEvent): void {
   if (target.closest('.check')) {
     card.done = !card.done;
     updateCardEl(card);
-    legacy.scheduleSave();
+    scheduleSave();
     return;
   }
   if (target.closest('.card-del')) {
@@ -728,7 +728,7 @@ export function initCards(): void {
   cardsLayer.addEventListener('input', onInput);
   cardsLayer.addEventListener('keydown', onKeyDown);
   cardsLayer.addEventListener('focusout', (e) => {
-    setTimeout(() => legacy.maybeApplyPending(), 0);
+    setTimeout(maybeApplyPending, 0);
     if ((e.target as Element).classList.contains('desc')) requestAnimationFrame(renderLinks);
   });
   cardsLayer.addEventListener('focusin', (e) => {

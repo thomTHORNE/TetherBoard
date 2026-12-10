@@ -8,7 +8,7 @@ import { fitAll, rectOf } from '../canvas/canvas';
 import { hideToast, showToast } from '../shell/shell';
 import { closeTagPop } from '../tags/tags';
 import { renderLinks } from '../links/links';
-import { legacy } from '../../legacy/bridge';
+import { scheduleSave } from '../persistence/persistence';
 import { plural } from '../../util/text';
 import { query } from '../../util/dom';
 
@@ -38,7 +38,7 @@ export function tidyBoard(): void {
 
   store.tidyUndo = before;
   animateCards(target, () => {
-    legacy.scheduleSave();
+    scheduleSave();
     fitAll(1);
     showToast('Arranged ' + plural(store.state.cards.length, 'card', 'cards') + '.', true);
   });
@@ -92,7 +92,7 @@ export function undoTidy(): void {
   hideToast();
   animateCards(target, () => {
     renderLinks();
-    legacy.scheduleSave();
+    scheduleSave();
   });
 }
 
