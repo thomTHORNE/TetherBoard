@@ -74,7 +74,7 @@ Every task must pass the checks before handoff. `npm run check` runs all of them
 
 **Size budget:** `dist/index.html` ≤ 202,810 bytes while minification stays off (`tests/build/check-dist.mjs`). Turning minification on is a user decision; the budget is reviewed then.
 
-**Screenshots:** the screenshot tests compare pixel for pixel, and font rendering differs between machines, so baselines are recorded only in the CI image (the Playwright Docker image named in `.github/workflows/check.yml`), and only for an approved visual change.
+**Screenshots:** the screenshot tests compare pixel for pixel, and font rendering differs between machines, so they are compared only in CI, which runs in the Playwright Docker image named in `.github/workflows/check.yml` (locally, `toHaveScreenshot` passes without comparing). Baselines change only for an approved visual change: take the `*-actual.png` files from the `test-results` artifact CI uploads when the check fails, look at the diffs, and copy them over `tests/e2e/__screenshots__/`.
 
 ### Test budget (usage quota is limited)
 

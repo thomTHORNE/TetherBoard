@@ -15,9 +15,11 @@ export default defineConfig({
   forbidOnly: true,
   retries: 0,
   reporter: 'list',
-  // Baselines were recorded from v1, so a diff is a visual change. Update them
-  // only for an approved visual change, and only in the CI image:
-  //   npx playwright test --update-snapshots
+  // Screenshots are compared pixel for pixel, and fonts render differently from
+  // machine to machine, so the baselines come from CI's Playwright image and
+  // are compared only there (CI is set). Re-record them only for an approved
+  // visual change, from the actual images CI uploads when the check fails.
+  ignoreSnapshots: !process.env.CI,
   snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
   use: {
     ...devices['Desktop Chrome'],
