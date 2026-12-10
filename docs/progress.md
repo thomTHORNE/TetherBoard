@@ -2,18 +2,18 @@
 
 Maintained by the orchestrator. Newest entries at the bottom.
 
-**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io`, `tidy` UI, `links`, `frames` merged; next `pins`
+**Current phase:** 4 (features): `store`, `shell`, `filter` UI, `desktop`, `canvas`, `tags`, `selection`, `history` UI, `images`, `io`, `tidy` UI, `links`, `frames`, `pins` merged; next `cards`
 **Development branch:** `claude/relaxed-goodall-85ynsf` (from 2026-12-09, second session; `claude/cool-darwin-pgo7s4` holds the history up to `e961b36`)
 
 ## How to continue (handoff, 2026-12-09)
 
 A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
-**State (updated after `frames`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 686 e2e and 22 harness tests; dist 190,697 of 202,810 bytes.
+**State (updated after `pins`):** nothing in flight. No agents running, no worktrees. `npm run check` green: 1,684 unit, 694 e2e and 22 harness tests; dist 190,378 of 202,810 bytes.
 
-**Next step:** extract `features/pins` (§5.8). Bridge entries `pinRect` (links), `flashPin` (filter) and `setAnnotating` (selection) leave the bridge when pins owns them; those modules import them directly. The brief lists every pin listener group's position and requires init calls there, plus the §5.8 risks. Then review, a scenario-writer round for surviving mutants (started from the extraction commit), merge. Capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "Tests  |passed|failed|index.html OK" log`.
+**Next step:** extract `features/cards` (§5.4), the largest remaining feature: card elements, `updateCardEl`, add/delete, card drag, group drag, resize, `copyRef`, `goToCard`, and the delegated card listeners (including the `#cards` pin-hover `pointerover`/`pointerleave` that pins left in legacy). Bridge entries `goToCard`, `updateCardEl`, `addCard`, `autosize` leave the bridge when cards owns them. Consider splitting it into two tasks (card elements + add/delete first, then drag/resize + listeners) if the brief gets too large; either way the brief lists every card listener group's position, the ten-step `pointerdown` order (v1-map §4.3) and the §5.4 risks. Then review, a scenario-writer round for surviving mutants (started from the extraction commit), merge. Capture the e2e count with `npm run check > log 2>&1; echo EXIT $?; grep -E "Tests  |passed|failed|index.html OK" log`.
 
-Then continue the Phase 4 order in `modules.md` §6: cards → boards → persistence → global + `main.ts`.
+Then continue the Phase 4 order in `modules.md` §6: boards → persistence → global + `main.ts`.
 
 Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a scenario-writer round for the reviewer's surviving mutants before the merge. Run the new specs against both the extraction branch and v1, then merge tests and extraction together.
 
@@ -305,6 +305,13 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 - Scenario-writer, started from the extraction commit: 3 tests in `frames.spec.ts` (a card dragged over its own home frame never targets it; Alt pressed and released with the pointer still switches the tip; a multi-selection dragged into a frame saves as `['c3','c1','c2']`). All three mutants killed. Keep the own-frame test's shape: the pointer must end over the home frame measured without the dragged card, or the mutant survives.
 - Check: `npm run check` green: 1,684 unit, 686 e2e, 22 harness; dist 190,697 bytes after the nit fix.
 
+### 2026-12-10: Phase 4 `features/pins` merged
+
+- Extractor: `src/features/pins/pins.ts` (§5.8 API). No `initPins()`: pins does no load-time work. The delegated card listeners that call into pins, including the `#cards` pin-hover `pointerover`/`pointerleave` that §5.8 assigned to `initPins`, stay in legacy at v1's position and move with `cards` (orchestrator's call in the brief; the reviewer flagged the plan deviation as minor). `flashPin`, `setAnnotating`, `pinRect` left the bridge (filter-ui, selection, links import them; links' `pinRect` adapter removed); `autosize` joined it. `clamp`/`cssId` private (no other users). `hotPinEls` stays a private `let` (§4 lists it as private feature state). `_sig` render caches kept as DOM expandos, typed through a narrow `SigCache` intersection. `String(...)` for `textContent`/`zIndex`/`nsig` is identical for every value `clean()` lets through. New v1 quirk marked: `setHotPin` compares card id + pin id concatenated, so hand-written ids that glue to the same string count as unchanged. dist 190,697 → 190,378 bytes.
+- Review: APPROVE WITH NITS (the listener placement above). Mutants: author's filter-ui `flashPin` no-op killed; rounding at 1e-3 **survived**; `nsig` without the read-only flag **survived**; reviewer's `#cards` `pointerover` not clearing the hot pin (wiring) **survived**; `setAnnotating` not raising z-index **survived**; `deletePin` not deleting `l.bm` survived but is equivalent (`clean()` drops a dangling `bm` on save and `linkGeom` falls back to the side).
+- Scenario-writer, started from the extraction commit: 4 tests in `pins.spec.ts` (saved pin/box coordinates at four decimals, read from v1; leaving a note for the card title clears `.hot` and relights the card's other links; Shift+click selects an image card without raising it, then M raises it; losing write permission while annotating rebuilds the note textareas). All four mutants killed.
+- Check: `npm run check` green: 1,684 unit, 694 e2e, 22 harness; dist 190,378 bytes.
+
 ## Follow-ups
 
 | From | Item | Owner |
@@ -334,12 +341,12 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 | tags | Dead `maybeApplyPending()` in `#tag-remove`: kept for parity; remove after the refactor, with approval. | user decision |
 | tags | `tags.spec.ts` is ~470 lines; consider splitting placement/sync tests out. | scenario-writer, optional |
 | selection | `modules.md` §8 could list the marquee/`maybeApplyPending` quirk; the comment above `bindLegacy` explains only the first two entries. | cartographer; orchestrator |
-| selection | `setAnnotating` (legacy) calls `setSelected`, which can call back through the bridge; same recursion as v1. Revisit when pins/annotate is extracted. | extractor (pins) |
 | history UI | No test for undo clearing a link-hover highlight (the toolbar under the pointer re-fires `pointerenter`; timing-dependent). `histBusy` ignores `pinDrag`, as in v1; untested. | scenario-writer, optional |
 | history UI | `modules.md` §5.12 could name the file `history-ui.ts`. | cartographer |
 | images | `modules.md` §5.9 doesn't list `initCleanImages()`; §5.18 doesn't mention `src/util/id.ts`. | cartographer |
 | io | `modules.md` §5.15/§6.2: images and io import each other. The io failure-path render-sequence test depends on the fake's snapshot timing; revisit if the fake changes. | cartographer; scenario-writer |
 | tidy UI | A non-drifting manual clock in the harness would allow literal mid-animation positions. Watch "Undo in the toast keeps links deleted…" for flakiness (one unexplained failure while iterating). | harness-builder, if needed; orchestrator |
+| pins | `modules.md` §5.8: drop `initPins` (none exists; the `#cards` pin-hover listeners move with cards, §5.4); `autosize` is a bridge entry; `flashPin`/`setAnnotating`/`pinRect` left it; pins↔links and pins↔selection import each other with nothing used at load. | cartographer |
 | frames | `modules.md` §5.7: add `closeBoardPanel` as a bridge entry, say `initFrames` registers the Alt capture listeners, and that `startFrameDrag`, `FRAME_W`/`FRAME_H` are private. | cartographer |
 | links | `modules.md` §5.6: `dragLine`'s `capEl` is `HTMLElement` and `fromSide` `Side | null | undefined`; `renderFrames`/`pinRect` are bridge entries. Add the delete-during-connect bug to §8. | cartographer |
 | links | Assert toolbar/hover state after a hide with a synchronous read (the browser re-hovers the link underneath). A `clearLinks()` in links could take over the link half of `clearCanvas` (API change). Legacy `interacting()` checks the label input by id. | scenario-writer; extractor (persistence) |
