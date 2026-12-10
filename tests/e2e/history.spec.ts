@@ -239,8 +239,9 @@ test('undo applies a checkpoint that rendering changes; redo still works', async
   const sUndone = boardDoc('History', 1, [withDesc(desc + 'x'), h2], { frames: [frameShort] });
 
   await bootBoard(tb, s0, { clock: 'manual' });
-  const field = tb.card('h1').locator('textarea.desc');
-  await field.click();
+  // A description with text shows formatted; clicking it opens the text.
+  await tb.card('h1').locator('.desc-view').click();
+  await expect(tb.card('h1').locator('textarea.desc')).toBeFocused();
   await page.keyboard.press('ControlOrMeta+End');
   await page.keyboard.type('x');
   await tb.tick(600);

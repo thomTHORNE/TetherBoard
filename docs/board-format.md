@@ -14,6 +14,7 @@ Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `co
 - Keep every card's `num` unique and `seq` at least as large as the biggest `num`.
 - Keep the document well under 256 KiB.
 - Text fields are data, never markup. HTML in a title or description shows as literal text.
+- A card's `desc` is shown as a small markdown dialect (section 5, Markdown in descriptions). Write it as plain text with markdown marks; it is still stored as a plain string.
 
 ## 2. Where boards live
 
@@ -71,7 +72,7 @@ On load, on every remote change and on every save, the body goes through `clean(
 | `id` | string | Card id. | Required. A card without a string `id` is dropped. Duplicates are kept (do not write them). |
 | `x`, `y` | integer | Top-left corner in canvas units (pixels at zoom 1). May be negative. | `Math.round(+v \|\| 0)`. |
 | `title` | string | One-line heading. | `String(v \|\| '')`. No length limit of its own. |
-| `desc` | string | Body text. Newlines are kept. | `String(v \|\| '')`. No length limit of its own. |
+| `desc` | string | Body text, shown as markdown (below). Newlines are kept. | `String(v \|\| '')`. No length limit of its own. |
 | `done` | boolean | The card's checkbox. | `!!v`. |
 | `tags` | Tag[] | Tags (section 5, Tag). | Not an array becomes `[]`. Items without a string `id` are dropped. |
 | `w` | integer, optional | Card width. Absent means 264. | Only kept if `+w > 0`. Then `round(min(cap, max(200, w)))` with cap 720, or 1400 when the card's raw `image` value is truthy (tested before the image is checked, so it applies even if the image is later dropped; `image: null` with `w: 1000` gives 720). |
@@ -84,6 +85,23 @@ On load, on every remote change and on every save, the body goes through `clean(
 Key order the app writes: `id, x, y, title, desc, done, tags, w, h, num, image, marks, mseq`. `w`, `h`, and the image keys are absent when unused.
 
 New cards the app creates get `num = max(seq, highest num) + 1` and `seq = num`.
+
+### Markdown in descriptions
+
+A card's `desc` is stored as plain text and shown formatted. Only this dialect is drawn; anything else shows as typed.
+
+| Write | Shows |
+|---|---|
+| `**bold**`, `*italic*` or `_italic_`, `~~strike~~` | Emphasis. A mark only counts when it is closed, starts a word and is followed by text: `2*3*4` and `snake_case` stay as typed. |
+| `` `code` `` | Code, literal inside. |
+| `[text](https://…)`, or a bare `https://…` | A link that opens in a new tab. Only `http` and `https` addresses link. |
+| `- item` (or `*`, `+`), `1. item` (or `1)`) | Bullet and numbered lists. A numbered list starts at its first number. |
+| `- [ ] item`, `- [x] item` | A checklist. The viewer can tick a box, which rewrites that line's `[ ]` / `[x]`. |
+| `> text` | A quote. |
+| A newline / a blank line | A line break / a new paragraph. |
+| `\*` | A literal `*` (any mark can be escaped). |
+
+Headings, tables, images, nested lists and HTML are not drawn: HTML still shows as literal text.
 
 ### Card types and colours
 

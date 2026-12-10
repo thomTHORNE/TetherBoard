@@ -1,0 +1,139 @@
+// The description markdown parser: what formats, and what plain text written
+// before markdown existed keeps as typed.
+import { describe, expect, it } from 'vitest';
+import { parseInline, parseMarkdown } from '../../../src/markdown/markdown';
+
+const text = (v: string) => ({ t: 'text', v });
+
+describe('parseInline', () => {
+  it('bold, italic (both markers), strike and code', () => {
+    expect(parseInline('**b** *i* _j_ ~~s~~ `c`')).toEqual([
+      { t: 'b', c: [text('b')] },
+      text(' '),
+      { t: 'i', c: [text('i')] },
+      text(' '),
+      { t: 'i', c: [text('j')] },
+      text(' '),
+      { t: 's', c: [text('s')] },
+      text(' '),
+      { t: 'code', v: 'c' },
+    ]);
+  });
+
+  it('nests emphasis, and an italic around a bold closes at its own marker', () => {
+    expect(parseInline('**a *b* c**')).toEqual([
+      { t: 'b', c: [text('a '), { t: 'i', c: [text('b')] }, text(' c')] },
+    ]);
+    expect(parseInline('*a **b** c*')).toEqual([
+      { t: 'i', c: [text('a '), { t: 'b', c: [text('b')] }, text(' c')] },
+    ]);
+  });
+
+  it('code is literal inside', () => {
+    expect(parseInline('`**not bold**`')).toEqual([{ t: 'code', v: '**not bold**' }]);
+  });
+
+  it('leaves plain text as typed: markers inside words, spaced or unclosed markers', () => {
+    for (const s of [
+      '2*3*4',
+      'snake_case_name',
+      'a * b * c',
+      '**unclosed',
+      'price: 5 * 3',
+      '* not a list here',
+      '~ ~ tilde',
+      '``',
+    ])
+      expect(parseInline(s)).toEqual([text(s)]);
+  });
+
+  it('markup is just text', () => {
+    expect(parseInline('Use <b>plain</b> words & "quotes"')).toEqual([
+      text('Use <b>plain</b> words & "quotes"'),
+    ]);
+  });
+
+  it('backslash escapes a marker', () => {
+    expect(parseInline('\\*not italic\\*')).toEqual([text('*not italic*')]);
+  });
+
+  it('links need an http(s) address; anything else stays text', () => {
+    expect(parseInline('[docs](https://example.com/a?b=1)')).toEqual([
+      { t: 'a', href: 'https://example.com/a?b=1', c: [text('docs')] },
+    ]);
+    expect(parseInline('[x](javascript:alert(1))')).toEqual([text('[x](javascript:alert(1))')]);
+    expect(parseInline('[x](data:text/html,hi)')).toEqual([text('[x](data:text/html,hi)')]);
+    expect(parseInline('[**bold** link](http://a.b)')).toEqual([
+      { t: 'a', href: 'http://a.b', c: [{ t: 'b', c: [text('bold')] }, text(' link')] },
+    ]);
+  });
+
+  it('bare addresses link, without the sentence punctuation after them', () => {
+    expect(parseInline('See https://example.com/x.')).toEqual([
+      text('See '),
+      { t: 'a', href: 'https://example.com/x', c: [text('https://example.com/x')] },
+      text('.'),
+    ]);
+    expect(parseInline('(at https://a.io)')).toEqual([
+      text('(at '),
+      { t: 'a', href: 'https://a.io', c: [text('https://a.io')] },
+      text(')'),
+    ]);
+    expect(parseInline('ftp://a.b and xhttps://a.b')).toEqual([text('ftp://a.b and xhttps://a.b')]);
+  });
+});
+
+describe('parseMarkdown', () => {
+  it('a single newline is a line break inside one paragraph; a blank line starts another', () => {
+    expect(parseMarkdown('Target: end of the quarter.\nOwner: web team.\n\nNext')).toEqual([
+      { t: 'p', lines: [[text('Target: end of the quarter.')], [text('Owner: web team.')]] },
+      { t: 'p', lines: [[text('Next')]] },
+    ]);
+  });
+
+  it('bullets, numbers (keeping the first number) and checklists, with source lines', () => {
+    expect(parseMarkdown('- a\n* b\n\n3. c\n4) d\n- [ ] todo\n- [x] done')).toEqual([
+      {
+        t: 'ul',
+        items: [
+          { c: [text('a')], line: 0 },
+          { c: [text('b')], line: 1 },
+        ],
+      },
+      {
+        t: 'ol',
+        start: 3,
+        items: [
+          { c: [text('c')], line: 3 },
+          { c: [text('d')], line: 4 },
+        ],
+      },
+      {
+        t: 'ul',
+        items: [
+          { c: [text('todo')], task: false, line: 5 },
+          { c: [text('done')], task: true, line: 6 },
+        ],
+      },
+    ]);
+  });
+
+  it('quotes merge their lines; a paragraph after a list is its own block', () => {
+    expect(parseMarkdown('> one\n> two\n- item\nafter')).toEqual([
+      { t: 'quote', lines: [[text('one')], [text('two')]] },
+      { t: 'ul', items: [{ c: [text('item')], line: 2 }] },
+      { t: 'p', lines: [[text('after')]] },
+    ]);
+  });
+
+  it('a dash or number without a space after it is not a list', () => {
+    expect(parseMarkdown('-5 degrees\n2024.')).toEqual([
+      { t: 'p', lines: [[text('-5 degrees')], [text('2024.')]] },
+    ]);
+  });
+
+  it('empty and blank text has no blocks', () => {
+    expect(parseMarkdown('')).toEqual([]);
+    expect(parseMarkdown(' \n\n  ')).toEqual([]);
+  });
+});

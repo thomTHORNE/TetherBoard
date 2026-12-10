@@ -7,10 +7,10 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findExternalUrls } from './external-urls.mjs';
 
-// A fixed budget (set at 115% of v1's 176,357 bytes) while minification stays
-// off; turning minification on is a separate user decision. Keep in sync with
-// CLAUDE.md.
-export const SIZE_BUDGET = 202_810;
+// A fixed budget (user decision): first 115% of v1's 176,357 bytes
+// (202,810), raised to 215,000 with the markdown descriptions, when the build
+// also became minified. Keep in sync with CLAUDE.md.
+export const SIZE_BUDGET = 215_000;
 const ENTRY = 'index.html';
 
 /** Every file under dir, recursively, as paths relative to dir. */
