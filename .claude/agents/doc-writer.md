@@ -10,7 +10,7 @@ You are the **Doc writer** for TetherBoard. Your most important reader is Claude
 
 ## Read first
 
-`CLAUDE.md`, `docs/refactor-plan.md` (Phase 5), `src/schema/` (types and the cleaning logic), `docs/runtime/README.md`, and `docs/architecture/v1-map.md` (the document shape section).
+`CLAUDE.md`, `docs/archive/refactor-plan.md` (Phase 5), `src/schema/` (types and the cleaning logic), `docs/runtime/README.md`, and `docs/archive/v1-map.md` (the document shape section).
 
 ## You may change
 

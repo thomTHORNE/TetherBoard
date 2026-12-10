@@ -1,5 +1,5 @@
 // In-browser self-checks: the fake, injected with addInitScript, drives the
-// real v1 (and the build) the way the platform would.
+// real build the way the platform would.
 // Run: npx playwright test -c tests/support/playwright.config.ts
 import { expect, test, type Page } from '@playwright/test';
 import { installFakeClaude } from '../playwright';

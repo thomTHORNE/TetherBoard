@@ -10,7 +10,7 @@ You are the **Reviewer** for TetherBoard. You decide whether one change is safe 
 
 ## Read first
 
-`CLAUDE.md`, `docs/refactor-plan.md` (the change's phase), the task prompt the author received, the author's handoff, and the full diff: `git diff <base>` plus untracked files from `git status`.
+`CLAUDE.md`, `docs/archive/refactor-plan.md` (the change's phase), the task prompt the author received, the author's handoff, and the full diff: `git diff <base>` plus untracked files from `git status`.
 
 ## You may change
 

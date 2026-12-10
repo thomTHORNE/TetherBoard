@@ -507,7 +507,7 @@ export function goToCard(card: Card): void {
 // card layer it is always an element, and the elements they look up around it
 // are always there (createCardEl, pins' noteEl). Only pointerover checked.
 
-/** The card layer's pointerdown, in v1's order (docs/architecture/v1-map.md section 4.3). */
+/** The card layer's pointerdown, in v1's order (docs/archive/v1-map.md section 4.3). */
 function onPointerDown(e: PointerEvent): void {
   const { cardsLayer } = els();
   const target = e.target as Element;

@@ -114,7 +114,7 @@ export type Downloads = {
 // ---------------------------------------------------------------- desktop
 
 /** Install states v1 branches on. The platform docs name the methods but not
- * their values; these come from v1 (reference/v1.html, setupDesktop), and any
+ * their values; these come from v1 (setupDesktop), and any
  * other value is possible. */
 export type DesktopInstallState =
   'available' | 'installed' | 'opened' | 'cancelled' | (string & Record<never, never>);

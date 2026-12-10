@@ -2,51 +2,48 @@
 // editing a label, removing, the blank-tag cleanup, and how clean() treats
 // seeded type-like tags (v1-map §2.12, §6.1; modules.md §5.10, §8 bugs 6, 7).
 // Also checks that the shared document builders (helpers/docs.ts) are fixed
-// points of v1's clean().
+// points of clean().
 import { test as base } from '@playwright/test';
-import { loadV1Oracle } from '../support/v1-oracle';
+import { bodyOf } from '../../src/schema/body';
+import { PALETTE as APP_PALETTE } from '../../src/schema/constants';
+import { typeOf } from '../../src/schema/tags';
 import { boardDoc, cardDoc, expect, STATUS, test, type Tether } from './fixtures';
 import { customTag, frameDoc, linkDoc, PALETTE, TYPE_COLORS, typeTag } from './helpers/docs';
 import { addTag, BOARD, bootBoard, clickCanvas, tagChip } from './helpers/editing';
 
-base('docs builders are fixed points of v1 clean() and bodyOf()', async () => {
-  const v1 = await loadV1Oracle();
-  try {
-    const doc = boardDoc(
-      'Board',
-      5,
-      [
-        cardDoc('a', 1, 0, 0, 'A', {
-          tags: [
-            typeTag('t1', 'Open question'),
-            customTag('t2', 'x', '#ABCDEF'),
-            customTag('t3', ''),
-          ],
-        }),
-        cardDoc('b', 2, 300, 0, 'B', { tags: [customTag('t4', 'Risk', PALETTE[3])] }),
-        cardDoc('c', 3, 0, 300, 'C', {
-          image: { asset: 'asset-1', w: 10, h: 10 },
-          marks: [{ id: 'p1', n: 1, x: 0.5, y: 0.5, note: '' }],
-        }),
-      ],
-      {
-        frames: [frameDoc('f1', 'F', 1, 2, 320, 180, ['a']), frameDoc('f2', '', 0, 0, 160, 100)],
-        links: [
-          linkDoc('l1', 'a', 'b'),
-          linkDoc('l2', 'b', 'a', 'both', { as: 'top', bs: 'left', label: 'Yes' }),
-          linkDoc('l3', 'a', 'c', 'none', { as: 'right', bs: 'bottom', label: 'p', bm: 'p1' }),
-          linkDoc('l4', 'c', 'b', 'forward', { am: 'p1' }),
+base('docs builders are fixed points of clean() and bodyOf()', () => {
+  const doc = boardDoc(
+    'Board',
+    5,
+    [
+      cardDoc('a', 1, 0, 0, 'A', {
+        tags: [
+          typeTag('t1', 'Open question'),
+          customTag('t2', 'x', '#ABCDEF'),
+          customTag('t3', ''),
         ],
-      },
-    );
-    expect(v1.fn.bodyOf(doc.name, doc.createdAt, doc)).toBe(JSON.stringify(doc));
-    for (const [name, color] of Object.entries(TYPE_COLORS)) {
-      expect(v1.fn.typeOf(name)).toEqual({ name, color });
-    }
-    expect(v1.get('PALETTE')).toEqual([...PALETTE]);
-  } finally {
-    v1.close();
+      }),
+      cardDoc('b', 2, 300, 0, 'B', { tags: [customTag('t4', 'Risk', PALETTE[3])] }),
+      cardDoc('c', 3, 0, 300, 'C', {
+        image: { asset: 'asset-1', w: 10, h: 10 },
+        marks: [{ id: 'p1', n: 1, x: 0.5, y: 0.5, note: '' }],
+      }),
+    ],
+    {
+      frames: [frameDoc('f1', 'F', 1, 2, 320, 180, ['a']), frameDoc('f2', '', 0, 0, 160, 100)],
+      links: [
+        linkDoc('l1', 'a', 'b'),
+        linkDoc('l2', 'b', 'a', 'both', { as: 'top', bs: 'left', label: 'Yes' }),
+        linkDoc('l3', 'a', 'c', 'none', { as: 'right', bs: 'bottom', label: 'p', bm: 'p1' }),
+        linkDoc('l4', 'c', 'b', 'forward', { am: 'p1' }),
+      ],
+    },
+  );
+  expect(bodyOf(String(doc.name), doc.createdAt, doc)).toBe(JSON.stringify(doc));
+  for (const [name, color] of Object.entries(TYPE_COLORS)) {
+    expect(typeOf(name)).toEqual({ name, color });
   }
+  expect([...APP_PALETTE]).toEqual([...PALETTE]);
 });
 
 const plain = cardDoc('t1', 1, 100, 200, 'Plain');

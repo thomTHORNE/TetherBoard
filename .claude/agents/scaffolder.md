@@ -10,7 +10,7 @@ You are the **Scaffolder** for TetherBoard. You build the toolchain and move v1 
 
 ## Read first
 
-`CLAUDE.md`, `docs/refactor-plan.md` (Phase 1), `docs/runtime/README.md`, and `reference/v1.html` (read it, never edit it).
+`CLAUDE.md`, `docs/archive/refactor-plan.md` (Phase 1), `docs/runtime/README.md`, and `reference/v1.html` (read it, never edit it).
 
 ## You may change
 

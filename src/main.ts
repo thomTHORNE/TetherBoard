@@ -1,7 +1,7 @@
 // Boot only. The stylesheet is imported first; the build puts it back in
 // <head> where v1's <style> was (see vite.config.ts).
 import './styles/app.css';
-// Boot runs v1's load-time sequence (docs/architecture/v1-map.md section 5) in
+// Boot runs v1's load-time sequence (docs/archive/v1-map.md section 5) in
 // v1's order. v1 ran its script as a classic <script>, the last element of
 // <body>, while document.readyState was still 'loading'. As a module this is
 // deferred and runs at 'interactive', just before DOMContentLoaded. Every

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Self-test for the check:dist checker, run before it by `npm run check:dist`.
 // - every file in fixtures/external/ must be flagged, by the rule named below;
-// - every file in fixtures/clean/, and reference/v1.html, must not be flagged;
+// - every file in fixtures/clean/ must not be flagged;
 // - checkDist() must fail on a missing dir, extra files and an over-budget file.
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -76,7 +76,6 @@ const cleanInputs = [
     `fixtures/clean/${f}`,
     read(fixtures, 'clean', f),
   ]),
-  ['reference/v1.html', read(here, '../../reference/v1.html')],
 ];
 for (const [name, html] of cleanInputs) {
   for (const f of findExternalUrls(html)) {

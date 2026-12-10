@@ -43,7 +43,7 @@
 ```
 Role: <role>      Phase: <n>      Task: <one line>
 Base: <commit>
-Inputs to read first: CLAUDE.md, docs/refactor-plan.md §Phase <n>, <specific files / map sections>
+Inputs to read first: CLAUDE.md, docs/archive/refactor-plan.md §Phase <n>, <specific files / map sections>
 Deliverable: <exact files or behaviour>
 Done when: npm run check passes (or the phase's subset), scope check passes, <task-specific criteria>
 Out of scope: <explicitly excluded things likely to tempt>
@@ -59,7 +59,7 @@ Out of scope: <explicitly excluded things likely to tempt>
 ### Phase 1: foundation (three agents in parallel; no shared files)
 
 - **Scaffolder:** tooling, `npm run check`, CI workflow, and the as-is move: v1's CSS, HTML body and script into `src/` so the build behaves exactly like v1. Legacy JS stays `.js` with type checking off. Adds `tests/build/` checks that `dist/` is a single file with no external URLs and within budget.
-- **Cartographer:** `docs/architecture/v1-map.md` (functions × state × DOM ids × capability calls) and `docs/architecture/modules.md` (proposed modules, their public APIs, and extraction order with reasons).
+- **Cartographer:** `docs/archive/v1-map.md` (functions × state × DOM ids × capability calls) and `docs/architecture/modules.md` (proposed modules, their public APIs, and extraction order with reasons).
 - **Harness builder:** `src/types/claude.d.ts`; `tests/support/fake-claude` (injectable into a page via Playwright `addInitScript`, controllable from tests); `tests/support/v1-oracle` (Node-side loader exposing v1's internal functions and state); self-tests for both.
 
 The Harness builder needs the Scaffolder's toolchain to run its self-tests; it starts at the same time, and its self-tests are run once the scaffold is merged.

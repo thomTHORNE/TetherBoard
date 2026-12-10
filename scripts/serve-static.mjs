@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-// Minimal static file server for the Playwright parity runs: serves reference/
-// (v1) and dist/ (the build) the same way, so the two projects differ only in
-// the file under test. Content-Type carries no charset on purpose: the page's
-// own <meta charset> must decide, as it does for v1.
+// Minimal static file server for the Playwright runs: serves dist/ (the
+// build). Content-Type carries no charset on purpose: the page's own
+// <meta charset> must decide, as it does on the platform.
 // Usage: node scripts/serve-static.mjs <dir> <port>
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';

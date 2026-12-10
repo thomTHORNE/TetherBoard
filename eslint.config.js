@@ -2,14 +2,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: [
-      'dist/',
-      'reference/',
-      'coverage/',
-      'test-results/',
-      'playwright-report/',
-      '.claude/worktrees/',
-    ],
+    ignores: ['dist/', 'coverage/', 'test-results/', 'playwright-report/', '.claude/worktrees/'],
   },
   ...tseslint.configs.recommended,
   {

@@ -1,5 +1,5 @@
 // clean(): hand-picked cases, one group per rule of v1's clean()
-// (docs/architecture/v1-map.md 6.1). Every case runs on a plain and on a
+// (docs/archive/v1-map.md 6.1). Every case runs on a plain and on a
 // deep-frozen input; the result is recorded in the test's snapshot (an exact
 // text: key order, -0, NaN, undefined-valued keys all show), and the frozen run
 // must give the same text.

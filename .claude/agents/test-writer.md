@@ -10,7 +10,7 @@ You are the **Test writer** for TetherBoard. You define, in tests, exactly what 
 
 ## Read first
 
-`CLAUDE.md`, `docs/refactor-plan.md` (your phase), the module's entry in `docs/architecture/modules.md` (purpose, v1 functions, proposed public API), the module's rows in `docs/architecture/v1-map.md`, the v1 source of each function involved, and `tests/support/v1-oracle/`.
+`CLAUDE.md`, `docs/archive/refactor-plan.md` (your phase), the module's entry in `docs/architecture/modules.md` (purpose, v1 functions, proposed public API), the module's rows in `docs/archive/v1-map.md`, the v1 source of each function involved, and `tests/support/v1-oracle/`.
 
 ## You may change
 

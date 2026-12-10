@@ -8,7 +8,6 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "verify-reference": "node scripts/verify-reference.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
@@ -17,7 +16,7 @@
     "schema:check": "node scripts/schema/generate.mjs --check",
     "check:dist": "node tests/build/self-test.mjs && node tests/build/check-dist.mjs && node tests/build/strip-comments-check.mjs",
     "test:e2e": "playwright test",
-    "check": "npm run verify-reference && npm run typecheck && npm run lint && npm run schema:check && npm run test:unit && npm run build && npm run check:dist && npm run test:e2e && npm run test:harness",
+    "check": "npm run typecheck && npm run lint && npm run schema:check && npm run test:unit && npm run build && npm run check:dist && npm run test:e2e && npm run test:harness",
     "test:harness": "playwright test -c tests/support/playwright.config.ts"
   },
   "devDependencies": {

@@ -7,7 +7,7 @@ Maintained by the orchestrator. Newest entries at the bottom.
 
 ## How to continue (handoff, 2026-12-09)
 
-A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
+A new orchestrator session picks up here. Read `CLAUDE.md`, `docs/archive/refactor-plan.md` (Phase 4), this file (Decisions, the latest Log entries, Follow-ups) and `docs/architecture/modules.md` §5.
 
 **State (end of Phase 5 work):** nothing in flight. No agents running, no worktrees. `npm run check` green at `5601215`: 1,683 unit, 718 e2e, 22 harness tests; schema up to date; dist 190,064 of 202,810 bytes.
 
@@ -71,7 +71,7 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 ### 2026-12-07: Phase 0 baseline
 
 - Committed `reference/v1.html` (176,357 bytes, SHA-256 `5b6b2b18…20de`) with checksum.
-- Added `CLAUDE.md`, `docs/refactor-plan.md`, `docs/runtime/` (runtime contract 0.2.103), `.claude/role-scopes.json`, `.claude/agents/*`, `scripts/check-scope.mjs`, `scripts/verify-reference.mjs`.
+- Added `CLAUDE.md`, `docs/archive/refactor-plan.md`, `docs/runtime/` (runtime contract 0.2.103), `.claude/role-scopes.json`, `.claude/agents/*`, `scripts/check-scope.mjs`, `scripts/verify-reference.mjs`.
 
 ### 2026-12-07: Phase 1 scaffold merged
 
@@ -84,7 +84,7 @@ Lesson from `canvas`: an extraction whose listeners have no e2e coverage gets a 
 
 ### 2026-12-07: Phase 1 map merged
 
-- Cartographer: `docs/architecture/v1-map.md` (297 top-level bindings, 175 functions, each with state read/written, calls, DOM, storage and capability use; listeners; boot; `clean()` output shape; timing table) and `docs/architecture/modules.md` (layout, shared types, module APIs, extraction order, risks, 18 suspected v1 bugs, function → module table).
+- Cartographer: `docs/archive/v1-map.md` (297 top-level bindings, 175 functions, each with state read/written, calls, DOM, storage and capability use; listeners; boot; `clean()` output shape; timing table) and `docs/architecture/modules.md` (layout, shared types, module APIs, extraction order, risks, 18 suspected v1 bugs, function → module table).
 - Proposed Phase 3 order: `schema → geometry → graph → filter → history → tidy → sync`. Proposed Phase 4 order: `store → shell → filter UI → desktop → canvas → tags → selection → history UI → images → io → tidy → links → frames → pins → cards → boards → persistence → global + main.ts`.
 - Orchestrator answers to the cartographer's open questions:
   - `doc(id).delete()` was missing from `docs/runtime/README.md`; added, and the harness-builder was told to fake it.

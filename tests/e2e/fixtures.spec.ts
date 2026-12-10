@@ -1,9 +1,9 @@
 // Self-tests of the fixture's pure parts: the request guard's origin rule, the
 // error guard's verdict, stable ids, and that the document builders produce
-// exactly what v1's own clean() produces (key order included). No page is
+// exactly what the app's own clean() produces (key order included). No page is
 // opened: this imports Playwright's base test, not the fixture.
 import { expect, test } from '@playwright/test';
-import { loadV1Oracle } from '../support/v1-oracle';
+import { bodyOf } from '../../src/schema/body';
 import {
   boardDoc,
   cardDoc,
@@ -63,32 +63,26 @@ test('stableId matches the ids v1 makes from the counting randomUUID', () => {
   ]);
 });
 
-test('boardDoc and cardDoc are fixed points of v1 clean() and bodyOf()', async () => {
-  const v1 = await loadV1Oracle();
-  try {
-    const cards: CardDoc[] = [
-      cardDoc('plain', 1, 0, 10, 'Plain'),
-      cardDoc('tagged', 2, -5, 7, 'Tagged', {
-        desc: 'd',
-        done: true,
-        tags: [
-          { id: 't1', prop: 'type', label: 'Risk', color: '#d27b2d' },
-          { id: 't2', prop: 'custom', label: 'x', color: '#387dc9' },
-        ],
-      }),
-      cardDoc('sized', 3, 1, 2, 'Sized', { w: 300, h: 120 }),
-      cardDoc('image', 4, 3, 4, 'Image', {
-        w: 480,
-        image: { asset: 'asset-1', w: 640, h: 480 },
-        marks: [{ id: 'p1', n: 1, x: 0.5, y: 0.25, note: 'n' }],
-      }),
-    ];
-    const links = [{ id: 'l1', a: 'plain', b: 'sized', dir: 'forward', as: 'right', bs: 'left' }];
-    const frames = [{ id: 'f1', title: 'F', x: 0, y: 0, w: 320, h: 180, cards: ['tagged'] }];
-    const doc = boardDoc('Board', 5, cards, { links, frames });
-    const body = v1.fn.bodyOf(doc.name, doc.createdAt, doc) as string;
-    expect(body).toBe(JSON.stringify(doc));
-  } finally {
-    v1.close();
-  }
+test('boardDoc and cardDoc are fixed points of clean() and bodyOf()', () => {
+  const cards: CardDoc[] = [
+    cardDoc('plain', 1, 0, 10, 'Plain'),
+    cardDoc('tagged', 2, -5, 7, 'Tagged', {
+      desc: 'd',
+      done: true,
+      tags: [
+        { id: 't1', prop: 'type', label: 'Risk', color: '#d27b2d' },
+        { id: 't2', prop: 'custom', label: 'x', color: '#387dc9' },
+      ],
+    }),
+    cardDoc('sized', 3, 1, 2, 'Sized', { w: 300, h: 120 }),
+    cardDoc('image', 4, 3, 4, 'Image', {
+      w: 480,
+      image: { asset: 'asset-1', w: 640, h: 480 },
+      marks: [{ id: 'p1', n: 1, x: 0.5, y: 0.25, note: 'n' }],
+    }),
+  ];
+  const links = [{ id: 'l1', a: 'plain', b: 'sized', dir: 'forward', as: 'right', bs: 'left' }];
+  const frames = [{ id: 'f1', title: 'F', x: 0, y: 0, w: 320, h: 180, cards: ['tagged'] }];
+  const doc = boardDoc('Board', 5, cards, { links, frames });
+  expect(bodyOf(String(doc.name), doc.createdAt, doc)).toBe(JSON.stringify(doc));
 });

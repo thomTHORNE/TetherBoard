@@ -4,7 +4,6 @@ test-results/
 playwright-report/
 package-lock.json
 # Frozen oracle; never edited.
-reference/
 .claude/worktrees/
 # v1's stylesheet, moved as-is.
 src/styles/app.css

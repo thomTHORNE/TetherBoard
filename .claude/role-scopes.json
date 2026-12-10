@@ -1,9 +1,11 @@
 {
   "$comment": "Paths each agent role may change, as globs relative to the repo root. '**' matches any depth, '*' matches within one path segment. 'deny' wins over 'allow'. 'denyAll' applies to every role, the orchestrator included. Enforced by scripts/check-scope.mjs.",
-  "denyAll": ["reference/**"],
+  "denyAll": [],
   "roles": {
     "orchestrator": {
-      "allow": ["**"]
+      "allow": [
+        "**"
+      ]
     },
     "scaffolder": {
       "allow": [
@@ -25,30 +27,36 @@
         "tests/build/**",
         "tests/e2e/smoke.spec.ts"
       ],
-      "deny": ["scripts/check-scope.mjs", "scripts/verify-reference.mjs", "src/types/claude.d.ts"]
-    },
-    "cartographer": {
-      "allow": ["docs/architecture/**"]
-    },
-    "harness-builder": {
-      "allow": ["tests/support/**", "src/types/claude.d.ts"]
+      "deny": [
+        "scripts/check-scope.mjs",
+        "src/types/claude.d.ts"
+      ]
     },
     "scenario-writer": {
-      "allow": ["tests/e2e/**"]
+      "allow": [
+        "tests/e2e/**"
+      ]
     },
     "test-writer": {
-      "allow": ["tests/unit/**"]
-    },
-    "extractor": {
-      "allow": ["src/**", "index.html"],
-      "deny": ["src/types/claude.d.ts"]
+      "allow": [
+        "tests/unit/**"
+      ]
     },
     "reviewer": {
       "allow": []
     },
     "doc-writer": {
-      "allow": ["docs/**", "README.md", "scripts/schema/**"],
-      "deny": ["docs/refactor-plan.md", "docs/progress.md", "docs/architecture/**", "docs/runtime/**"]
+      "allow": [
+        "docs/**",
+        "README.md",
+        "scripts/schema/**"
+      ],
+      "deny": [
+        "docs/archive/**",
+        "docs/progress.md",
+        "docs/architecture/**",
+        "docs/runtime/**"
+      ]
     }
   }
 }

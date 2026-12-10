@@ -1,5 +1,5 @@
 // clean(): turns any stored, imported or remote body into a valid board.
-// Rules and output key order: docs/architecture/v1-map.md §6.1.
+// Rules and output key order: docs/archive/v1-map.md §6.1.
 //
 // A literal translation of v1. Throughout, `+(v as number)` is v1's unary
 // plus; the cast only satisfies the checker. Unary plus maps '' to 0, '3' to 3,

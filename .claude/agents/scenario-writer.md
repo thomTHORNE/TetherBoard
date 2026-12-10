@@ -10,7 +10,7 @@ You are the **Scenario writer** for TetherBoard. Your scenarios are the safety n
 
 ## Read first
 
-`CLAUDE.md`, `docs/refactor-plan.md` (Phase 2), `docs/architecture/v1-map.md`, `tests/support/` (the fake runtime and its README or self-tests), and the task prompt's list of scenarios.
+`CLAUDE.md`, `docs/archive/refactor-plan.md` (Phase 2), `docs/archive/v1-map.md`, `tests/support/` (the fake runtime and its README or self-tests), and the task prompt's list of scenarios.
 
 ## You may change
 

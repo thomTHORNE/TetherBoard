@@ -12,7 +12,7 @@ An infinite-canvas thinking board (cards, links, frames, image pins, tags, multi
 
 v1 is being refactored into typed modules. **Until the refactor is finished, behaviour must stay identical to `reference/v1.html`.**
 
-- Plan and phases: `docs/refactor-plan.md`
+- Plan and phases: `docs/archive/refactor-plan.md`
 - Progress log, current phase, open decisions: `docs/progress.md`
 - Platform API (authoritative): `docs/runtime/`
 
@@ -88,7 +88,7 @@ Before the scaffold exists, the only check is `node scripts/verify-reference.mjs
 
 - Roles are defined in `.claude/agents/`. A role may change only the paths that `.claude/role-scopes.json` allows it. `node scripts/check-scope.mjs <role> <base-ref>` enforces this.
 - Agents work in their own worktree and **do not commit**. The orchestrator (the main session) runs the checks and the scope check, commits, merges into the development branch and pushes.
-- At the start of every task, read this file, the current phase in `docs/refactor-plan.md`, and every input the task prompt lists.
+- At the start of every task, read this file, the current phase in `docs/archive/refactor-plan.md`, and every input the task prompt lists.
 - Stop and escalate instead of guessing when a check fails for a reason outside your scope, the task needs a file outside your scope, the task needs a new dependency, or v1's behaviour is ambiguous.
 - Your final message is the handoff and uses exactly these headings:
 
