@@ -1,0 +1,22 @@
+# Workflow map
+
+Which workflow each planned feature uses (`CLAUDE.md`, Workflow). Every feature has a row here before its development starts.
+
+- **Proposed**: Claude's recommendation, waiting for the user. Development does not start.
+- **Agreed**: the user agreed. Claude uses this workflow for the feature without being asked again. A trigger phrase in the user's message ("use medium agentic workflow", "use full agentic workflow") still overrides it for that task.
+- A row is added as Proposed whenever a feature is planned. Only the user moves it to Agreed, or changes an Agreed row.
+- When the feature's pull request merges, the row stays, with its PR, as a record.
+
+Workflows: **Light** (this session alone), **Medium** (light plus one reviewer agent), **Full** (test writers, developer and reviewer agents). Details: `CLAUDE.md` and `docs/agentic-workflow.md`.
+
+## Frame minimizing and status (planned 2026-12-10)
+
+Mockups: the design canvas "TetherBoard: frame minimizing and card status mockups". PRs are opened in this order, each after the previous one merges.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 1 | Speed fix: measure cards once per redraw, stop redrawing every link and frame on each keystroke and drag move | Light | The look stays the same; every existing test and screenshot guards it, and a new check counts re-layouts per drag move | Agreed | |
+| 2 | Minimize a frame: summary and chip tiles, toggle on the tile, peek, filter matches; saved per viewer | Medium | Rendering frames saves their size into the board; a minimized frame must never save its tile size | Agreed | |
+| 3 | Solo one frame | Light | Per viewer; nothing is saved into the board | Agreed | |
+| 4 | Card status and frame status (both approved format changes; a Done or Dropped frame changes how its cards look, not their own status) | Full | Board format change: `clean()` drops unknown fields on save, so a mistake silently erases status from saved boards | Agreed | |
+| 5 | Lens: All, Current, Focus | Light | Per viewer; nothing is saved into the board | Agreed | |
