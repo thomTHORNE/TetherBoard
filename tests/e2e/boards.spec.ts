@@ -281,6 +281,116 @@ test.describe('the board panel', () => {
     expect(await fake.writes()).toHaveLength(2);
     await expect(tb.status).toHaveText(STATUS.saved);
   });
+
+  // v1 deleteBoard: the open board's delete waits (40 ms polls) for the write
+  // in flight and for the follow-up flush `again` starts, so neither can write
+  // the document back after the delete.
+  test('deleting the open board waits for the write in flight and its follow-up', async ({
+    tb,
+  }) => {
+    const fake = await tb.boot({
+      clock: 'manual',
+      claude: { db: { docs: twoBoards, writes: 'hold' } },
+    });
+    await tb.tick(50);
+    await tb.waitForLoad();
+    await tb.typeTitle('a1', ' x');
+    await tb.tick(460);
+    expect((await fake.writes()).map((w) => w.status)).toEqual(['held']);
+    // A second edit while write 1 is held: its flush only marks `again`.
+    await tb.page.keyboard.type('y');
+    await tb.tick(460);
+    await tb.leaveField();
+    await fake.holdWrites(false); // later writes go through at once
+
+    await tb.deleteBoard('Alpha');
+    await tb.tick(200);
+    // The delete is still waiting: nothing but write 1 was sent.
+    expect((await fake.writes()).map((w) => [w.op, w.path, w.status])).toEqual([
+      ['set', 'boards/alpha', 'held'],
+    ]);
+    await expect(tb.boardName).toHaveText('Alpha');
+
+    expect(await fake.releaseWrites()).toBe(1);
+    await tb.tick(200);
+    await expect(tb.boardName).toHaveText('Beta');
+    await tb.tick(1_000);
+    expect((await fake.writes()).map((w) => [w.op, w.path, w.status])).toEqual([
+      ['set', 'boards/alpha', 'confirmed'],
+      ['set', 'boards/alpha', 'confirmed'],
+      ['delete', 'boards/alpha', 'confirmed'],
+    ]);
+    // The follow-up carried the second edit, and the delete came after it.
+    tb.expectDoc(
+      (await fake.writes())[1]?.body,
+      boardDoc('Alpha', 1, [cardDoc('a1', 1, 0, 0, 'First xy')]),
+    );
+    tb.expectDoc(await fake.serverDocs('boards'), { beta });
+    expect(await tb.boardNames()).toEqual(['Beta']);
+  });
+
+  // v1 renderBoardUI returns early while the rename input has focus, so a save
+  // ending or a remote snapshot does not replace the input under the cursor.
+  test('a save ending does not replace the rename input being typed in', async ({ tb, page }) => {
+    const fake = await tb.boot({
+      clock: 'manual',
+      claude: { db: { docs: twoBoards, writes: 'hold' } },
+    });
+    await tb.tick(50);
+    await tb.waitForLoad();
+    await tb.typeTitle('a1', ' x');
+    await tb.tick(460);
+    await tb.leaveField();
+    expect((await fake.writes()).map((w) => w.status)).toEqual(['held']);
+
+    await tb.openBoardPanel();
+    await tb.boardRow('Beta').locator('.row-btn:not(.del)').click();
+    await tb.tick(50); // v1 focuses the input in a timer
+    const input = page.locator('#rename-beta');
+    await expect(input).toBeFocused();
+    await input.fill('Beta typed');
+
+    // The write ends: flush calls renderBoardUI.
+    expect(await fake.releaseWrites()).toBe(1);
+    await tb.tick(50);
+    await expect
+      .poll(async () => (await fake.writes()).map((w) => w.status))
+      .toEqual(['confirmed']);
+    await expect(tb.status).toHaveText(STATUS.saved);
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue('Beta typed');
+    await expect(page.locator('#rename-beta')).toHaveCount(1);
+    tb.expectDoc(await fake.serverDoc('boards/beta'), beta);
+  });
+
+  test('a remote snapshot does not replace the rename input being typed in', async ({
+    tb,
+    page,
+  }) => {
+    const fake = await tb.boot({ claude: { db: { docs: twoBoards } } });
+    await tb.openBoardPanel();
+    await tb.boardRow('Beta').locator('.row-btn:not(.del)').click();
+    const input = page.locator('#rename-beta');
+    await expect(input).toBeFocused();
+    await input.fill('Beta typed');
+
+    // Another viewer adds a board: v1's listener re-renders the board list.
+    const gamma = boardDoc('Gamma', 3, [cardDoc('g1', 1, 0, 0, 'Third')]);
+    await fake.remoteSet('boards/gamma', gamma);
+    await expect.poll(async () => (await fake.deliveries()).length).toBeGreaterThan(0);
+    await fake.settle();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue('Beta typed');
+    await expect(page.locator('#board-count')).toHaveText('2 boards');
+
+    // Submitting still renames, and the list then shows the new board too.
+    await input.press('Enter');
+    await tb.expectSaved(
+      'beta',
+      boardDoc('Beta typed', 2, [cardDoc('b1', 1, 40, 40, 'Second'), cardDoc('b2', 2, 400, 40)]),
+    );
+    await expect(page.locator('#board-count')).toHaveText('3 boards');
+  });
 });
 
 test.describe('hash navigation', () => {

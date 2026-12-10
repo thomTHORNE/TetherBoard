@@ -6,6 +6,7 @@ import { clean } from '../../schema/clean';
 import { bodyOf, nameOf } from '../../schema/body';
 import { sortedBoards, store } from '../../store/store';
 import { collectImages, importImages } from '../images/images';
+import { openBoard, renderBoardUI } from '../boards/boards';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
@@ -177,14 +178,14 @@ async function importBoards(input: HTMLInputElement): Promise<void> {
       // or too-large the status says "Not saved, retrying" but nothing retries.
       legacy.handleWriteError(err, () => {});
       ioNote('Import stopped after ' + plural(created.length, 'board', 'boards') + '.', 'error');
-      legacy.renderBoardUI();
+      renderBoardUI();
       return;
     }
   }
   ioNote('Imported ' + plural(created.length, 'board', 'boards') + '.');
-  legacy.renderBoardUI();
+  renderBoardUI();
   if (created[0]) {
-    await legacy.openBoard(created[0]);
+    await openBoard(created[0]);
   }
 }
 

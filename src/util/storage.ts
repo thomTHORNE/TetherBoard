@@ -18,3 +18,11 @@ export function lsSet(key: string, value: string): void {
     // "Saved in this browser" for a board that was not written (modules.md section 8, bug 4).
   }
 }
+
+export function lsRemove(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Nothing to do: the key stays, as in v1.
+  }
+}

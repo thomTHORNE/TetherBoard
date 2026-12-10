@@ -22,6 +22,7 @@ import {
 import { setMulti, setSelected } from '../selection/selection';
 import { closeTagPop, openTagPop } from '../tags/tags';
 import { showToast } from '../shell/shell';
+import { closeBoardPanel } from '../boards/boards';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
@@ -510,7 +511,7 @@ function onPointerDown(e: PointerEvent): void {
   const el = target.closest<HTMLElement>('.card');
   if (!el) return;
   e.stopPropagation();
-  legacy.closeBoardPanel();
+  closeBoardPanel();
   const id = el.dataset.id as string;
   if (store.editingTag && !target.closest('.tag')) closeTagPop();
   const anchor = target.closest<HTMLElement>('.anchor');

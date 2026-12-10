@@ -13,12 +13,8 @@ export interface LegacyBridge {
   writeBoard(id: string, json: string): Promise<void>;
   /** Reacts to a failed write: view-only, too large, or a status message and `retry` after a delay. */
   handleWriteError(err: unknown, retry: () => void): void;
-  /** Switches to the board `id` after flushing the open one (no-op if there is no such board). */
-  openBoard(id: string): Promise<void>;
-  /** Updates the board button and, if the board panel is open, its list. */
-  renderBoardUI(): void;
-  /** Hides the board panel if it is open and ends any board-name edit. */
-  closeBoardPanel(): void;
+  /** Cancels the pending save, writes the open board now if it is dirty, and waits until no write is running. */
+  flushNow(): Promise<void>;
 }
 
 function unbound(): never {
@@ -30,9 +26,7 @@ export const legacy: LegacyBridge = {
   maybeApplyPending: unbound,
   writeBoard: unbound,
   handleWriteError: unbound,
-  openBoard: unbound,
-  renderBoardUI: unbound,
-  closeBoardPanel: unbound,
+  flushNow: unbound,
 };
 
 export function bindLegacy(fns: LegacyBridge): void {

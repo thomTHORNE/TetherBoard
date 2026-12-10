@@ -14,6 +14,7 @@ import { renderLinks } from '../links/links';
 import { animateCards } from '../tidy/tidy-ui';
 import { showToast } from '../shell/shell';
 import { addCard } from '../cards/cards';
+import { closeBoardPanel } from '../boards/boards';
 import { legacy } from '../../legacy/bridge';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
@@ -394,7 +395,7 @@ export function initFrames(): void {
     const el = e.target.closest('.frame');
     if (!(el instanceof HTMLElement)) return;
     e.stopPropagation();
-    legacy.closeBoardPanel();
+    closeBoardPanel();
     if (store.editingTag) closeTagPop();
     const fr = frameById(frameIdOf(el));
     if (!fr) return;
