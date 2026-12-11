@@ -38,3 +38,13 @@ The user's request for change set the workflow to Light.
 |---|---|---|---|---|---|
 | 7 | Feature guide for Claude Code: `docs/claude-guide.md`, embedded in `dist/index.html` as an inert block, a `check:dist` check and a sync test | Light | Docs and build only: no change to app behaviour, the board format, keys or ids | Agreed | [#14](https://github.com/thomTHORNE/TetherBoard/pull/14) |
 | 8 | Embed `docs/board-format.md` in the page as `#claude-board-format`, stamp both blocks with `data-commit`, size budget 245,000 | Light | Build and docs only; the user chose option A (whole file, budget raised) | Agreed | [#15](https://github.com/thomTHORNE/TetherBoard/pull/15) |
+
+## Agent change inbox (proposed 2026-12-11)
+
+Design: `docs/proposals/agent-change-inbox.md`. Step 0 (a spike on the real platform, no merged code) comes before row 9. New db path `boards/<id>/changes/<changeId>` waits for the user's approval.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 9 | Change inbox: agents write small change documents; the open app applies them on top of local state, saves, then acknowledges | Full | Changes saving and sync and adds a saved db path; a mistake loses user or agent edits | Proposed | |
+| 10 | Merge parked remote bodies instead of replacing local state (fixes bug 50) | Full | Changes how remote bodies replace local state; bug 50 is a data-loss bug | Proposed | |
+| 11 | Lease-guarded saves (read, merge, write under a short lease), only if co-editing by several people becomes a goal | Full | Changes every save | Proposed | |
