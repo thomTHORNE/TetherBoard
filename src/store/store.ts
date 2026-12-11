@@ -24,6 +24,7 @@ import type {
 } from '../schema/types';
 import type { HistoryState } from '../history/history';
 import type { TidySnapshot } from '../tidy/tidy';
+import type { Lens } from '../status/status';
 import { bodyOf } from '../schema/body';
 import { compareBoards } from '../sync/sync';
 
@@ -142,6 +143,8 @@ export interface Store {
   tileSizes: Map<string, { w: number; h: number }>;
   /** Solo: the one frame kept open, and the frames minimized before it began (restored when it ends). */
   solo: { frame: string; before: string[] } | null;
+  /** This viewer's lens, on every board (kept in this browser, never in a board). */
+  lens: Lens;
   labelEdit: string | null;
   tidyUndo: TidySnapshot | null;
   /**
@@ -199,6 +202,7 @@ export const store: Store = {
   sumStyle: new Set(),
   tileSizes: new Map(),
   solo: null,
+  lens: 'all',
   labelEdit: null,
   tidyUndo: null,
   history: { undo: [], redo: [], snap: null },

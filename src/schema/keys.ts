@@ -12,6 +12,8 @@ export const VIEW_KEY = 'tether-view-v2-';
  * the frames this viewer minimized and those shown as a chip. Per browser, never in the board.
  */
 export const MIN_KEY = 'tether-min-v1-';
+/** localStorage: this viewer's lens, `current` or `focus`; absent means All. One for every board. */
+export const LENS_KEY = 'tether-lens';
 /** localStorage: id of the board opened last. */
 export const LAST_KEY = 'tether-last-board';
 /** localStorage prefix: `tether-img-<key>` holds the data URL of asset `local:<key>`. */

@@ -1,5 +1,5 @@
 // Card and frame status (docs/specs/status.md): pure helpers, no DOM.
-import type { Card, Frame } from '../schema/types';
+import type { Card, Frame, Link } from '../schema/types';
 
 export type Status = 'focus' | 'active' | 'done' | 'dropped';
 
@@ -63,5 +63,69 @@ export function droppedCardIds(cards: readonly Card[], frames: readonly Frame[])
       if (frameStatus(fr) === 'dropped') out.add(id);
     }),
   );
+  return out;
+}
+
+/** What the viewer looks through: everything, what is still current, or what is in focus. */
+export type Lens = 'all' | 'current' | 'focus';
+
+export const LENSES: readonly Lens[] = ['all', 'current', 'focus'];
+
+/** A stored lens; anything unknown is All. */
+export function parseLens(raw: string | null): Lens {
+  return LENSES.find((l) => l === raw) ?? 'all';
+}
+
+export interface LensFaded {
+  cards: Set<string>;
+  frames: Set<string>;
+  /** Focus lens, but nothing is in focus: nothing fades, and the viewer is told why. */
+  noFocus: boolean;
+}
+
+/**
+ * The cards and frames a lens fades. Current: Done and Dropped cards, and
+ * Done and Dropped frames with their cards. Focus: everything except Focus
+ * cards, the cards of Focus frames, their direct neighbours, and the frames
+ * holding any of those. A card belongs to the first frame that lists it.
+ */
+export function lensFaded(
+  lens: Lens,
+  cards: readonly Card[],
+  frames: readonly Frame[],
+  links: readonly Link[],
+): LensFaded {
+  const out: LensFaded = { cards: new Set(), frames: new Set(), noFocus: false };
+  if (lens === 'all') return out;
+  const frameOf = new Map<string, Frame>();
+  frames.forEach((fr) => fr.cards.forEach((id) => frameOf.has(id) || frameOf.set(id, fr)));
+  const past = (s: Status): boolean => s === 'done' || s === 'dropped';
+  if (lens === 'current') {
+    frames.forEach((fr) => past(frameStatus(fr)) && out.frames.add(fr.id));
+    cards.forEach((c) => {
+      const fr = frameOf.get(c.id);
+      if (past(cardStatus(c)) || (fr && past(frameStatus(fr)))) out.cards.add(c.id);
+    });
+    return out;
+  }
+  const seed = new Set<string>();
+  cards.forEach((c) => {
+    const fr = frameOf.get(c.id);
+    if (cardStatus(c) === 'focus' || (fr && frameStatus(fr) === 'focus')) seed.add(c.id);
+  });
+  if (!seed.size && !frames.some((fr) => frameStatus(fr) === 'focus')) {
+    out.noFocus = true;
+    return out;
+  }
+  const bright = new Set(seed);
+  links.forEach((l) => {
+    if (seed.has(l.a)) bright.add(l.b);
+    if (seed.has(l.b)) bright.add(l.a);
+  });
+  cards.forEach((c) => bright.has(c.id) || out.cards.add(c.id));
+  frames.forEach((fr) => {
+    if (frameStatus(fr) !== 'focus' && !fr.cards.some((id) => bright.has(id)))
+      out.frames.add(fr.id);
+  });
   return out;
 }
