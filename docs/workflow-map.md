@@ -19,4 +19,4 @@ Mockups: the design canvas "TetherBoard: frame minimizing and card status mockup
 | 2 | Minimize a frame: summary and chip tiles, toggle on the tile, peek, filter matches; saved per viewer | Medium | Rendering frames saves their size into the board; a minimized frame must never save its tile size | Agreed || [#8](https://github.com/thomTHORNE/TetherBoard/pull/8) |
 | 3 | Solo one frame | Light | Per viewer; nothing is saved into the board | Agreed || [#9](https://github.com/thomTHORNE/TetherBoard/pull/9) |
 | 4 | Card status and frame status (both approved format changes; a Done or Dropped frame changes how its cards look, not their own status) | Full | Board format change: `clean()` drops unknown fields on save, so a mistake silently erases status from saved boards | Agreed | [#10](https://github.com/thomTHORNE/TetherBoard/pull/10) |
-| 5 | Lens: All, Current, Focus | Light | Per viewer; nothing is saved into the board | Agreed | |
+| 5 | Lens: All, Current, Focus | Light | Per viewer; nothing is saved into the board | Agreed | [#11](https://github.com/thomTHORNE/TetherBoard/pull/11) |
