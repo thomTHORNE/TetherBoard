@@ -6,7 +6,7 @@ An infinite-canvas thinking board (cards, links, frames, image pins, tags, multi
 
 1. **One file.** The build is a single self-contained `dist/index.html`: JS and CSS inlined, no external requests (no CDNs, web fonts or remote images).
 2. **Claude artifact.** The page reaches the platform only through `window.claude.use(name)` (`db`, `assets`, `downloads`, `desktop`) and keeps working on `localStorage` without it. API contract: `docs/runtime/`.
-3. **Compatible data.** Every board document any earlier version saved must load unchanged. DOM ids (including `claude-guide`, the guide block embedded in the build), class names, storage keys (`tether-boards-v2`, `tether-board-v1`, `tether-view-v2-*`, `tether-last-board`, `tether-img-*`, `tether-theme`, `tether-min-v1-*`, `tether-lens`) and db paths (`boards/<id>`) are behaviour. A format change needs the user's approval, keeps old documents loading, and updates `docs/board-format.md` and the schema.
+3. **Compatible data.** Every board document any earlier version saved must load unchanged. DOM ids (including `claude-guide` and `claude-board-format`, the blocks embedded in the build), class names, storage keys (`tether-boards-v2`, `tether-board-v1`, `tether-view-v2-*`, `tether-last-board`, `tether-img-*`, `tether-theme`, `tether-min-v1-*`, `tether-lens`) and db paths (`boards/<id>`) are behaviour. A format change needs the user's approval, keeps old documents loading, and updates `docs/board-format.md` and the schema.
 
 ## Where things are
 
@@ -63,7 +63,7 @@ Ask the user instead of guessing when the intended behaviour is unclear, a fix n
 
 ## Checks
 
-`npm run check` runs: `typecheck`, `lint` (ESLint + Prettier), `schema:check`, `test:unit`, `build`, `check:dist` (one file, no external URLs, minified, size ≤ 215,000 bytes), `test:e2e`, `test:harness`. CI runs it on every push in Playwright's Docker image.
+`npm run check` runs: `typecheck`, `lint` (ESLint + Prettier), `schema:check`, `test:unit`, `build`, `check:dist` (one file, no external URLs, the embedded guide and data contract, minified, size ≤ 245,000 bytes), `test:e2e`, `test:harness`. CI runs it on every push in Playwright's Docker image.
 
 Locally, keep output short and run only what the change touches:
 
