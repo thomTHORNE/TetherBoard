@@ -1,12 +1,13 @@
 # TetherBoard: guide for Claude Code
 
-Read this first: every feature, where its state lives, its code and tests. Rules: `CLAUDE.md`. Data contract (fields, `clean()`, safe writes): `docs/board-format.md`, never repeated here.
+Read this first: every feature, where its state lives, its code and tests. Rules: `CLAUDE.md`. Data contract (fields, `clean()`, safe writes): `docs/board-format.md` ("format" below), never repeated here.
 
 ## 1. Orientation
 
 - Infinite-canvas board (cards, links, frames, lanes, image pins, tags, many boards), shipped as one file `dist/index.html` and run as a Claude artifact.
 - Platform access only through `window.claude.use(name)`: `db`, `assets`, `downloads`, `desktop` (`docs/runtime/`).
 - Boards live in db collection `boards`, one document at `boards/<id>`; without the db in `localStorage` `tether-boards-v2` (old `tether-board-v1` is migrated once).
+- The built page embeds this guide (`#claude-guide`) and the data contract (`#claude-board-format`) as inert `text/markdown` blocks after `<title>`, both stamped `data-commit` with the commit built. With only the page (no repo), read the second block for the format, and ignore code paths.
 - Pure logic in `src/<area>/`, shared state only in `src/store/`, DOM in `src/features/<feature>/`. Module notes: `docs/architecture/modules.md` (one section at a time).
 
 ## 2. Feature map

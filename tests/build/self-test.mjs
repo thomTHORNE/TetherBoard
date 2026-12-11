@@ -7,8 +7,8 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkDist, checkGuide } from './check-dist.mjs';
-import { guideBlock, injectGuide } from '../../scripts/claude-guide.mjs';
+import { checkDist } from './check-dist.mjs';
+import { EMBEDDED_DOCS, checkEmbedded, docBlock, injectDocs } from '../../scripts/embed-docs.mjs';
 import { findExternalUrls } from './external-urls.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -123,24 +123,35 @@ try {
   rmSync(tmp, { recursive: true, force: true });
 }
 
-// checkGuide(): exactly one inert block, right after <title>, equal to the source.
+// checkEmbedded(): one inert block per document, together right after <title>,
+// in order, with one commit, equal to the sources.
 {
-  const md = '# Guide\n\n  kept  as written\n';
+  const src = ['# Guide\n\n  kept  as written\n', '# Format\n\n| a |\n'];
+  const [guideDoc, formatDoc] = EMBEDDED_DOCS;
   const page = '<meta charset="utf-8">\n<title>T</title>\n<div></div>\n';
-  const good = injectGuide(page, md);
-  const guideCases = [
-    ['the guide embedded once', good, true],
-    ['no guide', page, false],
-    ['the guide twice', injectGuide(page, md).replace('<div>', guideBlock(md) + '<div>'), false],
-    ['a guide whose text differs', injectGuide(page, md + 'x'), false],
-    ['a guide with whitespace changed', good.replace('  kept  as', ' kept as'), false],
-    ['an executable guide', good.replace('text/markdown', 'module'), false],
-    ['a guide away from <title>', page + guideBlock(md), false],
+  const good = injectDocs(page, src, 'abc1234');
+  const gBlock = docBlock(guideDoc, src[0], 'abc1234');
+  const fBlock = docBlock(formatDoc, src[1], 'abc1234');
+  const embeddedCases = [
+    ['both documents embedded', good, true],
+    ['an unknown commit', injectDocs(page, src, 'unknown'), true],
+    ['nothing embedded', page, false],
+    ['no board format', good.replace(fBlock, ''), false],
+    ['the guide twice', good.replace('<div>', gBlock + '<div>'), false],
+    ['a guide whose text differs', injectDocs(page, [src[0] + 'x', src[1]], 'abc1234'), false],
+    ['a format whose text differs', injectDocs(page, [src[0], src[1] + 'x'], 'abc1234'), false],
+    ['whitespace changed', good.replace('  kept  as', ' kept as'), false],
+    ['an executable block', good.replace('text/markdown', 'module'), false],
+    ['a bad commit', good.replaceAll('abc1234', 'main'), false],
+    ['two commits', good.replace('abc1234', 'def5678'), false],
+    ['the blocks swapped', good.replace(gBlock + fBlock, fBlock + gBlock), false],
+    ['the blocks away from <title>', page + gBlock + fBlock, false],
+    ['the blocks apart', good.replace(fBlock, '') + fBlock, false],
   ];
-  for (const [what, html, shouldPass] of guideCases) {
-    const passed = checkGuide(html, md).length === 0;
+  for (const [what, html, shouldPass] of embeddedCases) {
+    const passed = checkEmbedded(html, src).length === 0;
     if (passed !== shouldPass)
-      failures.push(`checkGuide with ${what}: expected ${shouldPass ? 'pass' : 'fail'}`);
+      failures.push(`checkEmbedded with ${what}: expected ${shouldPass ? 'pass' : 'fail'}`);
   }
 }
 
@@ -150,5 +161,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  `check:dist self-test: OK (${externalFiles.length} external fixtures caught, ${cleanInputs.length} clean inputs pass, checkDist and checkGuide cases pass)`,
+  `check:dist self-test: OK (${externalFiles.length} external fixtures caught, ${cleanInputs.length} clean inputs pass, checkDist and checkEmbedded cases pass)`,
 );

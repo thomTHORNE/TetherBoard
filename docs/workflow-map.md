@@ -37,3 +37,4 @@ The user's request for change set the workflow to Light.
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
 | 7 | Feature guide for Claude Code: `docs/claude-guide.md`, embedded in `dist/index.html` as an inert block, a `check:dist` check and a sync test | Light | Docs and build only: no change to app behaviour, the board format, keys or ids | Agreed | [#14](https://github.com/thomTHORNE/TetherBoard/pull/14) |
+| 8 | Embed `docs/board-format.md` in the page as `#claude-board-format`, stamp both blocks with `data-commit`, size budget 245,000 | Light | Build and docs only; the user chose option A (whole file, budget raised) | Agreed | [#15](https://github.com/thomTHORNE/TetherBoard/pull/15) |
