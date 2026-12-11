@@ -28,4 +28,4 @@ Mockups: screens 9 and 10 on the same design canvas. Saving format agreed 2026-1
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
 | 6A | Board lanes: saving format (lanes and sub-lanes), drawing, place, title, rename, move, delete | Medium | Lanes are low-value, but saving them changes `clean()`, which every board passes through: one reviewer checks old boards come through unchanged | Agreed | [#12](https://github.com/thomTHORNE/TetherBoard/pull/12) |
-| 6B | Sub-lanes: hover +, drag to create, slide along the parent, nested sub-lanes | Light | Interaction only: no format or saving change | Agreed | |
+| 6B | Sub-lanes: hover +, drag to create, slide along the parent, nested sub-lanes | Light | Interaction only: no format or saving change | Agreed | [#13](https://github.com/thomTHORNE/TetherBoard/pull/13) |
