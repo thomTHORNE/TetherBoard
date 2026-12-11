@@ -20,3 +20,9 @@ Mockups: the design canvas "TetherBoard: frame minimizing and card status mockup
 | 3 | Solo one frame | Light | Per viewer; nothing is saved into the board | Agreed || [#9](https://github.com/thomTHORNE/TetherBoard/pull/9) |
 | 4 | Card status and frame status (both approved format changes; a Done or Dropped frame changes how its cards look, not their own status) | Full | Board format change: `clean()` drops unknown fields on save, so a mistake silently erases status from saved boards | Agreed | [#10](https://github.com/thomTHORNE/TetherBoard/pull/10) |
 | 5 | Lens: All, Current, Focus | Light | Per viewer; nothing is saved into the board | Agreed | [#11](https://github.com/thomTHORNE/TetherBoard/pull/11) |
+
+## Board lanes (planned 2026-12-11)
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 6 | Board lanes: titled full-span lines, all horizontal or all vertical per board, with sub-lanes from a point on a parent lane; deletable | Full | Board format change: lanes are saved in the board, and `clean()` drops unknown fields on save, so a mistake silently erases lanes from saved boards | Proposed | |
