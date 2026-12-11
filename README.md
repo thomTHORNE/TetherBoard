@@ -3,6 +3,7 @@
 An infinite-canvas thinking board (cards, links, frames, image pins, tags, multiple boards) delivered as a single HTML file and run as a Claude artifact.
 
 - Boards are saved through the artifact `db` (collection `boards`, one document per board). Outside Claude the page falls back to `localStorage`.
+- Cards and frames have a status. Click a card's number to open the status menu, or press 1 to 4 to set Focus, Active, Done or Dropped. The frame menu has a Status group.
 - Claude collaborates by reading and writing those board documents. The format is in [`docs/board-format.md`](docs/board-format.md).
 
 Status: v1 (tag `v1`) has been refactored into typed modules with the same behaviour. Work now is bug fixes and features; known bugs are in [`docs/bugs.md`](docs/bugs.md).
