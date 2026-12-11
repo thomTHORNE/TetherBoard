@@ -134,8 +134,10 @@ export interface Store {
   frameDrop: FrameDrop | null;
   /** Frames this viewer has minimized on the open board (kept in this browser, never in the board). */
   minimized: Set<string>;
-  /** Frames this viewer shows as a chip when minimized; the rest show a summary. */
+  /** Frames this viewer chose to show as a chip when minimized. */
   chipStyle: Set<string>;
+  /** Frames this viewer chose to show as a summary; a frame in neither set follows its status (tileStyleOf). */
+  sumStyle: Set<string>;
   /** Each minimized frame's tile size as last measured, so a drag finds drop targets without measuring. */
   tileSizes: Map<string, { w: number; h: number }>;
   /** Solo: the one frame kept open, and the frames minimized before it began (restored when it ends). */
@@ -194,6 +196,7 @@ export const store: Store = {
   frameDrop: null,
   minimized: new Set(),
   chipStyle: new Set(),
+  sumStyle: new Set(),
   tileSizes: new Map(),
   solo: null,
   labelEdit: null,

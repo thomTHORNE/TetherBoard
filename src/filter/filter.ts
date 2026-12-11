@@ -1,5 +1,14 @@
 import { tagKey } from '../schema/tags';
-import type { BoardTag, Card, Pin } from '../schema/types';
+import type { BoardTag, Card, FilterTag, Pin } from '../schema/types';
+import { STATUSES, cardStatus, statusLabel } from '../status/status';
+
+/** Colours of the status options and chips (the status looks in app.css use the same hues). */
+const STATUS_COLORS: Readonly<Record<string, string>> = {
+  focus: '#2783de',
+  active: '#a19e99',
+  done: '#50946e',
+  dropped: '#7d7a75',
+};
 
 /** Whether the card has a tag in the active filter. False when no filter is set. */
 export function matchesFilter(card: Card, keys: ReadonlySet<string>): boolean {
@@ -7,7 +16,20 @@ export function matchesFilter(card: Card, keys: ReadonlySet<string>): boolean {
   // tags array is "no match" instead of a TypeError.
   // A blank label is not skipped here (unlike boardTags): its key ('custom:')
   // still matches if it is in the set.
-  return keys.size > 0 && card.tags.some((t) => keys.has(tagKey(t)));
+  // A card's own status counts, a frame's does not.
+  return (
+    keys.size > 0 &&
+    (keys.has('is:' + cardStatus(card)) || card.tags.some((t) => keys.has(tagKey(t))))
+  );
+}
+
+/** Statuses whose `is:<name>` or `<name>` starts with the typed text, not yet in the filter. */
+export function statusOptions(input: string, keys: ReadonlySet<string>): FilterTag[] {
+  const q = input.trim().toLowerCase();
+  if (!q) return [];
+  return STATUSES.filter(
+    (s) => !keys.has('is:' + s) && (('is:' + s).startsWith(q) || s.startsWith(q)),
+  ).map((s) => ({ key: 'is:' + s, prop: 'is', label: statusLabel(s), color: STATUS_COLORS[s] }));
 }
 
 /**

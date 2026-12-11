@@ -37,6 +37,8 @@ export interface Card {
   title: string;
   desc: string;
   done: boolean;
+  /** Absent unless focus or dropped; done stays `done` (docs/specs/status.md). */
+  status?: 'focus' | 'dropped';
   tags: Tag[];
   w?: number;
   h?: number;
@@ -68,6 +70,7 @@ export interface Frame {
   w: number;
   h: number;
   cards: string[];
+  status?: 'focus' | 'done' | 'dropped';
 }
 
 /** clean() output and the live `state`. */
@@ -116,7 +119,8 @@ export interface TypeDef {
 }
 export interface FilterTag {
   key: string;
-  prop: TagProp;
+  /** 'is' marks a status option (key `is:<status>`). */
+  prop: TagProp | 'is';
   label: string;
   color: string;
 }

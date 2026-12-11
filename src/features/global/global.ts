@@ -16,6 +16,8 @@ import { endSolo, toggleSolo } from '../minimize/solo';
 import { closeFrameMenu } from '../minimize/frame-menu';
 import { deletePin, setAnnotating } from '../pins/pins';
 import { addCardAtCenter, deleteCard } from '../cards/cards';
+import { STATUSES } from '../../status/status';
+import { closeStatusMenu, setCardsStatus } from '../status/status-ui';
 import { query } from '../../util/dom';
 
 /**
@@ -56,7 +58,7 @@ export function initGlobal(): void {
     if (e.key === 'Escape') {
       if (store.editingTag) closeTagPop();
       else if (!boardPanel.hidden) closeBoardPanel();
-      else if (closeFrameMenu()) return;
+      else if (closeFrameMenu() || closeStatusMenu()) return;
       else if (store.annotating && !typing) setAnnotating(null);
       else if (store.solo && !typing) endSolo();
       else if (store.selected || store.multi.size) setSelected(null);
@@ -125,6 +127,19 @@ export function initGlobal(): void {
       // Cards behind a tile are left out: they can't be seen.
       const ids = store.state.cards.filter((c) => !minFrameOf(c.id)).map((c) => c.id);
       if (ids.length) setMulti(ids);
+    }
+    // 1-4 set Focus, Active, Done, Dropped on the selected card or cards, as one edit.
+    const slot = ['1', '2', '3', '4'].indexOf(e.key);
+    if (slot >= 0 && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+      const ids = store.multi.size
+        ? [...store.multi]
+        : store.selected && store.selected.type === 'card'
+          ? [store.selected.id]
+          : [];
+      if (ids.length) {
+        e.preventDefault();
+        setCardsStatus(ids, STATUSES[slot]);
+      }
     }
     if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();

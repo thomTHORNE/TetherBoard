@@ -3,6 +3,7 @@
 // this browser and never in the board: these functions read the board and
 // that choice, and change neither.
 import type { Card, Frame, Link } from '../schema/types';
+import { frameStatus } from '../status/status';
 
 /** How a minimized frame is drawn: a summary tile, or a one-line chip. */
 export type TileStyle = 'summary' | 'chip';
@@ -13,7 +14,12 @@ export interface MinimizedRecord {
   min: string[];
   /** Frames whose style is the chip, minimized or not; the rest use the summary. */
   chip: string[];
+  /** Frames this viewer chose the summary for, so a Done or Dropped frame can still show one. */
+  sum: string[];
 }
+
+/** What is stored: `sum` is left out when empty. */
+export type StoredMinimized = Omit<MinimizedRecord, 'sum'> & { sum?: string[] };
 
 /** Reads a stored record; anything unreadable counts as nothing minimized. */
 export function parseMinimized(raw: string | null): MinimizedRecord {
@@ -25,10 +31,11 @@ export function parseMinimized(raw: string | null): MinimizedRecord {
   }
   const ids = (x: unknown): string[] =>
     Array.isArray(x) ? [...new Set(x.filter((s): s is string => typeof s === 'string'))] : [];
-  if (typeof v !== 'object' || v === null) return { min: [], chip: [] };
+  if (typeof v !== 'object' || v === null) return { min: [], chip: [], sum: [] };
   return {
     min: ids((v as Record<string, unknown>).min),
     chip: ids((v as Record<string, unknown>).chip),
+    sum: ids((v as Record<string, unknown>).sum),
   };
 }
 
@@ -37,13 +44,32 @@ export function minimizedRecord(
   min: Iterable<string>,
   chip: Iterable<string>,
   frames: readonly Frame[],
-): MinimizedRecord | null {
+  sum: Iterable<string> = [],
+): StoredMinimized | null {
   const has = new Set(frames.map((f) => f.id));
-  const rec = {
+  const kept = [...sum].filter((id) => has.has(id));
+  const rec: StoredMinimized = {
     min: [...min].filter((id) => has.has(id)),
     chip: [...chip].filter((id) => has.has(id)),
+    // Left out when empty, so records without it keep their shape.
+    ...(kept.length ? { sum: kept } : {}),
   };
-  return rec.min.length || rec.chip.length ? rec : null;
+  return rec.min.length || rec.chip.length || kept.length ? rec : null;
+}
+
+/**
+ * The style a minimized frame is drawn in: this viewer's explicit choice, else
+ * a chip for a Done or Dropped frame and a summary for the rest.
+ */
+export function tileStyleOf(
+  fr: Frame,
+  chip: ReadonlySet<string>,
+  sum: ReadonlySet<string>,
+): TileStyle {
+  if (chip.has(fr.id)) return 'chip';
+  if (sum.has(fr.id)) return 'summary';
+  const s = frameStatus(fr);
+  return s === 'done' || s === 'dropped' ? 'chip' : 'summary';
 }
 
 /** One colour of a tile's type bar: cards with this first type tag. */

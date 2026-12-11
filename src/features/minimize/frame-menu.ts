@@ -3,6 +3,10 @@
 // section 5.22). All four change only what this viewer sees, so the menu works
 // on a view-only board too.
 import { frameById, store } from '../../store/store';
+import { STATUSES, frameStatus, setFrameStatus, statusLabel } from '../../status/status';
+import type { Status } from '../../status/status';
+import { renderLinks } from '../links/links';
+import { scheduleSave } from '../persistence/persistence';
 import { isMinimized, toggleMinimized } from './minimize-ui';
 import { minimizeOthers, openAll, toggleSolo } from './solo';
 
@@ -24,11 +28,14 @@ function menuEl(): HTMLElement {
   m.addEventListener('pointerdown', (e) => e.stopPropagation());
   m.addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return;
-    const b = e.target.closest('button[data-act]');
+    const b = e.target.closest('button[data-act], button[data-status]');
     if (!(b instanceof HTMLButtonElement) || !menuFrame) return;
     const id = menuFrame;
     closeFrameMenu();
-    if (b.dataset.act === 'min') toggleMinimized(id);
+    if (b.dataset.status) {
+      const s = STATUSES.find((x) => x === b.dataset.status);
+      if (s) setStatusOf(id, s);
+    } else if (b.dataset.act === 'min') toggleMinimized(id);
     else if (b.dataset.act === 'solo') toggleSolo(id);
     else if (b.dataset.act === 'others') minimizeOthers(id);
     else if (b.dataset.act === 'all') openAll();
@@ -55,9 +62,20 @@ function menuEl(): HTMLElement {
   return m;
 }
 
+/** Sets a frame's status: one edit, saved and undoable. */
+function setStatusOf(id: string, s: Status): void {
+  const fr = frameById(id);
+  if (!fr || store.readOnly || frameStatus(fr) === s) return;
+  setFrameStatus(fr, s);
+  // The full redraw paints the frame, its tile and its cards' in-dropped look.
+  renderLinks();
+  scheduleSave();
+}
+
 /** Opens the menu for a frame under its "⋯" button. */
 export function openFrameMenu(id: string, button: HTMLElement): void {
-  if (!frameById(id)) return;
+  const frame = frameById(id);
+  if (!frame) return;
   const m = menuEl();
   if (menuFrame === id && !m.hidden) {
     closeFrameMenu();
@@ -87,6 +105,26 @@ export function openFrameMenu(id: string, button: HTMLElement): void {
     }
     m.appendChild(b);
   });
+  // Status edits the board, so a viewer who can't edit doesn't get it.
+  if (!store.readOnly) {
+    const now = frameStatus(frame);
+    const head = document.createElement('div');
+    head.className = 'menu-head';
+    head.setAttribute('role', 'presentation');
+    head.textContent = 'Status';
+    m.appendChild(head);
+    STATUSES.forEach((s) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitemradio');
+      b.setAttribute('aria-checked', String(s === now));
+      b.dataset.status = s;
+      const label = document.createElement('span');
+      label.textContent = statusLabel(s);
+      b.appendChild(label);
+      m.appendChild(b);
+    });
+  }
   menuFrame = id;
   m.hidden = false;
   const r = button.getBoundingClientRect();

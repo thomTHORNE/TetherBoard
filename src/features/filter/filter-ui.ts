@@ -1,8 +1,15 @@
 // The tag filter bar: chips for the active filter, the options menu, and the
 // `#n` / `#n.p` jump (docs/architecture/modules.md §5.11). The matching rules
 // are in src/filter/filter.ts.
-import type { TagProp } from '../../schema/types';
-import { boardTags, filterOptions, matchesFilter, numQuery } from '../../filter/filter';
+import type { FilterTag } from '../../schema/types';
+import {
+  boardTags,
+  filterOptions,
+  matchesFilter,
+  numQuery,
+  statusOptions,
+} from '../../filter/filter';
+import { cardStatus } from '../../status/status';
 import { cardById, store } from '../../store/store';
 import { flashPin } from '../pins/pins';
 import { goToCard } from '../cards/cards';
@@ -40,7 +47,8 @@ export function renderFilter(): void {
     const chip = document.createElement('span');
     chip.className = 'tag';
     chip.style.setProperty('--tc', t.color);
-    chip.title = (t.prop === 'type' ? 'Type: ' : 'Custom: ') + t.label;
+    chip.title =
+      (t.prop === 'is' ? 'Status: ' : t.prop === 'type' ? 'Type: ' : 'Custom: ') + t.label;
     const lab = document.createElement('span');
     lab.className = 'tag-label';
     lab.textContent = t.label;
@@ -68,9 +76,19 @@ export function renderFilter(): void {
   if (store.minimized.size) renderLinks();
 }
 
+/** What the menu offers for the typed text: statuses first, then board tags. */
+function menuOptions(): (FilterTag & { count?: number })[] {
+  const { input } = ui();
+  const statuses = statusOptions(input.value, store.filterKeys).map((o) => ({
+    ...o,
+    count: store.state.cards.filter((c) => 'is:' + cardStatus(c) === o.key).length,
+  }));
+  return [...statuses, ...filterOptions(store.state.cards, store.filterKeys, input.value)];
+}
+
 function renderFilterMenu(): void {
   const { input, menu } = ui();
-  const opts = filterOptions(store.state.cards, store.filterKeys, input.value);
+  const opts = menuOptions();
   // v1-quirk: ArrowDown with no options sets filterActive to -1, and this clamp
   // keeps it there, so if options appear without a reset (a render from a tag
   // edit while the menu is open) no row is highlighted and Enter adds nothing.
@@ -101,12 +119,12 @@ function renderFilterMenu(): void {
     menu.appendChild(p);
     return;
   }
-  let lastProp: TagProp | null = null;
+  let lastProp: FilterTag['prop'] | null = null;
   opts.forEach((t, i) => {
     if (t.prop !== lastProp) {
       lastProp = t.prop;
       const h = document.createElement('h3');
-      h.textContent = t.prop === 'type' ? 'Type' : 'Custom';
+      h.textContent = t.prop === 'is' ? 'Status' : t.prop === 'type' ? 'Type' : 'Custom';
       menu.appendChild(h);
     }
     const b = document.createElement('button');
@@ -121,7 +139,7 @@ function renderFilterMenu(): void {
     lab.textContent = t.label;
     chip.appendChild(lab);
     const cnt = document.createElement('small');
-    cnt.textContent = String(t.count);
+    cnt.textContent = String(t.count ?? 0);
     b.append(chip, cnt);
     menu.appendChild(b);
   });
@@ -140,7 +158,9 @@ function closeFilterMenu(): void {
 /** Adds the board tag with this key to the filter, unless it is unknown or already active. */
 export function addFilter(key: string): void {
   const { input } = ui();
-  const t = boardTags(store.state.cards).find((x) => x.key === key);
+  const t =
+    boardTags(store.state.cards).find((x) => x.key === key) ??
+    statusOptions(key, new Set<string>()).find((x) => x.key === key);
   if (!t || store.filterKeys.has(key)) return;
   // filterTags is mutated here but replaced in removeFilter, as in v1.
   store.filterTags.push({ key: t.key, prop: t.prop, label: t.label, color: t.color });
@@ -186,7 +206,7 @@ export function initFilter(): void {
     renderFilterMenu();
   });
   input.addEventListener('keydown', (e) => {
-    const opts = filterOptions(store.state.cards, store.filterKeys, input.value);
+    const opts = menuOptions();
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       filterActive = Math.min(opts.length - 1, filterActive + 1);

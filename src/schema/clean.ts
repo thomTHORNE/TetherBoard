@@ -41,6 +41,8 @@ export function clean(src: unknown): Board {
       title: String(c.title || ''),
       desc: String(c.desc || ''),
       done: !!c.done,
+      // Right after done, so the saved text keeps it next to done.
+      ...(c.status === 'focus' || c.status === 'dropped' ? { status: c.status } : {}),
       tags: [],
     };
     let typed = false;
@@ -143,6 +145,10 @@ export function clean(src: unknown): Board {
       cards: (Array.isArray(fr.cards) ? (fr.cards as readonly unknown[]) : []).filter(
         (id): id is string => ids.has(id) && !used.has(id) && !!used.add(id),
       ),
+      // Last key, so frames without a status clean exactly as before.
+      ...(fr.status === 'focus' || fr.status === 'done' || fr.status === 'dropped'
+        ? { status: fr.status }
+        : {}),
     }));
   // v1-quirk: duplicate links (by id or by ends) are kept.
   const links: Link[] = srcLinks

@@ -7,6 +7,7 @@ import type { Card, Pin, Point, Tag } from '../../schema/types';
 import { CARD_W, IMG_MAX_W, MAX_W, MIN_W, PALETTE } from '../../schema/constants';
 import { cardType } from '../../schema/tags';
 import { matchesFilter } from '../../filter/filter';
+import { cardStatus, setCardStatus } from '../../status/status';
 import { cardById, pinOf, store } from '../../store/store';
 import { applyView, syncAll, toWorld } from '../canvas/canvas';
 import { refreshHighlights, renderLinks, startConnect } from '../links/links';
@@ -24,6 +25,7 @@ import { setMulti, setSelected } from '../selection/selection';
 import { closeTagPop, openTagPop } from '../tags/tags';
 import { showToast } from '../shell/shell';
 import { closeBoardPanel } from '../boards/boards';
+import { openStatusMenu } from '../status/status-ui';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
@@ -139,6 +141,7 @@ export function createCardEl(card: Card): HTMLElement {
   el.dataset.id = card.id;
   el.innerHTML =
     '<div class="grip" aria-hidden="true"></div>' +
+    '<span class="card-state" hidden></span>' +
     '<button class="card-num" type="button" title="Copy reference"></button>' +
     '<div class="type-row"></div>' +
     '<div class="card-head">' +
@@ -249,6 +252,12 @@ export function updateCardEl(card: Card): HTMLElement {
   autosize(desc);
   renderDesc(el, card);
   el.classList.toggle('done', card.done);
+  const st = cardStatus(card);
+  el.classList.toggle('st-focus', st === 'focus');
+  el.classList.toggle('st-dropped', st === 'dropped');
+  const stateEl = el.querySelector('.card-state') as HTMLElement;
+  stateEl.hidden = st !== 'focus' && st !== 'dropped';
+  if (!stateEl.hidden) stateEl.textContent = st === 'focus' ? 'Focus' : 'Dropped';
   const numEl = el.querySelector('.card-num') as HTMLElement;
   if (numEl.textContent !== '#' + card.num) {
     numEl.textContent = '#' + card.num;
@@ -742,8 +751,11 @@ function onClick(e: MouseEvent): void {
   if (!el) return;
   const card = cardById(el.dataset.id as string);
   if (!card) return;
-  if (target.closest('.card-num')) {
-    copyRef(card);
+  const numBtn = target.closest<HTMLElement>('.card-num');
+  if (numBtn) {
+    // The number opens the status menu, which has Copy reference; a viewer who can't edit gets the copy at once.
+    if (store.readOnly) copyRef(card);
+    else openStatusMenu(card, numBtn);
     return;
   }
   if (target.closest('.desc-more')) {
@@ -770,8 +782,11 @@ function onClick(e: MouseEvent): void {
     return;
   }
   if (target.closest('.check')) {
-    card.done = !card.done;
+    // Ticking is Done, unticking is Active: either way the status key goes.
+    setCardStatus(card, card.done ? 'active' : 'done');
     updateCardEl(card);
+    // A dropped card's links fade; ticking it makes it Done, so they come back.
+    renderLinks();
     scheduleSave();
     return;
   }
