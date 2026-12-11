@@ -6,6 +6,7 @@ import { boardTags, filterOptions, matchesFilter, numQuery } from '../../filter/
 import { cardById, store } from '../../store/store';
 import { flashPin } from '../pins/pins';
 import { goToCard } from '../cards/cards';
+import { renderLinks } from '../links/links';
 import { query } from '../../util/dom';
 import { plural } from '../../util/text';
 
@@ -63,6 +64,8 @@ export function renderFilter(): void {
   box.classList.toggle('active', store.filterKeys.size > 0);
   input.placeholder = store.filterKeys.size ? 'Add tag' : 'Filter by tag or #number';
   if (!menu.hidden) renderFilterMenu();
+  // A tile counts its matching cards, and its size can change with that count.
+  if (store.minimized.size) renderLinks();
 }
 
 function renderFilterMenu(): void {

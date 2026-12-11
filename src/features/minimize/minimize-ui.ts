@@ -1,0 +1,308 @@
+// Minimized frames: minimizing and opening, the tile a minimized frame is drawn
+// as, its summary/chip toggle, the peek that lists its cards, and remembering
+// all of it in this browser (docs/architecture/modules.md section 5.21). The
+// rules are in src/minimize/minimize.ts. Nothing here writes into the board:
+// a minimized frame is this viewer's choice alone.
+import type { Card, Frame } from '../../schema/types';
+import { MIN_KEY } from '../../schema/keys';
+import { matchesFilter } from '../../filter/filter';
+import { minimizedRecord, parseMinimized, tileSummary } from '../../minimize/minimize';
+import { cardById, frameById, minFrameOf, store } from '../../store/store';
+import { lsGet, lsRemove, lsSet } from '../../util/storage';
+import { plural } from '../../util/text';
+import { renderLinks } from '../links/links';
+import { paintMulti, setSelected } from '../selection/selection';
+import { goToCard } from '../cards/cards';
+
+/** How many cards the peek lists before "and N more". */
+const PEEK_MAX = 6;
+/** The peek opens after the pointer rests this long on a tile, and closes this long after it leaves. */
+const PEEK_OPEN_MS = 250,
+  PEEK_CLOSE_MS = 200;
+
+export const ICON_MINIMIZE =
+  '<svg viewBox="0 0 16 16"><path d="M4 10.5h8"/><path d="M3 3.5h10v9H3z" opacity=".45"/></svg>';
+export const ICON_OPEN = '<svg viewBox="0 0 16 16"><path d="M3 3.5h10v9H3zM3 6.5h10"/></svg>';
+export const ICON_STYLE = '<svg viewBox="0 0 16 16"><path d="M3 4h10v5H3zM3 11.5h6"/></svg>';
+
+/** Loads what this browser remembers for the open board. */
+export function loadMinimized(): void {
+  const rec = parseMinimized(store.currentId ? lsGet(MIN_KEY + store.currentId) : null);
+  store.minimized = new Set(rec.min);
+  store.chipStyle = new Set(rec.chip);
+  closePeek();
+}
+
+/** Remembers the open board's minimized frames and styles in this browser. */
+function saveMinimized(): void {
+  if (!store.currentId) return;
+  const rec = minimizedRecord(store.minimized, store.chipStyle, store.state.frames);
+  if (rec) lsSet(MIN_KEY + store.currentId, JSON.stringify(rec));
+  else lsRemove(MIN_KEY + store.currentId);
+}
+
+/** Forgets a deleted board's minimized frames. */
+export function forgetMinimized(boardId: string): void {
+  lsRemove(MIN_KEY + boardId);
+}
+
+export function isMinimized(frameId: string): boolean {
+  return store.minimized.has(frameId);
+}
+
+/** Minimizes or opens a frame. A card hidden by minimizing it leaves the selection; the frame is selected instead. */
+export function setMinimized(frameId: string, min: boolean): void {
+  const fr = frameById(frameId);
+  if (!fr || store.minimized.has(frameId) === min) return;
+  if (min) {
+    store.minimized.add(frameId);
+    const inside = new Set(fr.cards);
+    if (store.selected && store.selected.type === 'card' && inside.has(store.selected.id))
+      setSelected({ type: 'frame', id: frameId });
+    if ([...store.multi].some((id) => inside.has(id))) {
+      store.multi = new Set([...store.multi].filter((id) => !inside.has(id)));
+      paintMulti();
+    }
+    if (store.annotating && inside.has(store.annotating)) store.annotating = null;
+    const sel = store.selected;
+    if (sel && sel.type === 'link') {
+      const l = store.state.links.find((x) => x.id === sel.id);
+      // Its line now ends on the tile, where links are drawn but not edited.
+      if (l && (inside.has(l.a) || inside.has(l.b))) setSelected({ type: 'frame', id: frameId });
+    }
+  } else store.minimized.delete(frameId);
+  closePeek();
+  saveMinimized();
+  renderLinks();
+}
+
+export function toggleMinimized(frameId: string): void {
+  setMinimized(frameId, !store.minimized.has(frameId));
+}
+
+/** Switches a frame's tile between the summary and the chip; remembered for the next time it is minimized. */
+export function toggleTileStyle(frameId: string): void {
+  if (store.chipStyle.has(frameId)) store.chipStyle.delete(frameId);
+  else store.chipStyle.add(frameId);
+  closePeek();
+  saveMinimized();
+  renderLinks();
+}
+
+/** Opens the minimized frame a card is in, so the card shows. True if one was opened. */
+export function revealCard(cardId: string): boolean {
+  const fr = minFrameOf(cardId);
+  if (!fr) return false;
+  setMinimized(fr.id, false);
+  return true;
+}
+
+/** The cards of a frame that match the active filter. */
+function matchesIn(fr: Frame): Card[] {
+  if (!store.filterKeys.size) return [];
+  return fr.cards
+    .map((id) => cardById(id))
+    .filter((c): c is Card => !!c && matchesFilter(c, store.filterKeys));
+}
+
+function setText(el: Element, text: string): void {
+  if (el.textContent !== text) el.textContent = text;
+}
+
+/** A part of the frame element that createFrameEl always makes. */
+function part(el: HTMLElement, sel: string): HTMLElement {
+  const c = el.querySelector(sel);
+  if (!(c instanceof HTMLElement)) throw new TypeError('Frame element has no ' + sel);
+  return c;
+}
+
+/**
+ * Brings a frame element's tile up to date: its classes and, while
+ * minimized, the count, type bar and done line. Writes only what changed, so
+ * a redraw that changes nothing lays nothing out again.
+ */
+export function paintTile(fr: Frame, el: HTMLElement): void {
+  const min = store.minimized.has(fr.id),
+    chip = store.chipStyle.has(fr.id);
+  el.classList.toggle('min', min);
+  el.classList.toggle('chip', min && chip);
+  const btn = part(el, '.frame-min');
+  const label = min ? 'Open frame' : 'Minimize frame';
+  if (btn.title !== label + ' (M)') {
+    btn.title = label + ' (M)';
+    btn.setAttribute('aria-label', label);
+    btn.innerHTML = min ? ICON_OPEN : ICON_MINIMIZE;
+  }
+  const style = part(el, '.frame-style');
+  const other = chip ? 'Show as summary' : 'Show as chip';
+  if (style.title !== other) {
+    style.title = other;
+    style.setAttribute('aria-label', other);
+  }
+  if (!min) {
+    el.classList.remove('match');
+    return;
+  }
+  // A tile sizes itself; renderFrames sizes only open frames.
+  if (el.style.width) el.style.width = '';
+  if (el.style.height) el.style.height = '';
+  const s = tileSummary(fr, cardById);
+  const matches = matchesIn(fr).length;
+  el.classList.toggle('match', matches > 0);
+  const count = part(el, '.tile-count');
+  setText(
+    count,
+    matches ? matches + ' match' : chip ? String(s.count) : plural(s.count, 'card', 'cards'),
+  );
+  setText(part(el, '.tile-line'), s.done + ' done · ' + (s.count - s.done) + ' open');
+  const bar = part(el, '.tile-bar');
+  // The bar's segments as one string, so an unchanged bar is not rebuilt.
+  const key = s.types.map((t) => t.color + ':' + t.n).join(',') + '/' + s.count;
+  if (bar.dataset.key !== key) {
+    bar.dataset.key = key;
+    bar.textContent = '';
+    s.types.forEach((t) => {
+      const seg = document.createElement('span');
+      seg.style.flexGrow = String(t.n);
+      seg.style.background = t.color;
+      seg.title = t.label;
+      bar.appendChild(seg);
+    });
+    const untyped = s.count - s.types.reduce((n, t) => n + t.n, 0);
+    if (untyped > 0) {
+      const seg = document.createElement('span');
+      seg.className = 'untyped';
+      seg.style.flexGrow = String(untyped);
+      bar.appendChild(seg);
+    }
+  }
+}
+
+// The peek: one popover, for the tile the pointer is on.
+let peek: HTMLElement | null = null;
+let peekFrame: string | null = null;
+let openTimer: ReturnType<typeof setTimeout> | undefined;
+let closeTimer: ReturnType<typeof setTimeout> | undefined;
+
+function peekEl(): HTMLElement {
+  if (peek) return peek;
+  peek = document.createElement('div');
+  peek.id = 'tile-peek';
+  peek.className = 'tile-peek';
+  peek.hidden = true;
+  peek.addEventListener('pointerenter', () => clearTimeout(closeTimer));
+  peek.addEventListener('pointerleave', () => schedulePeekClose());
+  peek.addEventListener('pointerdown', (e) => e.stopPropagation());
+  peek.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element)) return;
+    const b = e.target.closest('button');
+    if (!(b instanceof HTMLButtonElement) || !peekFrame) return;
+    const frameId = peekFrame;
+    if (b.dataset.card) {
+      const c = cardById(b.dataset.card);
+      setMinimized(frameId, false);
+      if (c) goToCard(c);
+    } else if (b.dataset.act === 'open') {
+      setMinimized(frameId, false);
+      setSelected({ type: 'frame', id: frameId });
+    }
+  });
+  document.body.appendChild(peek);
+  return peek;
+}
+
+function fillPeek(p: HTMLElement, fr: Frame): void {
+  const all = fr.cards.map((id) => cardById(id)).filter((c): c is Card => !!c);
+  const matches = matchesIn(fr);
+  const list = (matches.length ? matches : all).slice().sort((x, y) => x.num - y.num);
+  p.textContent = '';
+  const head = document.createElement('div');
+  head.className = 'peek-head';
+  const what = document.createElement('span');
+  // Text only: titles are the user's.
+  what.textContent =
+    (matches.length
+      ? plural(matches.length, 'match', 'matches')
+      : plural(all.length, 'card', 'cards')) +
+    ' in ' +
+    (fr.title.trim() || 'this frame');
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.dataset.act = 'open';
+  open.textContent = 'Open frame';
+  head.append(what, open);
+  p.appendChild(head);
+  list.slice(0, PEEK_MAX).forEach((c) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'peek-card';
+    b.dataset.card = c.id;
+    const num = document.createElement('span');
+    num.className = 'peek-num';
+    num.textContent = '#' + c.num;
+    const t = document.createElement('span');
+    t.className = 'peek-title';
+    t.textContent = c.title.trim() || 'Untitled card';
+    b.classList.toggle('done', c.done);
+    b.append(num, t);
+    p.appendChild(b);
+  });
+  const more = list.length - PEEK_MAX;
+  const foot = document.createElement('div');
+  foot.className = 'peek-foot';
+  foot.textContent =
+    (more > 0 ? 'and ' + more + ' more · ' : '') + 'click one to open the frame on it';
+  if (list.length) p.appendChild(foot);
+}
+
+function showPeek(frameId: string): void {
+  const fr = frameById(frameId),
+    el = store.frameEls.get(frameId);
+  if (!fr || !el || !store.minimized.has(frameId) || store.frameDragId || store.dragCardId) return;
+  const p = peekEl();
+  peekFrame = frameId;
+  fillPeek(p, fr);
+  p.hidden = false;
+  const r = el.getBoundingClientRect();
+  const w = p.offsetWidth,
+    h = p.offsetHeight;
+  const x = Math.max(8, Math.min(window.innerWidth - w - 8, r.left));
+  const below = r.bottom + 6;
+  const y = below + h + 8 > window.innerHeight ? Math.max(8, r.top - h - 6) : below;
+  p.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+}
+
+function schedulePeekClose(): void {
+  clearTimeout(openTimer);
+  clearTimeout(closeTimer);
+  closeTimer = setTimeout(closePeek, PEEK_CLOSE_MS);
+}
+
+export function closePeek(): void {
+  clearTimeout(openTimer);
+  clearTimeout(closeTimer);
+  peekFrame = null;
+  if (peek) peek.hidden = true;
+}
+
+/** Hover handling for the tiles in the frame layer: rest on a tile to peek inside it. */
+export function initMinimize(framesLayer: HTMLElement): void {
+  framesLayer.addEventListener('pointerover', (e) => {
+    if (!(e.target instanceof Element) || e.pointerType === 'touch') return;
+    const el = e.target.closest('.frame.min');
+    if (!(el instanceof HTMLElement)) return;
+    const id = el.dataset.id ?? '';
+    clearTimeout(closeTimer);
+    if (peekFrame === id) return;
+    clearTimeout(openTimer);
+    openTimer = setTimeout(() => showPeek(id), PEEK_OPEN_MS);
+  });
+  framesLayer.addEventListener('pointerout', (e) => {
+    if (!(e.target instanceof Element)) return;
+    const el = e.target.closest('.frame.min');
+    if (!el || (e.relatedTarget instanceof Node && el.contains(e.relatedTarget))) return;
+    schedulePeekClose();
+  });
+  // A press anywhere on the tile (a drag, a button) closes the peek.
+  framesLayer.addEventListener('pointerdown', closePeek, true);
+}
