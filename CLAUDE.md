@@ -10,6 +10,7 @@ An infinite-canvas thinking board (cards, links, frames, image pins, tags, multi
 
 ## Where things are
 
+- Read `docs/claude-guide.md` first: feature map, per-viewer vs board state, recipes.
 - `src/`: `main.ts` (boot), `schema/ geometry/ graph/ history/ tidy/ filter/ sync/` (pure logic, no DOM), `store/` (the only shared mutable state), `features/<feature>/` (DOM and interaction), `util/`, `styles/`, `types/claude.d.ts`.
 - `tests/unit/` (Vitest, snapshot-based), `tests/e2e/` (Playwright against `dist` with the fake runtime in `tests/support/`), `tests/build/`.
 - `docs/bugs.md` (known bugs), `docs/workflow-map.md` (the workflow each planned feature uses), `docs/architecture/modules.md` (modules as built), `docs/board-format.md`, `docs/runtime/`.
