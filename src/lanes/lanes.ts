@@ -64,3 +64,14 @@ export function laneSubtree(lanes: readonly Lane[], id: string): string[] {
   }
   return out;
 }
+
+/** The lane where sub-lane `id` ends, or null when it runs on forever (or is a top lane). */
+export function laneStop(segs: ReadonlyMap<string, LaneSegment>, id: string): string | null {
+  const s = segs.get(id);
+  if (!s || !s.depth || !Number.isFinite(s.to)) return null;
+  for (const q of segs.values()) {
+    if (q.o === s.o || q.depth >= s.depth || q.c !== s.to) continue;
+    if (s.c >= Math.min(q.from, q.to) && s.c <= Math.max(q.from, q.to)) return q.id;
+  }
+  return null;
+}

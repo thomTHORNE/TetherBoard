@@ -194,6 +194,8 @@ test.describe('editing lanes', () => {
     page,
   }) => {
     await bootBoard(tb, seeded);
+    // Selected first: a press on an unselected lane draws a sub-lane (row 6B).
+    await clickLine(tb, 400, 150);
     await page.mouse.move(400, 150);
     await page.mouse.down();
     await page.mouse.move(400, 180, { steps: 3 });
@@ -258,6 +260,140 @@ test.describe('editing lanes', () => {
     await clickLine(tb, 400, 150);
     await page.keyboard.press('Backspace');
     await tb.expectSaved(BOARD, boardDoc('Lanes', 1, [c1]));
+  });
+});
+
+test.describe('sub-lanes (row 6B)', () => {
+  const plus = (tb: Tb) => tb.page.locator('#lane-plus');
+  const run = (tb: Tb) => tb.page.locator('#lane-run');
+
+  test('hovering an unselected lane shows a + on the line at the pointer', async ({ tb, page }) => {
+    await bootBoard(tb, seeded);
+    await page.mouse.move(400, 150);
+    await expect(plus(tb)).toBeVisible();
+    const b = (await plus(tb).boundingBox())!;
+    expect(Math.round(b.x + b.width / 2)).toBe(400);
+    expect(Math.round(b.y + b.height / 2)).toBe(150);
+    await page.mouse.move(480, 151);
+    await expect
+      .poll(async () => Math.round((await plus(tb).boundingBox())!.x + b.width / 2))
+      .toBe(480);
+    await page.mouse.move(400, 300);
+    await expect(plus(tb)).toBeHidden();
+  });
+
+  test('a selected lane shows no +', async ({ tb, page }) => {
+    await bootBoard(tb, seeded);
+    await clickLine(tb, 400, 150);
+    await expect(lane(tb, 'a')).toHaveClass(/\bselected\b/);
+    await page.mouse.move(450, 150);
+    await expect(plus(tb)).toBeHidden();
+  });
+
+  test('dragging the + off one side draws a sub-lane to the next lane; its title saves it', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, seeded);
+    await page.mouse.move(500, 150);
+    await page.mouse.down();
+    await page.mouse.move(500, 180, { steps: 3 });
+    await page.mouse.move(500, 220, { steps: 3 });
+    await expect(tb.page.locator('#lane-preview')).toBeVisible();
+    await expect(run(tb)).toHaveText('Runs down to Build');
+    await page.mouse.up();
+    await expect(titleInput(tb)).toBeFocused();
+    await page.keyboard.type('Mobile');
+    await page.keyboard.press('Enter');
+    await expect(run(tb)).toBeHidden();
+    await expect.poll(async () => ((await saved(tb)).lanes as JsonObject[]).length).toBe(4);
+    const lanes = (await saved(tb)).lanes as JsonObject[];
+    expect(lanes.slice(0, 3)).toEqual([discovery, build, pricing]);
+    expect(lanes[3]).toEqual({
+      id: expect.any(String),
+      title: 'Mobile',
+      at: 500,
+      parent: 'a',
+      side: 1,
+    });
+    const l = (await line(tb, lanes[3].id as string).boundingBox())!;
+    expect(Math.round(l.x + l.width / 2)).toBe(500);
+    expect(Math.round(l.y)).toBe(150);
+    expect(Math.round(l.y + l.height)).toBe(380);
+    await expect(lane(tb, lanes[3].id as string)).toHaveClass(/\bsub\b/);
+    // One undo step.
+    await tb.undo();
+    await tb.expectSaved(BOARD, seeded);
+  });
+
+  test('upwards with nothing in the way it runs on; Esc or an empty title adds nothing', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, seeded);
+    await page.mouse.move(500, 150);
+    await page.mouse.down();
+    await page.mouse.move(500, 100, { steps: 4 });
+    await expect(run(tb)).toHaveText('Runs up');
+    await page.mouse.up();
+    await page.keyboard.type('Nope');
+    await page.keyboard.press('Escape');
+    await expect(titleInput(tb)).toBeHidden();
+    await expect(tb.page.locator('#lane-preview')).toBeHidden();
+    await page.mouse.move(600, 380);
+    await page.mouse.down();
+    await page.mouse.move(600, 420, { steps: 4 });
+    await page.mouse.up();
+    await page.keyboard.press('Enter');
+    await expect(tb.page.locator('#lanes .lane')).toHaveCount(3);
+    expect(await tb.fake.writes()).toEqual([]);
+  });
+
+  test('a press without dragging off the lane selects it instead', async ({ tb, page }) => {
+    await bootBoard(tb, seeded);
+    await page.mouse.move(500, 380);
+    await page.mouse.down();
+    await page.mouse.move(504, 381);
+    await page.mouse.up();
+    await expect(lane(tb, 'b')).toHaveClass(/\bselected\b/);
+    await expect(titleInput(tb)).toBeHidden();
+    expect(await tb.fake.writes()).toEqual([]);
+  });
+
+  test('sub-lanes can have sub-lanes', async ({ tb, page }) => {
+    await bootBoard(tb, seeded);
+    await page.mouse.move(900, 250);
+    await page.mouse.down();
+    await page.mouse.move(960, 250, { steps: 4 });
+    await expect(run(tb)).toHaveText('Runs right');
+    await page.mouse.up();
+    await page.keyboard.type('Deep');
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(async () => ((await saved(tb)).lanes as JsonObject[])[3])
+      .toEqual({ id: expect.any(String), title: 'Deep', at: 250, parent: 's', side: 1 });
+  });
+
+  test('a selected sub-lane slides along its parent, as one undo step', async ({ tb, page }) => {
+    await bootBoard(tb, seeded);
+    await clickLine(tb, 900, 300);
+    await expect(lane(tb, 's')).toHaveClass(/\bselected\b/);
+    await page.mouse.move(900, 300);
+    await page.mouse.down();
+    await page.mouse.move(930, 300, { steps: 3 });
+    await page.mouse.move(950, 300, { steps: 3 });
+    await page.mouse.up();
+    await tb.expectSaved(BOARD, lanesBoard([discovery, build, { ...pricing, at: 950 }]));
+    await tb.undo();
+    await tb.expectSaved(BOARD, seeded);
+  });
+
+  test('a view-only board shows no +', async ({ tb, page }) => {
+    await bootBoard(tb, seeded);
+    await tb.fake.revoke();
+    await tb.expectViewOnly();
+    await page.mouse.move(400, 150);
+    await expect(plus(tb)).toBeHidden();
   });
 });
 

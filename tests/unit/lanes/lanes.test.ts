@@ -1,6 +1,6 @@
 // Lane geometry (docs/specs/lanes.md section 3): where each lane runs.
 import { describe, expect, it } from 'vitest';
-import { laneSegments, laneSubtree } from '../../../src/lanes/lanes';
+import { laneSegments, laneStop, laneSubtree } from '../../../src/lanes/lanes';
 import type { Lane } from '../../../src/schema/types';
 
 const I = Infinity;
@@ -113,5 +113,26 @@ describe('laneSubtree', () => {
     expect(laneSubtree(lanes, 'a').sort()).toEqual(['a', 's', 't']);
     expect(laneSubtree(lanes, 'u')).toEqual(['u']);
     expect(laneSubtree(lanes, 'none')).toEqual([]);
+  });
+});
+
+describe('laneStop (row 6B: the hint while a sub-lane is drawn)', () => {
+  it('is the lane where a sub-lane ends, or null when it runs on forever', () => {
+    const segs = laneSegments('across', [top('a', 150), top('b', 380), sub('s', 'a', 900, 1)]);
+    expect(laneStop(segs, 's')).toBe('b');
+    const up = laneSegments('across', [top('a', 150), top('b', 380), sub('s', 'a', 900, -1)]);
+    expect(laneStop(up, 's')).toBeNull();
+  });
+
+  it('is a sub-lane for a sub-sub-lane, and null for a top lane or an unknown id', () => {
+    const segs = laneSegments('across', [
+      top('a', 0),
+      sub('s', 'a', 500, 1),
+      sub('t', 'a', 100, 1),
+      sub('u', 's', 200, -1),
+    ]);
+    expect(laneStop(segs, 'u')).toBe('t');
+    expect(laneStop(segs, 'a')).toBeNull();
+    expect(laneStop(segs, 'nope')).toBeNull();
   });
 });

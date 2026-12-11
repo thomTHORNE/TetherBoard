@@ -1,9 +1,9 @@
 // Board lanes (docs/specs/lanes.md sections 4 and 5): drawing, placing,
-// selecting, moving, renaming and deleting. Lanes are drawn in screen
+// selecting, moving, renaming and deleting, and drawing sub-lanes (row 6B). Lanes are drawn in screen
 // coordinates in #lanes, behind #world, so lines stay 2 px at any zoom and
 // endless lines run to the screen's edges. Lane titles come from the board:
 // they are only ever set with textContent.
-import { laneSegments, laneSubtree } from '../../lanes/lanes';
+import { laneSegments, laneStop, laneSubtree } from '../../lanes/lanes';
 import type { LaneSegment } from '../../lanes/lanes';
 import type { Lane, LaneDir } from '../../schema/types';
 import { store } from '../../store/store';
@@ -20,6 +20,10 @@ const TITLE_TOP = 60;
 const BLEED = 12;
 /** Pointer travel before a press on a lane becomes a drag. */
 const DRAG_START = 3;
+/** Pointer travel off a lane before a press on its + draws a sub-lane. */
+const SIDE_START = 12;
+/** The id a sub-lane being drawn has until it is saved. */
+const DRAFT_ID = '\u0000draft';
 
 interface LaneEls {
   root: HTMLElement;
@@ -31,8 +35,12 @@ interface LaneEls {
 const laneEls = new Map<string, LaneEls>();
 /** Placing a new lane: the direction it will run. */
 let placing: { dir: LaneDir } | null = null;
-/** The title field: a new lane at `at`, or renaming lane `id`. */
-let editing: { id: null; at: number; dir: LaneDir } | { id: string } | null = null;
+/** Where a new lane goes: a top lane at `at`, or a sub-lane of `parent` on `side`. */
+type Draft = Omit<Lane, 'id' | 'title'>;
+/** The title field: a new lane, or renaming lane `id`. */
+let editing: { id: null; draft: Draft; dir: LaneDir } | { id: string } | null = null;
+/** A sub-lane being drawn off its parent's + (pointer still down). */
+let drawing: Draft | null = null;
 /** What the delete toast's Undo puts back. */
 let deleted: { before: Lane[]; dir: LaneDir; text: string } | null = null;
 
@@ -43,6 +51,9 @@ const ui = () => ({
   hint: query('#lane-hint', HTMLElement),
   input: query('#lane-title-input', HTMLInputElement),
   tools: query('#lane-tools', HTMLElement),
+  plus: query('#lane-plus', HTMLElement),
+  preview: query('#lane-preview', HTMLElement),
+  run: query('#lane-run', HTMLElement),
 });
 
 const lanesOf = (): Lane[] => store.state.lanes ?? [];
@@ -138,6 +149,42 @@ export function renderLanes(): void {
   });
   placeTools();
   placeInput();
+  paintPreview();
+  // A pan or an edit moves lanes under a resting pointer: the + comes back on its next move.
+  showPlus(null);
+}
+
+/** The sub-lane being drawn or titled, if any. */
+function draftSub(): Draft | null {
+  if (drawing?.side) return drawing;
+  if (editing && editing.id === null && editing.draft.parent !== undefined) return editing.draft;
+  return null;
+}
+
+/** The segments with the draft sub-lane among them, and the draft's own. */
+function draftSegs(d: Draft): { segs: Map<string, LaneSegment>; seg: LaneSegment | undefined } {
+  const segs = laneSegments(dirOf(), [...lanesOf(), { id: DRAFT_ID, title: '', ...d }]);
+  return { segs, seg: segs.get(DRAFT_ID) };
+}
+
+/** Draws the dashed sub-lane being drawn or titled, clipped to the screen. */
+function paintPreview(): void {
+  const { preview, viewport } = ui();
+  const d = draftSub();
+  const seg = d ? draftSegs(d).seg : undefined;
+  preview.hidden = !seg;
+  if (!seg) return;
+  const h = seg.o === 'h';
+  const span = h ? viewport.clientWidth : viewport.clientHeight;
+  const c = toScreen(seg.c, h ? 'y' : 'x');
+  const p = toScreen(seg.from, h ? 'x' : 'y'),
+    q = toScreen(seg.to, h ? 'x' : 'y');
+  const a = Math.max(Math.min(p, q), -BLEED),
+    b = Math.min(Math.max(p, q), span + BLEED);
+  preview.className = seg.o;
+  preview.style.cssText = h
+    ? `left: ${a}px; top: ${c - 0.75}px; width: ${Math.max(b - a, 0)}px`
+    : `left: ${c - 0.75}px; top: ${a}px; height: ${Math.max(b - a, 0)}px`;
 }
 
 /** Selects lane `id`, or none. Selecting a lane clears any other selection. */
@@ -223,7 +270,7 @@ function place(cx: number, cy: number): void {
   stopPlacing();
   // The guide stays where the lane will be while its title is typed.
   moveGuideTo(dir, at);
-  openInput({ id: null, at, dir }, '');
+  openInput({ id: null, draft: { at }, dir }, '');
 }
 
 function moveGuideTo(dir: LaneDir, at: number): void {
@@ -251,8 +298,16 @@ function openInput(what: NonNullable<typeof editing>, value: string): void {
 function placeInput(): void {
   if (!editing) return;
   const { input } = ui();
+  if (editing.id === null && editing.draft.parent !== undefined) {
+    // Where the new sub-lane's title will sit.
+    const seg = draftSegs(editing.draft).seg;
+    if (!seg) return;
+    const a = toScreen(Math.min(seg.from, seg.to), seg.o === 'h' ? 'x' : 'y');
+    input.style.cssText = titleSpot(seg, a, editing.draft.side ?? 1);
+    return;
+  }
   if (editing.id === null) {
-    const c = toScreen(editing.at, editing.dir === 'across' ? 'y' : 'x');
+    const c = toScreen(editing.draft.at, editing.dir === 'across' ? 'y' : 'x');
     input.style.cssText =
       editing.dir === 'across'
         ? `left: 16px; top: ${c - 15}px`
@@ -274,7 +329,11 @@ function commitEdit(): void {
   if (!title || store.readOnly) return;
   if (e.id === null) {
     if (!store.state.lanes?.length) store.state.laneDir = e.dir;
-    store.state.lanes = [...lanesOf(), { id: uid(), title, at: e.at }];
+    // Key order id, title, at, then parent and side for a sub-lane, as clean() writes it.
+    const lane: Lane = { id: uid(), title, ...e.draft };
+    // The parent may have gone (undo, another viewer) while the title was typed.
+    if (lane.parent !== undefined && !laneById(lane.parent)) return;
+    store.state.lanes = [...lanesOf(), lane];
   } else {
     const lane = laneById(e.id);
     if (!lane || lane.title === title) return;
@@ -296,6 +355,7 @@ function closeInput(): void {
   guide.hidden = true;
   guide.classList.remove('placed');
   placeTools();
+  paintPreview();
 }
 
 /** Opens the title field on lane `id` to rename it. */
@@ -352,14 +412,22 @@ function restoreDeleted(): void {
   scheduleSave();
 }
 
-/** A press on a lane's line: selects it, and a drag moves a top lane. */
+/**
+ * A press on the selected lane's line: a drag moves it. A top lane moves
+ * across its own direction with its sub-lanes; a sub-lane slides along its
+ * parent, within the parent's length.
+ */
 function pressLine(id: string, e: PointerEvent): void {
   if (store.readOnly) return;
   e.preventDefault();
-  selectLane(id);
   const lane = laneById(id);
-  if (!lane || lane.parent !== undefined) return;
-  const axis = dirOf() === 'across' ? 'y' : 'x';
+  const segs = laneSegments(dirOf(), lanesOf());
+  const seg = segs.get(id);
+  if (!lane || !seg) return;
+  const axis = seg.o === 'h' ? 'y' : 'x';
+  const parent = lane.parent === undefined ? undefined : segs.get(lane.parent);
+  const lo = parent ? Math.min(parent.from, parent.to) : -Infinity,
+    hi = parent ? Math.max(parent.from, parent.to) : Infinity;
   const start = axis === 'y' ? e.clientY : e.clientX;
   const from = lane.at;
   let moved = false;
@@ -367,7 +435,7 @@ function pressLine(id: string, e: PointerEvent): void {
     const d = (axis === 'y' ? ev.clientY : ev.clientX) - start;
     if (!moved && Math.abs(d) < DRAG_START) return;
     moved = true;
-    lane.at = Math.round(from + d / store.view.k);
+    lane.at = Math.round(Math.min(hi, Math.max(lo, from + d / store.view.k)));
     renderLanes();
   };
   const up = (): void => {
@@ -381,8 +449,101 @@ function pressLine(id: string, e: PointerEvent): void {
   window.addEventListener('pointercancel', up);
 }
 
+/** Where the pointer falls along lane `seg`, on screen, kept within its length. */
+function alongOnScreen(seg: LaneSegment, cx: number, cy: number): number {
+  const h = seg.o === 'h';
+  const p = toScreen(seg.from, h ? 'x' : 'y'),
+    q = toScreen(seg.to, h ? 'x' : 'y');
+  return Math.min(Math.max(p, q), Math.max(Math.min(p, q), h ? cx : cy));
+}
+
+/** Shows the + on lane `id` at the pointer, or hides it (id null). */
+function showPlus(id: string | null, cx = 0, cy = 0): void {
+  const { plus } = ui();
+  const seg = id ? laneSegments(dirOf(), lanesOf()).get(id) : undefined;
+  if (!id || !seg) {
+    if (!plus.hidden) plus.hidden = true;
+    return;
+  }
+  const along = alongOnScreen(seg, cx, cy);
+  const c = toScreen(seg.c, seg.o === 'h' ? 'y' : 'x');
+  plus.dataset.lane = id;
+  plus.style.left = `${seg.o === 'h' ? along : c}px`;
+  plus.style.top = `${seg.o === 'h' ? c : along}px`;
+  plus.hidden = false;
+}
+
+/** The lane whose + belongs under the pointer at `t`, if any. */
+function plusLane(t: EventTarget | null): string | null {
+  if (store.readOnly || !store.loaded || placing || editing || drawing) return null;
+  if (!(t instanceof Element)) return null;
+  const id = t.closest('#lane-plus')
+    ? (ui().plus.dataset.lane ?? null)
+    : t.classList.contains('lane-hit')
+      ? (t.closest<HTMLElement>('.lane')?.dataset.lane ?? null)
+      : null;
+  return id && id !== store.selectedLane ? id : null;
+}
+
+/** A label for where a sub-lane being drawn runs: "Runs down to Build". */
+function runText(segs: Map<string, LaneSegment>, seg: LaneSegment, side: number): string {
+  const way = seg.o === 'v' ? (side > 0 ? 'down' : 'up') : side > 0 ? 'right' : 'left';
+  const stop = laneStop(segs, seg.id);
+  const title = stop ? laneById(stop)?.title : undefined;
+  return 'Runs ' + way + (title ? ' to ' + title : '');
+}
+
+/**
+ * A press on an unselected lane (its +): dragging off one side draws a
+ * sub-lane there and opens its title field; a press that stays on the lane
+ * selects it.
+ */
+function pressNew(id: string, e: PointerEvent): void {
+  const seg = laneSegments(dirOf(), lanesOf()).get(id);
+  if (!seg || store.readOnly) return;
+  e.preventDefault();
+  const h = seg.o === 'h';
+  const at = Math.round(toBoard(alongOnScreen(seg, e.clientX, e.clientY), h ? 'x' : 'y'));
+  const start = h ? e.clientY : e.clientX;
+  drawing = { at, parent: id };
+  const { run } = ui();
+  const move = (ev: PointerEvent): void => {
+    if (!drawing) return;
+    const d = (h ? ev.clientY : ev.clientX) - start;
+    if (Math.abs(d) < SIDE_START) delete drawing.side;
+    else drawing.side = d > 0 ? 1 : -1;
+    paintPreview();
+    const side = drawing.side;
+    const ds = side ? draftSegs(drawing) : null;
+    run.hidden = !ds?.seg;
+    if (ds?.seg && side) {
+      run.textContent = runText(ds.segs, ds.seg, side);
+      run.style.left = `${ev.clientX + 14}px`;
+      run.style.top = `${ev.clientY + 12}px`;
+    }
+  };
+  const up = (): void => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', up);
+    const d = drawing;
+    drawing = null;
+    run.hidden = true;
+    showPlus(null);
+    if (d?.side && !store.readOnly) {
+      selectLane(null);
+      openInput({ id: null, draft: { at: d.at, parent: id, side: d.side }, dir: dirOf() }, '');
+    } else selectLane(id);
+    paintPreview();
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+}
+
 /** Ends placing, the title field and the lane selection: a viewer can't edit. */
 export function stopLaneEditing(): void {
+  showPlus(null);
   stopPlacing();
   cancelEdit();
   selectLane(null);
@@ -412,7 +573,15 @@ export function initLanes(): void {
     if (t.classList.contains('lane-title')) {
       e.preventDefault();
       renameLane(id);
-    } else if (t.classList.contains('lane-hit')) pressLine(id, e);
+    } else if (t.classList.contains('lane-hit') && id === store.selectedLane) pressLine(id, e);
+    else if (t.classList.contains('lane-hit')) pressNew(id, e);
+  });
+  // The + sits in the layer, not in a lane: a press on it draws from the lane it is on.
+  ui().plus.addEventListener('pointerdown', (e) => {
+    const id = ui().plus.dataset.lane;
+    if (!id || store.readOnly || placing) return;
+    e.stopPropagation();
+    pressNew(id, e);
   });
   // Placing takes the next press anywhere on the board, before cards or the canvas see it.
   document.addEventListener(
@@ -427,7 +596,11 @@ export function initLanes(): void {
     },
     true,
   );
-  document.addEventListener('pointermove', (e) => moveGuide(e.clientX, e.clientY));
+  document.addEventListener('pointermove', (e) => {
+    moveGuide(e.clientX, e.clientY);
+    // Hover only: not while a button is held (a drag of a card, the canvas or a lane).
+    if (!drawing) showPlus(e.buttons ? null : plusLane(e.target), e.clientX, e.clientY);
+  });
   // Tab and Esc while placing belong to placing, ahead of the window shortcuts.
   document.addEventListener(
     'keydown',
