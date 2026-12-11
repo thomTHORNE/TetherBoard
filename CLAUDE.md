@@ -6,10 +6,11 @@ An infinite-canvas thinking board (cards, links, frames, image pins, tags, multi
 
 1. **One file.** The build is a single self-contained `dist/index.html`: JS and CSS inlined, no external requests (no CDNs, web fonts or remote images).
 2. **Claude artifact.** The page reaches the platform only through `window.claude.use(name)` (`db`, `assets`, `downloads`, `desktop`) and keeps working on `localStorage` without it. API contract: `docs/runtime/`.
-3. **Compatible data.** Every board document any earlier version saved must load unchanged. DOM ids, class names, storage keys (`tether-boards-v2`, `tether-board-v1`, `tether-view-v2-*`, `tether-last-board`, `tether-img-*`, `tether-theme`, `tether-min-v1-*`, `tether-lens`) and db paths (`boards/<id>`) are behaviour. A format change needs the user's approval, keeps old documents loading, and updates `docs/board-format.md` and the schema.
+3. **Compatible data.** Every board document any earlier version saved must load unchanged. DOM ids (including `claude-guide`, the guide block embedded in the build), class names, storage keys (`tether-boards-v2`, `tether-board-v1`, `tether-view-v2-*`, `tether-last-board`, `tether-img-*`, `tether-theme`, `tether-min-v1-*`, `tether-lens`) and db paths (`boards/<id>`) are behaviour. A format change needs the user's approval, keeps old documents loading, and updates `docs/board-format.md` and the schema.
 
 ## Where things are
 
+- Read `docs/claude-guide.md` first: feature map, per-viewer vs board state, recipes.
 - `src/`: `main.ts` (boot), `schema/ geometry/ graph/ history/ tidy/ filter/ sync/` (pure logic, no DOM), `store/` (the only shared mutable state), `features/<feature>/` (DOM and interaction), `util/`, `styles/`, `types/claude.d.ts`.
 - `tests/unit/` (Vitest, snapshot-based), `tests/e2e/` (Playwright against `dist` with the fake runtime in `tests/support/`), `tests/build/`.
 - `docs/bugs.md` (known bugs), `docs/workflow-map.md` (the workflow each planned feature uses), `docs/architecture/modules.md` (modules as built), `docs/board-format.md`, `docs/runtime/`.

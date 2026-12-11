@@ -1,0 +1,99 @@
+# TetherBoard: guide for Claude Code
+
+Read this first: every feature, where its state lives, its code and tests. Rules: `CLAUDE.md`. Data contract (fields, `clean()`, safe writes): `docs/board-format.md`, never repeated here.
+
+## 1. Orientation
+
+- Infinite-canvas board (cards, links, frames, lanes, image pins, tags, many boards), shipped as one file `dist/index.html` and run as a Claude artifact.
+- Platform access only through `window.claude.use(name)`: `db`, `assets`, `downloads`, `desktop` (`docs/runtime/`).
+- Boards live in db collection `boards`, one document at `boards/<id>`; without the db in `localStorage` `tether-boards-v2` (old `tether-board-v1` is migrated once).
+- Pure logic in `src/<area>/`, shared state only in `src/store/`, DOM in `src/features/<feature>/`. Module notes: `docs/architecture/modules.md` (one section at a time).
+
+## 2. Feature map
+
+State: `board` is saved in the board document and shared with every viewer; `localStorage` and `memory` are this viewer's only. Paths under `src/`; tests are `tests/e2e/<name>.spec.ts` and `tests/unit/<name>/`.
+
+| Feature | What the user sees and does | State | Shared | Code | Tests | Docs |
+|---|---|---|---|---|---|---|
+| Boards panel | `#board-btn`: create, rename, delete, switch; the last board reopens | board (the doc); localStorage `tether-last-board` | doc only | `features/boards` | e2e boards | format §2 |
+| Canvas | Pan, wheel or pinch zoom, `#zoom-fit`; view kept per board | localStorage `tether-view-v2-<id>` | no | `features/canvas`, `geometry` | e2e view; unit geometry | modules §5.3 |
+| Cards | Title, description, resize, delete; `num`; the number's menu has Copy reference (`#n`, `#n.p` for a pin); `#n` + Enter in the filter jumps | board `cards`, `num`, `seq` | yes | `features/cards` | e2e cards | format §5, §7 |
+| Markdown descriptions | Formatted view, click to edit; Ctrl/Cmd+B/I/E/K; Enter continues lists; Tab/Shift+Tab nest; checklist boxes toggle | board `desc` (plain text) | yes | `markdown`, `features/cards/markdown-view.ts` | e2e markdown; unit markdown | format §5 |
+| Card status | Focus, Active, Done, Dropped: number menu `#status-menu`, keys 1–4, checkbox. Precedence dropped > done > focus > active | board `done`, `status` | yes | `status`, `features/status/status-ui.ts` | e2e status; unit status | `docs/specs/status.md` |
+| Tags and types | First tag is the type (colour stripe); `.tag-add`; `#tag-pop` edits label, colour, prop | board `tags` | yes | `features/tags`, `schema/tags.ts` | e2e tags | format §5 |
+| Links | Drag from `.anchor` or a pin; reverse, style, label; `.link-jump` at each end flies to the other card | board `links` (`am`, `bm` pins) | yes | `features/links`, `graph` | e2e links, link-jump; unit graph | format §6 |
+| Frames | `#add-frame` or F; title; drag cards in; Alt (Option) at the drop or `.card-out` takes them out; delete | board `frames` (box rewritten on render) | yes | `features/frames` | e2e frames | format §6 |
+| Frame status | `.frame-more` menu → Status; `.frame-badge`; Dropped fades its cards (`in-dropped`), their status unchanged | board frame `status` | yes | `features/minimize/frame-menu.ts` | e2e status | `docs/specs/status.md` |
+| Minimize, tiles | `.frame-min` or M: summary tile or chip, style toggled on the tile, hover peek; Done/Dropped frames default to a chip | localStorage `tether-min-v1-<id>` (`min`, `chip`, `sum`) | no | `features/minimize/minimize-ui.ts`, `minimize` | e2e minimize; unit minimize | modules §5.21 |
+| Solo | Frame menu or Shift+M: one frame open, others minimized; `#solo-chip`; Esc or × ends | memory `solo` | no | `features/minimize/solo.ts` | e2e solo | modules §5.22 |
+| Lanes | `#add-lane` or L; titled dividers, across or down; sub-lanes from `#lane-plus`; move, rename, delete | board `laneDir`, `lanes` | yes | `features/lanes`, `lanes` | e2e lanes; unit lanes | `docs/specs/lanes.md` |
+| Images, pins | `#add-image`, paste, drop; M annotates (pins, notes); Clean up images deletes unused stored ones | board `image`, `marks`, `mseq`; localStorage `tether-img-<key>` | board part | `features/images`, `features/pins` | e2e images, pins | format §5 |
+| Selection | Click; Shift or Ctrl/Cmd+click adds (not view-only); marquee; Ctrl/Cmd+A | memory `selected`, `multi` | no | `features/selection` | e2e cards | modules §5.5 |
+| Filter | `#filter-input`: tag and `is:<status>` chips ring matches (`.match`); a card's own status only | memory `filterKeys` | no | `filter`, `features/filter` | e2e filter; unit filter | status spec §3 |
+| Lens | `#lens` Show: All, Current, Focus. Fades (`.ghost`), never hides; empty Focus shows `#lens-hint` "No Focus cards yet" | localStorage `tether-lens`, all boards | no | `features/status/lens-ui.ts` | e2e lens; unit status | modules §5.24 |
+| Tidy | `#tidy` lays cards out in columns; toast Undo | memory `tidyUndo` | no | `tidy`, `features/tidy` | e2e tidy; unit tidy | modules §5.13 |
+| Undo, redo | `#undo`, `#redo` and keys | memory `history` | no | `history`, `features/history` | e2e history; unit history | modules §5.12 |
+| Import, export | Panel: Export all boards, Import file | none (writes boards) | — | `features/io` | e2e io | format §10 |
+| Theme | `#theme-btn`: System, Light, Dark | localStorage `tether-theme` | no | `features/theme` | e2e theme | modules §5.20 |
+| Desktop app | `#install-app`, `use('desktop')` | none | — | `features/desktop` | e2e desktop | `docs/runtime/` |
+| Save and sync | `#status`: Saving…, Saved, Saved in this browser, View only, Not saved, retrying, Board is too large to save, Live sync stopped | memory `sync`, `dirty` | — | `features/persistence`, `sync` | e2e persistence, sync; unit sync | format §7 |
+| Shell, keys | Toasts, status line, window keys, outside press | none | — | `features/shell`, `features/global` | e2e boot, smoke | modules §5.17 |
+
+## 3. Keyboard and mouse
+
+| Key or gesture | Action | Ignored when |
+|---|---|---|
+| 1–4 | Focus, Active, Done, Dropped on selected cards, one undo step | typing, view-only, modifier |
+| N / F / L | New card / new frame / place a lane (Tab picks the first lane's direction) | typing, view-only |
+| M | Selected frame: minimize or open. Image card: annotate | typing; image cards also view-only |
+| Shift+M | Solo the selected frame | typing |
+| Delete, Backspace | Delete selected pin, lane, cards, frame or link | typing, view-only |
+| Ctrl/Cmd+A | Select visible cards (bug 49: Ctrl+Alt+A too) | typing, view-only |
+| Ctrl/Cmd+Z; Ctrl/Cmd+Y or Shift+Ctrl/Cmd+Z | Undo; redo | typing, view-only |
+| Esc | First of: tag popover, board panel, frame or status menu, annotation, Solo, selection, lane placing | annotation, Solo, lane placing: while typing |
+| Alt (Option) at a card drop | Take cards out of their frame | — |
+| Double-click canvas / frame | New card there / in the frame; on a tile, open it | view-only (opening still works) |
+| Enter in a card title | Edit the description | — |
+
+## 4. Per-viewer and shared state
+
+Writing a board document changes what every viewer sees; the app applies it live (`applyRemote`), or parks it while the user interacts.
+
+Writing the board **cannot** set per-viewer state: lens, filter, minimized frames and tile styles, Solo, view, theme, selection, last board, undo history. The user changes these in the app.
+
+## 5. Task recipes
+
+1. **Set a status.** `setCardStatus`, `setFrameStatus`, `cardStatus` in `src/status/status.ts`, never raw `done`/`status`. In the UI `setCardsStatus` (`features/status/status-ui.ts`) is one undo step; then `renderLinks()` so `faded` and the lens update. Tests: unit and e2e status.
+2. **New card or frame property.** Format change: ask the user first. `src/schema/types.ts`, `clean.ts` (key order), `docs/board-format.md`, `scripts/schema/generate.mjs` (`npm run schema:check`); old documents must clean to the same text. Don't read snapshots whole.
+3. **New per-viewer setting.** Key in `src/schema/keys.ts`, `lsGet`/`lsSet`/`lsRemove` from `util/storage`; nothing in the board. Add it to CLAUDE.md's key list and here.
+4. **New toolbar control.** `index.html`, the feature's `init*` called from `src/main.ts`; toolbar screenshots change, baselines only from CI.
+5. **Status looks.** `src/styles/app.css`: `st-focus`, `st-dropped`, `done`, `in-dropped`, `.card-state`, `.frame-badge`, `faded`, `ghost`. Dark colours are written twice.
+6. **New filter kind.** `matchesFilter`, `filterOptions` in `src/filter/filter.ts`; the bar in `features/filter/filter-ui.ts`.
+7. **Change not shown after a remote update.** `applyRemote`, `interacting()`, `maybeApplyPending` in `features/persistence/persistence.ts`; bugs 5, 13, 50.
+8. **Write a board document** (fixture, test): format §7–§9; e2e fixtures in `tests/e2e/fixtures.ts`.
+9. **Find a bug.** Its row in `docs/bugs.md`, `rg "bug <n>" src tests`, `rg v1-quirk src`.
+10. **Checks.** Copy the commands from CLAUDE.md, Checks.
+
+## 6. Glossary
+
+- park, archive, shelve → Dropped; highlight, spotlight → Focus status or Focus lens
+- hide done → Current lens (fades) or an `is:` filter (rings)
+- group, box → frame; collapse → minimize; isolate → Solo
+- column, swimlane, divider → lane
+- number, ref → `num`, Copy reference; arrow, connection → link
+- type, colour → first tag; auto-layout, arrange → Tidy
+
+## 7. Traps
+
+- `renderLinks` also draws frames, tiles and the lens: after membership, minimize or status changes call `renderLinks()` with no argument.
+- A card belongs to the first frame that lists it.
+- `renderFrames` writes an open frame's fitted box into the board.
+- Lens fades, filter rings: different features, both per viewer.
+- `clean()` drops unknown fields on every save.
+- `v1-quirk` behaviour is pinned by tests.
+- Screenshots compare in CI only; `__snapshots__` files are megabytes.
+- View-only still allows minimize, Solo, lens, filter, theme.
+
+## 8. Maintenance
+
+Change this guide with every feature change; `tests/unit/claude-guide.test.ts` fails when a storage key, status, lens or feature folder is missing.
