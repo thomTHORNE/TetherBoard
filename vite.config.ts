@@ -1,7 +1,8 @@
 import { defineConfig, type Plugin } from 'vite';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { viteSingleFile } from 'vite-plugin-singlefile';
-import { GUIDE_SOURCE, injectGuide } from './scripts/claude-guide.mjs';
+import { EMBEDDED_DOCS, buildCommit, injectDocs } from './scripts/embed-docs.mjs';
 
 // index.html has no <head>/<body> tags (v1 has none, and adding a doctype or
 // tags would change the parsed document), so Vite injects the built tags at
@@ -45,18 +46,23 @@ function v1TagPlacement(): Plugin {
   };
 }
 
-// The Claude guide (docs/claude-guide.md) as an inert block right after
-// <title>. It runs after v1TagPlacement, which allows only one <script>, and
-// its text is kept byte for byte: the build minifies the script and the
+// The Claude guide and the board data contract (scripts/embed-docs.mjs) as
+// inert blocks right after <title>, stamped with the commit they were built
+// from. It runs after v1TagPlacement, which allows only one <script>, and
+// their text is kept byte for byte: the build minifies the script and the
 // stylesheet, never the HTML around them.
-function claudeGuide(): Plugin {
+function embedDocs(): Plugin {
   return {
-    name: 'tether:claude-guide',
+    name: 'tether:embed-docs',
     apply: 'build',
     transformIndexHtml: {
       order: 'post',
       handler(html) {
-        return injectGuide(html, readFileSync(GUIDE_SOURCE, 'utf8'));
+        const commit = buildCommit(process.env, () =>
+          execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { encoding: 'utf8' }),
+        );
+        const texts = EMBEDDED_DOCS.map((d) => readFileSync(d.source, 'utf8'));
+        return injectDocs(html, texts, commit);
       },
     },
   };
@@ -65,7 +71,7 @@ function claudeGuide(): Plugin {
 // One self-contained dist/index.html: every script and stylesheet inlined,
 // nothing else emitted (CLAUDE.md → Hard requirements).
 export default defineConfig({
-  plugins: [v1TagPlacement(), claudeGuide(), viteSingleFile({ removeViteModuleLoader: true })],
+  plugins: [v1TagPlacement(), embedDocs(), viteSingleFile({ removeViteModuleLoader: true })],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
