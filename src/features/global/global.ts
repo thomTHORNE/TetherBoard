@@ -12,6 +12,8 @@ import { redo, undo } from '../history/history-ui';
 import { deleteLink } from '../links/links';
 import { addFrame, deleteFrame } from '../frames/frames';
 import { toggleMinimized } from '../minimize/minimize-ui';
+import { endSolo, toggleSolo } from '../minimize/solo';
+import { closeFrameMenu } from '../minimize/frame-menu';
 import { deletePin, setAnnotating } from '../pins/pins';
 import { addCardAtCenter, deleteCard } from '../cards/cards';
 import { query } from '../../util/dom';
@@ -54,7 +56,9 @@ export function initGlobal(): void {
     if (e.key === 'Escape') {
       if (store.editingTag) closeTagPop();
       else if (!boardPanel.hidden) closeBoardPanel();
+      else if (closeFrameMenu()) return;
       else if (store.annotating && !typing) setAnnotating(null);
+      else if (store.solo && !typing) endSolo();
       else if (store.selected || store.multi.size) setSelected(null);
       return;
     }
@@ -70,7 +74,9 @@ export function initGlobal(): void {
       store.selected.type === 'frame'
     ) {
       e.preventDefault();
-      toggleMinimized(store.selected.id);
+      // Shift+M is Solo; M alone minimizes or opens.
+      if (e.shiftKey) toggleSolo(store.selected.id);
+      else toggleMinimized(store.selected.id);
       return;
     }
     if (typing || store.readOnly || !store.loaded) return;

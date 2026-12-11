@@ -133,6 +133,32 @@ svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overfl
 .frame.min.chip .tile-body { display: none; }
 .frame.min.chip .frame-head { height: 24px; }
 .card.in-min { visibility: hidden; pointer-events: none; }
+.frame.min.faded { opacity: .72; }
+.frame.min.faded:hover, .frame.min.faded.selected, .frame.min.faded.match { opacity: 1; }
+.frame-more {
+  flex: none; width: 20px; height: 20px; border: 0; border-radius: 4px; background: transparent; padding: 0;
+  display: grid; place-items: center; color: var(--faint); cursor: pointer; opacity: 0; transition: opacity .15s, color .15s, background-color .15s;
+}
+.frame:hover .frame-more, .frame.selected .frame-more, .frame-more:focus-visible { opacity: 1; }
+.frame-more:hover { color: var(--fg); background: var(--hover); }
+.frame-more svg { width: 13px; height: 13px; fill: currentColor; stroke: currentColor; stroke-width: 1; }
+.frame-menu {
+  position: fixed; left: 0; top: 0; z-index: 170; min-width: 210px; padding: 4px; border-radius: 8px;
+  background: var(--pop); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; font-size: 13px;
+}
+.frame-menu button { display: flex; align-items: center; gap: 12px; border: 0; border-radius: 5px; padding: 5px 8px; background: transparent; text-align: left; cursor: pointer; }
+.frame-menu button span { flex: 1; }
+.frame-menu button:hover, .frame-menu button:focus-visible { background: var(--hover); outline: none; }
+.frame-menu kbd { font-family: inherit; font-size: 11.5px; color: var(--muted); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); border-radius: 3px; padding: 0 4px; }
+.solo-chip {
+  flex: none; height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 0 4px 0 10px; border-radius: 14px;
+  background: var(--accent-soft); color: var(--accent); font-size: 13px; white-space: nowrap; max-width: 220px;
+}
+.solo-chip > span { overflow: hidden; text-overflow: ellipsis; }
+.solo-chip b { font-weight: 600; }
+#solo-end { flex: none; width: 20px; height: 20px; border: 0; border-radius: 10px; padding: 0; background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center; }
+#solo-end:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+#solo-end svg { width: 9px; height: 9px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; }
 .lb.routed .link-hit, .link-label.routed { pointer-events: none; }
 .tile-peek {
   position: fixed; left: 0; top: 0; z-index: 160; width: 280px; padding: 6px; border-radius: 10px;

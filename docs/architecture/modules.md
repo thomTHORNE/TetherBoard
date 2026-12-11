@@ -714,7 +714,8 @@ export function initTheme(): void;                   // applyTheme(readTheme()),
 export function loadMinimized(): void;
 export function forgetMinimized(boardId: string): void;
 export function isMinimized(frameId: string): boolean;
-export function setMinimized(frameId: string, min: boolean): void;   // saves the record, full renderLinks
+export function applyMinimized(next: Set<string>): void;            // the new minimized set: selection off hidden cards, save, full renderLinks
+export function setMinimized(frameId: string, min: boolean): void;   // one frame, through applyMinimized
 export function toggleMinimized(frameId: string): void;
 export function toggleTileStyle(frameId: string): void;
 export function revealCard(cardId: string): boolean;                 // opens the card's minimized frame
@@ -723,6 +724,25 @@ export function closePeek(): void;
 export function initMinimize(framesLayer: HTMLElement): void;        // hover → peek
 ```
 - Risks: a tile's size depends on its text, so `renderLinks` paints tiles before it measures (`paintTiles`, `measureTiles` in frames); the partial redraw (`renderLinks(changed)`) assumes routing changes only on a full redraw, so anything that minimizes, opens, or moves a card into or out of a minimized frame must call `renderLinks()`.
+
+### 5.22 `features/minimize` (`solo.ts`, `frame-menu.ts`)
+- Added after v1 (docs/workflow-map.md row 3). **Solo** keeps one frame open and minimizes every other one (their tiles get `.faded`); the toolbar chip `#solo-chip` ("Solo: <title>", `#solo-name`, `#solo-end`) shows it. Esc (after the tag popover, board panel, frame menu and pin annotation) or the chip's × ends it: exactly the frames minimized before it (`store.solo.before`) are minimized again, whatever was opened or minimized during it. Starting Solo on another frame keeps the first "before". Solo is not remembered: while it runs, `saveMinimized` stores `before`, so a reload comes back as before Solo. A Solo whose frame is gone ends quietly on the next redraw (`syncSolo`, called by `paintTiles`).
+- **Frame menu** (`#frame-menu`, made on first use) from each frame's `.frame-more` button: Minimize/Open (M), Solo this frame/End solo (Shift+M), Minimize all others, Open all frames. The last two end any Solo and are remembered. Arrow keys move between items; a press outside or Esc closes it. Works on view-only boards (nothing is written to the board).
+- State: R/W `solo`, `minimized` (through `applyMinimized` in `minimize-ui.ts`, which also moves the selection off newly hidden cards and links). Private: the menu element and the frame it is open for.
+```ts
+// solo.ts
+export function startSolo(id: string): void;
+export function endSolo(): void;
+export function toggleSolo(id: string): void;
+export function minimizeOthers(id: string): void;
+export function openAll(): void;
+export function syncSolo(): void;          // ends a Solo whose frame is gone; paints the chip
+export function initSolo(): void;          // #solo-end click
+// frame-menu.ts
+export function openFrameMenu(id: string, button: HTMLElement): void;
+export function closeFrameMenu(): boolean; // true if it was open
+```
+- Risks: `syncSolo` can change `minimized` inside a redraw, before measuring; `deleteFrame` redraws links whenever Solo is on, so the frames Solo minimized reroute when it ends.
 
 ---
 

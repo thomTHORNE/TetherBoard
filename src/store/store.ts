@@ -138,6 +138,8 @@ export interface Store {
   chipStyle: Set<string>;
   /** Each minimized frame's tile size as last measured, so a drag finds drop targets without measuring. */
   tileSizes: Map<string, { w: number; h: number }>;
+  /** Solo: the one frame kept open, and the frames minimized before it began (restored when it ends). */
+  solo: { frame: string; before: string[] } | null;
   labelEdit: string | null;
   tidyUndo: TidySnapshot | null;
   /**
@@ -193,6 +195,7 @@ export const store: Store = {
   minimized: new Set(),
   chipStyle: new Set(),
   tileSizes: new Map(),
+  solo: null,
   labelEdit: null,
   tidyUndo: null,
   history: { undo: [], redo: [], snap: null },
