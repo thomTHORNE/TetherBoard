@@ -32,6 +32,7 @@ import {
   initOutsidePress,
 } from './features/global/global';
 import { initTheme } from './features/theme/theme';
+import { initLens } from './features/status/lens-ui';
 import { query } from './util/dom';
 
 const viewport = query('#viewport', HTMLElement);
@@ -62,6 +63,10 @@ initHistory();
 
 /* ---------- tag filter ---------- */
 initFilter();
+
+/* ---------- lens ---------- */
+// New since v1; read before the first board renders, so it opens already faded.
+initLens();
 
 /* ---------- boards ---------- */
 initBoards();

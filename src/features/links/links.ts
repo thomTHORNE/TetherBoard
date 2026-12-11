@@ -12,6 +12,7 @@ import { cardById, frameById, store } from '../../store/store';
 import type { Route } from '../../minimize/minimize';
 import { routeLinks } from '../../minimize/minimize';
 import { droppedCardIds } from '../../status/status';
+import { paintLens } from '../status/lens-ui';
 import type { RectOf } from '../../geometry/measure';
 import { flyTo, measuredRectOf, rectOf, toWorld, viewOfCard } from '../canvas/canvas';
 import { setSelected } from '../selection/selection';
@@ -316,6 +317,8 @@ export function renderLinks(changed?: ReadonlySet<string>): void {
   // A link to a dropped card (its own status or its frame's) fades. A status
   // change calls the full redraw: the partial one below skips unchanged links.
   const dropped = droppedCardIds(store.state.cards, store.state.frames);
+  // The lens fades cards and frames too; a link fades with either end.
+  const ghosts = paintLens();
   const ids = new Set(store.state.links.map((l) => l.id));
   // Jump buttons already placed this render, by the anchor point their line leaves.
   const placed = new Map<string, Point[]>();
@@ -379,6 +382,8 @@ export function renderLinks(changed?: ReadonlySet<string>): void {
     g.lab.classList.toggle('routed', routed);
     const faded = dropped.has(l.a) || dropped.has(l.b);
     [g.back, g.front, g.lab].forEach((x) => x.classList.toggle('faded', faded));
+    const ghost = ghosts.has(l.a) || ghosts.has(l.b);
+    [g.back, g.front, g.lab].forEach((x) => x.classList.toggle('ghost', ghost));
     if (changed && g.geo && g.jumps && !changed.has(l.a) && !changed.has(l.b)) {
       // Jump buttons sharing an anchor point push each other along their lines,
       // so every link still takes its turn; one is moved only if its spot changed.

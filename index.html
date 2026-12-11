@@ -52,6 +52,13 @@
       <span class="filter-count" id="filter-count"></span>
       <div class="filter-menu" id="filter-menu" hidden></div>
     </div>
+    <div class="lens" id="lens" role="radiogroup" aria-label="Show" title="Show everything, only what is current, or what is in focus">
+      <span class="lens-label" aria-hidden="true">Show</span>
+      <button type="button" role="radio" data-lens="all" aria-checked="true">All</button>
+      <button type="button" role="radio" data-lens="current" aria-checked="false">Current</button>
+      <button type="button" role="radio" data-lens="focus" aria-checked="false">Focus</button>
+    </div>
+    <span class="lens-hint" id="lens-hint" role="status" hidden>No Focus cards yet: press 1 on a card</span>
     <span class="solo-chip" id="solo-chip" hidden><span>Solo: <b id="solo-name"></b></span><button type="button" id="solo-end" aria-label="End solo (Esc)" title="End solo (Esc)"><svg viewBox="0 0 9 9"><path d="M2 2l5 5M7 2L2 7"/></svg></button></span>
     <button class="btn icon" id="theme-btn" type="button" data-mode="system" aria-label="Theme: System" title="Theme: System (follows your device). Click for Light">
       <svg class="ti ti-system" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M7 2a5 5 0 0 0 0 10z" fill="currentColor"/></svg>

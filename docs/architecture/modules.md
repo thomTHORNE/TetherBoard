@@ -326,6 +326,9 @@ export function frameStatus(fr): Status;
 export function setFrameStatus(fr: Frame, s: Status): void;   // Active removes the field
 export function statusLabel(s: Status): string;
 export function droppedCardIds(cards, frames): Set<string>;   // dropped itself or in a Dropped frame: links touching them fade
+export type Lens = 'all' | 'current' | 'focus';
+export function parseLens(raw: string | null): Lens;           // anything unknown is All
+export function lensFaded(lens, cards, frames, links): LensFaded; // cards and frames the lens fades, and noFocus
 ```
 - The filter's `is:<status>` keys match a card's own status (`filter.ts`, `statusOptions`).
 
@@ -777,6 +780,17 @@ export function openStatusMenu(card: Card, button: HTMLElement): void;
 export function closeStatusMenu(): boolean; // true if it was open
 ```
 - Risks: `faded` is set only on the full redraw, so anything that changes a status must call `renderLinks()`.
+
+### 5.24 `features/status` (`lens-ui.ts`)
+- Added after v1 (docs/workflow-map.md row 5). The toolbar's `#lens` radio group shows **All**, **Current** or **Focus** (`lensFaded` in `status`). What the lens leaves out gets `.ghost`: cards, frames, and links with a ghost end. Ghosts stay clickable, and hover, selection or a filter match brings them forward. Focus with nothing in focus fades nothing and shows `#lens-hint`.
+- Per viewer, one setting for every board: localStorage `tether-lens` (`LENS_KEY`, removed for All). Read by `initLens` before the first board renders. Never written into a board, so it works on view-only boards.
+- State: R/W `lens`; R `state`, `cardEls`, `frameEls`.
+```ts
+export function setLens(lens: Lens): void;
+export function paintLens(): ReadonlySet<string>; // toggles .ghost on cards and frames; returns the ghost cards for links
+export function initLens(): void;
+```
+- Risks: `paintLens` runs inside `renderLinks` on both the full and the partial redraw, so a change of status, link or frame membership updates the lens as long as it redraws links.
 
 ---
 
