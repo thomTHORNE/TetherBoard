@@ -1,0 +1,285 @@
+// Board lanes, row 6A (docs/specs/lanes.md). Lanes are saved last in the
+// board as `laneDir` and `lanes`. Boards are seeded with the view at the
+// origin, so board coordinates are client coordinates.
+import { boardDoc, cardDoc, expect, test, type JsonObject } from './fixtures';
+import { BOARD, bootBoard } from './helpers/editing';
+import { toastText } from './helpers/media';
+
+type Tb = Parameters<typeof bootBoard>[0];
+
+const c1 = cardDoc('c1', 1, 600, 220, 'One');
+const lanesBoard = (lanes: JsonObject[], laneDir = 'across', cards = [c1]): JsonObject => ({
+  ...boardDoc('Lanes', 1, cards),
+  laneDir,
+  lanes,
+});
+const discovery = { id: 'a', title: 'Discovery', at: 150 };
+const build = { id: 'b', title: 'Build', at: 380 };
+const pricing = { id: 's', title: 'Pricing', at: 900, parent: 'a', side: 1 };
+const seeded = lanesBoard([discovery, build, pricing]);
+
+const lane = (tb: Tb, id: string) => tb.page.locator(`#lanes .lane[data-lane="${id}"]`);
+const line = (tb: Tb, id: string) => lane(tb, id).locator('.lane-line');
+const titleOf = (tb: Tb, id: string) => lane(tb, id).locator('.lane-title');
+const titleInput = (tb: Tb) => tb.page.locator('#lane-title-input');
+const hint = (tb: Tb) => tb.page.locator('#lane-hint');
+
+async function saved(tb: Tb): Promise<JsonObject> {
+  return (await tb.savedBoards())[BOARD];
+}
+
+/** Clicks a lane's line at board point (x, y), away from its title. */
+async function clickLine(tb: Tb, x: number, y: number): Promise<void> {
+  await tb.page.mouse.click(x, y);
+}
+
+test.describe('placing a lane', () => {
+  test('Lane, click, title: the first lane is saved across, last in the board', async ({ tb }) => {
+    await bootBoard(tb, boardDoc('Lanes', 1, [c1]));
+    await tb.page.locator('#add-lane').click();
+    await expect(hint(tb)).toBeVisible();
+    await expect(hint(tb).getByRole('radio', { name: 'Across' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await tb.page.mouse.move(300, 300);
+    await expect(tb.page.locator('#lane-guide')).toBeVisible();
+    await tb.page.mouse.click(300, 300);
+    await expect(titleInput(tb)).toBeFocused();
+    await tb.page.keyboard.type('Discovery');
+    await tb.page.keyboard.press('Enter');
+    await expect(hint(tb)).toBeHidden();
+    await expect.poll(async () => (await saved(tb)).lanes).toBeDefined();
+    const doc = await saved(tb);
+    expect(Object.keys(doc)).toEqual([
+      'name',
+      'createdAt',
+      'cards',
+      'seq',
+      'frames',
+      'links',
+      'laneDir',
+      'lanes',
+    ]);
+    expect(doc.laneDir).toBe('across');
+    expect(doc.lanes).toEqual([{ id: expect.any(String), title: 'Discovery', at: 300 }]);
+    await expect(titleOf(tb, (doc.lanes as JsonObject[])[0].id as string)).toHaveText('Discovery');
+  });
+
+  test('L and Tab place the first lane down', async ({ tb, page }) => {
+    await bootBoard(tb, boardDoc('Lanes', 1, [c1]));
+    await page.keyboard.press('l');
+    await page.keyboard.press('Tab');
+    await expect(hint(tb).getByRole('radio', { name: 'Down' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await page.mouse.click(500, 300);
+    await page.keyboard.type('Build');
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => (await saved(tb)).laneDir).toBe('down');
+    expect((await saved(tb)).lanes).toEqual([{ id: expect.any(String), title: 'Build', at: 500 }]);
+  });
+
+  test('later lanes follow the first; Tab does not change it', async ({ tb, page }) => {
+    await bootBoard(tb, lanesBoard([discovery]));
+    await page.keyboard.press('l');
+    await expect(hint(tb)).toHaveText('Lanes on this board run across');
+    await page.keyboard.press('Tab');
+    await page.mouse.click(300, 500);
+    await page.keyboard.type('Launch');
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(async () => ((await saved(tb)).lanes as JsonObject[]).map((l) => l.title))
+      .toEqual(['Discovery', 'Launch']);
+    expect((await saved(tb)).laneDir).toBe('across');
+    expect(((await saved(tb)).lanes as JsonObject[])[1].at).toBe(500);
+  });
+
+  test('Esc or an empty title places nothing', async ({ tb, page }) => {
+    await bootBoard(tb, boardDoc('Lanes', 1, [c1]));
+    await page.keyboard.press('l');
+    await page.mouse.click(300, 300);
+    await page.keyboard.press('Escape');
+    await expect(titleInput(tb)).toBeHidden();
+    await page.keyboard.press('l');
+    await page.mouse.click(300, 400);
+    await page.keyboard.press('Enter');
+    await expect(titleInput(tb)).toBeHidden();
+    await expect(tb.page.locator('#lanes .lane')).toHaveCount(0);
+    // Esc while placing stops placing.
+    await page.keyboard.press('l');
+    await page.keyboard.press('Escape');
+    await expect(hint(tb)).toBeHidden();
+    expect(await tb.fake.writes()).toEqual([]);
+  });
+
+  test('placing a lane is one undo step', async ({ tb, page }) => {
+    await bootBoard(tb, boardDoc('Lanes', 1, [c1]));
+    await page.keyboard.press('l');
+    await page.mouse.click(300, 300);
+    await page.keyboard.type('Discovery');
+    await page.keyboard.press('Enter');
+    await expect(tb.page.locator('#lanes .lane')).toHaveCount(1);
+    await tb.undo();
+    await expect(tb.page.locator('#lanes .lane')).toHaveCount(0);
+    await tb.expectSaved(BOARD, boardDoc('Lanes', 1, [c1]));
+  });
+});
+
+test.describe('drawing saved lanes', () => {
+  test('top lanes span the screen; a sub-lane runs from its parent to the next lane', async ({
+    tb,
+  }) => {
+    await bootBoard(tb, seeded);
+    const vw = tb.page.viewportSize()!.width;
+    const a = (await line(tb, 'a').boundingBox())!;
+    expect(a.x).toBeLessThanOrEqual(0);
+    expect(a.x + a.width).toBeGreaterThanOrEqual(vw);
+    expect(Math.round(a.y + a.height / 2)).toBe(150);
+    const s = (await line(tb, 's').boundingBox())!;
+    expect(Math.round(s.x + s.width / 2)).toBe(900);
+    expect(Math.round(s.y)).toBe(150);
+    expect(Math.round(s.y + s.height)).toBe(380);
+    await expect(lane(tb, 's')).toHaveClass(/\bsub\b/);
+    await expect(titleOf(tb, 'a')).toHaveText('Discovery');
+    await expect(titleOf(tb, 's')).toHaveText('Pricing');
+  });
+
+  test('lanes running down are vertical', async ({ tb }) => {
+    await bootBoard(tb, lanesBoard([{ id: 'a', title: 'Discovery', at: 200 }], 'down'));
+    const a = (await line(tb, 'a').boundingBox())!;
+    expect(Math.round(a.x + a.width / 2)).toBe(200);
+    expect(a.height).toBeGreaterThanOrEqual(tb.page.viewportSize()!.height);
+  });
+
+  test('a top lane keeps its title at the visible left edge when the board pans', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, seeded);
+    const before = (await titleOf(tb, 'a').boundingBox())!;
+    await page.mouse.move(400, 600);
+    await page.mouse.wheel(-500, 0);
+    await expect
+      .poll(async () => Math.round((await titleOf(tb, 'a').boundingBox())!.x))
+      .toBe(Math.round(before.x));
+    // Panning down moves the lane and its title with the board.
+    await page.mouse.wheel(0, 50);
+    await expect
+      .poll(async () => Math.round((await line(tb, 'a').boundingBox())!.y))
+      .toBeLessThan(150);
+  });
+
+  test('a board with lanes and no cards shows no empty-board prompt', async ({ tb }) => {
+    await bootBoard(tb, lanesBoard([discovery], 'across', []));
+    await expect(lane(tb, 'a')).toBeVisible();
+    await expect(tb.page.locator('#empty')).toBeHidden();
+  });
+});
+
+test.describe('editing lanes', () => {
+  test('a click selects a lane and shows its tools; selecting a card clears it', async ({ tb }) => {
+    await bootBoard(tb, seeded);
+    await clickLine(tb, 400, 150);
+    await expect(lane(tb, 'a')).toHaveClass(/\bselected\b/);
+    await expect(tb.page.locator('#lane-tools')).toBeVisible();
+    await tb.selectCard('c1');
+    await expect(lane(tb, 'a')).not.toHaveClass(/\bselected\b/);
+    await expect(tb.page.locator('#lane-tools')).toBeHidden();
+  });
+
+  test('dragging a top lane moves it with its sub-lanes, as one undo step', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, seeded);
+    await page.mouse.move(400, 150);
+    await page.mouse.down();
+    await page.mouse.move(400, 180, { steps: 3 });
+    await page.mouse.move(400, 200, { steps: 3 });
+    await page.mouse.up();
+    await tb.expectSaved(BOARD, lanesBoard([{ ...discovery, at: 200 }, build, pricing]));
+    const s = (await line(tb, 's').boundingBox())!;
+    expect(Math.round(s.y)).toBe(200);
+    await tb.undo();
+    await tb.expectSaved(BOARD, seeded);
+  });
+
+  test('a click on the title renames the lane', async ({ tb, page }) => {
+    await bootBoard(tb, seeded);
+    await titleOf(tb, 'b').click();
+    await expect(titleInput(tb)).toBeFocused();
+    await expect(titleInput(tb)).toHaveValue('Build');
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('Ship');
+    await page.keyboard.press('Enter');
+    await tb.expectSaved(BOARD, lanesBoard([discovery, { ...build, title: 'Ship' }, pricing]));
+  });
+
+  test('Esc or an empty title keeps the old title', async ({ tb, page }) => {
+    await bootBoard(tb, seeded);
+    await titleOf(tb, 'b').click();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('Nope');
+    await page.keyboard.press('Escape');
+    await titleOf(tb, 'b').click();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Enter');
+    await expect(titleOf(tb, 'b')).toHaveText('Build');
+    expect(await tb.fake.writes()).toEqual([]);
+  });
+
+  test('Delete removes a lane and its sub-lanes; Undo brings them back', async ({ tb, page }) => {
+    await bootBoard(tb, seeded);
+    await clickLine(tb, 400, 150);
+    await page.keyboard.press('Delete');
+    await expect(lane(tb, 'a')).toHaveCount(0);
+    await expect(lane(tb, 's')).toHaveCount(0);
+    await expect(lane(tb, 'b')).toHaveCount(1);
+    await expect(toastText(tb)).toHaveText('Deleted lane “Discovery” and 1 sub-lane');
+    await tb.expectSaved(BOARD, lanesBoard([build]));
+    await tb.page.locator('#toast-undo').click();
+    await tb.expectSaved(BOARD, seeded);
+    await expect(lane(tb, 's')).toHaveCount(1);
+  });
+
+  test('the Delete button in the lane tools works too', async ({ tb }) => {
+    await bootBoard(tb, seeded);
+    await clickLine(tb, 400, 380);
+    await tb.page.locator('#lane-tools').getByRole('button', { name: 'Delete lane' }).click();
+    await expect(toastText(tb)).toHaveText('Deleted lane “Build”');
+    await tb.expectSaved(BOARD, lanesBoard([discovery, pricing]));
+  });
+
+  test('deleting the last lane removes the direction too', async ({ tb, page }) => {
+    await bootBoard(tb, lanesBoard([discovery]));
+    await clickLine(tb, 400, 150);
+    await page.keyboard.press('Backspace');
+    await tb.expectSaved(BOARD, boardDoc('Lanes', 1, [c1]));
+  });
+});
+
+test('a view-only board shows lanes but cannot change them', async ({ tb, page }) => {
+  await bootBoard(tb, seeded);
+  await tb.fake.revoke();
+  await tb.expectViewOnly();
+  await expect(lane(tb, 's')).toBeVisible();
+  await expect(page.locator('#add-lane')).toBeDisabled();
+  await page.keyboard.press('l');
+  await expect(hint(tb)).toBeHidden();
+  // The title takes no pointer here: the press goes to the canvas underneath.
+  await titleOf(tb, 'a').click({ force: true });
+  await expect(titleInput(tb)).toBeHidden();
+  await clickLine(tb, 400, 150);
+  await expect(lane(tb, 'a')).not.toHaveClass(/\bselected\b/);
+  expect(await tb.fake.writes()).toEqual([]);
+});
+
+test('an old board without lanes saves no lane keys after an edit', async ({ tb }) => {
+  await bootBoard(tb, boardDoc('Old', 1, [c1]));
+  await tb.typeTitle('c1', '!');
+  await tb.expectSaved(BOARD, boardDoc('Old', 1, [cardDoc('c1', 1, 600, 220, 'One!')]));
+  expect(JSON.stringify(await saved(tb))).not.toContain('lane');
+});

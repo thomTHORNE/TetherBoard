@@ -28,6 +28,18 @@
         "$ref": "#/$defs/Link"
       }
     },
+    "laneDir": {
+      "enum": [
+        "across",
+        "down"
+      ]
+    },
+    "lanes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Lane"
+      }
+    },
     "name": {
       "type": "string",
       "minLength": 1,
@@ -220,6 +232,45 @@
         "h",
         "cards"
       ]
+    },
+    "Lane": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "at": {
+          "type": "integer"
+        },
+        "parent": {
+          "type": "string"
+        },
+        "side": {
+          "enum": [
+            1,
+            -1
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "at"
+      ],
+      "dependentRequired": {
+        "parent": [
+          "side"
+        ],
+        "side": [
+          "parent"
+        ]
+      }
     },
     "Link": {
       "type": "object",

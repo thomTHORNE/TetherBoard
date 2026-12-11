@@ -79,6 +79,24 @@ export interface Board {
   seq: number;
   frames: Frame[];
   links: Link[];
+  /** Which way top lanes run. Written only with `lanes`, both last (docs/specs/lanes.md). */
+  laneDir?: LaneDir;
+  lanes?: Lane[];
+}
+
+export type LaneDir = 'across' | 'down';
+
+/**
+ * A titled divider. A top lane spans the board at `at` (y across, x down). A
+ * sub-lane starts at `at` along `parent` and runs at right angles to it, on
+ * `side` (1: towards larger coordinates). Key order id, title, at, parent, side.
+ */
+export interface Lane {
+  id: string;
+  title: string;
+  at: number;
+  parent?: string;
+  side?: 1 | -1;
 }
 
 /** Persisted document body: bodyOf() = { name, createdAt, ...clean(s) }. */

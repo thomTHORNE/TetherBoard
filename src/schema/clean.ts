@@ -8,7 +8,7 @@
 // would throw, the same one throws first.
 import { IMG_MAX_W, MAX_W, MIN_W, PALETTE, SIDES } from './constants';
 import { typeOf } from './tags';
-import type { Board, Card, Fields, Frame, Link, LinkDir, Pin, Side } from './types';
+import type { Board, Card, Fields, Frame, Lane, LinkDir, Link, Pin, Side } from './types';
 
 type WithId = Fields & { readonly id: string };
 
@@ -165,6 +165,50 @@ export function clean(src: unknown): Board {
       if (hasPin(l.b, l.bm)) o.bm = l.bm;
       return o;
     });
+  const lanes = cleanLanes(isTruthy(src) ? src.lanes : undefined);
   // Every card has a num after the second pass above.
-  return { cards: cards as Card[], seq, frames, links };
+  const board: Board = { cards: cards as Card[], seq, frames, links };
+  // Last and only with lanes, so a board without lanes cleans exactly as before.
+  if (lanes.length) {
+    board.laneDir = isTruthy(src) && src.laneDir === 'down' ? 'down' : 'across';
+    board.lanes = lanes;
+  }
+  return board;
+}
+
+/** Valid lanes in their order: rules in docs/specs/lanes.md section 2. */
+function cleanLanes(src: unknown): Lane[] {
+  if (!Array.isArray(src)) return [];
+  const seen = new Set<string>();
+  const kept: Lane[] = [];
+  (src as readonly unknown[]).forEach((l) => {
+    if (!hasId(l) || seen.has(l.id) || typeof l.title !== 'string') return;
+    const title = l.title.trim().slice(0, 80);
+    if (!title || typeof l.at !== 'number' || !Number.isFinite(l.at)) return;
+    seen.add(l.id);
+    const lane: Lane = { id: l.id, title, at: Math.round(l.at) };
+    if (l.parent !== undefined) {
+      // A broken sub-lane is dropped below, with its own sub-lanes.
+      lane.parent = typeof l.parent === 'string' ? l.parent : '';
+      if (l.side === 1 || l.side === -1) lane.side = l.side;
+    }
+    kept.push(lane);
+  });
+  const byId = new Map(kept.map((l) => [l.id, l]));
+  const ok = new Map<string, boolean>();
+  // Reaches a top lane through valid sub-lanes, without a loop.
+  const rooted = (l: Lane, path: Set<string>): boolean => {
+    const known = ok.get(l.id);
+    if (known !== undefined) return known;
+    let r: boolean;
+    if (l.parent === undefined) r = true;
+    else if (!l.side || path.has(l.id)) r = false;
+    else {
+      const p = byId.get(l.parent);
+      r = !!p && rooted(p, path.add(l.id));
+    }
+    ok.set(l.id, r);
+    return r;
+  };
+  return kept.filter((l) => rooted(l, new Set()));
 }

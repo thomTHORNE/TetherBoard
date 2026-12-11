@@ -6,6 +6,7 @@ import { minFrameOf, store } from '../../store/store';
 import { rectOf, toWorld } from '../canvas/canvas';
 import { refreshHighlights } from '../links/links';
 import { setAnnotating } from '../pins/pins';
+import { selectLane } from '../lanes/lanes-ui';
 import { query } from '../../util/dom';
 
 interface SelectionEls {
@@ -48,6 +49,7 @@ export function setMulti(ids: Iterable<string>): void {
 
 /** Selects one card, frame or link (null: nothing); clears a multi-selection and leaves annotate mode for any other card. */
 export function setSelected(sel: Selection): void {
+  if (store.selectedLane) selectLane(null);
   if (store.multi.size) {
     store.multi.clear();
     paintMulti();

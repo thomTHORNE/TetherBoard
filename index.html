@@ -7,6 +7,7 @@
 <div class="app" id="app">
   <div id="viewport" aria-label="Canvas">
     <div id="marquee" hidden></div>
+    <div id="lanes"><div id="lane-guide" hidden></div></div>
     <div id="world">
       <div id="frames"></div>
       <svg id="links-back" class="links" aria-hidden="true"></svg>
@@ -43,6 +44,7 @@
       <button class="btn icon" id="redo" type="button" disabled title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 14 14"><path d="M9.5 2.5L12 5 9.5 7.5"/><path d="M12 5H5.5a3.5 3.5 0 0 0 0 7H9"/></svg></button>
     </span>
     <button class="btn" id="add-frame" type="button" disabled title="Group the selected cards in a frame (F)"><svg viewBox="0 0 14 14"><rect x="1.5" y="1.5" width="11" height="11" rx="2"/><path d="M1.5 4.5h11"/></svg>Frame</button>
+    <button class="btn" id="add-lane" type="button" disabled title="Add a lane across or down the board (L)"><svg viewBox="0 0 14 14"><path d="M1 4.5h12M1 9.5h12"/></svg>Lane</button>
     <button class="btn" id="add-image" type="button" disabled title="Add an image (or paste it with Ctrl+V, or drop a file on the board)"><svg viewBox="0 0 14 14"><rect x="1.5" y="2.5" width="11" height="9" rx="1.5"/><circle cx="5" cy="6" r="1.1"/><path d="M12.5 9.5l-3-3-6 5"/></svg>Image</button>
     <input type="file" id="image-file" accept="image/*" multiple hidden>
     <div class="tag-filter" id="tag-filter" role="search">
@@ -115,6 +117,13 @@
     <h2 id="empty-title">Start your map</h2>
     <p>Add a card for each idea, then drag the dot on a card's edge onto another card to link them.</p>
     <button class="btn primary" type="button" id="empty-new"><svg viewBox="0 0 14 14"><path d="M7 2v10M2 7h10"/></svg>Add first card</button>
+  </div>
+
+  <div class="lane-hint" id="lane-hint" role="status" hidden></div>
+  <input type="text" class="lane-title-input" id="lane-title-input" maxlength="80" placeholder="Lane title" aria-label="Lane title" autocomplete="off" hidden>
+  <div class="lane-tools" id="lane-tools" role="toolbar" aria-label="Lane" hidden>
+    <button type="button" data-act="rename" title="Rename lane" aria-label="Rename lane"><svg viewBox="0 0 14 14"><path d="M2.5 11.5l.6-2.6 6.3-6.3a1.4 1.4 0 0 1 2 2L5.1 10.9z"/></svg></button>
+    <button type="button" data-act="delete" class="danger" title="Delete lane (Del)" aria-label="Delete lane"><svg viewBox="0 0 14 14"><path d="M4 4l6 6M10 4l-6 6"/></svg></button>
   </div>
 
   <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" class="mini" id="toast-undo">Undo</button></div>

@@ -33,6 +33,7 @@ import {
 } from './features/global/global';
 import { initTheme } from './features/theme/theme';
 import { initLens } from './features/status/lens-ui';
+import { initLanes } from './features/lanes/lanes-ui';
 import { query } from './util/dom';
 
 const viewport = query('#viewport', HTMLElement);
@@ -67,6 +68,11 @@ initFilter();
 /* ---------- lens ---------- */
 // New since v1; read before the first board renders, so it opens already faded.
 initLens();
+
+/* ---------- lanes ---------- */
+// New since v1; its listeners are on lane elements and its own controls, plus
+// a capture press and keydown that act only while a lane is being placed.
+initLanes();
 
 /* ---------- boards ---------- */
 initBoards();

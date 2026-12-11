@@ -23,6 +23,9 @@ Mockups: the design canvas "TetherBoard: frame minimizing and card status mockup
 
 ## Board lanes (planned 2026-12-11)
 
+Mockups: screens 9 and 10 on the same design canvas. Saving format agreed 2026-12-11: optional `laneDir` and `lanes` at the end of the board (`docs/specs/lanes.md`).
+
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
-| 6 | Board lanes: titled full-span lines, all horizontal or all vertical per board, with sub-lanes from a point on a parent lane; deletable | Full | Board format change: lanes are saved in the board, and `clean()` drops unknown fields on save, so a mistake silently erases lanes from saved boards | Proposed | |
+| 6A | Board lanes: saving format (lanes and sub-lanes), drawing, place, title, rename, move, delete | Medium | Lanes are low-value, but saving them changes `clean()`, which every board passes through: one reviewer checks old boards come through unchanged | Agreed | [#12](https://github.com/thomTHORNE/TetherBoard/pull/12) |
+| 6B | Sub-lanes: hover +, drag to create, slide along the parent, nested sub-lanes | Light | Interaction only: no format or saving change | Agreed | |

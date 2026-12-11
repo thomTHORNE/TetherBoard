@@ -61,6 +61,9 @@ const LIMITS = {
   'Frame.y': { type: 'integer' },
   'Frame.w': { type: 'integer', minimum: 160 },
   'Frame.h': { type: 'integer', minimum: 100 },
+  // cleanLanes() title trimmed, non-blank, cut to 80; at rounded.
+  'Lane.title': { minLength: 1, maxLength: 80 },
+  'Lane.at': { type: 'integer' },
 };
 
 // Cross-field rules on Card that per-property limits cannot say.
@@ -116,6 +119,18 @@ function schemaOfType(node) {
   }
   if (ts.isLiteralTypeNode(node) && ts.isStringLiteral(node.literal)) {
     return { const: node.literal.text };
+  }
+  // Number literals, negative ones included (a lane's side is `1 | -1`).
+  if (ts.isLiteralTypeNode(node) && ts.isNumericLiteral(node.literal)) {
+    return { const: Number(node.literal.text) };
+  }
+  if (
+    ts.isLiteralTypeNode(node) &&
+    ts.isPrefixUnaryExpression(node.literal) &&
+    node.literal.operator === ts.SyntaxKind.MinusToken &&
+    ts.isNumericLiteral(node.literal.operand)
+  ) {
+    return { const: -Number(node.literal.operand.text) };
   }
   if (ts.isParenthesizedTypeNode(node)) return schemaOfType(node.type);
   if (ts.isArrayTypeNode(node)) return { type: 'array', items: schemaOfType(node.elementType) };
@@ -179,6 +194,12 @@ const entry = objectSchema(ENTRY);
 // The entry's own references define the rest.
 if (!defs.has('Card')) throw new Error('Card definition not found for CARD_RULES');
 defs.set('Card', { ...defs.get('Card'), ...CARD_RULES });
+// cleanLanes() keeps a sub-lane only with both parent and side, and a top lane with neither.
+if (!defs.has('Lane')) throw new Error('Lane definition not found');
+defs.set('Lane', {
+  ...defs.get('Lane'),
+  dependentRequired: { parent: ['side'], side: ['parent'] },
+});
 const sortedDefs = Object.fromEntries([...defs.entries()].filter(([, v]) => v).sort());
 
 const unused = Object.keys(LIMITS).filter((k) => !usedLimits.has(k));
