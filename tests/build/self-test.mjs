@@ -7,7 +7,8 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkDist } from './check-dist.mjs';
+import { checkDist, checkGuide } from './check-dist.mjs';
+import { guideBlock, injectGuide } from '../../scripts/claude-guide.mjs';
 import { findExternalUrls } from './external-urls.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -122,11 +123,32 @@ try {
   rmSync(tmp, { recursive: true, force: true });
 }
 
+// checkGuide(): exactly one inert block, right after <title>, equal to the source.
+{
+  const md = '# Guide\n\n  kept  as written\n';
+  const page = '<meta charset="utf-8">\n<title>T</title>\n<div></div>\n';
+  const good = injectGuide(page, md);
+  const guideCases = [
+    ['the guide embedded once', good, true],
+    ['no guide', page, false],
+    ['the guide twice', injectGuide(page, md).replace('<div>', guideBlock(md) + '<div>'), false],
+    ['a guide whose text differs', injectGuide(page, md + 'x'), false],
+    ['a guide with whitespace changed', good.replace('  kept  as', ' kept as'), false],
+    ['an executable guide', good.replace('text/markdown', 'module'), false],
+    ['a guide away from <title>', page + guideBlock(md), false],
+  ];
+  for (const [what, html, shouldPass] of guideCases) {
+    const passed = checkGuide(html, md).length === 0;
+    if (passed !== shouldPass)
+      failures.push(`checkGuide with ${what}: expected ${shouldPass ? 'pass' : 'fail'}`);
+  }
+}
+
 if (failures.length) {
   console.error('check:dist self-test failed:');
   failures.forEach((f) => console.error('  ' + f));
   process.exit(1);
 }
 console.log(
-  `check:dist self-test: OK (${externalFiles.length} external fixtures caught, ${cleanInputs.length} clean inputs pass, checkDist cases pass)`,
+  `check:dist self-test: OK (${externalFiles.length} external fixtures caught, ${cleanInputs.length} clean inputs pass, checkDist and checkGuide cases pass)`,
 );
