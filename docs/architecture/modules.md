@@ -306,13 +306,28 @@ export function entriesFromLocal(store: LocalStore): Map<string, BoardEntry>;
 - Added after v1, for minimized frames (docs/workflow-map.md row 2). Pure, no state; reads the board and the viewer's choice, changes neither. Tests: `tests/unit/minimize/`.
 ```ts
 export type TileStyle = 'summary' | 'chip';
-export interface MinimizedRecord { min: string[]; chip: string[] }
+export interface MinimizedRecord { min: string[]; chip: string[]; sum: string[] }
 export function parseMinimized(raw: string | null): MinimizedRecord;          // anything unreadable: nothing minimized
-export function minimizedRecord(min, chip, frames): MinimizedRecord | null;  // drops gone frames; null when empty
+export function minimizedRecord(min, chip, frames, sum = []): StoredMinimized | null; // drops gone frames; `sum` left out when empty; null when empty
+export function tileStyleOf(fr, chip, sum): TileStyle;                        // viewer's choice (chip wins), else chip for a Done or Dropped frame
 export function tileSummary(fr: Frame, cardOf): TileSummary;                 // count, done, first-type-tag shares
 export function routeLinks(links, tileOf): Map<string, Route>;               // hidden / tile ends / merged count / mixed arrows
 ```
 - Risks: merging keys on the two routed ends regardless of direction; the first link of a merged group is the one drawn, so its id is the line's `data-link`.
+
+### 3.10 `status`
+- Added after v1, for card and frame status (docs/workflow-map.md row 4, spec `docs/specs/status.md`). Pure, no state. A card's status comes from `done` and the optional `status` (`'focus' | 'dropped'`). The precedence is dropped, then done, then focus, then active. The setters keep the two fields exclusive. A frame's optional `status` (`'focus' | 'done' | 'dropped'`) changes only how it and its cards look. Tests: `tests/unit/status/`, `tests/unit/schema/status.test.ts`, `tests/unit/filter/status-filter.test.ts`.
+```ts
+export type Status = 'focus' | 'active' | 'done' | 'dropped';
+export const STATUSES: readonly Status[];
+export function cardStatus(card): Status;
+export function setCardStatus(card: Card, s: Status): void;   // done for Done, status for Focus or Dropped, neither for Active
+export function frameStatus(fr): Status;
+export function setFrameStatus(fr: Frame, s: Status): void;   // Active removes the field
+export function statusLabel(s: Status): string;
+export function droppedCardIds(cards, frames): Set<string>;   // dropped itself or in a Dropped frame: links touching them fade
+```
+- The filter's `is:<status>` keys match a card's own status (`filter.ts`, `statusOptions`).
 
 ## 4. Store
 
@@ -743,6 +758,25 @@ export function openFrameMenu(id: string, button: HTMLElement): void;
 export function closeFrameMenu(): boolean; // true if it was open
 ```
 - Risks: `syncSolo` can change `minimized` inside a redraw, before measuring; `deleteFrame` redraws links whenever Solo is on, so the frames Solo minimized reroute when it ends.
+- **Status in the frame menu:** a Status radio group (Focus, Active, Done, Dropped), left out on view-only boards. It sets `Frame.status` as one undo step.
+
+### 5.23 `features/status` (`status-ui.ts`)
+- Added after v1 (docs/workflow-map.md row 4).
+  - **Status menu.** A card's number opens `#status-menu` (made on first use) with Copy reference and Focus 1, Active 2, Done 3, Dropped 4. On a view-only board the number copies the reference directly, as before.
+  - **Keys 1–4** set the status of the selected cards. They do nothing while typing, on view-only boards, or with a modifier key.
+  - **Checkbox.** It sets Done or Active.
+  - **Undo and saving.** Each change is one undo step (one `scheduleSave`), and a change that alters nothing saves nothing.
+- **Looks:**
+  - Cards get `st-focus` or `st-dropped`, a `.card-state` label, and `in-dropped` when they sit in a Dropped frame. Done cards are drawn slightly lighter.
+  - Frames get `st-*` and a `.frame-badge`, painted by `paintTile`.
+  - Links touching a dropped card get `faded`. `renderLinks` sets this on the full redraw.
+  - A minimized Done or Dropped frame defaults to a chip reading "✓ done" or "dropped", unless the viewer chose a style. That choice is kept in the record's `chip` or `sum` list, and the store holds it as `sumStyle`.
+```ts
+export function setCardsStatus(ids: Iterable<string>, s: Status): void;
+export function openStatusMenu(card: Card, button: HTMLElement): void;
+export function closeStatusMenu(): boolean; // true if it was open
+```
+- Risks: `faded` is set only on the full redraw, so anything that changes a status must call `renderLinks()`.
 
 ---
 
