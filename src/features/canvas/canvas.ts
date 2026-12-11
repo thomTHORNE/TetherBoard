@@ -13,6 +13,7 @@ import { placePop } from '../tags/tags';
 import { setSelected, startMarquee } from '../selection/selection';
 import { renderLinks } from '../links/links';
 import { addCard, updateCardEl } from '../cards/cards';
+import { renderLanes, selectLane } from '../lanes/lanes-ui';
 import { query } from '../../util/dom';
 import { lsGet, lsSet } from '../../util/storage';
 
@@ -62,6 +63,8 @@ export function applyView(): void {
   viewport.style.backgroundSize = `${g}px ${g}px`;
   viewport.style.backgroundPosition = `${store.view.x}px ${store.view.y}px`;
   query('#zoom-level', HTMLElement).textContent = Math.round(store.view.k * 100) + '%';
+  // Lanes are drawn in screen coordinates, so every change of view redraws them.
+  renderLanes();
   clearTimeout(viewSaveTimer);
   if (store.currentId) {
     // The board is fixed now, but the view is read when the timer fires.
@@ -250,12 +253,15 @@ export function syncAll(): void {
   store.state.cards.forEach((c) => updateCardEl(c));
   renderLinks();
   renderFilter();
-  els().emptyEl.hidden = !store.loaded || store.state.cards.length > 0;
+  // A board with lanes is not empty, though it has no cards.
+  els().emptyEl.hidden =
+    !store.loaded || store.state.cards.length > 0 || !!store.state.lanes?.length;
   query('#empty-title', HTMLElement).textContent = store.state.cards.length
     ? ''
     : store.meta.name === 'Untitled board'
       ? 'Start your map'
       : 'Start \u201c' + store.meta.name + '\u201d';
+  renderLanes();
 }
 
 /**
@@ -334,6 +340,7 @@ export function initCanvas(): void {
       return;
     }
     if (store.selected || store.multi.size) setSelected(null);
+    if (store.selectedLane) selectLane(null);
     stopFlight();
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     viewport.setPointerCapture(e.pointerId);

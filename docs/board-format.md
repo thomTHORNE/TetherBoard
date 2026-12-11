@@ -62,6 +62,10 @@ On load, on every remote change and on every save, the body goes through `clean(
 | `seq` | integer | Counter for card numbers: the highest `num` ever handed out. | `max(0, floor(+seq \|\| 0))`, then raised to the highest card `num`. See section 7. |
 | `frames` | Frame[] | The frames (labelled groups). | Not an array becomes `[]`. Items without a string `id` are dropped. |
 | `links` | Link[] | The arrows between cards. | Not an array becomes `[]`. See Link for what is dropped. |
+| `laneDir` | `"across"` or `"down"`, optional | Which way the board's top lanes run: across (horizontal lines at a `y`) or down (vertical lines at an `x`). One direction per board. | Written only together with `lanes`. Anything but `"down"` is `"across"`. Dropped when there are no lanes. |
+| `lanes` | Lane[], optional | Titled divider lines (section 6, Lane). | Not an array, or no valid lanes, removes both `lanes` and `laneDir`. |
+
+Key order: `name, createdAt, cards, seq, frames, links, laneDir, lanes`. A board without lanes has neither key, exactly as before lanes existed.
 
 ## 5. Card, tag, image, pin
 
@@ -213,6 +217,22 @@ While a frame has at least one member card, the app ignores the stored `x, y, w,
 
 Key order: `id, title, x, y, w, h, cards, status`. `status` is absent for an Active frame.
 
+### Lane
+
+A titled straight line that divides the board. Lanes are dividers only: they hold no cards and moving a lane moves no card. Spec: `docs/specs/lanes.md`.
+
+| Field | Type | Meaning | Default and bad values |
+|---|---|---|---|
+| `id` | string | Lane id, unique among the board's lanes. | Required. A lane whose id was already used is dropped. |
+| `title` | string | The lane's title. Every lane has one. | Trimmed and cut to 80 characters. Not a string, or blank, drops the lane. |
+| `at` | integer | A top lane: its `y` (lanes across) or `x` (lanes down). A sub-lane: where along its parent it starts. | Rounded. Not a finite number drops the lane. |
+| `parent` | string, optional | Only for a sub-lane: the id of the lane it starts from. | A missing parent, a non-string or a loop drops the sub-lane and every lane under it. |
+| `side` | `1` or `-1`, optional | Only for a sub-lane: which side of its parent it runs to (`1`: towards larger `x` or `y`). | Required with `parent`; without it the sub-lane is dropped. Without `parent` it is ignored (a top lane). |
+
+A top lane runs across the whole board. A sub-lane runs at right angles to its parent, from the parent onwards on `side`, until the nearest lane of a smaller depth (a top lane, or a sub-lane nearer the top) that crosses its path, or endlessly. Sub-lanes can have sub-lanes.
+
+Key order: `id, title, at, parent, side`. A top lane has only `id, title, at`. To remove every lane, remove both `lanes` and `laneDir`.
+
 ## 7. Writing safely while the app is open
 
 ### Whole-document writes, last writer wins
@@ -261,12 +281,15 @@ Key order: `id, title, x, y, w, h, cards, status`. `status` is absent for an Act
 | A second type tag on one card | Drops the second one. |
 | A card or frame `status` that is not one of the allowed values | Drops the key (the card or frame is Active). |
 | A card id listed by two frames | Keeps it in the first frame only. |
+| A lane with a duplicate id, a blank title or a non-number `at` | Drops it. |
+| A sub-lane whose `parent` is missing or forms a loop, or without `side` | Drops it and its own sub-lanes. |
+| `laneDir` without lanes, or any value but `"down"` | Drops it, or makes it `"across"`. |
 | Unknown keys anywhere | Drops them at the next save. |
 | `image` without a non-empty string `asset` | Drops `image`, `marks` and `mseq`. |
 | `marks` or `mseq` on a card without a valid `image` | Drops them. |
 | A tag colour that isn't `#rrggbb` | Replaces it with `#7d7a75`. |
 | A type tag's own colour or label spelling | Replaces them with the canonical ones. |
-| Text longer than a limit, in UTF-16 code units (name 80, frame title 80, link label 60, pin note 500, asset 200) | Cuts it. |
+| Text longer than a limit, in UTF-16 code units (name 80, frame title 80, lane title 80, link label 60, pin note 500, asset 200) | Cuts it. |
 | Numbers out of range (`w`, frame size, pin `x`/`y`, ...) | Clamps them. |
 | Non-integers where an integer is expected | Rounds (or floors for `num`, `n`, `seq`, `mseq`). |
 

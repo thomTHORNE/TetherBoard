@@ -29,6 +29,7 @@
   --shadow-card-hover: 0px 8px 12px 0px #19191907, 0px 2px 6px 0px #19191907, 0px 0px 0px 1px #2a1c001f;
   --shadow-lift: 0px 20px 24px 0px #1919190d, 0px 5px 8px 0px #19191907, 0px 0px 0px 1px #2a1c0012;
   --shadow-pop: 0px 14px 28px -6px #0000001a, 0px 2px 4px -1px #0000000f, 0 0 0 1px #1c13011c;
+  --lane: #9f9b94; --lane-pill: #e2e0db; --lane-ink: #3f3d39; --lane-sub-ink: #4f4c48; --lane-sub-edge: #aeaaa3;
   --font-body: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
   --font-display: var(--font-body);
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -40,6 +41,7 @@
     --line: #383836; --line-strong: #5f5e59; --fg: #f0efed; --muted: #ada9a3; --faint: #7d7a75;
     --accent: #2783de; --accent-hover: #3b8fe4; --accent-ink: #ffffff; --accent-soft: #233850; --link: #9f7c36; --link-hi: #d5a33e; --done: #2783de;
     --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525;
+    --lane: #75726c; --lane-pill: #3c3b38; --lane-ink: #d6d3cd; --lane-sub-ink: #c9c6c0; --lane-sub-edge: #6a6762;
     --shadow-card: 0px 0px 0px 1px #383836, 0px 2px 4px 0px #19191914;
     --shadow-card-hover: 0px 0px 0px 1px #4a4945, 0px 4px 12px -2px #19191914;
     --shadow-lift: 0px 0px 0px 1px #4a4945, 0px 20px 24px 0px #0000004d;
@@ -52,6 +54,7 @@
   --line: #383836; --line-strong: #5f5e59; --fg: #f0efed; --muted: #ada9a3; --faint: #7d7a75;
   --accent: #2783de; --accent-hover: #3b8fe4; --accent-ink: #ffffff; --accent-soft: #233850; --link: #9f7c36; --link-hi: #d5a33e; --done: #2783de;
   --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525;
+  --lane: #75726c; --lane-pill: #3c3b38; --lane-ink: #d6d3cd; --lane-sub-ink: #c9c6c0; --lane-sub-edge: #6a6762;
   --shadow-card: 0px 0px 0px 1px #383836, 0px 2px 4px 0px #19191914;
   --shadow-card-hover: 0px 0px 0px 1px #4a4945, 0px 4px 12px -2px #19191914;
   --shadow-lift: 0px 0px 0px 1px #4a4945, 0px 20px 24px 0px #0000004d;
@@ -73,6 +76,39 @@ button { font: inherit; color: inherit; }
 #viewport.panning { cursor: grabbing; }
 body.connecting, body.connecting * { cursor: crosshair !important; }
 body.resizing, body.resizing * { cursor: nwse-resize !important; }
+/* Lanes (docs/specs/lanes.md): screen coordinates, under the board's cards and frames. */
+#lanes { position: absolute; inset: 0; pointer-events: none; }
+.lane { position: absolute; inset: 0; }
+.lane-line { position: absolute; background: var(--lane); border-radius: 1px; }
+.lane.selected .lane-line { background: var(--accent); }
+.lane-hit { position: absolute; pointer-events: auto; cursor: grab; touch-action: none; }
+.lane.sub .lane-hit { cursor: default; }
+.lane-title {
+  position: absolute; pointer-events: auto; max-width: 240px; height: 24px; padding: 0 10px; border: 0; border-radius: 12px;
+  background: var(--lane-pill); color: var(--lane-ink); font-size: 12.5px; font-weight: 500; line-height: 24px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text;
+}
+.lane.sub .lane-title { background: var(--canvas); color: var(--lane-sub-ink); box-shadow: inset 0 0 0 1px var(--lane-sub-edge); font-weight: 400; }
+.lane.selected .lane-title { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.app.readonly .lane-hit, .app.readonly .lane-title { pointer-events: none; }
+#lane-guide { position: absolute; left: 0; right: 0; height: 2px; background: var(--accent); opacity: .55; }
+#lane-guide.down { right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+.lane-hint {
+  position: fixed; z-index: 270; left: 50%; top: 62px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
+  padding: 5px 6px 5px 12px; border-radius: 8px; background: var(--pop); box-shadow: var(--shadow-pop); font-size: 13px; color: var(--muted);
+}
+.lane-hint [role="radiogroup"] { display: inline-flex; gap: 2px; }
+.lane-hint button { height: 24px; padding: 0 9px; border: 0; border-radius: 5px; background: transparent; color: var(--fg); cursor: pointer; font-size: 12.5px; }
+.lane-hint button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.lane-title-input {
+  position: fixed; z-index: 270; width: 200px; height: 30px; padding: 0 10px; border: 0; border-radius: 15px;
+  background: var(--pop); color: var(--fg); font: inherit; font-size: 13px; box-shadow: var(--shadow-pop), inset 0 0 0 1.5px var(--accent); outline: none;
+}
+.lane-tools { position: fixed; z-index: 270; display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: var(--pop); box-shadow: var(--shadow-pop); }
+.lane-tools button { width: 26px; height: 26px; border: 0; background: transparent; border-radius: 4px; display: grid; place-items: center; color: var(--muted); cursor: pointer; padding: 0; }
+.lane-tools button:hover { color: var(--fg); background: var(--hover); }
+.lane-tools button.danger:hover { color: var(--danger); background: var(--danger-soft); }
+.lane-tools svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
 #links-back { z-index: 0; }

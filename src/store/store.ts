@@ -103,6 +103,8 @@ export interface Store {
   state: Board;
   view: View;
   selected: Selection;
+  /** The selected lane, if any; never at the same time as `selected` or `multi`. */
+  selectedLane: string | null;
   hoverCard: string | null;
   hoverLink: string | null;
   dragCardId: string | null;
@@ -168,6 +170,7 @@ export const store: Store = {
   state: { cards: [], links: [], frames: [], seq: 0 },
   view: { x: 0, y: 0, k: 1 },
   selected: null,
+  selectedLane: null,
   hoverCard: null,
   hoverLink: null,
   dragCardId: null,

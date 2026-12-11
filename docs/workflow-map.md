@@ -20,3 +20,12 @@ Mockups: the design canvas "TetherBoard: frame minimizing and card status mockup
 | 3 | Solo one frame | Light | Per viewer; nothing is saved into the board | Agreed || [#9](https://github.com/thomTHORNE/TetherBoard/pull/9) |
 | 4 | Card status and frame status (both approved format changes; a Done or Dropped frame changes how its cards look, not their own status) | Full | Board format change: `clean()` drops unknown fields on save, so a mistake silently erases status from saved boards | Agreed | [#10](https://github.com/thomTHORNE/TetherBoard/pull/10) |
 | 5 | Lens: All, Current, Focus | Light | Per viewer; nothing is saved into the board | Agreed | [#11](https://github.com/thomTHORNE/TetherBoard/pull/11) |
+
+## Board lanes (planned 2026-12-11)
+
+Mockups: screens 9 and 10 on the same design canvas. Saving format agreed 2026-12-11: optional `laneDir` and `lanes` at the end of the board (`docs/specs/lanes.md`).
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 6A | Board lanes: saving format (lanes and sub-lanes), drawing, place, title, rename, move, delete | Medium | Lanes are low-value, but saving them changes `clean()`, which every board passes through: one reviewer checks old boards come through unchanged | Agreed | [#12](https://github.com/thomTHORNE/TetherBoard/pull/12) |
+| 6B | Sub-lanes: hover +, drag to create, slide along the parent, nested sub-lanes | Light | Interaction only: no format or saving change | Agreed | |

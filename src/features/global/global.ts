@@ -18,6 +18,7 @@ import { deletePin, setAnnotating } from '../pins/pins';
 import { addCardAtCenter, deleteCard } from '../cards/cards';
 import { STATUSES } from '../../status/status';
 import { closeStatusMenu, setCardsStatus } from '../status/status-ui';
+import { deleteLane, laneEscape, startPlacing } from '../lanes/lanes-ui';
 import { query } from '../../util/dom';
 
 /**
@@ -62,6 +63,7 @@ export function initGlobal(): void {
       else if (store.annotating && !typing) setAnnotating(null);
       else if (store.solo && !typing) endSolo();
       else if (store.selected || store.multi.size) setSelected(null);
+      else if (!typing) laneEscape();
       return;
     }
     // M minimizes or opens the selected frame; it changes nothing in the board, so viewers can too.
@@ -101,6 +103,11 @@ export function initGlobal(): void {
     ) {
       e.preventDefault();
       deletePin(store.selPin.card, store.selPin.pin);
+      return;
+    }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && store.selectedLane) {
+      e.preventDefault();
+      deleteLane(store.selectedLane);
       return;
     }
     // The branches from here on are not exclusive: v1 has no `return` after
@@ -150,6 +157,10 @@ export function initGlobal(): void {
     if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       addFrame();
+    }
+    if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      startPlacing();
     }
     if (
       (e.key === 'm' || e.key === 'M') &&

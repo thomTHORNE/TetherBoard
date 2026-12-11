@@ -332,6 +332,15 @@ export function lensFaded(lens, cards, frames, links): LensFaded; // cards and f
 ```
 - The filter's `is:<status>` keys match a card's own status (`filter.ts`, `statusOptions`).
 
+### 3.11 `lanes`
+- Added after v1 (docs/workflow-map.md row 6A, spec `docs/specs/lanes.md`). Pure, no state. Where each lane runs, in board coordinates; the saving rules are in `schema/clean.ts` (`cleanLanes`). Tests: `tests/unit/lanes/`, `tests/unit/schema/lanes.test.ts`.
+```ts
+export interface LaneSegment { id; o: 'h' | 'v'; c: number; from: number; to: number; depth: number }
+export function laneSegments(dir: LaneDir, lanes: readonly Lane[]): Map<string, LaneSegment>; // ends at ±Infinity when nothing stops it
+export function laneSubtree(lanes: readonly Lane[], id: string): string[]; // the lane and every lane under it
+```
+- A sub-lane starts on its parent (clamped to the parent's span) and stops at the nearest crossing lane of smaller depth.
+
 ## 4. Store
 
 - **Purpose:** the one home of shared mutable state (all of v1-map §1.1 that more than one module reads), plus selectors over it. One file, `src/store/store.ts`; the selectors are in it.
@@ -791,6 +800,22 @@ export function paintLens(): ReadonlySet<string>; // toggles .ghost on cards and
 export function initLens(): void;
 ```
 - Risks: `paintLens` runs inside `renderLinks` on both the full and the partial redraw, so a change of status, link or frame membership updates the lens as long as it redraws links.
+
+### 5.25 `features/lanes` (`lanes-ui.ts`)
+- Added after v1 (docs/workflow-map.md row 6A). Draws `state.lanes` in `#lanes`, a screen-coordinate layer inside `#viewport` before `#world`, so lines stay thin at every zoom and endless lines stop at the screen's edges. Each lane is `.lane[data-lane]` with `.lane-line`, `.lane-hit` and a `.lane-title` button; sub-lanes add `.sub`, the selected lane `.selected`.
+- Editing: `#add-lane` or L starts placing (`#lane-hint`, `#lane-guide`; Tab picks the direction of the first lane only), a click places, and `#lane-title-input` takes the title (Enter or blur saves, Esc or blank cancels). A click on a line selects it and shows `#lane-tools`; dragging a top lane moves it with its sub-lanes; a click on the title renames. Delete removes the lane and its sub-lanes with a toast whose Undo puts them back. Every change is one `scheduleSave`, so one undo step. Nothing is editable on a view-only board (`.app.readonly` turns off the pointer; `setReadOnly` calls `stopLaneEditing`).
+- State: R/W `state.lanes`, `state.laneDir`, `selectedLane`, `tidyUndo` (cleared on delete, so the toast's Undo is the lane's); R `view`, `readOnly`, `loaded`. Private: placing, the title field, the last delete.
+```ts
+export function renderLanes(): void;            // from syncAll and applyView
+export function selectLane(id: string | null): void;
+export function startPlacing(): void;
+export function renameLane(id: string): void;
+export function deleteLane(id: string): void;
+export function laneEscape(): boolean;          // the global Esc chain
+export function stopLaneEditing(): void;
+export function initLanes(): void;
+```
+- Risks: `renderLanes` runs on every pan step, so it only moves existing elements; lane edits call `syncAll`, which owns the empty-board prompt (hidden while there are lanes). `setSelected` clears the lane selection and `selectLane` clears the card selection, so the two are never both set.
 
 ---
 

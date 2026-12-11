@@ -5,6 +5,7 @@ An infinite-canvas thinking board (cards, links, frames, image pins, tags, multi
 - Boards are saved through the artifact `db` (collection `boards`, one document per board). Outside Claude the page falls back to `localStorage`.
 - Cards and frames have a status. Click a card's number to open the status menu, or press 1 to 4 to set Focus, Active, Done or Dropped. The frame menu has a Status group.
 - The lens in the toolbar shows All, only what is Current (Done and Dropped fade back), or Focus (Focus cards, Focus frames and their direct neighbours). It is your own view: it is remembered in your browser and never saved into the board.
+- Lanes divide the board with titled lines, all across or all down. Add one with Lane (or L), click its title to rename it, drag it to move it, and press Delete to remove it with its sub-lanes.
 - Claude collaborates by reading and writing those board documents. The format is in [`docs/board-format.md`](docs/board-format.md).
 
 Status: v1 (tag `v1`) has been refactored into typed modules with the same behaviour. Work now is bug fixes and features; known bugs are in [`docs/bugs.md`](docs/bugs.md).
