@@ -138,6 +138,8 @@ export function initGlobal(): void {
           : [];
       if (ids.length) {
         e.preventDefault();
+        // The menu holds focus, so the typing guard lets the key through; close it so it can't show a stale choice.
+        closeStatusMenu();
         setCardsStatus(ids, STATUSES[slot]);
       }
     }
