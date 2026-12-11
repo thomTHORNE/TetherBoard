@@ -1,5 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
+import { readFileSync } from 'node:fs';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { GUIDE_SOURCE, injectGuide } from './scripts/claude-guide.mjs';
 
 // index.html has no <head>/<body> tags (v1 has none, and adding a doctype or
 // tags would change the parsed document), so Vite injects the built tags at
@@ -43,10 +45,27 @@ function v1TagPlacement(): Plugin {
   };
 }
 
+// The Claude guide (docs/claude-guide.md) as an inert block right after
+// <title>. It runs after v1TagPlacement, which allows only one <script>, and
+// its text is kept byte for byte: the build minifies the script and the
+// stylesheet, never the HTML around them.
+function claudeGuide(): Plugin {
+  return {
+    name: 'tether:claude-guide',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        return injectGuide(html, readFileSync(GUIDE_SOURCE, 'utf8'));
+      },
+    },
+  };
+}
+
 // One self-contained dist/index.html: every script and stylesheet inlined,
 // nothing else emitted (CLAUDE.md → Hard requirements).
 export default defineConfig({
-  plugins: [v1TagPlacement(), viteSingleFile({ removeViteModuleLoader: true })],
+  plugins: [v1TagPlacement(), claudeGuide(), viteSingleFile({ removeViteModuleLoader: true })],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
