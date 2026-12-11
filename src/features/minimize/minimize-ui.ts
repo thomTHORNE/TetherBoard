@@ -30,13 +30,18 @@ export function loadMinimized(): void {
   const rec = parseMinimized(store.currentId ? lsGet(MIN_KEY + store.currentId) : null);
   store.minimized = new Set(rec.min);
   store.chipStyle = new Set(rec.chip);
+  store.solo = null;
   closePeek();
 }
 
-/** Remembers the open board's minimized frames and styles in this browser. */
-function saveMinimized(): void {
+/**
+ * Remembers the open board's minimized frames and styles in this browser.
+ * During Solo it keeps the frames minimized before it: Solo is not remembered.
+ */
+export function saveMinimized(): void {
   if (!store.currentId) return;
-  const rec = minimizedRecord(store.minimized, store.chipStyle, store.state.frames);
+  const min = store.solo ? store.solo.before : store.minimized;
+  const rec = minimizedRecord(min, store.chipStyle, store.state.frames);
   if (rec) lsSet(MIN_KEY + store.currentId, JSON.stringify(rec));
   else lsRemove(MIN_KEY + store.currentId);
 }
@@ -50,30 +55,48 @@ export function isMinimized(frameId: string): boolean {
   return store.minimized.has(frameId);
 }
 
-/** Minimizes or opens a frame. A card hidden by minimizing it leaves the selection; the frame is selected instead. */
-export function setMinimized(frameId: string, min: boolean): void {
-  const fr = frameById(frameId);
-  if (!fr || store.minimized.has(frameId) === min) return;
-  if (min) {
-    store.minimized.add(frameId);
-    const inside = new Set(fr.cards);
-    if (store.selected && store.selected.type === 'card' && inside.has(store.selected.id))
-      setSelected({ type: 'frame', id: frameId });
-    if ([...store.multi].some((id) => inside.has(id))) {
-      store.multi = new Set([...store.multi].filter((id) => !inside.has(id)));
-      paintMulti();
-    }
-    if (store.annotating && inside.has(store.annotating)) store.annotating = null;
-    const sel = store.selected;
-    if (sel && sel.type === 'link') {
-      const l = store.state.links.find((x) => x.id === sel.id);
-      // Its line now ends on the tile, where links are drawn but not edited.
-      if (l && (inside.has(l.a) || inside.has(l.b))) setSelected({ type: 'frame', id: frameId });
-    }
-  } else store.minimized.delete(frameId);
+/**
+ * Makes `next` the minimized frames, then redraws. Cards that go behind a tile
+ * leave the selection: a hidden card, or a link to one, gives way to its frame.
+ */
+export function applyMinimized(next: Set<string>): void {
+  // The newly minimized frame each newly hidden card goes behind (its first frame, as minFrameOf).
+  const hidden = new Map<string, string>();
+  const seen = new Set<string>();
+  store.state.frames.forEach((fr) =>
+    fr.cards.forEach((id) => {
+      if (seen.has(id)) return;
+      seen.add(id);
+      if (next.has(fr.id) && !store.minimized.has(fr.id)) hidden.set(id, fr.id);
+    }),
+  );
+  store.minimized = next;
+  const sel = store.selected;
+  if (sel && sel.type === 'card' && hidden.has(sel.id))
+    setSelected({ type: 'frame', id: hidden.get(sel.id) as string });
+  if (sel && sel.type === 'link') {
+    const l = store.state.links.find((x) => x.id === sel.id);
+    // Its line now ends on a tile, where links are drawn but not edited.
+    const fr = l && (hidden.get(l.a) ?? hidden.get(l.b));
+    if (fr) setSelected({ type: 'frame', id: fr });
+  }
+  if ([...store.multi].some((id) => hidden.has(id))) {
+    store.multi = new Set([...store.multi].filter((id) => !hidden.has(id)));
+    paintMulti();
+  }
+  if (store.annotating && hidden.has(store.annotating)) store.annotating = null;
   closePeek();
   saveMinimized();
   renderLinks();
+}
+
+/** Minimizes or opens one frame. */
+export function setMinimized(frameId: string, min: boolean): void {
+  if (!frameById(frameId) || store.minimized.has(frameId) === min) return;
+  const next = new Set(store.minimized);
+  if (min) next.add(frameId);
+  else next.delete(frameId);
+  applyMinimized(next);
 }
 
 export function toggleMinimized(frameId: string): void {
@@ -126,6 +149,8 @@ export function paintTile(fr: Frame, el: HTMLElement): void {
     chip = store.chipStyle.has(fr.id);
   el.classList.toggle('min', min);
   el.classList.toggle('chip', min && chip);
+  // During Solo the other frames' tiles step back.
+  el.classList.toggle('faded', min && !!store.solo);
   const btn = part(el, '.frame-min');
   const label = min ? 'Open frame' : 'Minimize frame';
   if (btn.title !== label + ' (M)') {

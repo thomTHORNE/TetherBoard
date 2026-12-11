@@ -19,6 +19,8 @@ import { closeBoardPanel } from '../boards/boards';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
+import { ICON_MORE, openFrameMenu } from '../minimize/frame-menu';
+import { initSolo, syncSolo } from '../minimize/solo';
 import {
   ICON_MINIMIZE,
   ICON_STYLE,
@@ -87,6 +89,9 @@ function createFrameEl(fr: Frame): HTMLElement {
     '<button class="frame-style" type="button" aria-label="Show as chip" title="Show as chip">' +
     ICON_STYLE +
     '</button>' +
+    '<button class="frame-more" type="button" aria-label="Frame menu" title="Minimize, solo, open all" aria-haspopup="menu">' +
+    ICON_MORE +
+    '</button>' +
     '<button class="frame-del" type="button" aria-label="Delete frame (keeps its cards)" title="Delete frame (keeps its cards)">' +
     ICON_FRAME_DEL +
     '</button></div>' +
@@ -103,6 +108,7 @@ function sizeTitle(input: HTMLInputElement): void {
 
 /** Creates any missing frame element and brings every tile up to date. Writes only. */
 export function paintTiles(): void {
+  syncSolo();
   store.state.frames.forEach((fr) => paintTile(fr, store.frameEls.get(fr.id) || createFrameEl(fr)));
 }
 
@@ -400,7 +406,8 @@ export function deleteFrame(id: string): void {
   if (store.selected && store.selected.id === id) store.selected = null;
   // A minimized frame's cards come back into view, so their links reroute.
   // It stays in `minimized` until the next save of that record: an undo brings it back minimized.
-  if (isMinimized(id)) renderLinks();
+  // So does every frame Solo minimized, if this was the Solo frame (syncSolo ends it).
+  if (isMinimized(id) || store.solo) renderLinks();
   else renderFrames();
   scheduleSave();
 }
@@ -554,6 +561,11 @@ export function initFrames(): void {
   framesLayer.addEventListener('focusout', () => setTimeout(maybeApplyPending, 0));
   framesLayer.addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return;
+    const more = e.target.closest('.frame-more');
+    if (more instanceof HTMLElement) {
+      openFrameMenu(frameIdAround(more), more);
+      return;
+    }
     const min = e.target.closest('.frame-min, .frame-style');
     if (min) {
       if (min.classList.contains('frame-min')) toggleMinimized(frameIdAround(min));
@@ -566,4 +578,5 @@ export function initFrames(): void {
   });
   query('#add-frame', HTMLButtonElement).addEventListener('click', addFrame);
   initMinimize(framesLayer);
+  initSolo();
 }
