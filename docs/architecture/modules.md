@@ -338,6 +338,7 @@ export function lensFaded(lens, cards, frames, links): LensFaded; // cards and f
 export interface LaneSegment { id; o: 'h' | 'v'; c: number; from: number; to: number; depth: number }
 export function laneSegments(dir: LaneDir, lanes: readonly Lane[]): Map<string, LaneSegment>; // ends at ±Infinity when nothing stops it
 export function laneSubtree(lanes: readonly Lane[], id: string): string[]; // the lane and every lane under it
+export function laneStop(segs, id: string): string | null; // the lane where a sub-lane ends (row 6B's hint)
 ```
 - A sub-lane starts on its parent (clamped to the parent's span) and stops at the nearest crossing lane of smaller depth.
 
@@ -803,8 +804,8 @@ export function initLens(): void;
 
 ### 5.25 `features/lanes` (`lanes-ui.ts`)
 - Added after v1 (docs/workflow-map.md row 6A). Draws `state.lanes` in `#lanes`, a screen-coordinate layer inside `#viewport` before `#world`, so lines stay thin at every zoom and endless lines stop at the screen's edges. Each lane is `.lane[data-lane]` with `.lane-line`, `.lane-hit` and a `.lane-title` button; sub-lanes add `.sub`, the selected lane `.selected`.
-- Editing: `#add-lane` or L starts placing (`#lane-hint`, `#lane-guide`; Tab picks the direction of the first lane only), a click places, and `#lane-title-input` takes the title (Enter or blur saves, Esc or blank cancels). A click on a line selects it and shows `#lane-tools`; dragging a top lane moves it with its sub-lanes; a click on the title renames. Delete removes the lane and its sub-lanes with a toast whose Undo puts them back. Every change is one `scheduleSave`, so one undo step. Nothing is editable on a view-only board (`.app.readonly` turns off the pointer; `setReadOnly` calls `stopLaneEditing`).
-- State: R/W `state.lanes`, `state.laneDir`, `selectedLane`, `tidyUndo` (cleared on delete, so the toast's Undo is the lane's); R `view`, `readOnly`, `loaded`. Private: placing, the title field, the last delete.
+- Editing: `#add-lane` or L starts placing (`#lane-hint`, `#lane-guide`; Tab picks the direction of the first lane only), a click places, and `#lane-title-input` takes the title (Enter or blur saves, Esc or blank cancels). A click on a line selects it and shows `#lane-tools`; dragging a selected top lane moves it with its sub-lanes, and a selected sub-lane slides along its parent; a click on the title renames. Row 6B: hovering an unselected lane shows `#lane-plus`; dragging it 12 px off one side draws a sub-lane (`#lane-preview`, `#lane-run`) and opens its title field. Delete removes the lane and its sub-lanes with a toast whose Undo puts them back. Every change is one `scheduleSave`, so one undo step. Nothing is editable on a view-only board (`.app.readonly` turns off the pointer; `setReadOnly` calls `stopLaneEditing`).
+- State: R/W `state.lanes`, `state.laneDir`, `selectedLane`, `tidyUndo` (cleared on delete, so the toast's Undo is the lane's); R `view`, `readOnly`, `loaded`. Private: placing, the title field (a new lane's draft or the lane being renamed), the sub-lane being drawn, the last delete.
 ```ts
 export function renderLanes(): void;            // from syncAll and applyView
 export function selectLane(id: string | null): void;

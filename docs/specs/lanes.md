@@ -56,11 +56,11 @@ Each lane resolves to a segment: an orientation (`h` or `v`), a constant coordin
 
 - **Place:** the toolbar's `#add-lane` (after Frame), or **L**. A guide `#lane-guide` follows the pointer, and a hint `#lane-hint` shows the direction. With no lanes yet, **Tab** switches between Across and Down. Otherwise the direction is fixed, and the hint says so: "Lanes on this board run across" (or down). A click places the lane and opens the title field. **Enter** or blur with a title saves the lane. **Esc**, or an empty title, places nothing. **Esc** while placing stops placing.
 - **Select:** a click on a lane's line selects it (`.lane.selected`) and clears any other selection. A selected lane shows `#lane-tools` beside its title, with Rename and Delete buttons. Selecting a card, frame or link, or clicking the background, clears it.
-- **Move:** dragging a selected top lane's line moves it (`at`), and its sub-lanes move with it. 6B adds dragging a sub-lane along its parent.
+- **Move:** dragging a selected top lane's line moves it (`at`), and its sub-lanes move with it. **6B:** dragging a selected sub-lane slides it along its parent, within the parent's length; its own sub-lanes move with it.
 - **Rename:** a click on a lane's title opens the title field. Enter saves, Esc keeps the old title, and an empty title keeps the old one.
 - **Delete:** **Delete** or **Backspace** on a selected lane deletes it and its sub-lanes. The toast says `Deleted lane “<title>”` (adding ` and N sub-lanes`) and offers Undo. Deleting the last lane removes `laneDir` too.
 - Each action is one undo step and one save.
-- **6B:** hovering a lane shows a `+` at the pointer. Dragging the `+` off one side creates a sub-lane on that side and opens its title field.
+- **6B, sub-lanes:** hovering a lane that is not selected shows `#lane-plus`, a `+` on the line at the pointer. Pressing it and dragging at least 12 px off one side draws the sub-lane there: a dashed `#lane-preview` runs from the press point to where the sub-lane will stop, and `#lane-run` says where it runs ("Runs down to Build", or "Runs up" with nothing in the way; right or left for a sub-lane of a lane running down). Releasing opens the title field at the sub-lane's start: Enter or blur with a title saves `{id, title, at, parent, side}` as one undo step; Esc or an empty title adds nothing. A press that stays within 12 px of the lane selects it instead. A selected lane shows no `+`, so a drag on it moves it. Sub-lanes have their own `+`, so sub-lanes nest. None of this on a view-only board.
 
 ## 6. Not affected
 

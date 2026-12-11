@@ -7,7 +7,7 @@
 <div class="app" id="app">
   <div id="viewport" aria-label="Canvas">
     <div id="marquee" hidden></div>
-    <div id="lanes"><div id="lane-guide" hidden></div></div>
+    <div id="lanes"><div id="lane-guide" hidden></div><div id="lane-preview" hidden></div><span id="lane-plus" title="Drag off the lane to add a sub-lane" aria-hidden="true" hidden><svg viewBox="0 0 14 14"><path d="M7 3v8M3 7h8"/></svg></span></div>
     <div id="world">
       <div id="frames"></div>
       <svg id="links-back" class="links" aria-hidden="true"></svg>
@@ -120,6 +120,7 @@
   </div>
 
   <div class="lane-hint" id="lane-hint" role="status" hidden></div>
+  <div class="lane-run" id="lane-run" role="status" hidden></div>
   <input type="text" class="lane-title-input" id="lane-title-input" maxlength="80" placeholder="Lane title" aria-label="Lane title" autocomplete="off" hidden>
   <div class="lane-tools" id="lane-tools" role="toolbar" aria-label="Lane" hidden>
     <button type="button" data-act="rename" title="Rename lane" aria-label="Rename lane"><svg viewBox="0 0 14 14"><path d="M2.5 11.5l.6-2.6 6.3-6.3a1.4 1.4 0 0 1 2 2L5.1 10.9z"/></svg></button>
