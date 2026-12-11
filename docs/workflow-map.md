@@ -36,4 +36,4 @@ The user's request for change set the workflow to Light.
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
-| 7 | Feature guide for Claude Code: `docs/claude-guide.md`, embedded in `dist/index.html` as an inert block, a `check:dist` check and a sync test | Light | Docs and build only: no change to app behaviour, the board format, keys or ids | Agreed | |
+| 7 | Feature guide for Claude Code: `docs/claude-guide.md`, embedded in `dist/index.html` as an inert block, a `check:dist` check and a sync test | Light | Docs and build only: no change to app behaviour, the board format, keys or ids | Agreed | [#14](https://github.com/thomTHORNE/TetherBoard/pull/14) |
