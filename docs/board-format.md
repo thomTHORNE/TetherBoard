@@ -74,6 +74,7 @@ On load, on every remote change and on every save, the body goes through `clean(
 | `title` | string | One-line heading. | `String(v \|\| '')`. No length limit of its own. |
 | `desc` | string | Body text, shown as markdown (below). Newlines are kept. | `String(v \|\| '')`. No length limit of its own. |
 | `done` | boolean | The card's checkbox. | `!!v`. |
+| `status` | `"focus"` or `"dropped"`, optional | The card's status besides done (below). Absent means neither. | Kept only if exactly `"focus"` or `"dropped"`. Any other value (`"active"`, `"done"`, other text, non-strings) is dropped silently. |
 | `tags` | Tag[] | Tags (section 5, Tag). | Not an array becomes `[]`. Items without a string `id` are dropped. |
 | `w` | integer, optional | Card width. Absent means 264. | Only kept if `+w > 0`. Then `round(min(cap, max(200, w)))` with cap 720, or 1400 when the card's raw `image` value is truthy (tested before the image is checked, so it applies even if the image is later dropped; `image: null` with `w: 1000` gives 720). |
 | `h` | integer, optional | Minimum height. Absent means the height follows the content. | Only kept if `+h > 0`, then `round(h)`. No minimum or maximum. A value below 0.5 is kept as 0 and dropped on the next pass. |
@@ -82,9 +83,25 @@ On load, on every remote change and on every save, the body goes through `clean(
 | `marks` | Pin[], with `image` | Pins on the picture. | Only exists with a valid `image`. Not an array becomes `[]`. Items without a string `id` are dropped. |
 | `mseq` | integer, with `image` | Counter for pin numbers. | `max(0, floor(+mseq \|\| 0))`, raised to the highest pin `n`. |
 
-Key order the app writes: `id, x, y, title, desc, done, tags, w, h, num, image, marks, mseq`. `w`, `h`, and the image keys are absent when unused.
+Key order the app writes: `id, x, y, title, desc, done, status, tags, w, h, num, image, marks, mseq`. `status`, `w`, `h`, and the image keys are absent when unused.
 
 New cards the app creates get `num = max(seq, highest num) + 1` and `seq = num`.
+
+### Card status
+
+A card is Focus, Active, Done or Dropped. Done is still the `done` boolean; only Focus and Dropped use `status`.
+
+| State | Write |
+|---|---|
+| Active | `done: false`, no `status` key |
+| Focus | `done: false`, `status: "focus"` |
+| Done | `done: true`, no `status` key |
+| Dropped | `status: "dropped"`, `done: false` |
+
+- If a card holds both, the app shows the first match of: Dropped, Done, Focus, Active. The app never writes both: any status change in the UI keeps `done` and `status` exclusive.
+- To set a status, write the row above: to mark a card Done set `done: true` and remove `status`; to mark it Dropped set `status: "dropped"` and remove `done` (write `done: false`, as `done` is always present); Active removes both (`done: false`, no `status`). Remove the key rather than writing `null` or `"active"`: those are dropped on load, which also gives Active.
+- Old documents without `status` load unchanged.
+- A filter on status (`is:focus`, `is:active`, `is:done`, `is:dropped`) is a view setting and is not saved in the board.
 
 ### Markdown in descriptions
 
@@ -190,10 +207,11 @@ A labelled rectangle that groups cards.
 | `x`, `y` | integer | Top-left corner. | `Math.round(+v \|\| 0)`. |
 | `w`, `h` | integer | Size. | `max(160, round(+w \|\| 320))` and `max(100, round(+h \|\| 180))`. |
 | `cards` | string[] | Ids of the member cards. | Not an array becomes `[]`. Ids that are not cards of this board are dropped. A card in several frames stays only in the first frame that lists it. |
+| `status` | `"focus"`, `"done"` or `"dropped"`, optional | The frame's status. Absent means Active. It changes only how the frame and its cards look (a Dropped frame fades its cards and their links); it never changes a card's own `status` or `done`. | Kept only if exactly one of the three values. Any other value (`"active"`, other text, non-strings) is dropped silently. To make a frame Active, remove the key. |
 
 While a frame has at least one member card, the app ignores the stored `x, y, w, h` and draws the frame around its cards (with padding). The stored geometry only matters for an empty frame. To put cards in a frame, list their ids in `cards`; do not try to place the frame by hand.
 
-Key order: `id, title, x, y, w, h, cards`.
+Key order: `id, title, x, y, w, h, cards, status`. `status` is absent for an Active frame.
 
 ## 7. Writing safely while the app is open
 
@@ -241,6 +259,7 @@ Key order: `id, title, x, y, w, h, cards`.
 | A link with a missing card (`a` or `b` not a card id) or with `a === b` | Drops it (this also happens when the user deletes a card). |
 | Pin ids `am`/`bm` that don't exist on the linked card | Drops `am`/`bm`; the link stays and attaches by side. |
 | A second type tag on one card | Drops the second one. |
+| A card or frame `status` that is not one of the allowed values | Drops the key (the card or frame is Active). |
 | A card id listed by two frames | Keeps it in the first frame only. |
 | Unknown keys anywhere | Drops them at the next save. |
 | `image` without a non-empty string `asset` | Drops `image`, `marks` and `mseq`. |
@@ -306,7 +325,7 @@ The smallest possible board is `{"name":"Empty","createdAt":1765000000000,"cards
 
 ### Richer board
 
-Type and custom tags, a done card, sized cards, an image card with a point pin and a box pin, a labelled link attached to a pin, a frame with two members, and a `seq` above every `num`.
+Type and custom tags, a done card, a Focus card and a Dropped card, a Done frame, sized cards, an image card with a point pin and a box pin, a labelled link attached to a pin, a frame with two members, and a `seq` above every `num`.
 
 ```json
 {
@@ -320,6 +339,7 @@ Type and custom tags, a done card, sized cards, an image card with a point pin a
       "title": "Ship the new pricing page",
       "desc": "Target: end of the quarter.\nOwner: web team.",
       "done": false,
+      "status": "focus",
       "tags": [{ "id": "t1", "prop": "type", "label": "Goal", "color": "#387dc9" }],
       "w": 320,
       "num": 1
@@ -345,6 +365,7 @@ Type and custom tags, a done card, sized cards, an image card with a point pin a
       "title": "Annual toggle confuses people",
       "desc": "See the screenshot.",
       "done": false,
+      "status": "dropped",
       "tags": [{ "id": "t4", "prop": "type", "label": "Risk", "color": "#d27b2d" }],
       "num": 3
     },
@@ -383,7 +404,8 @@ Type and custom tags, a done card, sized cards, an image card with a point pin a
       "y": -100,
       "w": 340,
       "h": 360,
-      "cards": ["a1", "r1"]
+      "cards": ["a1", "r1"],
+      "status": "done"
     }
   ],
   "links": [

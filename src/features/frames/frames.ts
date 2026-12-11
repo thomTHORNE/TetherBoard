@@ -17,6 +17,7 @@ import { showToast } from '../shell/shell';
 import { addCard } from '../cards/cards';
 import { closeBoardPanel } from '../boards/boards';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
+import { frameStatus } from '../../status/status';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 import { ICON_MORE, openFrameMenu } from '../minimize/frame-menu';
@@ -82,6 +83,7 @@ function createFrameEl(fr: Frame): HTMLElement {
   // The count, style button and body show only while the frame is minimized (paintTile).
   el.innerHTML =
     '<div class="frame-head"><input class="frame-title" type="text" maxlength="80" placeholder="Frame" aria-label="Frame title" spellcheck="false" autocomplete="off">' +
+    '<span class="frame-badge" hidden></span>' +
     '<span class="tile-count"></span>' +
     '<button class="frame-min" type="button" aria-label="Minimize frame" title="Minimize frame (M)">' +
     ICON_MINIMIZE +
@@ -194,8 +196,14 @@ export function renderFrames(rect?: RectOf): void {
     el.classList.toggle('drop', !!fd && !!fd.target && fd.target === fr.id);
   });
   const members = new Set(store.state.frames.flatMap((fr) => fr.cards));
+  // A dropped frame changes how its cards look, never their own status.
+  const inDropped = new Set<string>();
+  store.state.frames.forEach((fr) => {
+    if (frameStatus(fr) === 'dropped') fr.cards.forEach((id) => inDropped.add(id));
+  });
   store.cardEls.forEach((el, id) => {
     el.classList.toggle('in-frame', members.has(id));
+    el.classList.toggle('in-dropped', inDropped.has(id));
     el.classList.toggle('in-min', !!store.minimized.size && !!minFrameOf(id));
   });
 }

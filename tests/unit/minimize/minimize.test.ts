@@ -3,6 +3,7 @@ import {
   minimizedRecord,
   parseMinimized,
   routeLinks,
+  tileStyleOf,
   tileSummary,
 } from '../../../src/minimize/minimize';
 import type { Card, Frame, Link, Tag } from '../../../src/schema/types';
@@ -44,19 +45,31 @@ describe('parseMinimized', () => {
     expect(parseMinimized('{"min":["f1","f2"],"chip":["f2"]}')).toEqual({
       min: ['f1', 'f2'],
       chip: ['f2'],
+      sum: [],
     });
   });
 
   it('counts anything unreadable as nothing minimized', () => {
     for (const raw of [null, '', 'nope', '42', '[]', 'null', '{"min":"f1"}'])
-      expect(parseMinimized(raw)).toEqual({ min: [], chip: [] });
+      expect(parseMinimized(raw)).toEqual({ min: [], chip: [], sum: [] });
   });
 
   it('keeps only string ids, once each', () => {
     expect(parseMinimized('{"min":["f1",3,null,"f1"],"chip":[{}]}')).toEqual({
       min: ['f1'],
       chip: [],
+      sum: [],
     });
+  });
+
+  it('reads sum, the frames this viewer chose the summary for, and is [] when absent', () => {
+    expect(parseMinimized('{"min":["f1"],"chip":[],"sum":["f2","f3"]}').sum).toEqual(['f2', 'f3']);
+    expect(parseMinimized('{"min":["f1"],"chip":["f1"]}').sum).toEqual([]);
+  });
+
+  it('keeps only string ids in sum, once each; a sum that is no list is []', () => {
+    expect(parseMinimized('{"sum":["f1",3,null,"f1",{}]}').sum).toEqual(['f1']);
+    expect(parseMinimized('{"sum":"f1"}').sum).toEqual([]);
   });
 });
 
@@ -73,6 +86,75 @@ describe('minimizedRecord', () => {
   it('is null when nothing is left to remember', () => {
     expect(minimizedRecord([], [], [frame('f1', [])])).toBeNull();
     expect(minimizedRecord(['gone'], ['gone'], [])).toBeNull();
+  });
+
+  it('includes sum, minus frames the board no longer has, when a fourth argument is given', () => {
+    expect(minimizedRecord(['f1'], [], [frame('f1', []), frame('f2', [])], ['f2', 'gone'])).toEqual(
+      { min: ['f1'], chip: [], sum: ['f2'] },
+    );
+  });
+
+  it('leaves the sum key out when it is empty, so old records keep their shape', () => {
+    const frames = [frame('f1', [])];
+    for (const rec of [
+      minimizedRecord(['f1'], [], frames),
+      minimizedRecord(['f1'], [], frames, []),
+      minimizedRecord(['f1'], [], frames, ['gone']),
+    ]) {
+      expect(rec).toEqual({ min: ['f1'], chip: [] });
+      expect(rec && 'sum' in rec).toBe(false);
+      expect(JSON.stringify(rec)).toBe('{"min":["f1"],"chip":[]}');
+    }
+  });
+
+  it('remembers a summary choice even when nothing is minimized', () => {
+    expect(minimizedRecord([], [], [frame('f1', [])], ['f1'])).toEqual({
+      min: [],
+      chip: [],
+      sum: ['f1'],
+    });
+    expect(minimizedRecord([], [], [frame('f1', [])], ['gone'])).toBeNull();
+  });
+
+  it('round-trips through parseMinimized', () => {
+    const rec = minimizedRecord(['f1'], ['f1'], [frame('f1', []), frame('f2', [])], ['f2']);
+    expect(parseMinimized(JSON.stringify(rec))).toEqual({ min: ['f1'], chip: ['f1'], sum: ['f2'] });
+  });
+});
+
+describe('tileStyleOf', () => {
+  const withStatus = (id: string, status?: unknown): Frame =>
+    ({ ...frame(id, []), ...(status === undefined ? {} : { status }) }) as Frame;
+  const none = new Set<string>();
+
+  it('defaults to a summary for active and focus frames', () => {
+    expect(tileStyleOf(withStatus('f'), none, none)).toBe('summary');
+    expect(tileStyleOf(withStatus('f', 'focus'), none, none)).toBe('summary');
+  });
+
+  it('defaults to a chip for done and dropped frames', () => {
+    expect(tileStyleOf(withStatus('f', 'done'), none, none)).toBe('chip');
+    expect(tileStyleOf(withStatus('f', 'dropped'), none, none)).toBe('chip');
+  });
+
+  it('treats a stored status that is not valid as active', () => {
+    expect(tileStyleOf(withStatus('f', 'bogus'), none, none)).toBe('summary');
+    expect(tileStyleOf(withStatus('f', 'active'), none, none)).toBe('summary');
+  });
+
+  it('lets an explicit chip choice win over the default', () => {
+    for (const s of [undefined, 'focus', 'done', 'dropped'])
+      expect(tileStyleOf(withStatus('f', s), new Set(['f']), none), String(s)).toBe('chip');
+  });
+
+  it('lets an explicit summary choice win over the default', () => {
+    for (const s of [undefined, 'focus', 'done', 'dropped'])
+      expect(tileStyleOf(withStatus('f', s), none, new Set(['f'])), String(s)).toBe('summary');
+  });
+
+  it('reads only its own frame in the choices', () => {
+    expect(tileStyleOf(withStatus('f', 'done'), none, new Set(['g']))).toBe('chip');
+    expect(tileStyleOf(withStatus('f'), new Set(['g']), none)).toBe('summary');
   });
 });
 

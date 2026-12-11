@@ -6,7 +6,8 @@
 import type { Card, Frame } from '../../schema/types';
 import { MIN_KEY } from '../../schema/keys';
 import { matchesFilter } from '../../filter/filter';
-import { minimizedRecord, parseMinimized, tileSummary } from '../../minimize/minimize';
+import { minimizedRecord, parseMinimized, tileStyleOf, tileSummary } from '../../minimize/minimize';
+import { frameStatus, statusLabel } from '../../status/status';
 import { cardById, frameById, minFrameOf, store } from '../../store/store';
 import { lsGet, lsRemove, lsSet } from '../../util/storage';
 import { plural } from '../../util/text';
@@ -30,6 +31,7 @@ export function loadMinimized(): void {
   const rec = parseMinimized(store.currentId ? lsGet(MIN_KEY + store.currentId) : null);
   store.minimized = new Set(rec.min);
   store.chipStyle = new Set(rec.chip);
+  store.sumStyle = new Set(rec.sum);
   store.solo = null;
   closePeek();
 }
@@ -41,7 +43,7 @@ export function loadMinimized(): void {
 export function saveMinimized(): void {
   if (!store.currentId) return;
   const min = store.solo ? store.solo.before : store.minimized;
-  const rec = minimizedRecord(min, store.chipStyle, store.state.frames);
+  const rec = minimizedRecord(min, store.chipStyle, store.state.frames, store.sumStyle);
   if (rec) lsSet(MIN_KEY + store.currentId, JSON.stringify(rec));
   else lsRemove(MIN_KEY + store.currentId);
 }
@@ -103,10 +105,13 @@ export function toggleMinimized(frameId: string): void {
   setMinimized(frameId, !store.minimized.has(frameId));
 }
 
-/** Switches a frame's tile between the summary and the chip; remembered for the next time it is minimized. */
+/** Switches a frame's tile between the summary and the chip; the other style is remembered as this viewer's choice. */
 export function toggleTileStyle(frameId: string): void {
-  if (store.chipStyle.has(frameId)) store.chipStyle.delete(frameId);
-  else store.chipStyle.add(frameId);
+  const fr = frameById(frameId);
+  if (!fr) return;
+  const toChip = tileStyleOf(fr, store.chipStyle, store.sumStyle) === 'summary';
+  (toChip ? store.sumStyle : store.chipStyle).delete(frameId);
+  (toChip ? store.chipStyle : store.sumStyle).add(frameId);
   closePeek();
   saveMinimized();
   renderLinks();
@@ -146,7 +151,14 @@ function part(el: HTMLElement, sel: string): HTMLElement {
  */
 export function paintTile(fr: Frame, el: HTMLElement): void {
   const min = store.minimized.has(fr.id),
-    chip = store.chipStyle.has(fr.id);
+    chip = tileStyleOf(fr, store.chipStyle, store.sumStyle) === 'chip';
+  const st = frameStatus(fr);
+  el.classList.toggle('st-focus', st === 'focus');
+  el.classList.toggle('st-done', st === 'done');
+  el.classList.toggle('st-dropped', st === 'dropped');
+  const badge = part(el, '.frame-badge');
+  badge.hidden = st === 'active';
+  setText(badge, st === 'focus' ? '\u25cf Focus' : st === 'done' ? '\u2713 Done' : statusLabel(st));
   el.classList.toggle('min', min);
   el.classList.toggle('chip', min && chip);
   // During Solo the other frames' tiles step back.
@@ -177,7 +189,15 @@ export function paintTile(fr: Frame, el: HTMLElement): void {
   const count = part(el, '.tile-count');
   setText(
     count,
-    matches ? matches + ' match' : chip ? String(s.count) : plural(s.count, 'card', 'cards'),
+    matches
+      ? matches + ' match'
+      : chip
+        ? st === 'done'
+          ? '\u2713 done'
+          : st === 'dropped'
+            ? 'dropped'
+            : String(s.count)
+        : plural(s.count, 'card', 'cards'),
   );
   setText(part(el, '.tile-line'), s.done + ' done · ' + (s.count - s.done) + ' open');
   const bar = part(el, '.tile-bar');

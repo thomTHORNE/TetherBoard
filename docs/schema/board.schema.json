@@ -68,6 +68,12 @@
         "done": {
           "type": "boolean"
         },
+        "status": {
+          "enum": [
+            "focus",
+            "dropped"
+          ]
+        },
         "tags": {
           "type": "array",
           "items": {
@@ -196,6 +202,13 @@
           "items": {
             "type": "string"
           }
+        },
+        "status": {
+          "enum": [
+            "focus",
+            "done",
+            "dropped"
+          ]
         }
       },
       "required": [
