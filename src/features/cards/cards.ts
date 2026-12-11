@@ -11,6 +11,7 @@ import { cardById, pinOf, store } from '../../store/store';
 import { applyView, syncAll, toWorld } from '../canvas/canvas';
 import { refreshHighlights, renderLinks, startConnect } from '../links/links';
 import { beginFrameDrop, endFrameDrop, takeOutOfFrame, trackFrameDrop } from '../frames/frames';
+import { revealCard } from '../minimize/minimize-ui';
 import {
   deletePin,
   renderImage,
@@ -555,6 +556,8 @@ export function copyRef(card: Card, pin?: Pin | null): void {
 export function goToCard(card: Card): void {
   const el = store.cardEls.get(card.id);
   if (!el) return;
+  // A card behind a tile comes into view: its frame opens.
+  revealCard(card.id);
   const vr = els().viewport.getBoundingClientRect();
   store.view.x = vr.width / 2 - (card.x + el.offsetWidth / 2) * store.view.k;
   store.view.y = vr.height / 2 - (card.y + el.offsetHeight / 2) * store.view.k;

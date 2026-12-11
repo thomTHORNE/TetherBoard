@@ -7,9 +7,9 @@ import { CARD_W } from '../../schema/constants';
 import { frameAt, frameRect } from '../../geometry/frames';
 import type { RectOf } from '../../geometry/measure';
 import type { FrameDrop } from '../../store/store';
-import { cardById, frameById, frameOfCard, hasCard, store } from '../../store/store';
+import { cardById, frameById, frameOfCard, hasCard, minFrameOf, store } from '../../store/store';
 import { measuredRectOf, rectOf, toWorld } from '../canvas/canvas';
-import { setSelected, startMarquee } from '../selection/selection';
+import { paintMulti, setSelected, startMarquee } from '../selection/selection';
 import { closeTagPop } from '../tags/tags';
 import { renderLinks } from '../links/links';
 import { animateCards } from '../tidy/tidy-ui';
@@ -19,6 +19,16 @@ import { closeBoardPanel } from '../boards/boards';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
+import {
+  ICON_MINIMIZE,
+  ICON_STYLE,
+  initMinimize,
+  isMinimized,
+  paintTile,
+  setMinimized,
+  toggleMinimized,
+  toggleTileStyle,
+} from '../minimize/minimize-ui';
 
 interface FramesEls {
   framesLayer: HTMLElement;
@@ -67,11 +77,20 @@ function createFrameEl(fr: Frame): HTMLElement {
   const el = document.createElement('div');
   el.className = 'frame';
   el.dataset.id = fr.id;
+  // The count, style button and body show only while the frame is minimized (paintTile).
   el.innerHTML =
     '<div class="frame-head"><input class="frame-title" type="text" maxlength="80" placeholder="Frame" aria-label="Frame title" spellcheck="false" autocomplete="off">' +
+    '<span class="tile-count"></span>' +
+    '<button class="frame-min" type="button" aria-label="Minimize frame" title="Minimize frame (M)">' +
+    ICON_MINIMIZE +
+    '</button>' +
+    '<button class="frame-style" type="button" aria-label="Show as chip" title="Show as chip">' +
+    ICON_STYLE +
+    '</button>' +
     '<button class="frame-del" type="button" aria-label="Delete frame (keeps its cards)" title="Delete frame (keeps its cards)">' +
     ICON_FRAME_DEL +
-    '</button></div>';
+    '</button></div>' +
+    '<div class="tile-body"><div class="tile-bar"></div><div class="tile-line"></div></div>';
   if (store.readOnly) titleOf(el).readOnly = true;
   els().framesLayer.appendChild(el);
   store.frameEls.set(fr.id, el);
@@ -82,12 +101,50 @@ function sizeTitle(input: HTMLInputElement): void {
   input.size = Math.max(6, Math.min(60, (input.value || input.placeholder).length + 1));
 }
 
+/** Creates any missing frame element and brings every tile up to date. Writes only. */
+export function paintTiles(): void {
+  store.state.frames.forEach((fr) => paintTile(fr, store.frameEls.get(fr.id) || createFrameEl(fr)));
+}
+
+/** Measures every minimized frame's tile. Call it with the other measurements, before any write. */
+export function measureTiles(): void {
+  const sizes = new Map<string, { w: number; h: number }>();
+  store.minimized.forEach((id) => {
+    const el = store.frameEls.get(id);
+    if (el) sizes.set(id, { w: el.offsetWidth, h: el.offsetHeight });
+  });
+  // Replaced, not added to: a frame opened or deleted since drops out.
+  store.tileSizes = sizes;
+}
+
+/** A minimized frame's tile: at the frame's top-left corner, at its last measured size. */
+export function tileRect(fr: Frame): Rect {
+  const s = store.tileSizes.get(fr.id);
+  return { x: fr.x, y: fr.y, w: s ? s.w : 0, h: s ? s.h : 0 };
+}
+
+/** Where a frame is for a drop: its tile while minimized, otherwise its fitted box. */
+function dropRect(
+  fr: Frame,
+  rect: RectOf,
+  exclude?: ReadonlySet<string> | null,
+  start?: Rect | null,
+): Rect {
+  return isMinimized(fr.id) ? tileRect(fr) : frameRect(fr, rect, hasCard, exclude, start);
+}
+
 /**
- * Draws every frame around its cards, marks the selected frame, the drop
- * target and the cards in a frame. Outside a drag or drop it stores each
- * frame's fitted box in the board (so the saved document follows the cards).
+ * Draws every frame around its cards (a minimized one as its tile), marks the
+ * selected frame, the drop target and the cards in a frame. Outside a drag or
+ * drop it stores each open frame's fitted box in the board (so the saved
+ * document follows the cards); a tile's box is never stored.
  */
-export function renderFrames(rect: RectOf = measuredRectOf()): void {
+export function renderFrames(rect?: RectOf): void {
+  paintTiles();
+  if (!rect) {
+    rect = measuredRectOf();
+    measureTiles();
+  }
   const ids = new Set(store.state.frames.map((fr) => fr.id));
   store.frameEls.forEach((el, id) => {
     if (!ids.has(id)) {
@@ -95,23 +152,28 @@ export function renderFrames(rect: RectOf = measuredRectOf()): void {
       store.frameEls.delete(id);
     }
   });
+  const fd = store.frameDrop;
   store.state.frames.forEach((fr) => {
-    const el = store.frameEls.get(fr.id) || createFrameEl(fr);
-    const fd = store.frameDrop;
-    // A home frame keeps its dragged cards (it grows to fit) unless Alt takes them out.
-    const r = frameRect(
-      fr,
-      rect,
-      hasCard,
-      fd && (fd.alt || !fd.homes.has(fr.id)) ? fd.exclude : null,
-      fd && fd.start.get(fr.id),
-    );
-    // Rendering writes the fitted box back into the board: saved documents and
-    // the lastSavedJson comparison depend on it. Same keys, so the order stays.
-    if (!fd && !store.frameDragId) Object.assign(fr, r);
-    el.style.transform = `translate(${r.x}px, ${r.y}px)`;
-    el.style.width = r.w + 'px';
-    el.style.height = r.h + 'px';
+    // paintTiles has just made every frame's element.
+    const el = store.frameEls.get(fr.id) as HTMLElement;
+    let at: Point = fr;
+    if (!isMinimized(fr.id)) {
+      // A home frame keeps its dragged cards (it grows to fit) unless Alt takes them out.
+      const r = frameRect(
+        fr,
+        rect,
+        hasCard,
+        fd && (fd.alt || !fd.homes.has(fr.id)) ? fd.exclude : null,
+        fd && fd.start.get(fr.id),
+      );
+      // Rendering writes the fitted box back into the board: saved documents and
+      // the lastSavedJson comparison depend on it. Same keys, so the order stays.
+      if (!fd && !store.frameDragId) Object.assign(fr, r);
+      el.style.width = r.w + 'px';
+      el.style.height = r.h + 'px';
+      at = r;
+    }
+    el.style.transform = `translate(${at.x}px, ${at.y}px)`;
     const t = titleOf(el);
     // v1-quirk: a focused title is left as typed, but a remote apply can still
     // replace the frame meanwhile (interacting() ignores `.frame-title` focus):
@@ -126,14 +188,17 @@ export function renderFrames(rect: RectOf = measuredRectOf()): void {
     el.classList.toggle('drop', !!fd && !!fd.target && fd.target === fr.id);
   });
   const members = new Set(store.state.frames.flatMap((fr) => fr.cards));
-  store.cardEls.forEach((el, id) => el.classList.toggle('in-frame', members.has(id)));
+  store.cardEls.forEach((el, id) => {
+    el.classList.toggle('in-frame', members.has(id));
+    el.classList.toggle('in-min', !!store.minimized.size && !!minFrameOf(id));
+  });
 }
 
 /** Starts a frame drop for the cards `ids`, which have just started moving. */
 export function beginFrameDrop(ids: readonly string[]): void {
   const exclude = new Set(ids);
   const start = new Map(
-    store.state.frames.map((fr): [string, Rect] => [fr.id, frameRect(fr, rectOf, hasCard)]),
+    store.state.frames.map((fr): [string, Rect] => [fr.id, dropRect(fr, rectOf)]),
   );
   const homes = new Set(
     store.state.frames.filter((fr) => fr.cards.some((id) => exclude.has(id))).map((fr) => fr.id),
@@ -157,7 +222,7 @@ export function beginFrameDrop(ids: readonly string[]): void {
 function dropDestination(fd: FrameDrop): Frame | null {
   const fr = fd.point
     ? frameAt(store.state.frames, fd.point.x, fd.point.y, (f) =>
-        frameRect(f, rectOf, hasCard, fd.exclude, fd.start.get(f.id)),
+        dropRect(f, rectOf, fd.exclude, fd.start.get(f.id)),
       )
     : null;
   return fr && !fd.homes.has(fr.id) ? fr : null;
@@ -246,7 +311,17 @@ export function endFrameDrop(): void {
   });
   store.frameDrop = null;
   els().dragTip.hidden = true;
-  renderFrames();
+  if (dest && isMinimized(dest.id)) {
+    // The cards go behind the tile: they leave the selection, and their links reroute.
+    const sel = store.selected;
+    if (sel && sel.type === 'card' && ids.includes(sel.id))
+      setSelected({ type: 'frame', id: dest.id });
+    if (ids.some((id) => store.multi.has(id))) {
+      store.multi = new Set([...store.multi].filter((id) => !ids.includes(id)));
+      paintMulti();
+    }
+    renderLinks();
+  } else renderFrames();
 }
 
 /** Takes the cards out of their frames, moving any that overlap the frame to its right. */
@@ -323,7 +398,10 @@ export function deleteFrame(id: string): void {
   if (store.readOnly) return;
   store.state.frames = store.state.frames.filter((fr) => fr.id !== id);
   if (store.selected && store.selected.id === id) store.selected = null;
-  renderFrames();
+  // A minimized frame's cards come back into view, so their links reroute.
+  // It stays in `minimized` until the next save of that record: an undo brings it back minimized.
+  if (isMinimized(id)) renderLinks();
+  else renderFrames();
   scheduleSave();
 }
 
@@ -418,6 +496,16 @@ export function initFrames(): void {
   framesLayer.addEventListener('dblclick', (e) => {
     if (!(e.target instanceof Element)) return;
     const el = e.target.closest('.frame');
+    // A double click on a tile opens the frame instead of adding a card to it.
+    if (
+      el instanceof HTMLElement &&
+      el.classList.contains('min') &&
+      !e.target.closest('input, button')
+    ) {
+      e.stopPropagation();
+      setMinimized(frameIdOf(el), false);
+      return;
+    }
     if (
       !(el instanceof HTMLElement) ||
       e.target.closest('input, button') ||
@@ -445,6 +533,8 @@ export function initFrames(): void {
     if (!fr) return;
     fr.title = t.value;
     sizeTitle(t);
+    // A tile's width follows its title, and links end on its edge.
+    if (isMinimized(fr.id)) renderLinks();
     scheduleSave();
   });
   framesLayer.addEventListener('keydown', (e) => {
@@ -464,9 +554,16 @@ export function initFrames(): void {
   framesLayer.addEventListener('focusout', () => setTimeout(maybeApplyPending, 0));
   framesLayer.addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return;
+    const min = e.target.closest('.frame-min, .frame-style');
+    if (min) {
+      if (min.classList.contains('frame-min')) toggleMinimized(frameIdAround(min));
+      else toggleTileStyle(frameIdAround(min));
+      return;
+    }
     const b = e.target.closest('.frame-del');
     if (!b) return;
     deleteFrame(frameIdAround(b));
   });
   query('#add-frame', HTMLButtonElement).addEventListener('click', addFrame);
+  initMinimize(framesLayer);
 }

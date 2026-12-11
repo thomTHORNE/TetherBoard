@@ -7,6 +7,11 @@ export const LOCAL_KEY = 'tether-boards-v2';
 export const OLD_LOCAL_KEY = 'tether-board-v1';
 /** localStorage prefix: `tether-view-v2-<boardId>` holds the saved view. */
 export const VIEW_KEY = 'tether-view-v2-';
+/**
+ * localStorage prefix: `tether-min-v1-<boardId>` holds `{ min: [frameId], chip: [frameId] }`,
+ * the frames this viewer minimized and those shown as a chip. Per browser, never in the board.
+ */
+export const MIN_KEY = 'tether-min-v1-';
 /** localStorage: id of the board opened last. */
 export const LAST_KEY = 'tether-last-board';
 /** localStorage prefix: `tether-img-<key>` holds the data URL of asset `local:<key>`. */

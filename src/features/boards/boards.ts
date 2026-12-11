@@ -7,6 +7,7 @@ import { clean } from '../../schema/clean';
 import { bodyOf } from '../../schema/body';
 import { cardCount, currentBody, sortedBoards, store } from '../../store/store';
 import { clearCanvas, restoreView, syncAll } from '../canvas/canvas';
+import { forgetMinimized, loadMinimized } from '../minimize/minimize-ui';
 import { closeTagPop } from '../tags/tags';
 import { histReset } from '../history/history-ui';
 import { savedStatus } from '../shell/shell';
@@ -232,6 +233,7 @@ export async function openBoard(id: string): Promise<void> {
   store.hoverCard = null;
   store.hoverLink = null;
   clearCanvas();
+  loadMinimized();
   syncAll();
   histReset();
   lsSet(LAST_KEY, id);
@@ -322,6 +324,7 @@ export async function deleteBoard(id: string): Promise<void> {
   }
   store.boards.delete(id);
   lsRemove(VIEW_KEY + id);
+  forgetMinimized(id);
   if (id === store.currentId) {
     store.currentId = null;
     const next = sortedBoards()[0];

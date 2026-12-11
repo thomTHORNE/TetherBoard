@@ -7,11 +7,15 @@ import { ensureSides, linkGeom } from '../../geometry/links';
 import { facing, nearestSide, pinAnchor, SIDES, sidePoint } from '../../geometry/sides';
 import { curve, pointNearEnd } from '../../geometry/curve';
 import { lineageLinks, sameEnds } from '../../graph/graph';
-import type { Connecting, JumpAt } from '../../store/store';
-import { cardById, store } from '../../store/store';
+import type { Connecting, JumpAt, LinkEls } from '../../store/store';
+import { cardById, frameById, store } from '../../store/store';
+import type { Route } from '../../minimize/minimize';
+import { routeLinks } from '../../minimize/minimize';
+import type { RectOf } from '../../geometry/measure';
 import { flyTo, measuredRectOf, rectOf, toWorld, viewOfCard } from '../canvas/canvas';
 import { setSelected } from '../selection/selection';
-import { renderFrames } from '../frames/frames';
+import { measureTiles, paintTiles, renderFrames, tileRect } from '../frames/frames';
+import { revealCard } from '../minimize/minimize-ui';
 import { measuredPinRect, pinRect } from '../pins/pins';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
@@ -301,9 +305,13 @@ export function linkHighlighted(l: Link): boolean {
  */
 export function renderLinks(changed?: ReadonlySet<string>): void {
   const { backSvg, frontSvg, labelsLayer } = els();
+  // Tiles get their text first: a tile's size depends on it.
+  paintTiles();
   // Measured before the first write below, so the page is laid out once.
   const rect = measuredRectOf(),
     pin = measuredPinRect();
+  measureTiles();
+  const routes = store.minimized.size ? routeLinks(store.state.links, minimizedFrameOf()) : null;
   const ids = new Set(store.state.links.map((l) => l.id));
   // Jump buttons already placed this render, by the anchor point their line leaves.
   const placed = new Map<string, Point[]>();
@@ -357,6 +365,14 @@ export function renderLinks(changed?: ReadonlySet<string>): void {
       });
       store.linkEls.set(l.id, g);
     }
+    const route = routes && routes.get(l.id);
+    const hide = !!route && route.hidden;
+    const routed = !!route && !hide && !!(route.aTile || route.bTile);
+    showLink(g, !hide);
+    if (hide) return;
+    // A line that ends on a tile may stand for several links: it is drawn, not edited.
+    g.back.classList.toggle('routed', routed);
+    g.lab.classList.toggle('routed', routed);
     if (changed && g.geo && g.jumps && !changed.has(l.a) && !changed.has(l.b)) {
       // Jump buttons sharing an anchor point push each other along their lines,
       // so every link still takes its turn; one is moved only if its spot changed.
@@ -368,18 +384,22 @@ export function renderLinks(changed?: ReadonlySet<string>): void {
       g.jumps = at;
       return;
     }
-    const geo = linkGeom(l, rect, pin);
+    const geo =
+      route && routed ? linkGeom(toTiles(l, route), tileRectOf(rect), pin) : linkGeom(l, rect, pin);
     g.geo = geo;
     [g.base, g.hit, g.top].forEach((p) => p.setAttribute('d', geo.d));
-    g.lab.hidden = !l.label;
-    if (l.label) {
+    const label = route && route.count > 1 ? '\u00d7' + route.count : l.label;
+    g.lab.hidden = !label;
+    if (label) {
       // Text only: a label never becomes markup.
-      g.lab.textContent = l.label;
+      g.lab.textContent = label;
       g.lab.style.left = geo.mid.x + 'px';
       g.lab.style.top = geo.mid.y + 'px';
     }
-    const arrowEnd = l.dir === 'forward' || l.dir === 'both',
-      arrowStart = l.dir === 'both';
+    // Merged links that point different ways show no arrowheads.
+    const arrows = !(route && route.mixed);
+    const arrowEnd = arrows && (l.dir === 'forward' || l.dir === 'both'),
+      arrowStart = arrows && l.dir === 'both';
     setAttr(g.base, 'marker-end', arrowEnd ? 'url(#tb-arrow-base)' : '');
     setAttr(g.base, 'marker-start', arrowStart ? 'url(#tb-arrow-base)' : '');
     setAttr(g.top, 'marker-end', arrowEnd ? 'url(#tb-arrow-front)' : '');
@@ -406,6 +426,57 @@ export function renderLinks(changed?: ReadonlySet<string>): void {
   // highlights come last, once every link has its geometry.
   renderFrames(rect);
   refreshHighlights();
+}
+
+// A tile stands in for a card's end under this prefix, which no card id has.
+const TILE = '\u0000tile:';
+
+/** The minimized frame each card is behind, by the card's first frame (as frameOfCard). */
+function minimizedFrameOf(): (cardId: string) => string | null {
+  const first = new Map<string, string>();
+  store.state.frames.forEach((fr) =>
+    fr.cards.forEach((id) => {
+      if (!first.has(id)) first.set(id, fr.id);
+    }),
+  );
+  return (id) => {
+    const f = first.get(id);
+    return f !== undefined && store.minimized.has(f) ? f : null;
+  };
+}
+
+/** The link with its ends moved to tiles; a moved end loses its side and pin, so it faces the other end. */
+function toTiles(l: Link, route: Route): Link {
+  const t: Link = { id: l.id, a: l.a, b: l.b, dir: l.dir };
+  if (route.aTile) t.a = TILE + route.aTile;
+  else {
+    if (l.as) t.as = l.as;
+    if (l.am) t.am = l.am;
+  }
+  if (route.bTile) t.b = TILE + route.bTile;
+  else {
+    if (l.bs) t.bs = l.bs;
+    if (l.bm) t.bm = l.bm;
+  }
+  return t;
+}
+
+/** `rect`, answering for tiles as well. */
+function tileRectOf(rect: RectOf): RectOf {
+  return (id) => {
+    if (!id.startsWith(TILE)) return rect(id);
+    const fr = frameById(id.slice(TILE.length));
+    return fr ? tileRect(fr) : { x: 0, y: 0, w: 0, h: 0 };
+  };
+}
+
+/** Shows or hides everything drawn for a link. */
+function showLink(g: LinkEls, on: boolean): void {
+  g.back.toggleAttribute('hidden', !on);
+  g.front.toggleAttribute('hidden', !on);
+  if (!on) g.lab.hidden = true;
+  g.ja.hidden = !on;
+  g.jb.hidden = !on;
 }
 
 /** The card whose lineage is shown faintly: the hovered or selected card, unless something else has the pointer's attention. */
@@ -620,6 +691,7 @@ function jumpShown(l: Link, end: End): boolean {
 export function jumpTo(id: string): void {
   const el = store.cardEls.get(id);
   if (!el) return;
+  revealCard(id);
   hoverJump = null;
   flyTo(viewOfCard(id));
   setSelected({ type: 'card', id });

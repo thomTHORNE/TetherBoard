@@ -26,7 +26,7 @@ export default tseslint.config(
   },
   {
     // Pure-logic modules touch no DOM, timers or network.
-    files: ['src/{schema,geometry,graph,filter,history,tidy,sync}/**'],
+    files: ['src/{schema,geometry,graph,filter,history,tidy,sync,minimize}/**'],
     rules: {
       'no-restricted-globals': [
         'error',

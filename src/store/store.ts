@@ -132,6 +132,12 @@ export interface Store {
   readonly frameEls: Map<string, HTMLElement>;
   frameDragId: string | null;
   frameDrop: FrameDrop | null;
+  /** Frames this viewer has minimized on the open board (kept in this browser, never in the board). */
+  minimized: Set<string>;
+  /** Frames this viewer shows as a chip when minimized; the rest show a summary. */
+  chipStyle: Set<string>;
+  /** Each minimized frame's tile size as last measured, so a drag finds drop targets without measuring. */
+  tileSizes: Map<string, { w: number; h: number }>;
   labelEdit: string | null;
   tidyUndo: TidySnapshot | null;
   /**
@@ -184,6 +190,9 @@ export const store: Store = {
   frameEls: new Map(),
   frameDragId: null,
   frameDrop: null,
+  minimized: new Set(),
+  chipStyle: new Set(),
+  tileSizes: new Map(),
   labelEdit: null,
   tidyUndo: null,
   history: { undo: [], redo: [], snap: null },
@@ -207,6 +216,13 @@ export function frameById(id: string): Frame | undefined {
 
 export function frameOfCard(cardId: string): Frame | undefined {
   return store.state.frames.find((fr) => fr.cards.includes(cardId));
+}
+
+/** The minimized frame a card is in, if any: the card is hidden behind that frame's tile. */
+export function minFrameOf(cardId: string): Frame | undefined {
+  if (!store.minimized.size) return undefined;
+  const fr = frameOfCard(cardId);
+  return fr && store.minimized.has(fr.id) ? fr : undefined;
 }
 
 export function pinOf(cardId: string, pinId: string): Pin | null {

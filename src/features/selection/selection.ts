@@ -2,7 +2,7 @@
 // cards, and the shift-drag marquee that builds it (docs/architecture/modules.md
 // section 5.5). Annotate mode is in src/features/pins.
 import type { Selection } from '../../schema/types';
-import { store } from '../../store/store';
+import { minFrameOf, store } from '../../store/store';
 import { rectOf, toWorld } from '../canvas/canvas';
 import { refreshHighlights } from '../links/links';
 import { setAnnotating } from '../pins/pins';
@@ -95,6 +95,8 @@ export function startMarquee(e: PointerEvent): void {
       b = toWorld(x2, y2);
     const hits = store.state.cards
       .filter((c) => {
+        // Cards behind a tile can't be seen, so the marquee leaves them.
+        if (minFrameOf(c.id)) return false;
         const r = rectOf(c.id);
         return r.x < b.x && r.x + r.w > a.x && r.y < b.y && r.y + r.h > a.y;
       })

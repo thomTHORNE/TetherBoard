@@ -4,13 +4,14 @@
 // Each is its own init so main.ts can register them at v1's positions: the
 // outside press right after the tag popover (v1 2384), the buttons around the
 // image and zoom inits (v1 2836-2865), keydown and resize last (v1 2866-2886).
-import { cardById, store } from '../../store/store';
+import { cardById, minFrameOf, store } from '../../store/store';
 import { closeTagPop, closeTagPopOnOutsidePress, placePop } from '../tags/tags';
 import { closeBoardPanel, placeBoardPanel } from '../boards/boards';
 import { paintMulti, setMulti, setSelected } from '../selection/selection';
 import { redo, undo } from '../history/history-ui';
 import { deleteLink } from '../links/links';
 import { addFrame, deleteFrame } from '../frames/frames';
+import { toggleMinimized } from '../minimize/minimize-ui';
 import { deletePin, setAnnotating } from '../pins/pins';
 import { addCardAtCenter, deleteCard } from '../cards/cards';
 import { query } from '../../util/dom';
@@ -57,6 +58,21 @@ export function initGlobal(): void {
       else if (store.selected || store.multi.size) setSelected(null);
       return;
     }
+    // M minimizes or opens the selected frame; it changes nothing in the board, so viewers can too.
+    if (
+      (e.key === 'm' || e.key === 'M') &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !typing &&
+      store.loaded &&
+      store.selected &&
+      store.selected.type === 'frame'
+    ) {
+      e.preventDefault();
+      toggleMinimized(store.selected.id);
+      return;
+    }
     if (typing || store.readOnly || !store.loaded) return;
     if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z')) {
       e.preventDefault();
@@ -100,7 +116,9 @@ export function initGlobal(): void {
     // Ctrl+Alt+A also selects every card.
     if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
       e.preventDefault();
-      if (store.state.cards.length) setMulti(store.state.cards.map((c) => c.id));
+      // Cards behind a tile are left out: they can't be seen.
+      const ids = store.state.cards.filter((c) => !minFrameOf(c.id)).map((c) => c.id);
+      if (ids.length) setMulti(ids);
     }
     if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();

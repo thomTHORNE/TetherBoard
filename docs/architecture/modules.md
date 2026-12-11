@@ -302,6 +302,18 @@ export function entriesFromLocal(store: LocalStore): Map<string, BoardEntry>;
 - `edit.ts`: `TextEdit` and the editing helpers `wrapSelection`, `insertLink`, `continueList`, `indentItems` (Tab / Shift+Tab on list lines), `toggleTask`, each returning the change to apply to a textarea.
 - Tests: `tests/unit/markdown/`.
 
+### 3.9 `minimize`
+- Added after v1, for minimized frames (docs/workflow-map.md row 2). Pure, no state; reads the board and the viewer's choice, changes neither. Tests: `tests/unit/minimize/`.
+```ts
+export type TileStyle = 'summary' | 'chip';
+export interface MinimizedRecord { min: string[]; chip: string[] }
+export function parseMinimized(raw: string | null): MinimizedRecord;          // anything unreadable: nothing minimized
+export function minimizedRecord(min, chip, frames): MinimizedRecord | null;  // drops gone frames; null when empty
+export function tileSummary(fr: Frame, cardOf): TileSummary;                 // count, done, first-type-tag shares
+export function routeLinks(links, tileOf): Map<string, Route>;               // hidden / tile ends / merged count / mixed arrows
+```
+- Risks: merging keys on the two routed ends regardless of direction; the first link of a merged group is the one drawn, so its id is the line's `data-link`.
+
 ## 4. Store
 
 - **Purpose:** the one home of shared mutable state (all of v1-map §1.1 that more than one module reads), plus selectors over it. One file, `src/store/store.ts`; the selectors are in it.
@@ -493,7 +505,10 @@ export function jumpTo(id: string): void;               // flies to the card and
 - Imports: canvas, selection, tags, links, tidy-ui (`animateCards`), shell, cards (`addCard`), boards (`closeBoardPanel`), persistence. Imported by: cards, links (`renderFrames`), global.
 ```ts
 export function initFrames(): void;
-export function renderFrames(rect?: RectOf): void;     // default: measuredRectOf(); renderLinks passes its own
+export function renderFrames(rect?: RectOf): void;     // default: measuredRectOf(); renderLinks passes its own; a minimized frame is drawn as its tile, never fitted or written back
+export function paintTiles(): void;                     // makes missing frame elements, paints every tile (writes only)
+export function measureTiles(): void;                   // measures minimized frames' tiles, with the other measurements
+export function tileRect(fr: Frame): Rect;              // the tile at fr.x, fr.y, at its last measured size
 export function beginFrameDrop(ids: readonly string[]): void;
 export function trackFrameDrop(ev: PointerEvent): void;
 export function endFrameDrop(): void;
@@ -688,6 +703,26 @@ export function applyTheme(mode: ThemeMode): void;   // <html data-theme>, #them
 export function initTheme(): void;                   // applyTheme(readTheme()), then the #theme-btn click
 ```
 - Risks: `#theme-btn`'s `data-mode` picks which of its three icons shows (CSS); the dark palette is written twice in `app.css` (the media query and `[data-theme="dark"]`), so a colour change must change both.
+
+### 5.21 `features/minimize` (`minimize-ui.ts`)
+- Added after v1 (docs/workflow-map.md row 2). A minimized frame is drawn as a tile at its top-left corner: a summary (title, card count, a bar of type colours, "n done · m open") or a chip (title and count), toggled on the tile. Its cards get `.in-min` (hidden, not hit-testable, still measurable); links into it end on the tile, links that then join the same two things merge into one line labelled ×N (no arrowheads if they point different ways), links inside it hide. Lines ending on a tile get `.routed` and can't be selected or edited; their jump buttons still work and open the frame.
+- Per viewer: localStorage `tether-min-v1-<boardId>` = `{ min: [frameId], chip: [frameId] }` (`MIN_KEY`, `schema/keys.ts`), loaded by `openBoard`, removed with the board, pruned of gone frames when written. Never in the board: minimizing writes nothing, and `renderFrames` neither fits nor writes back a minimized frame, so its saved box stays the last open one (moved by a tile drag).
+- State: R/W `minimized`, `chipStyle`, `selected`, `multi`, `annotating`; R `state`, `filterKeys`, `frameEls`, `currentId`, `frameDragId`, `dragCardId`. Private: the peek element `#tile-peek` (made on first use), its frame and timers.
+- Opening: the frame button `.frame-min` (or M on a selected frame, also for viewers), a double click on the tile, the peek's "Open frame" or a card in it, `goToCard` and `jumpTo` (`revealCard`). Minimizing selects the frame instead of a hidden card, a link into it, or hidden multi-selected cards. Select-all and the marquee skip hidden cards. A card dropped on a tile joins the frame and hides.
+- Imports: links (`renderLinks`), selection, cards (`goToCard`). Imported by: frames, links, cards, global, boards.
+```ts
+export function loadMinimized(): void;
+export function forgetMinimized(boardId: string): void;
+export function isMinimized(frameId: string): boolean;
+export function setMinimized(frameId: string, min: boolean): void;   // saves the record, full renderLinks
+export function toggleMinimized(frameId: string): void;
+export function toggleTileStyle(frameId: string): void;
+export function revealCard(cardId: string): boolean;                 // opens the card's minimized frame
+export function paintTile(fr: Frame, el: HTMLElement): void;         // classes and tile text; writes only what changed
+export function closePeek(): void;
+export function initMinimize(framesLayer: HTMLElement): void;        // hover → peek
+```
+- Risks: a tile's size depends on its text, so `renderLinks` paints tiles before it measures (`paintTiles`, `measureTiles` in frames); the partial redraw (`renderLinks(changed)`) assumes routing changes only on a full redraw, so anything that minimizes, opens, or moves a card into or out of a minimized frame must call `renderLinks()`.
 
 ---
 
