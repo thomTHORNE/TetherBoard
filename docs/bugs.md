@@ -77,6 +77,7 @@ Recorded in `docs/archive/progress.md` (Log, Phases 2–4); none is fixed. "Mark
 | # | Where | Bug | Code | Effect |
 |---|---|---|---|---|
 | 52 | `tests/e2e/view.spec.ts:143` | The test "while a tag is edited the popover moves with the canvas" is timing-dependent: it failed once in CI (popover `left` off by 2.67 px from `before - 40`) on a commit whose `dist` was byte-identical to one that passed before and after (PR #16, run 48950679177). `before` is read right after the popover opens, likely before its anchor's layout has settled. | `tests/e2e/view.spec.ts`; `features/tags/tags.ts` `placePop` | An intermittent CI failure unrelated to the change under test. |
+| 53 | `tests/e2e/sync.spec.ts:272` | The test "a body parked before a marquee stays parked through pointerup" (confirmOrder: snapshot-first) is timing-dependent: in CI run 48951647077 the parked remote body was applied during the marquee move (`titles` were `One, Two (remote)` at line 286); the re-run of the same commit passed, as did two other commits with a byte-identical `dist`. Something other than the paused focusout timer applies the parked body under load. | `tests/e2e/sync.spec.ts`; `features/persistence/persistence.ts` `maybeApplyPending` | An intermittent CI failure unrelated to the change under test. |
 
 ## Fixed
 
