@@ -74,7 +74,9 @@ Recorded in `docs/archive/progress.md` (Log, Phases 2–4); none is fixed. "Mark
 
 ## Open, found later
 
-None yet.
+| # | Where | Bug | Code | Effect |
+|---|---|---|---|---|
+| 52 | `tests/e2e/view.spec.ts:143` | The test "while a tag is edited the popover moves with the canvas" is timing-dependent: it failed once in CI (popover `left` off by 2.67 px from `before - 40`) on a commit whose `dist` was byte-identical to one that passed before and after (PR #16, run 48950679177). `before` is read right after the popover opens, likely before its anchor's layout has settled. | `tests/e2e/view.spec.ts`; `features/tags/tags.ts` `placePop` | An intermittent CI failure unrelated to the change under test. |
 
 ## Fixed
 
