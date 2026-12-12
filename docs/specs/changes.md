@@ -139,3 +139,7 @@ End-to-end (`tests/e2e/changes.spec.ts`, fake runtime, another viewer via `remot
 - `docs/board-format.md`: a new section "Changing a board that may be open (the change inbox)", written for an agent, with the op table, an example, how to check the outcome, and that whole-document writes are discouraged on an open board. It is embedded in the page, so keep it compact.
 - `docs/claude-guide.md`: a feature-map row, a recipe, and a trap if any.
 - `tests/build/check-dist.mjs`: `SIZE_BUDGET` 255,000; CLAUDE.md, Checks: the same figure.
+
+## 7. Known limitation (left to row 10)
+
+A whole-board body from another tab that was parked before an agent change was saved (bug 50's path) is applied after that save. The change is already acknowledged by then, so it is not re-applied, and the parked body undoes it on screen and at the next save. It needs a second tab of the same board with an edit in flight; row 10 (merge parked remote bodies) closes it.

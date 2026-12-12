@@ -2,6 +2,7 @@
 // change document and apply it, all or nothing, to a board. No DOM, no state.
 import { bodyOf, nameOf } from '../schema/body';
 import { clean } from '../schema/clean';
+import { BOARDS_COLLECTION } from '../schema/keys';
 import { typeOf } from '../schema/tags';
 import type { Board, BoardMeta, Card, Frame, LaneDir, Link } from '../schema/types';
 import { STATUSES, setCardStatus, setFrameStatus } from '../status/status';
@@ -15,7 +16,7 @@ export const ACK_DELETE_MS = 60_000;
 export const REJECT_KEEP_MS = 7 * 86_400_000;
 
 export function changesPath(boardId: string): string {
-  return 'boards/' + boardId + '/changes';
+  return BOARDS_COLLECTION + '/' + boardId + '/changes';
 }
 
 export type ChangeState = 'pending' | 'applied' | 'rejected';
