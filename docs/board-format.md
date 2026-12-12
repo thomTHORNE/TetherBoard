@@ -9,7 +9,7 @@ Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `co
 ## 1. The short version
 
 - One board is one document at `boards/<id>` in the artifact `db`. Collection `boards`, document id `<id>`.
-- Always write the whole document with `db.collection('boards').doc(id).set(body)`. Read it first, change a copy, write the copy back. See "Avoiding lost writes" in section 7 before you write a board the user may have open.
+- To change an existing board that may be open, write a change document (section 7a, the change inbox). Whole-document `set` or `update` on such a board is discouraged: it can be overwritten by the user's next save. To create a new board, `set` the whole body with `db.collection('boards').doc(id).set(body)`.
 - The app never rejects a document. It repairs it on load (`clean()`) and silently drops what it can't use. Check section 8 for what gets dropped.
 - Keep every card's `num` unique and `seq` at least as large as the biggest `num`.
 - Keep the document well under 256 KiB.
@@ -235,6 +235,8 @@ Key order: `id, title, at, parent, side`. A top lane has only `id, title, at`. T
 
 ## 7. Writing safely while the app is open
 
+Prefer the change inbox (section 7a) for any board that may be open. The rest of this section is for whole-document writes (a new board, or a board nobody has open).
+
 ### Whole-document writes, last writer wins
 
 - `set(body)` replaces the whole document. The db has no transactions and no merge for arrays. The last write wins, whoever made it.
@@ -270,6 +272,58 @@ Key order: `id, title, at, parent, side`. A top lane has only `id, title, at`. T
 - Never reuse a number of a deleted card on purpose. `seq` only goes up.
 - Missing or duplicate `num` is repaired on load, but the repair is not stable for image cards: the app rewrites them in a different key order than it reads, so the same remote body can be re-applied on every snapshot (known v1 bug). Always write a unique `num` on every card, above all on image cards.
 - The same applies to pins: each pin has a unique positive `n` on its card, and `mseq` is at least the largest `n`.
+
+## 7a. Changing a board that may be open: the change inbox
+
+The recommended way to change an existing board: write a small change document; the open app applies it on top of what the user is doing. Nothing is overwritten.
+
+| Field | Meaning |
+|---|---|
+| path | `boards/<boardId>/changes/<changeId>`. Id: time first, then `-` and a random suffix, letters, digits and `-`: `20261211T174000Z-k3f9qa` |
+| `v` | `1` |
+| `at` | string, ISO time. Changes apply in order of `at`, then id |
+| `ops` | 1 to 50 ops, run in order; each sees the ones before |
+| `note`, `by` | optional. `note` is shown to the user (cut to 120); `by` is ignored |
+| `state`, `appliedAt`, `rejectedAt`, `error` | the app's. Never write them |
+
+Ops. Objects hold the fields of sections 5 and 6, cleaned like any body. "No-op": counts as applied, so a retry is safe.
+
+| op | Fields | Effect; no-op when |
+|---|---|---|
+| `addCard` | `card` (needs `id`) | Appends. `num` kept if free, else `max(seq, highest num)+1`; `seq` follows. No-op: id exists |
+| `patchCard` | `id`, `set`, `unset` | `set`: `x y title desc w h`. `unset`: `w h`. Missing card rejects |
+| `setStatus` | `id`, `status` | `active focus done dropped`. Missing card rejects |
+| `editText` | `card`, `field` (`title`/`desc`), `old`, `new`, `all`? | Literal replace. `old` must occur once (`all: true`: every time), else rejected. No-op: `old` absent and `new` is `""` or already there |
+| `addTag` | `card`, `tag` (needs `id`) | Appends; a type tag replaces the card's type tag. No-op: tag id on card |
+| `removeTag` | `card`, one of `tag` (id) or `label` | No-op: nothing matches |
+| `removeCard` | `id` | Its links and frame membership go. No-op: missing |
+| `addLink` | `link` (`id`, `a`, `b`) | `dir` defaults to `forward`. `a`, `b` must be different cards, else rejected. No-op: id exists |
+| `patchLink` | `id`, `set`, `unset` | `set`: `dir as bs label am bm`. `unset`: `as bs label am bm`. Missing rejects |
+| `removeLink` | `id` | No-op: missing |
+| `addFrame` | `frame` (needs `id`) | Its `cards` keep existing ids, each leaving other frames. No-op: id exists |
+| `patchFrame` | `id`, `set`, `unset` | `set`: `title x y w h status`. `unset`: `status`. Missing rejects |
+| `removeFrame` | `id` | Cards stay. No-op: missing |
+| `frameCards` | `frame`, `add`?, `remove`? | `add` ids must be cards, else rejected. Missing frame rejects |
+| `addLane` | `lane` (needs `id`), `dir`? | `dir` counts only for the first lane. Rejected if the lane would be dropped. No-op: id exists |
+| `patchLane` | `id`, `set` (`title at`) | Rejected if the lane would be dropped. Missing rejects |
+| `removeLane` | `id` | Sub-lanes go. No-op: missing |
+| `renameBoard` | `name` | |
+
+- All or nothing: one bad op (unknown op, wrong field, key not allowed, "rejects" above) rejects the whole change. A board over 200,000 bytes after the change is rejected too.
+- Write it with `db_write`: one `set` of a new document at the path, no `ifVersion`, `idempotencyKey` = the change id. Several changes (each its own path) may go in one call.
+- Check the outcome with `db_list` of `boards/<boardId>/changes`. `state: "applied"`: done; the app deletes it about 60 s later. `state: "rejected"` with `error: {op, reason}` (`op` is the 0-based index, `-1` the change itself): nothing changed; kept 7 days; fix and send a new change. No `state`: pending, because no editor has the board open (or it is view-only); it applies when the board is opened.
+- Pending changes are not in `boards/<boardId>` yet.
+- The app applies a change on top of the user's unsaved edits, waits while the user holds something it touches (typing in the card, dragging, resizing, tag popover), and makes it one undo step for the user.
+
+Example: tick a checklist item and add a link.
+
+```json
+{ "v": 1, "at": "2026-12-11T17:40:00Z", "note": "Tick Ship it",
+  "ops": [
+    { "op": "editText", "card": "wk9b3d1e03", "field": "desc", "old": "- [ ] Ship it", "new": "- [x] Ship it" },
+    { "op": "addLink", "link": { "id": "lk4m8x2q01", "a": "wk9b3d1e03", "b": "kd02p7c1a4" } }
+  ] }
+```
 
 ## 8. What is dropped or changed silently
 
