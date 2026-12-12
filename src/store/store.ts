@@ -4,7 +4,8 @@
 // write `store.<field>` where v1 used the bare binding, so a reassignment
 // (`store.multi = new Set(...)`) and an in-place change (`store.multi.clear()`)
 // stay what they were in v1. Selectors read `store` when called.
-import type { DB, Assets, Downloads } from '../types/claude';
+import type { CollectionReference, DB, Assets, Downloads } from '../types/claude';
+import type { Change } from '../changes/changes';
 import type {
   Board,
   BoardEntry,
@@ -93,6 +94,51 @@ export interface JumpAt {
   angle: number;
 }
 
+/** One change document of the open board, as this session has met it (docs/specs/changes.md section 4). */
+export interface InboxEntry {
+  id: string;
+  boardId: string;
+  col: CollectionReference;
+  raw: Record<string, unknown>;
+  /** Null when the document did not parse. */
+  change: Change | null;
+  state: 'queued' | 'applied' | 'rejected' | 'done';
+  /** Board writes started when it was applied: a write numbered above this contains it. */
+  mark: number;
+  acked: boolean;
+  /** Writes to this document, one at a time. */
+  chain: Promise<void>;
+}
+
+/** The change inbox: its listener, the documents met this session, and the count of board writes started. */
+export interface Inbox {
+  unsub: (() => void) | null;
+  boardId: string | null;
+  entries: Map<string, InboxEntry>;
+  /** Ids of the documents in the last snapshot. */
+  docs: Set<string>;
+  writes: number;
+}
+
+/**
+ * What persistence and boards call into the inbox. The inbox registers itself
+ * at boot (initChanges); until then, and in tests of other features, they do nothing.
+ */
+export interface InboxHooks {
+  /** The open board changed: listen to its changes, or stop. */
+  open(): void;
+  /** Stop listening (view-only). */
+  close(): void;
+  /** Apply what is waiting and no longer held. */
+  drain(): void;
+  /** A remote body replaced the board: apply the unacknowledged changes again. True if the board changed. */
+  reapply(): boolean;
+  /** A board write numbered `n` (or the saved state, when none was needed) is confirmed. */
+  written(boardId: string, n: number): void;
+  /** The open board was deleted: delete the change documents held. */
+  removed(): void;
+}
+
 export interface Store {
   multi: Set<string>;
   filterTags: FilterTag[];
@@ -157,6 +203,7 @@ export interface Store {
   histTimer: ReturnType<typeof setTimeout> | null;
   histMuted: boolean;
   downloadsCap: Downloads | null;
+  inbox: Inbox;
 }
 
 // In v1's declaration order. `view` is replaced at boot; until then nothing reads it.
@@ -212,6 +259,16 @@ export const store: Store = {
   histTimer: null,
   histMuted: false,
   downloadsCap: null,
+  inbox: { unsub: null, boardId: null, entries: new Map(), docs: new Set(), writes: 0 },
+};
+
+export const inboxHooks: InboxHooks = {
+  open() {},
+  close() {},
+  drain() {},
+  reapply: () => false,
+  written() {},
+  removed() {},
 };
 
 // v1-quirk: with duplicate ids (clean() keeps them) these find the first match.

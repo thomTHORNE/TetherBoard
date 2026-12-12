@@ -34,6 +34,7 @@ import {
 import { initTheme } from './features/theme/theme';
 import { initLens } from './features/status/lens-ui';
 import { initLanes } from './features/lanes/lanes-ui';
+import { initChanges } from './features/changes/changes';
 import { query } from './util/dom';
 
 const viewport = query('#viewport', HTMLElement);
@@ -73,6 +74,10 @@ initLens();
 // New since v1; its listeners are on lane elements and its own controls, plus
 // a capture press and keydown that act only while a lane is being placed.
 initLanes();
+
+/* ---------- change inbox ---------- */
+// New since v1: only registers its hooks; it listens once a board is open.
+initChanges();
 
 /* ---------- boards ---------- */
 initBoards();
