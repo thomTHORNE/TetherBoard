@@ -1,6 +1,6 @@
 # Proposal: an agent change inbox
 
-**Status:** Proposed. Nothing is built. This adds a new db path, which CLAUDE.md treats as a format change, so it needs the user's approval before work starts.
+**Status:** Design approved by the user on 2026-12-12: the db path `boards/<id>/changes/<changeId>` and the change-document format (sections 4.1–4.2), and a size budget of about 255,000 bytes. Scope: one person and Claude edit a board; co-editing by several people is not a goal, so phase 4 is dropped. Nothing is built yet; the workflow rows in `docs/workflow-map.md` still wait for agreement.
 **Responds to:** "RFC: Small, safe board writes for agents" (an agent's RFC, uploaded 2026-12-11).
 **Checked against:** `main` at `170432d`, runtime contract 0.2.103 (`docs/runtime/claude-db.d.ts`), and the agent-side `db_write` / `db_str_replace` tool contracts.
 
@@ -138,7 +138,9 @@ Every editor with the board open applies each change id **at most once per open 
 
 **On open, documents already marked `applied` are skipped,** because the saved board already holds them. Accepted edge: if the user undoes a change in one tab while another tab has unsaved edits and hasn't yet applied it, the second tab can apply it again. Undoing again fixes it.
 
-**Remaining risk:** a viewer that receives neither the change document nor the board snapshot that contains it within the 60 s window, and saves an unsaved edit in that time. This is the same kind of loss as two people editing in two tabs today. Section 6 covers it.
+With one person per board (the agreed scope), "several viewers" means the same person with the board open in two tabs or on two devices.
+
+**Remaining risk, accepted:** a viewer that receives neither the change document nor the board snapshot that contains it within the 60 s window, and saves an unsaved edit in that time. It needs the same person editing in a second tab at that moment. It is the same kind of loss as two tabs today, and phase 4, which would close it, is out of scope.
 
 ### 4.6 What the agent does
 
@@ -173,7 +175,7 @@ This is the text for `docs/board-format.md` §7. That file is embedded as `#clau
 
 This protects people editing in two tabs, and agents that still write whole documents. It **cannot** recover a write the app never sees: the app ignores snapshots while it has pending writes, and polling delivers only the latest state. That limit is why it doesn't replace the inbox.
 
-**Phase 4, only if real co-editing becomes a goal: lease-guarded saves.** Before each save:
+**Phase 4: lease-guarded saves. Dropped (2026-12-12):** one person and Claude edit a board, so co-editing by several people is not a goal. Kept here for reference only. Before each save:
 
 1. `acquire` a short lease on `locks/<boardId>` (holder = tab id, ttl 5 s).
 2. `get()` the board, and merge as in phase 3 if it differs from base.
@@ -195,9 +197,8 @@ Every app instance using this closes the remaining LWW loss between viewers. The
 | 0 | Spike on the real platform, no merged code. Check that (a) the `boards` listener and `db_list boards` don't include nested `changes` documents; (b) a `db_write` `set` of a new nested document needs no `ifVersion`; (c) the page can `set` and `delete` there. Fallback if (a) fails: a top-level `changes` collection with a `board` field and `where('board', '==', id)`, which needs `where` in the types and in the fake runtime. | — | Every design choice above rests on (a). |
 | 1 | Inbox: `src/changes/`, the listener, gating, acknowledgement, undo, board-format §7, schema for the change document | Full | Saving and sync (`features/persistence`), and a new saved path. A mistake loses user or agent edits. |
 | 2 | Phase 3 merge, which fixes bug 50 | Full | Changes how remote bodies replace local state. Bug 50 is on CLAUDE.md's list. |
-| 3 | Phase 4 lease saves, only if needed | Full | Changes every save. |
 
-**Size budget:** the page is 238,942 of 245,000 bytes, with `board-format.md` embedded whole. Step 1 adds roughly 4–6 KB of minified code and about 3 KB of format text. Either the budget goes to about 255,000, or the inbox section of the format is kept short.
+**Size budget:** the page is 238,942 of 245,000 bytes, with `board-format.md` embedded whole. Step 1 adds roughly 4–6 KB of minified code and about 3 KB of format text. Approved: step 1 raises `SIZE_BUDGET` in `tests/build/check-dist.mjs` (and the figure in CLAUDE.md, Checks) to 255,000.
 
 ## 9. Acceptance criteria (revised)
 
@@ -216,8 +217,8 @@ Every app instance using this closes the remaining LWW loss between viewers. The
 - [ ] Every existing board document loads unchanged; the board format itself does not change.
 - [ ] `#claude-board-format` explains the inbox well enough that an agent can use it with no other instructions.
 
-## 10. Questions for the user
+## 10. Decisions (2026-12-12)
 
-1. Approve the new db path `boards/<id>/changes/<changeId>` and the change-document format (sections 4.1–4.2)?
-2. Raise the size budget to about 255,000, or keep the embedded inbox section short to stay under 245,000?
-3. Is co-editing by several people (phase 4) a goal, or is one user plus agents enough for now?
+1. **Storage:** approved. New db path `boards/<id>/changes/<changeId>` and the change-document format in sections 4.1–4.2.
+2. **Size budget:** approved. Raise it to about 255,000 bytes; the inbox section of `board-format.md` is embedded in full.
+3. **Scope:** a single person and Claude edit the same board. Phase 4 (lease-guarded saves) is dropped. Two tabs of the same person are still covered by section 4.5.

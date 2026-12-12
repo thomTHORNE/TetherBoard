@@ -41,10 +41,9 @@ The user's request for change set the workflow to Light.
 
 ## Agent change inbox (proposed 2026-12-11)
 
-Design: `docs/proposals/agent-change-inbox.md`. Step 0 (a spike on the real platform, no merged code) comes before row 9. New db path `boards/<id>/changes/<changeId>` waits for the user's approval.
+Design: `docs/proposals/agent-change-inbox.md`. Step 0 (a spike on the real platform, no merged code) comes before row 9. Approved by the user on 2026-12-12: the db path `boards/<id>/changes/<changeId>`, the change-document format, and a size budget of about 255,000 bytes. Scope: one person and Claude per board, so lease-guarded saves (formerly row 11) are dropped.
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
 | 9 | Change inbox: agents write small change documents; the open app applies them on top of local state, saves, then acknowledges | Full | Changes saving and sync and adds a saved db path; a mistake loses user or agent edits | Proposed | |
 | 10 | Merge parked remote bodies instead of replacing local state (fixes bug 50) | Full | Changes how remote bodies replace local state; bug 50 is a data-loss bug | Proposed | |
-| 11 | Lease-guarded saves (read, merge, write under a short lease), only if co-editing by several people becomes a goal | Full | Changes every save | Proposed | |
