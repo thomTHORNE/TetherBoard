@@ -194,7 +194,7 @@ Every app instance using this closes the remaining LWW loss between viewers. The
 
 | Step | What | Workflow | Why |
 |---|---|---|---|
-| 0 | Spike on the real platform, no merged code. Check that (a) the `boards` listener and `db_list boards` don't include nested `changes` documents; (b) a `db_write` `set` of a new nested document needs no `ifVersion`; (c) the page can `set` and `delete` there. Fallback if (a) fails: a top-level `changes` collection with a `board` field and `where('board', '==', id)`, which needs `where` in the types and in the fake runtime. | — | Every design choice above rests on (a). |
+| 0 | **Done 2026-12-12, passed** (see `docs/specs/changes.md`). Spike on the real platform, no merged code. Check that (a) the `boards` listener and `db_list boards` don't include nested `changes` documents; (b) a `db_write` `set` of a new nested document needs no `ifVersion`; (c) the page can `set` and `delete` there. Fallback if (a) fails: a top-level `changes` collection with a `board` field and `where('board', '==', id)`, which needs `where` in the types and in the fake runtime. | — | Every design choice above rests on (a). |
 | 1 | Inbox: `src/changes/`, the listener, gating, acknowledgement, undo, board-format §7, schema for the change document | Full | Saving and sync (`features/persistence`), and a new saved path. A mistake loses user or agent edits. |
 | 2 | Phase 3 merge, which fixes bug 50 | Full | Changes how remote bodies replace local state. Bug 50 is on CLAUDE.md's list. |
 

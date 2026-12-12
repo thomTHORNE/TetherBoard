@@ -45,5 +45,5 @@ Design: `docs/proposals/agent-change-inbox.md`. Step 0 (a spike on the real plat
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
-| 9 | Change inbox: agents write small change documents; the open app applies them on top of local state, saves, then acknowledges | Full | Changes saving and sync and adds a saved db path; a mistake loses user or agent edits | Proposed | |
-| 10 | Merge parked remote bodies instead of replacing local state (fixes bug 50) | Full | Changes how remote bodies replace local state; bug 50 is a data-loss bug | Proposed | |
+| 9 | Change inbox: agents write small change documents; the open app applies them on top of local state, saves, then acknowledges | Full | Changes saving and sync and adds a saved db path; a mistake loses user or agent edits | Agreed | |
+| 10 | Merge parked remote bodies instead of replacing local state (fixes bug 50) | Full | Changes how remote bodies replace local state; bug 50 is a data-loss bug | Agreed | |
