@@ -20,7 +20,14 @@ import {
   retryDelay,
   skipSnapshot,
 } from '../../sync/sync';
-import { cardById, currentBody, frameById, sortedBoards, store } from '../../store/store';
+import {
+  cardById,
+  currentBody,
+  frameById,
+  inboxHooks,
+  sortedBoards,
+  store,
+} from '../../store/store';
 import { savedStatus, setStatus } from '../shell/shell';
 import { syncAll } from '../canvas/canvas';
 import { closeTagPop } from '../tags/tags';
@@ -97,13 +104,17 @@ export async function flush(): Promise<void> {
     json = currentBody();
   if (json === store.lastSavedJson) {
     store.dirty = false;
+    // What is saved is what is on screen, so every applied change is in it.
+    inboxHooks.written(id, store.inbox.writes + 1);
     savedStatus();
     maybeApplyPending();
     return;
   }
   store.writing = true;
+  const n = ++store.inbox.writes;
   try {
     await writeBoard(id, json);
+    inboxHooks.written(id, n);
     // An edit made during the write asked for another write (`again`), so the
     // board stays dirty until that one is done.
     if (id === store.currentId) {
@@ -162,6 +173,7 @@ export function setReadOnly(on: boolean): void {
   query('#add-image', HTMLButtonElement).disabled = on || !store.loaded;
   query('#clean-images', HTMLButtonElement).hidden = on;
   if (on && store.annotating) setAnnotating(null);
+  if (on) inboxHooks.close();
   syncHistUI();
   query('#empty-new', HTMLButtonElement).hidden = on;
   query('#board-new', HTMLFormElement).hidden = on;
@@ -205,6 +217,7 @@ export function interacting(): boolean {
 
 /** Applies a parked remote update if nothing local is unsaved or in progress. */
 export function maybeApplyPending(): void {
+  inboxHooks.drain();
   if (!store.pendingRemote || store.dirty || store.writing || interacting()) return;
   const data = store.pendingRemote;
   store.pendingRemote = null;
@@ -227,6 +240,8 @@ export function applyRemote(data: unknown): void {
   // throws on a BigInt or a Symbol.
   store.meta = { name: nameOf(data), createdAt: +((data as Fields).createdAt as number) || 0 };
   store.lastSavedJson = currentBody();
+  // Changes applied but not yet acknowledged go on top again, so a late remote body does not undo them.
+  const reapplied = inboxHooks.reapply();
   // v1-quirk: only `selected` is checked against the new board; `multi`,
   // `hoverCard` and `hoverLink` can keep ids that no longer exist
   // (bugs.md bug 13).
@@ -243,6 +258,7 @@ export function applyRemote(data: unknown): void {
   syncAll();
   histRemote();
   renderBoardUI();
+  if (reapplied) scheduleSave();
 }
 
 // Reads tether-last-board even when the hash decides; the read has no effect.

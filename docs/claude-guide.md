@@ -37,6 +37,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Import, export | Panel: Export all boards, Import file | none (writes boards) | — | `features/io` | e2e io | format §10 |
 | Theme | `#theme-btn`: System, Light, Dark | localStorage `tether-theme` | no | `features/theme` | e2e theme | modules §5.20 |
 | Desktop app | `#install-app`, `use('desktop')` | none | — | `features/desktop` | e2e desktop | `docs/runtime/` |
+| Change inbox | Agents add documents to `boards/<id>/changes`; the open board applies them (ops, all or nothing), waits while the user holds a touched card, one undo step; `Claude: <note>` toast | db `boards/<id>/changes` (app marks `applied`/`rejected`, deletes later) | yes | `changes`, `features/changes` | e2e changes; unit changes | format §7a, `docs/specs/changes.md` |
 | Save and sync | `#status`: Saving…, Saved, Saved in this browser, View only, Not saved, retrying, Board is too large to save, Live sync stopped | memory `sync`, `dirty` | — | `features/persistence`, `sync` | e2e persistence, sync; unit sync | format §7 |
 | Shell, keys | Toasts, status line, window keys, outside press | none | — | `features/shell`, `features/global` | e2e boot, smoke | modules §5.17 |
 
@@ -73,7 +74,8 @@ Writing the board **cannot** set per-viewer state: lens, filter, minimized frame
 7. **Change not shown after a remote update.** `applyRemote`, `interacting()`, `maybeApplyPending` in `features/persistence/persistence.ts`; bugs 5, 13, 50.
 8. **Write a board document** (fixture, test): format §7–§9; e2e fixtures in `tests/e2e/fixtures.ts`.
 9. **Find a bug.** Its row in `docs/bugs.md`, `rg "bug <n>" src tests`, `rg v1-quirk src`.
-10. **Checks.** Copy the commands from CLAUDE.md, Checks.
+10. **New change op.** `SPECS`, `step`, `targetsOf` in `src/changes/changes.ts`; op table in format §7a and the spec; unit changes.
+11. **Checks.** Copy the commands from CLAUDE.md, Checks.
 
 ## 6. Glossary
 
@@ -93,6 +95,7 @@ Writing the board **cannot** set per-viewer state: lens, filter, minimized frame
 - `clean()` drops unknown fields on every save.
 - `v1-quirk` behaviour is pinned by tests.
 - Screenshots compare in CI only; `__snapshots__` files are megabytes.
+- The change inbox is a second db listener (`boards/<id>/changes`), only in db mode, not view-only; tests that count listeners expect it.
 - View-only still allows minimize, Solo, lens, filter, theme.
 
 ## 8. Maintenance
