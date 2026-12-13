@@ -736,6 +736,9 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
           async () => {
             // View at the origin: the new card sits at the point minus (132, 24).
             mineId = (await tb.createCardAt(500, 400)).id;
+            // createCard focuses the title in a frame callback: let it run now,
+            // or it refocuses the title after leaveField and the merge waits.
+            await tb.tick(20);
             await tb.typeTitle(mineId, 'Mine');
           },
           remote,
