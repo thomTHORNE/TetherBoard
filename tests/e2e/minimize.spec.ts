@@ -8,7 +8,7 @@
 // Boards are seeded with the view at the origin: card coordinates are client
 // coordinates. Cards are 264 × 105 px.
 import { boardDoc, cardDoc, expect, test } from './fixtures';
-import { frameDoc, linkDoc, typeTag } from './helpers/docs';
+import { TYPE_COLORS, frameDoc, linkDoc, typeTag } from './helpers/docs';
 import { BOARD, bootBoard, frameEl } from './helpers/editing';
 
 const MIN_KEY = 'tether-min-v1-' + BOARD;
@@ -45,7 +45,7 @@ test('the frame button minimizes it to a tile at its corner; nothing is written 
   await bootBoard(tb, board);
   await minimize(tb);
   await expect(tile(tb)).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 80, 180)');
-  await expect(tile(tb)).toHaveCSS('width', '248px');
+  await expect(tile(tb)).toHaveCSS('width', '264px');
   await expect(tile(tb).locator('.tile-count')).toHaveText('2 cards');
   await expect(tile(tb).locator('.tile-line')).toHaveText('1 done · 1 open');
   await expect(tile(tb).locator('.tile-bar span')).toHaveCount(1);
@@ -270,4 +270,117 @@ test('typing a longer title widens a chip tile, and its links follow the new edg
     expect(ey).toBeGreaterThanOrEqual(box.y - 1);
     expect(ey).toBeLessThanOrEqual(box.y + box.height + 1);
   }
+});
+
+// The approved mockups (design audit 7A, docs/workflow-map.md row 11A).
+test.describe('tile design (row 11A)', () => {
+  // A second frame around c4 alone, below the first.
+  const goals = frameDoc('f2', 'Goals', 80, 500, 304, 145, ['c4']);
+  const two = boardDoc('Min', 1, [c1, c2, c3, c4], { frames: [group, goals], links });
+  const tile2 = (tb: Parameters<typeof frameEl>[0]) => frameEl(tb, 'f2');
+  // A press on empty canvas: nothing selected or focused, the pointer away from the tiles.
+  const away = async (tb: Parameters<typeof frameEl>[0]) => {
+    await tb.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await tb.page.keyboard.press('Escape');
+    await tb.page.mouse.move(1100, 300);
+    await expect(tb.page.locator('#frames .frame.selected')).toHaveCount(0);
+  };
+
+  test('the chevron at the front opens the tile; hover shows the style toggle and the menu, never delete', async ({
+    tb,
+  }) => {
+    await bootBoard(tb, board);
+    await minimize(tb);
+    await away(tb);
+    const chevron = tile(tb).locator('.frame-min');
+    await expect(chevron).toHaveCSS('opacity', '1');
+    await expect(chevron).toHaveAttribute('aria-label', 'Open frame');
+    const cb = await chevron.boundingBox();
+    const tb2 = await tile(tb).locator('.frame-title').boundingBox();
+    if (!cb || !tb2) throw new Error('no boxes');
+    expect(cb.x).toBeLessThan(tb2.x);
+    await expect(tile(tb).locator('.frame-style')).toBeHidden();
+    await expect(tile(tb).locator('.frame-more')).toBeHidden();
+    await expect(tile(tb).locator('.tile-count')).toBeVisible();
+
+    await tile(tb).hover({ position: { x: 120, y: 50 } });
+    await expect(tile(tb).locator('.frame-style')).toBeVisible();
+    await expect(tile(tb).locator('.frame-more')).toBeVisible();
+    await expect(tile(tb).locator('.frame-del')).toBeHidden();
+    // The count gives the buttons its place and starts the line instead.
+    await expect(tile(tb).locator('.tile-count')).toBeHidden();
+    await expect(tile(tb).locator('.tile-line')).toHaveAttribute('data-count', '2 cards');
+
+    await chevron.click();
+    await expect(tile(tb)).not.toHaveClass(/\bmin\b/);
+  });
+
+  test('a tile is deleted from its menu; the cards stay', async ({ tb, page }) => {
+    await bootBoard(tb, board);
+    await minimize(tb);
+    await tile(tb).hover({ position: { x: 120, y: 50 } });
+    await tile(tb).locator('.frame-more').click();
+    const del = page.locator('#frame-menu').getByRole('menuitem', { name: 'Delete frame' });
+    await expect(del).toHaveClass(/\bmenu-danger\b/);
+    await del.click();
+    await expect(page.locator('#frame-menu')).toBeHidden();
+    await expect(tile(tb)).toHaveCount(0);
+    await expect(tb.card('c1')).toBeVisible();
+    await tb.waitForSaved();
+    const saved = (await tb.savedBoards())[BOARD] as { frames: unknown[]; cards: unknown[] };
+    expect(saved.frames).toEqual([]);
+    expect(saved.cards).toHaveLength(4);
+  });
+
+  test('a filter names the matches on the tile and dims tiles with none', async ({ tb, page }) => {
+    await bootBoard(tb, two);
+    await minimize(tb);
+    await tile2(tb).locator('.frame-title').hover();
+    await tile2(tb).locator('.frame-min').click();
+    await expect(tile2(tb)).toHaveClass(/\bmin\b/);
+    await page.locator('#filter-input').click();
+    await page.keyboard.type('Risk');
+    await page.keyboard.press('Enter');
+    await expect(tile(tb).locator('.tile-count')).toHaveText('2 match');
+    await expect(tile(tb).locator('.tile-line')).toHaveText('#1 One · #2 Two');
+    await expect(tile2(tb)).toHaveClass(/\bnomatch\b/);
+    await expect(tile2(tb).locator('.tile-line')).toHaveText('no match');
+    await away(tb);
+    await expect(tile2(tb)).toHaveCSS('opacity', '0.45');
+
+    await page.locator('#filter-input').click();
+    await page.keyboard.press('Backspace'); // empty input: removes the Risk chip
+    await expect(tile2(tb)).not.toHaveClass(/\bnomatch\b/);
+    await expect(tile2(tb).locator('.tile-line')).toHaveText('0 done · 1 open');
+    await expect(tile(tb).locator('.tile-line')).toHaveText('1 done · 1 open');
+  });
+
+  test('the peek marks each card with its type colour', async ({ tb }) => {
+    await bootBoard(tb, two);
+    await tile2(tb).locator('.frame-title').hover();
+    await tile2(tb).locator('.frame-min').click();
+    await tb.page.mouse.move(0, 0);
+    await tile2(tb).hover({ position: { x: 120, y: 50 } });
+    const dot = tb.page.locator('#tile-peek .peek-card[data-card="c4"] .peek-dot');
+    await expect(dot).toBeVisible();
+    const goal =
+      TYPE_COLORS.Goal.slice(1)
+        .match(/../g)
+        ?.map((h) => parseInt(h, 16)) ?? [];
+    await expect(dot).toHaveCSS('background-color', `rgb(${goal.join(', ')})`);
+  });
+
+  test('a chip is only as wide as its title and count', async ({ tb }) => {
+    await bootBoard(tb, board);
+    await minimize(tb);
+    await tile(tb).hover({ position: { x: 120, y: 50 } });
+    await tile(tb).locator('.frame-style').click();
+    await expect(tile(tb)).toHaveClass(/\bchip\b/);
+    await away(tb);
+    await expect(tile(tb)).toHaveCSS('height', '32px');
+    const box = await tile(tb).boundingBox();
+    if (!box) throw new Error('no chip');
+    // Chevron 22 + "Group" + "2" + gaps and padding: well under the old pill.
+    expect(box.width).toBeLessThan(130);
+  });
 });

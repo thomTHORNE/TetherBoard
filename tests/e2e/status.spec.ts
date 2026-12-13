@@ -356,7 +356,7 @@ test.describe('frame status', () => {
     await tile.locator('.frame-min').click();
     await expect(tile).toHaveClass(/\bmin\b/);
     await expect(tile).toHaveClass(/\bchip\b/);
-    await expect(tile.locator('.tile-count')).toHaveText('✓ done');
+    await expect(tile.locator('.tile-count')).toHaveText('✓ all done');
     expect(JSON.parse((await tb.localItem(MIN_KEY)) ?? 'null')).toEqual({
       min: ['f1'],
       chip: [],
@@ -423,6 +423,9 @@ test.describe('view-only board', () => {
     await frameMenu(tb, 'f1');
     await expect(page.locator('#frame-menu')).toBeVisible();
     await expect(page.locator('#frame-menu').getByRole('menuitemradio')).toHaveCount(0);
+    await expect(
+      page.locator('#frame-menu').getByRole('menuitem', { name: 'Delete frame' }),
+    ).toHaveCount(0);
     expect(await tb.fake.writes()).toEqual([]);
   });
 });

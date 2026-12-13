@@ -1,7 +1,8 @@
 // The frame menu, from a frame's "⋯" button: minimize or open it, Solo it,
 // minimize all the others, open every frame (docs/architecture/modules.md
-// section 5.22). All four change only what this viewer sees, so the menu works
-// on a view-only board too.
+// section 5.22). Those four change only what this viewer sees, so the menu
+// works on a view-only board too; its Status group and Delete frame edit the
+// board and are left out there.
 import { frameById, store } from '../../store/store';
 import { STATUSES, frameStatus, setFrameStatus, statusLabel } from '../../status/status';
 import type { Status } from '../../status/status';
@@ -15,6 +16,8 @@ export const ICON_MORE =
 
 let menu: HTMLElement | null = null;
 let menuFrame: string | null = null;
+/** Deletes a frame. Passed in by the frames module, which this one must not import. */
+let deleteOf: ((id: string) => void) | null = null;
 
 type Item = { act: string; label: string; key?: string };
 
@@ -39,6 +42,7 @@ function menuEl(): HTMLElement {
     else if (b.dataset.act === 'solo') toggleSolo(id);
     else if (b.dataset.act === 'others') minimizeOthers(id);
     else if (b.dataset.act === 'all') openAll();
+    else if (b.dataset.act === 'delete') deleteOf?.(id);
   });
   m.addEventListener('keydown', (e) => {
     const items = [...m.querySelectorAll('button')];
@@ -72,8 +76,11 @@ function setStatusOf(id: string, s: Status): void {
   scheduleSave();
 }
 
-/** Opens the menu for a frame under its "⋯" button. */
-export function openFrameMenu(id: string, button: HTMLElement): void {
+/**
+ * Opens the menu for a frame under its "⋯" button. `del` deletes a frame; a
+ * tile has no delete button, so the menu is the way to delete one.
+ */
+export function openFrameMenu(id: string, button: HTMLElement, del?: (id: string) => void): void {
   const frame = frameById(id);
   if (!frame) return;
   const m = menuEl();
@@ -90,22 +97,25 @@ export function openFrameMenu(id: string, button: HTMLElement): void {
     { act: 'all', label: 'Open all frames' },
   ];
   m.textContent = '';
-  items.forEach((it) => {
+  // One button per item; its label is text only.
+  const add = (role: string, label: string, key?: string): HTMLButtonElement => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.setAttribute('role', 'menuitem');
-    b.dataset.act = it.act;
-    const label = document.createElement('span');
-    label.textContent = it.label;
-    b.appendChild(label);
-    if (it.key) {
+    b.setAttribute('role', role);
+    const span = document.createElement('span');
+    span.textContent = label;
+    b.appendChild(span);
+    if (key) {
       const k = document.createElement('kbd');
-      k.textContent = it.key;
+      k.textContent = key;
       b.appendChild(k);
     }
     m.appendChild(b);
-  });
-  // Status edits the board, so a viewer who can't edit doesn't get it.
+    return b;
+  };
+  items.forEach((it) => (add('menuitem', it.label, it.key).dataset.act = it.act));
+  deleteOf = del ?? null;
+  // Status and Delete edit the board, so a viewer who can't edit doesn't get them.
   if (!store.readOnly) {
     const now = frameStatus(frame);
     const head = document.createElement('div');
@@ -114,16 +124,18 @@ export function openFrameMenu(id: string, button: HTMLElement): void {
     head.textContent = 'Status';
     m.appendChild(head);
     STATUSES.forEach((s) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('role', 'menuitemradio');
+      const b = add('menuitemradio', statusLabel(s));
       b.setAttribute('aria-checked', String(s === now));
       b.dataset.status = s;
-      const label = document.createElement('span');
-      label.textContent = statusLabel(s);
-      b.appendChild(label);
-      m.appendChild(b);
     });
+    if (del) {
+      const sep = document.createElement('div');
+      sep.className = 'menu-sep';
+      m.appendChild(sep);
+      const b = add('menuitem', 'Delete frame');
+      b.className = 'menu-danger';
+      b.dataset.act = 'delete';
+    }
   }
   menuFrame = id;
   m.hidden = false;

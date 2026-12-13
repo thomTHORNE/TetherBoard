@@ -32,6 +32,7 @@ import {
   toggleMinimized,
   toggleTileStyle,
 } from '../minimize/minimize-ui';
+import { textWidth } from '../../util/text-width';
 
 interface FramesEls {
   framesLayer: HTMLElement;
@@ -104,14 +105,33 @@ function createFrameEl(fr: Frame): HTMLElement {
   return el;
 }
 
+/**
+ * Fits a title input to its text, so a chip tile is only as wide as its title
+ * (an input's `size` counts characters, which leaves proportional text far
+ * short of it). Measured again only when the text or the frame's look changes.
+ */
 function sizeTitle(input: HTMLInputElement): void {
-  input.size = Math.max(6, Math.min(60, (input.value || input.placeholder).length + 1));
+  const text = input.value || input.placeholder;
+  const look = input.closest('.frame')?.className ?? '';
+  const key = look + '\n' + text;
+  if (input.dataset.fit === key) return;
+  input.dataset.fit = key;
+  const cs = getComputedStyle(input);
+  const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  input.style.width = Math.ceil(textWidth(text, cs.font) + pad + 2) + 'px';
 }
 
 /** Creates any missing frame element and brings every tile up to date. Writes only. */
 export function paintTiles(): void {
   syncSolo();
-  store.state.frames.forEach((fr) => paintTile(fr, store.frameEls.get(fr.id) || createFrameEl(fr)));
+  store.state.frames.forEach((fr) => {
+    const el = store.frameEls.get(fr.id) || createFrameEl(fr);
+    paintTile(fr, el);
+    // Before measureTiles: a chip's width follows its title.
+    const t = titleOf(el);
+    if (document.activeElement !== t && t.value !== fr.title) t.value = fr.title;
+    sizeTitle(t);
+  });
 }
 
 /** Measures every minimized frame's tile. Call it with the other measurements, before any write. */
@@ -571,7 +591,7 @@ export function initFrames(): void {
     if (!(e.target instanceof Element)) return;
     const more = e.target.closest('.frame-more');
     if (more instanceof HTMLElement) {
-      openFrameMenu(frameIdAround(more), more);
+      openFrameMenu(frameIdAround(more), more, deleteFrame);
       return;
     }
     const min = e.target.closest('.frame-min, .frame-style');

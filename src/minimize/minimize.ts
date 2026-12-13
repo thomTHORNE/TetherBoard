@@ -107,6 +107,18 @@ export function tileSummary(fr: Frame, cardOf: (id: string) => Card | undefined)
   };
 }
 
+/**
+ * The line a tile shows for its filter matches: as many names as `fits`
+ * accepts, then "+N more". The first name stays even when it doesn't fit, so
+ * the line is cut short rather than left saying only a number.
+ */
+export function fitNames(names: readonly string[], fits: (text: string) => boolean): string {
+  const line = (k: number) =>
+    names.slice(0, k).join(' · ') + (k < names.length ? ' · +' + (names.length - k) + ' more' : '');
+  for (let k = names.length; k > 1; k--) if (fits(line(k))) return line(k);
+  return names.length ? line(1) : '';
+}
+
 /** How a link is drawn while frames are minimized. */
 export interface Route {
   /** Both ends are in the same minimized frame: the link is not drawn. */

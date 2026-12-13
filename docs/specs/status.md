@@ -102,8 +102,9 @@ export function statusLabel(s: Status): string; // 'Focus' | 'Active' | 'Done' |
   - New `tileStyleOf(fr: Frame, chip: ReadonlySet<string>, sum: ReadonlySet<string>): TileStyle`.
   - The tile toggle stores the opposite of the frame's current style as an
     explicit choice.
-- A Done chip shows "✓ done" instead of the count, a Dropped chip "dropped"
-  (a filter match count still wins). Summary tiles show the badge in the head.
+- A Done chip shows "✓ all done" instead of the count, a Dropped chip "dropped"
+  (a filter match count still wins). Since row 11A the Done chip's text is
+  green, and a Dropped chip is faded with a dashed outline, as on the mockups. Summary tiles show the badge in the head.
 
 ## 6. Not in this change
 

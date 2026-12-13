@@ -60,6 +60,7 @@ test('Solo from the frame menu minimizes every other frame; the chip names it; n
     'Solo this frameShift M',
     'Minimize all others',
     'Open all frames',
+    'Delete frame',
   ]);
   await page.locator('#frame-menu').getByRole('menuitem', { name: 'Solo this frame' }).click();
   await expect(page.locator('#frame-menu')).toBeHidden();
