@@ -311,9 +311,9 @@ Ops. Objects hold the fields of sections 5 and 6, cleaned like any body. "No-op"
 
 - All or nothing: one bad op (unknown op, wrong field, key not allowed, "rejects" above) rejects the whole change. A board over 200,000 bytes after the change is rejected too.
 - Write it with `db_write`: one `set` of a new document at the path, no `ifVersion`, `idempotencyKey` = the change id. Several changes (each its own path) may go in one call.
-- Check the outcome with `db_list` of `boards/<boardId>/changes`. `state: "applied"`: done; the app deletes it about 60 s later. `state: "rejected"` with `error: {op, reason}` (`op` is the 0-based index, `-1` the change itself): nothing changed; kept 7 days; fix and send a new change. No `state`: pending, because no editor has the board open (or it is view-only); it applies when the board is opened.
+- Check the outcome with `db_list` of `boards/<boardId>/changes`. `state: "applied"`: done; the app deletes it about 60 s later. `state: "rejected"` with `error: {op, reason}` (`op` is the 0-based index, `-1` the change itself): nothing changed; kept 7 days; fix and send a new change. No `state`: pending, because no editor has the board open (or it is view-only); it applies when the board is opened (a board saved for the first time listens only after it is reopened).
 - Pending changes are not in `boards/<boardId>` yet.
-- The app applies a change on top of the user's unsaved edits, waits while the user holds something it touches (typing in the card, dragging, resizing, tag popover), and makes it one undo step for the user.
+- The app applies a change on top of the user's unsaved edits, waits while the user holds something it touches (typing in the card, dragging, resizing, tag popover), applies nothing while the user drags anything, and makes it one undo step for the user.
 
 Example: tick a checklist item and add a link.
 
