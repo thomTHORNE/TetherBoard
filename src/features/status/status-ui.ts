@@ -31,15 +31,28 @@ export function setCardsStatus(ids: Iterable<string>, s: Status): void {
   scheduleSave();
 }
 
-function item(role: 'menuitem' | 'menuitemradio', label: string, key?: string): HTMLButtonElement {
+function item(
+  role: 'menuitem' | 'menuitemradio',
+  label: string,
+  s?: Status,
+  key?: string,
+): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
   b.setAttribute('role', role);
+  // Each status row starts with its icon, as on the mockup (row 11C).
+  if (s) {
+    const ico = document.createElement('i');
+    ico.className = 'st-ico st-' + s;
+    ico.setAttribute('aria-hidden', 'true');
+    b.appendChild(ico);
+  }
   const span = document.createElement('span');
   span.textContent = label;
   b.appendChild(span);
   if (key) {
-    const k = document.createElement('kbd');
+    const k = document.createElement('span');
+    k.className = 'kb';
     k.textContent = key;
     b.appendChild(k);
   }
@@ -102,11 +115,14 @@ export function openStatusMenu(card: Card, button: HTMLElement): void {
   closeFrameMenu();
   const now = cardStatus(card);
   m.textContent = '';
-  const copy = item('menuitem', 'Copy reference');
+  const copy = item('menuitem', 'Copy reference #' + card.num);
   copy.dataset.act = 'copy';
   m.appendChild(copy);
+  const sep = document.createElement('div');
+  sep.className = 'menu-sep';
+  m.appendChild(sep);
   STATUSES.forEach((s, i) => {
-    const b = item('menuitemradio', statusLabel(s), String(i + 1));
+    const b = item('menuitemradio', statusLabel(s), s, String(i + 1));
     b.dataset.status = s;
     b.setAttribute('aria-checked', String(s === now));
     m.appendChild(b);

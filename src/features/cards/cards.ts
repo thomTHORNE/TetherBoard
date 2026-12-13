@@ -141,8 +141,9 @@ export function createCardEl(card: Card): HTMLElement {
   el.dataset.id = card.id;
   el.innerHTML =
     '<div class="grip" aria-hidden="true"></div>' +
-    '<span class="card-state" hidden></span>' +
-    '<button class="card-num" type="button" title="Copy reference"></button>' +
+    // The state sits right before the number: "● Focus · #3" (row 11C).
+    '<div class="card-meta"><span class="card-state" hidden></span>' +
+    '<button class="card-num" type="button" title="Copy reference"></button></div>' +
     '<div class="type-row"></div>' +
     '<div class="card-head">' +
     '<button class="check" type="button" role="checkbox" aria-checked="false" aria-label="Mark card as done"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></button>' +

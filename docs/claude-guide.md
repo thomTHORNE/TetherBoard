@@ -69,7 +69,7 @@ Writing the board **cannot** set per-viewer state: lens, filter, minimized frame
 2. **New card or frame property.** Format change: ask the user first. `src/schema/types.ts`, `clean.ts` (key order), `docs/board-format.md`, `scripts/schema/generate.mjs` (`npm run schema:check`); old documents must clean to the same text. Don't read snapshots whole.
 3. **New per-viewer setting.** Key in `src/schema/keys.ts`, `lsGet`/`lsSet`/`lsRemove` from `util/storage`; nothing in the board. Add it to CLAUDE.md's key list and here.
 4. **New toolbar control.** `index.html`, the feature's `init*` called from `src/main.ts`; toolbar screenshots change, baselines only from CI.
-5. **Status looks.** `src/styles/app.css`: `st-focus`, `st-dropped`, `done`, `in-dropped`, `.card-state`, `.frame-badge`, `faded`, `ghost`. Dark colours are written twice.
+5. **Status looks.** `src/styles/app.css`: `st-focus`, `st-dropped`, `done`, `in-dropped`, `.card-meta`, `.card-state`, `.st-ico`, `.frame-badge`, `faded`, `ghost`. Dark colours are written twice.
 6. **New filter kind.** `matchesFilter`, `filterOptions` in `src/filter/filter.ts`; the bar in `features/filter/filter-ui.ts`.
 7. **Change not shown after a remote update.** `applyRemote`, `interacting()`, `maybeApplyPending` in `features/persistence/persistence.ts`; bugs 5, 13, 50.
 8. **Write a board document** (fixture, test): format §7–§9; e2e fixtures in `tests/e2e/fixtures.ts`.
