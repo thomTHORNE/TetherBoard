@@ -58,3 +58,12 @@ A design audit found that the features from minimized frames on follow their wri
 | 11B | Frames (audit 7B): open header "⌄ Title · N cards", status badge after the title, Dropped, Focus and Done looks, frame menu header, highlighted row and plain shortcuts, Solo tint, no trash icon on open frames | Light | Visual only: no format, saving or sync change | Agreed | |
 | 11C | Card status (audit 7C): "● Focus · #n" and its halo, the Dropped look, the status menu's header, icons, highlighted row and plain digits | Light | Visual only: no format, saving or sync change | Agreed | |
 | 11D | Lanes (audit 7D): ┬ icon, placing hint and dashed guide, title-field hint, selected lane halo and pill ring, 36 px tool bar with move handle and red delete | Light | Visual and interaction only: no format, saving or sync change | Agreed | |
+
+## Board views (proposed 2026-12-13)
+
+Design: `docs/proposals/board-views.md`. The saving format (an optional `views` key at the end of the board) and decisions D1–D7 need the user's approval. Row 12B starts after 12A merges.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 12A | Board views: saving format (`views`), `clean()`, projecting the open view into `state` and storing it back, history, sync and three-way merge, export and import, board format doc, schema, Claude guide | Full | A board format change on the save path: `clean()` drops unknown keys and every save now comes from a projection, so a mistake moves cards in other views or erases views | Proposed | |
+| 12B | Views interface: toolbar switcher, new, rename and delete with undo, remembered view and pan/zoom per view, view-only behaviour | Medium | Creating and deleting views writes into saved boards; one reviewer checks that switching never writes and never moves cards in another view | Proposed | |
