@@ -38,7 +38,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Theme | `#theme-btn`: System, Light, Dark | localStorage `tether-theme` | no | `features/theme` | e2e theme | modules §5.20 |
 | Desktop app | `#install-app`, `use('desktop')` | none | — | `features/desktop` | e2e desktop | `docs/runtime/` |
 | Change inbox | Agents add documents to `boards/<id>/changes`; the open board applies them (ops, all or nothing), waits while the user holds a touched card, one undo step; `Claude: <note>` toast | db `boards/<id>/changes` (app marks `applied`/`rejected`, deletes later) | yes | `changes`, `features/changes` | e2e changes; unit changes | format §7a, `docs/specs/changes.md` |
-| Save and sync | `#status`: Saving…, Saved, Saved in this browser, View only, Not saved, retrying, Board is too large to save, Live sync stopped | memory `sync`, `dirty` | — | `features/persistence`, `sync` | e2e persistence, sync; unit sync | format §7 |
+| Save and sync | `#status`: Saving…, Saved, Saved in this browser, View only, Not saved, retrying, Board is too large to save, Live sync stopped | memory `sync`, `dirty` | — | `features/persistence`, `sync` (`sync/merge.ts`: parked remote bodies merge three ways) | e2e persistence, sync; unit sync | format §7 |
 | Shell, keys | Toasts, status line, window keys, outside press | none | — | `features/shell`, `features/global` | e2e boot, smoke | modules §5.17 |
 
 ## 3. Keyboard and mouse
@@ -96,6 +96,7 @@ Writing the board **cannot** set per-viewer state: lens, filter, minimized frame
 - `v1-quirk` behaviour is pinned by tests.
 - Screenshots compare in CI only; `__snapshots__` files are megabytes.
 - The change inbox is a second db listener (`boards/<id>/changes`), only in db mode, not view-only; tests that count listeners expect it.
+- A parked remote body is merged against `pendingRemote.base` (the board as saved when it was parked), not `lastSavedJson`; the user's side wins conflicts (`sync/merge.ts`).
 - View-only still allows minimize, Solo, lens, filter, theme.
 
 ## 8. Maintenance

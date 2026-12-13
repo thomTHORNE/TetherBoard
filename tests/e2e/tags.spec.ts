@@ -393,8 +393,9 @@ test.describe('removing a tag while a filter is active', () => {
 // A remote update that arrives while a tag is being edited is parked
 // (interacting() is true) and not applied by closing the popover itself:
 // closing always schedules a save, so the board is dirty and the body waits
-// for the save to find nothing changed (Done, outside press) or loses to the
-// local write (Remove). Same under both commit orders.
+// for the save to find nothing changed (Done, outside press) or is merged
+// with the local write (Remove; row 10: the remote edit survives). Same under
+// both commit orders.
 
 for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
   test.describe(`remote update during tag editing (confirmOrder: ${confirmOrder})`, () => {
@@ -442,7 +443,7 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       });
     }
 
-    test('Remove: the local removal is written and the parked body is dropped', async ({
+    test('Remove: the local removal is written and the parked body is merged in', async ({
       tb,
       page,
     }) => {
@@ -455,14 +456,22 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
 
       await tb.tick(460);
       await tb.tick(50);
-      // v1-map T10: the local save wins; the remote retitle is gone.
+      // row 10: the removal is written, then the parked body is merged in: the
+      // remote retitle survives (v1-map T10 dropped it), the tag stays removed,
+      // and the merged body is written because the store lacks the retitle.
       const mine = rboard('Plain', [rk1]);
-      await expect(tb.title('t1')).toHaveValue('Plain');
+      const merged = rboard('Remote', [rk1]);
+      await expect(tb.title('t1')).toHaveValue('Remote');
       await expect(tb.card('t2').locator('.tags .tag')).toHaveCount(0);
-      tb.expectDoc(await writeBodies(tb), [['confirmed', mine]]);
-      tb.expectDoc(await tb.fake.serverDoc('boards/b1'), mine);
+      await tb.tick(460);
+      await tb.tick(50);
       await tb.tick(1_000);
-      await expect(tb.title('t1')).toHaveValue('Plain');
+      tb.expectDoc(await writeBodies(tb), [
+        ['confirmed', mine],
+        ['confirmed', merged],
+      ]);
+      tb.expectDoc(await tb.fake.serverDoc('boards/b1'), merged);
+      await expect(tb.title('t1')).toHaveValue('Remote');
     });
   });
 }

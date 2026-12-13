@@ -268,7 +268,7 @@ export function easeOutCubic(t: number): number;                                
 
 ### 3.7 `sync`
 
-- **Purpose:** decisions of the sync engine that do not need effects: error classification, snapshot merge, when to apply a remote body, local-store parsing, initial board choice, board ordering.
+- **Purpose:** decisions of the sync engine that do not need effects: error classification, snapshot merge, when to apply a remote body, the three-way merge of a parked remote body (`merge.ts`, row 10), local-store parsing, initial board choice, board ordering.
 - **v1 functions:** `pickInitialBoard` 2937. **Pure cores (new):** `classifyWriteError`, `retryDelay` (818–823); `skipSnapshot`, `entryFromDoc`, `mergeSnapshot`, `remoteAction` (2983–3010); `parseLocalStore`, `entriesFromLocal` (2958–2971); `compareBoards` (777).
 - **Pure:** yes. `entriesFromLocal` is used only by tests: `startLocal` fills `boards` entry by entry, as v1 did (a body whose name or `createdAt` throws leaves the earlier entries listed). `pickInitialBoard` here takes its inputs as arguments; `features/persistence` keeps a private zero-argument wrapper that reads `location.hash`, `tether-last-board` and `store.boards`.
 
@@ -290,6 +290,9 @@ export function remoteAction(input: {
 }): RemoteAction;
 export function parseLocalStore(raw: string | null, legacyRaw: string | null): LocalStore;
 export function entriesFromLocal(store: LocalStore): Map<string, BoardEntry>;
+// merge.ts (row 10, docs/specs/merge.md): three-way merge of a parked remote body
+export type Prefer = 'local' | 'remote';
+export function mergeBoards(base: BoardDoc | null, local: BoardDoc, remote: BoardDoc, prefer: Prefer): BoardDoc; // caller runs clean()
 ```
 
 - **Risks:** `hasPendingWrites` skips the whole snapshot for the current board; unsaved boards survive snapshots; `!loaded && fromCache && empty` is ignored but a cached non-empty snapshot loads; `typeof store.boards !== 'object'` accepts arrays and `null` (bug 9: v1 then throws; preserve unless the user decides otherwise); `_prev` (2989–2992) was dead and was dropped; the migration only runs for ≥ 1 card and is not written until the next save.

@@ -63,8 +63,8 @@ export function histTouch(): void {
 }
 
 // v1-quirk: unlike histCheckpoint, doesn't clear a pending checkpoint timer.
-// Invisible today: the only caller, applyRemote, runs histCheckpoint first,
-// which clears it. It matters only if another caller is added.
+// Invisible today: every caller (a remote body replaced or merged, an agent
+// change) runs histCheckpoint first, which clears it.
 /** Records a remote update as an undo step. */
 export function histRemote(): void {
   commit(store.history, snapState(store.state));

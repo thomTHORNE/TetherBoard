@@ -11,9 +11,10 @@ import { EMBEDDED_DOCS, checkEmbedded } from '../../scripts/embed-docs.mjs';
 // A fixed budget (user decision): first 115% of v1's 176,357 bytes
 // (202,810), raised to 215,000 with the markdown descriptions, when the build
 // also became minified, then to 245,000 to embed docs/board-format.md for
-// Claude, then to 255,000 for the change inbox (2026-12-12). Keep in sync
+// Claude, then to 255,000 for the change inbox (2026-12-12) and to 260,000 for
+// the merge of parked remote bodies (2026-12-13). Keep in sync
 // with CLAUDE.md.
-export const SIZE_BUDGET = 255_000;
+export const SIZE_BUDGET = 260_000;
 const ENTRY = 'index.html';
 
 /** Every file under dir, recursively, as paths relative to dir. */

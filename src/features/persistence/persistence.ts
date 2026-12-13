@@ -8,8 +8,8 @@
 import type { CollectionReference, DB, DbError } from '../../types/claude';
 import { BOARDS_COLLECTION, LAST_KEY, LOCAL_KEY, OLD_LOCAL_KEY } from '../../schema/keys';
 import { clean } from '../../schema/clean';
-import type { Fields } from '../../schema/types';
-import { nameOf } from '../../schema/body';
+import type { BoardDoc, Fields } from '../../schema/types';
+import { nameOf, remoteBody } from '../../schema/body';
 import {
   classifyWriteError,
   entryFromDoc,
@@ -20,6 +20,7 @@ import {
   retryDelay,
   skipSnapshot,
 } from '../../sync/sync';
+import { mergeBoards } from '../../sync/merge';
 import {
   cardById,
   currentBody,
@@ -197,7 +198,7 @@ export function setReadOnly(on: boolean): void {
 
 /**
  * Whether the user is in the middle of something a remote update must not
- * replace: a drag, resize, pin drag or connect, the tag popover, or focus in
+ * be applied under: a drag, resize, pin drag or connect, the tag popover, or focus in
  * the card layer or the link label input.
  */
 export function interacting(): boolean {
@@ -216,23 +217,40 @@ export function interacting(): boolean {
   );
 }
 
-/** Applies a parked remote update if nothing local is unsaved or in progress. */
+/** Merges a parked remote body into the open board if nothing local is unsaved or in progress. */
 export function maybeApplyPending(): void {
   inboxHooks.drain();
-  if (!store.pendingRemote || store.dirty || store.writing || interacting()) return;
-  const data = store.pendingRemote;
+  const parked = store.pendingRemote;
+  if (!parked || store.dirty || store.writing || interacting()) return;
   store.pendingRemote = null;
-  // v1-quirk: nothing checks that the parked body is still newer than the
-  // user's own last save. Parked while a card field had focus, it survives the
-  // user's confirmed save when set() resolves before the snapshot, and is
-  // applied here on blur over the newer typing; the next edit saves it
-  // (bugs.md bug 50).
-  applyRemote(data);
+  // Three ways, this tab winning conflicts: typing done while the body was
+  // parked, and changes saved since, stay with the remote edits.
+  const merged = mergeBoards(
+    parked.base,
+    { name: store.meta.name, createdAt: store.meta.createdAt, ...store.state },
+    parked.body,
+    'local',
+  );
+  // Nothing new: the screen is what was parked last (the page's own write
+  // coming back, say), so the store holds it: no undo step and no save.
+  const shown = currentBody();
+  if (remoteBody(merged) === shown && remoteBody(parked.last) === shown) return;
+  histCheckpoint();
+  store.state = clean(merged);
+  store.meta = { name: nameOf(merged), createdAt: +merged.createdAt || 0 };
+  // Nothing to save when no write started since parking and the merge gave the
+  // remote body back; otherwise the store lacks something the merge kept.
+  const nothingNew =
+    store.inbox.writes === parked.writes && currentBody() === remoteBody(parked.last);
+  if (nothingNew) store.lastSavedJson = currentBody();
+  const reapplied = settle();
+  if (reapplied || !nothingNew) scheduleSave();
 }
 
 /**
- * Replaces the open board with a remote body. The local state is checkpointed
- * first and the pre-remote snapshot pushed after, so undo can revert it.
+ * Replaces the open board with a remote body (the board is saved, so replacing
+ * and merging agree). The local state is checkpointed first and the
+ * pre-remote snapshot pushed after, so undo can revert it.
  */
 export function applyRemote(data: unknown): void {
   histCheckpoint();
@@ -241,6 +259,12 @@ export function applyRemote(data: unknown): void {
   // throws on a BigInt or a Symbol.
   store.meta = { name: nameOf(data), createdAt: +((data as Fields).createdAt as number) || 0 };
   store.lastSavedJson = currentBody();
+  if (settle()) scheduleSave();
+}
+
+// What both ways of applying a remote body end with. Returns whether
+// unacknowledged changes were applied again, which need a save.
+function settle(): boolean {
   // Changes applied but not yet acknowledged go on top again, so a late remote body does not undo them.
   const reapplied = inboxHooks.reapply();
   // v1-quirk: only `selected` is checked against the new board; `multi`,
@@ -259,7 +283,32 @@ export function applyRemote(data: unknown): void {
   syncAll();
   histRemote();
   renderBoardUI();
-  if (reapplied) scheduleSave();
+  return reapplied;
+}
+
+// A remote body as a document, the way a save would write it.
+function docOf(d: unknown): BoardDoc {
+  return { name: nameOf(d), createdAt: +((d as Fields).createdAt as number) || 0, ...clean(d) };
+}
+
+// Parks a remote body. The first is merged against what was last saved; a
+// later one is folded into it, winning conflicts, so a parked edit survives
+// the page's own confirmed write coming back as a snapshot.
+function park(d: unknown): void {
+  const prev = store.pendingRemote;
+  const body = docOf(d);
+  store.pendingRemote = {
+    base: prev
+      ? prev.base
+      : store.lastSavedJson
+        ? (JSON.parse(store.lastSavedJson) as BoardDoc)
+        : null,
+    body: prev ? mergeBoards(prev.base, body, prev.body, 'local') : body,
+    last: d,
+    // A write in flight may land after `d` and overwrite it, so it counts as
+    // a write started since.
+    writes: store.inbox.writes - (store.writing ? 1 : 0),
+  };
 }
 
 // Reads tether-last-board even when the hash decides; the read has no effect.
@@ -359,8 +408,12 @@ export function startDb(database: DB): void {
         else createBoard('Untitled board', true);
         return;
       }
-      if (action.kind === 'defer') store.pendingRemote = action.data;
-      else if (action.kind === 'apply') applyRemote(action.data);
+      if (action.kind === 'defer') park(action.data);
+      else if (action.kind === 'apply') {
+        // The newer body supersedes one still parked.
+        store.pendingRemote = null;
+        applyRemote(action.data);
+      }
       renderBoardUI();
     },
     (err: unknown) => {
