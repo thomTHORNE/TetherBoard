@@ -133,43 +133,47 @@ svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overfl
   transition: box-shadow .15s var(--ease), background-color .15s var(--ease);
 }
 .frame:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 30%, transparent); }
-.frame.st-focus:not(.min), .frame.st-focus:not(.min):hover { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--accent-soft); }
-.frame.st-done:not(.min) { opacity: .75; }
-.frame.st-dropped:not(.min) { outline: 1.5px dashed var(--line-strong); outline-offset: -1px; }
+.frame.st-focus:not(.min), .frame.st-focus:not(.min):hover {
+  background: color-mix(in srgb, var(--accent) 4%, transparent); box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--accent-soft);
+}
+.frame.st-done:not(.min) { opacity: .8; }
+.frame.st-dropped:not(.min) {
+  opacity: .7; background: color-mix(in srgb, var(--fg) 1.5%, transparent); box-shadow: none;
+  outline: 1.5px dashed var(--line-strong); outline-offset: -1.5px;
+}
+.frame.st-dropped .frame-title { text-decoration: line-through; }
 .frame.selected { box-shadow: inset 0 0 0 2px var(--accent); }
+/* Solo: the one open frame is tinted, as on the mockup. */
+.frame.solo:not(.min) { background: color-mix(in srgb, var(--accent) 4%, transparent); }
 .frame.drop { background: color-mix(in srgb, var(--accent) 7%, transparent); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .frame.dragging { cursor: grabbing; }
-.frame-head { position: absolute; left: 0; bottom: calc(100% + 4px); right: 0; height: 24px; display: flex; align-items: center; gap: 2px; }
+/* An open frame's head: "⌄ Title · N cards", the status badge after the title, ⋯ on hover. */
+.frame-head { position: absolute; left: -4px; bottom: calc(100% + 4px); right: 0; height: 24px; display: flex; align-items: center; gap: 4px; color: var(--muted); }
 .frame-title {
-  min-width: 48px; max-width: 100%; height: 24px; margin-left: -5px; border: 0; border-radius: 4px; background: transparent; padding: 0 5px;
+  min-width: 48px; max-width: 100%; height: 24px; margin-left: -3px; border: 0; border-radius: 4px; background: transparent; padding: 0 5px;
   color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 500; cursor: text;
 }
+.frame.st-focus .frame-title { color: var(--fg); }
 .frame-title::placeholder { color: var(--faint); }
 .frame-title:focus { outline: none; background: var(--hover); color: var(--fg); }
-.frame-badge { flex: none; height: 18px; margin-left: 4px; padding: 0 7px; border-radius: 9px; background: var(--hover); color: var(--muted); font-size: 12px; line-height: 18px; white-space: nowrap; }
+.frame-badge {
+  flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px; background: var(--hover); color: var(--muted);
+  font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap;
+}
 .frame-badge[hidden] { display: none; }
-.frame.st-focus .frame-badge { background: var(--accent-soft); color: var(--accent); }
-.frame.st-done .frame-badge { color: var(--ok); }
+.frame.st-focus .frame-badge { background: var(--accent-soft); color: var(--accent-hover); }
+.frame.st-done .frame-badge { background: color-mix(in srgb, var(--ok) 15%, var(--canvas)); color: var(--ok); }
 .frame.min.chip.st-done .frame-badge, .frame.min.chip.st-dropped .frame-badge { display: none; }
-.frame-del {
-  flex: none; width: 20px; height: 20px; margin-left: auto; border: 0; border-radius: 4px; background: transparent; padding: 0;
-  display: grid; place-items: center; color: var(--faint); cursor: pointer; opacity: 0; transition: opacity .15s, color .15s, background-color .15s;
-}
-.frame:hover .frame-del, .frame.selected .frame-del, .frame-del:focus-visible { opacity: 1; }
-.frame-del:hover { color: var(--danger); background: var(--danger-soft); }
-.frame-del svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .app.readonly .frame { cursor: default; }
-.app.readonly .frame-del { display: none; }
-/* Minimizing a frame (per viewer). Its buttons show like delete: on hover or selected. */
 .frame-min, .frame-style {
-  flex: none; width: 20px; height: 20px; border: 0; border-radius: 4px; background: transparent; padding: 0;
-  display: grid; place-items: center; color: var(--faint); cursor: pointer; opacity: 0; transition: opacity .15s, color .15s, background-color .15s;
+  flex: none; width: 22px; height: 22px; border: 0; border-radius: 4px; background: transparent; padding: 0;
+  display: grid; place-items: center; color: var(--muted); cursor: pointer; transition: color .15s, background-color .15s;
 }
-.frame-min { margin-left: auto; }
-.frame-min ~ .frame-del { margin-left: 0; }
-.frame:hover .frame-min, .frame.selected .frame-min, .frame-min:focus-visible { opacity: 1; }
+.frame-min { order: -1; }
 .frame-min:hover, .frame-style:hover { color: var(--fg); background: var(--hover); }
-.frame-min svg, .frame-style svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.frame-min svg, .frame-style svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.frame:not(.min) .tile-count { display: block; font-size: 13.5px; white-space: nowrap; }
+.frame:not(.min) .tile-count::before { content: "· "; }
 .frame-style, .tile-count, .tile-body { display: none; }
 /*
  * A tile (design A) and a chip (design C), as on the approved mockups: the
@@ -191,19 +195,17 @@ svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overfl
 .frame.min.match { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-soft); }
 .frame.min .frame-head { position: static; height: 22px; gap: 6px; }
 .frame.min .frame-title { flex: 0 1 auto; min-width: 0; height: 22px; color: var(--fg); font-size: 14.5px; font-weight: 600; text-overflow: ellipsis; }
-.frame.min .frame-min { order: -1; width: 22px; height: 22px; margin: 0; color: var(--muted); opacity: 1; }
-.frame.min .frame-del { display: none; }
-.frame.min .frame-style, .frame.min .frame-more { display: none; width: 22px; height: 22px; opacity: 1; color: var(--fg); }
+.frame.min .frame-style, .frame.min .frame-more { display: none; color: var(--fg); }
 .frame.min .frame-style { margin-left: auto; background: var(--hover); }
-.frame.min :is(.frame-min, .frame-style) svg { width: 14px; height: 14px; stroke-width: 1.8; }
+.frame.min .frame-more { margin-left: 0; }
 .frame.min.nomatch .tile-bar { display: none; }
 .frame.min:is(:hover, :focus-within) :is(.frame-style, .frame-more) { display: grid; }
 .frame.min .tile-count { display: block; flex: none; margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
-.frame.min:not(.chip):is(:hover, :focus-within) .tile-count { display: none; }
+.frame.min:not(.chip):is(:hover, :focus-within, .st-focus, .st-done, .st-dropped) .tile-count { display: none; }
 .frame.min.match .tile-count { color: var(--accent-hover); font-weight: 600; }
 .frame.min .tile-body { display: flex; flex-direction: column; }
 .tile-line { padding-left: 28px; color: var(--muted); font-size: 12.5px; line-height: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.frame.min:not(.chip):is(:hover, :focus-within) .tile-line::before { content: attr(data-count) " · "; }
+.frame.min:not(.chip):is(:hover, :focus-within, .st-focus, .st-done, .st-dropped) .tile-line::before { content: attr(data-count) " · "; }
 .tile-bar { order: 1; display: flex; gap: 2px; height: 4px; margin: 8px 0 0 28px; }
 .tile-bar:empty { display: none; }
 .tile-bar span { min-width: 3px; border-radius: 2px; }
@@ -219,27 +221,31 @@ svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overfl
 .frame.min.chip.st-dropped { opacity: .75; box-shadow: none; outline: 1.5px dashed var(--line-strong); outline-offset: -1.5px; }
 .frame.min.chip.st-dropped .frame-title { color: var(--muted); }
 .card.in-min { visibility: hidden; pointer-events: none; }
-.frame.min.faded { opacity: .72; }
+.frame.min.faded { opacity: .55; }
 .frame.min.nomatch { opacity: .45; }
 .frame.min.faded:hover, .frame.min.faded.selected, .frame.min.faded.match, .frame.min.nomatch:hover, .frame.min.nomatch.selected { opacity: 1; }
 .frame-more {
-  flex: none; width: 20px; height: 20px; border: 0; border-radius: 4px; background: transparent; padding: 0;
-  display: grid; place-items: center; color: var(--faint); cursor: pointer; opacity: 0; transition: opacity .15s, color .15s, background-color .15s;
+  flex: none; width: 22px; height: 22px; margin-left: auto; border: 0; border-radius: 4px; background: transparent; padding: 0;
+  display: grid; place-items: center; color: var(--muted); cursor: pointer; opacity: 0; transition: opacity .15s, color .15s, background-color .15s;
 }
 .frame:hover .frame-more, .frame.selected .frame-more, .frame-more:focus-visible { opacity: 1; }
 .frame-more:hover { color: var(--fg); background: var(--hover); }
 .frame-more svg { width: 13px; height: 13px; fill: currentColor; stroke: currentColor; stroke-width: 1; }
+/* The frame menu (and the card status menu, which shares its look), as on the mockups. */
 .frame-menu {
-  position: fixed; left: 0; top: 0; z-index: 170; min-width: 210px; padding: 4px; border-radius: 8px;
-  background: var(--pop); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; font-size: 13px;
+  position: fixed; left: 0; top: 0; z-index: 170; width: 240px; padding: 6px; border-radius: 8px;
+  background: var(--pop); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; font-size: 13.5px;
 }
-.frame-menu button { display: flex; align-items: center; gap: 12px; border: 0; border-radius: 5px; padding: 5px 8px; background: transparent; text-align: left; cursor: pointer; }
-.frame-menu button span { flex: 1; }
-.frame-menu button:hover, .frame-menu button:focus-visible { background: var(--hover); outline: none; }
-.frame-menu .menu-head { margin-top: 4px; padding: 6px 8px 2px; border-top: 1px solid var(--line); color: var(--faint); font-size: 11.5px; }
-.frame-menu button[aria-checked="true"] span { color: var(--accent); font-weight: 600; }
+.frame-menu button { display: flex; align-items: center; gap: 10px; height: 32px; border: 0; border-radius: 5px; padding: 0 10px; background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.frame-menu button > span:first-child { flex: 1; }
+.frame-menu .kb { font-size: 12px; color: var(--muted); }
+.frame-menu button[aria-checked="true"] { background: var(--hover); font-weight: 600; }
+.frame-menu button:hover, .frame-menu button:focus-visible { background: var(--accent-soft); color: var(--accent-hover); outline: none; }
+.frame-menu button:hover .kb, .frame-menu button:focus-visible .kb { color: inherit; }
+.frame-menu .menu-head { padding: 2px 10px; color: var(--muted); font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
 .frame-menu .menu-sep { height: 1px; margin: 4px 6px; background: var(--line); }
-.frame-menu .menu-danger span { color: var(--danger); }
+.frame-menu .menu-danger, .frame-menu .menu-danger:hover, .frame-menu .menu-danger:focus-visible { color: var(--danger); }
+.frame-menu .menu-danger:hover, .frame-menu .menu-danger:focus-visible { background: var(--danger-soft); }
 .frame-menu kbd { font-family: inherit; font-size: 11.5px; color: var(--muted); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); border-radius: 3px; padding: 0 4px; }
 .solo-chip {
   flex: none; height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 0 4px 0 10px; border-radius: 14px;

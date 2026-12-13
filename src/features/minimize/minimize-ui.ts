@@ -30,8 +30,8 @@ const PEEK_MAX = 6;
 const PEEK_OPEN_MS = 250,
   PEEK_CLOSE_MS = 200;
 
-export const ICON_MINIMIZE =
-  '<svg viewBox="0 0 16 16"><path d="M4 10.5h8"/><path d="M3 3.5h10v9H3z" opacity=".45"/></svg>';
+/** The chevron at the front of an open frame's head: it minimizes the frame. */
+export const ICON_MINIMIZE = '<svg viewBox="0 0 14 14"><path d="M4 5.5l3 3 3-3"/></svg>';
 /** The chevron at the front of a tile: it opens the frame. */
 export const ICON_OPEN = '<svg viewBox="0 0 14 14"><path d="M5.5 4l3 3-3 3"/></svg>';
 /** The tile's style toggle: shrink a summary to a chip, grow a chip to a summary. */
@@ -187,8 +187,9 @@ export function paintTile(fr: Frame, el: HTMLElement): void {
   setText(badge, st === 'focus' ? '\u25cf Focus' : st === 'done' ? '\u2713 Done' : statusLabel(st));
   el.classList.toggle('min', min);
   el.classList.toggle('chip', min && chip);
-  // During Solo the other frames' tiles step back.
+  // During Solo the other frames' tiles step back, and the Solo frame is tinted.
   el.classList.toggle('faded', min && !!store.solo);
+  el.classList.toggle('solo', !!store.solo && store.solo.frame === fr.id);
   const btn = part(el, '.frame-min');
   const label = min ? 'Open frame' : 'Minimize frame';
   if (btn.title !== label + ' (M)') {
@@ -203,14 +204,16 @@ export function paintTile(fr: Frame, el: HTMLElement): void {
     style.setAttribute('aria-label', other);
     style.innerHTML = chip ? ICON_GROW : ICON_STYLE;
   }
+  const s = tileSummary(fr, cardById);
   if (!min) {
-    el.classList.remove('match');
+    el.classList.remove('match', 'nomatch');
+    // An open frame's head reads "⌄ Title · N cards".
+    setText(part(el, '.tile-count'), plural(s.count, 'card', 'cards'));
     return;
   }
   // A tile sizes itself; renderFrames sizes only open frames.
   if (el.style.width) el.style.width = '';
   if (el.style.height) el.style.height = '';
-  const s = tileSummary(fr, cardById);
   const found = matchesIn(fr);
   const matches = found.length;
   const filtering = store.filterKeys.size > 0;
