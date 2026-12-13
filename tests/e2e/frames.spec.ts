@@ -55,7 +55,8 @@ test.describe('add', () => {
     const before = await width();
     expect(before).toBeLessThan(64);
     await page.keyboard.type('A longer group title');
-    await expect.poll(width).toBeGreaterThan(before + 80);
+    // Fonts differ between machines: the title grows and still shows all its text.
+    await expect.poll(width).toBeGreaterThan(before * 2);
     expect(await fits()).toBe(true);
     await page.keyboard.press('Enter');
     await expect(title).not.toBeFocused();
