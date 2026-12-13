@@ -9,7 +9,7 @@ Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `co
 ## 1. The short version
 
 - One board is one document at `boards/<id>` in the artifact `db`. Collection `boards`, document id `<id>`.
-- To change an existing board that may be open, write a change document (section 7a, the change inbox). Whole-document `set` or `update` on such a board is discouraged: it can be overwritten by the user's next save. To create a new board, `set` the whole body with `db.collection('boards').doc(id).set(body)`.
+- To change an existing board that may be open, write a change document (section 7a, the change inbox). Whole-document `set` or `update` on such a board is discouraged: the app may merge it with the user's work, but a write the app never sees can be overwritten by the user's next save. To create a new board, `set` the whole body with `db.collection('boards').doc(id).set(body)`.
 - The app never rejects a document. It repairs it on load (`clean()`) and silently drops what it can't use. Check section 8 for what gets dropped.
 - Keep every card's `num` unique and `seq` at least as large as the biggest `num`.
 - Keep the document well under 256 KiB.
@@ -243,7 +243,7 @@ Prefer the change inbox (section 7a) for any board that may be open. The rest of
 - `update(fields)` merges top-level fields, rejects with `invalid_argument` when the document doesn't exist (it works only on an existing document), and replaces `cards`, `frames` and `links` as whole arrays. If you use it, always send `cards` and `seq` together. Prefer `set` with a full body.
 - Read the current document right before you change it, keep every field you don't touch, and write once. Do not build a board from an older copy of it.
 - Write one document at a time and wait for each write to finish before the next write to the same document.
-- The user's app saves 450 ms after each edit, and it writes the whole board from its own memory. Until the user's app has received your write, every edit the user makes on that board is saved over it. Delivery is usually immediate but can take about 30 seconds when the platform falls back to polling.
+- The user's app saves 450 ms after each edit, and it writes the whole board from its own memory. Until the user's app has received your write, every edit the user makes on that board is saved over it; if the app then never receives your version (polling delivers only the latest), your change is lost. Delivery is usually immediate but can take about 30 seconds when the platform falls back to polling.
 
 **Avoiding lost writes.** The app has no lock, and you can't tell whether the user is editing. Before writing a board the user may have open, ask them to stop editing it or switch to another board, or put your changes on a new board. To confirm a write survived, wait a few seconds, read again and compare. If your change is missing, re-apply it to the fresh document and write again. Never write back your older copy: that erases the user's edit. Reading the document right after writing proves nothing, because your own write is what you read back.
 
@@ -251,8 +251,7 @@ Prefer the change inbox (section 7a) for any board that may be open. The rest of
 
 - It compares your document (after `clean()`) with the last body it saved. If they match, nothing happens.
 - If the user is idle, the app replaces the open board with your version. The user can undo this with Ctrl+Z, and the undo is then saved over your write.
-- If the user has an unsaved edit (a change in the last half second or so) or a save in flight, your write is lost: the app saves its own copy of the board, made before your change, over your document. Your change may flash on screen and disappear. The user's unsaved edit is not saved and is lost when the page reloads.
-- If the user is only in the middle of something with nothing unsaved (a drag, resize, connect, an open tag editor, the cursor in a card field or the link label), the app parks your version (only the newest) and applies it when that ends. If they edit before it ends, their save replaces your document, and the parked copy can later replace their edit on screen and, at their next save, in the db.
+- If the user is busy (an unsaved edit, a save in flight, a drag, resize, connect, an open tag editor, the cursor in a card field or the link label), the app parks your version and applies it when that ends. It merges field by field: your body, the user's board and what was last saved. Where you both changed the same field, the user wins. Something you deleted that the user edited stays; something the user deleted that you edited stays gone. Later parked bodies are folded in. The merge is one undo step.
 - A frame title being typed is not protected: your update can replace it.
 - If you delete the open board's document, the app opens another board and any unsaved edit on the deleted board is lost.
 - Before the app's first load, an empty snapshot served from cache is ignored (the server may still have boards).
