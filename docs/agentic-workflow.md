@@ -18,6 +18,10 @@ Two workflows use agents. A task uses one only when the user's message says **"u
 4. Fix what it reports, then send it the fixes to review again. Stop at APPROVE, or after two fix rounds: then report the open findings to the user instead of looping.
 5. Commit, push and open or update the pull request (`CLAUDE.md`, Pull requests). Put the reviewer's verdict and mutant table in the PR body.
 
+## Design pass
+
+A feature with an approved mockup gets the design pass in `CLAUDE.md` (Design pass) in every workflow. In medium and full it runs after the tests pass and before the reviewer: this session renders the states, compares them with the mockup and fixes the differences, and the reviewer also checks the side-by-side screenshots against the mockup.
+
 ## Roles
 
 Defined in `.claude/agents/`. A role may change only the paths `.claude/role-scopes.json` allows it; `node scripts/check-scope.mjs <role> <base-ref>` enforces this.

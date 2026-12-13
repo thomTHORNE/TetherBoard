@@ -48,6 +48,15 @@ Medium and full are described in `docs/agentic-workflow.md`.
 
 Recommend, and you may *propose* for a bug fix, a heavier workflow only for a concrete reason: a change to saving or sync (`src/sync/`, `src/features/persistence/`), to the board format (`src/schema/`), to anything that writes into saved boards, or to bugs 3, 14, 17, 19, 46–48 or 50, where a mistake can lose user data. State the reason in one or two sentences. Never start medium or full on your own: an Agreed row or a trigger phrase is the user's approval. If a light task turns out to touch those areas, stop and propose a heavier one.
 
+### Design pass: every feature with a mockup
+
+A feature with an approved mockup gets a dedicated design pass before its pull request, whatever its workflow (light, medium or full). The written spec says what a feature does; the mockup says how it looks, and the build follows the mockup.
+
+1. Read the mockup's markup and copy its values (sizes, spacing, colours, weights, wording) into the CSS, mapped to the theme's tokens. Don't reinterpret them from the spec.
+2. Render the mockup's states in the built app at the mockup's size, light and dark, and put each next to its mockup.
+3. Fix every difference, or list it in the PR body with the user's decision to keep it.
+4. Attach the side-by-side screenshots to the PR (or a private comparison page). The feature isn't done until this pass is clean.
+
 ### Light workflow: one bug fix or feature per task
 
 1. Read the bug's row in `docs/bugs.md` (or the feature request) and the code it names (`rg "bug <n>" src tests`, `rg v1-quirk src`).
