@@ -372,11 +372,100 @@ test.describe('delete', () => {
     await tb.expectSaved(BOARD, free);
   });
 
-  test('the frame delete button', async ({ tb }) => {
+  test('Delete frame in the frame menu (a frame has no delete button)', async ({ tb }) => {
     await bootBoard(tb, framed);
     await frameEl(tb, 'f1').hover({ position: { x: 320, y: 170 } });
-    await frameEl(tb, 'f1').locator('.frame-del').click();
+    await expect(frameEl(tb, 'f1').locator('.frame-del')).toHaveCount(0);
+    await frameEl(tb, 'f1').locator('.frame-more').click();
+    await tb.page.locator('#frame-menu').getByRole('menuitem', { name: 'Delete frame' }).click();
     await expect(frameEl(tb, 'f1')).toHaveCount(0);
     await tb.expectSaved(BOARD, free);
+  });
+});
+
+// The approved mockups (design audit 7B, docs/workflow-map.md row 11B).
+test.describe('frame design (row 11B)', () => {
+  const box = (l: ReturnType<typeof frameEl>) =>
+    l.boundingBox().then((b) => {
+      if (!b) throw new Error('no box');
+      return b;
+    });
+
+  test('the head reads "⌄ Title · N cards"; the chevron minimizes', async ({ tb, page }) => {
+    await bootBoard(tb, framed);
+    await page.mouse.move(1200, 700);
+    const head = frameEl(tb, 'f1');
+    const chevron = head.locator('.frame-min');
+    await expect(chevron).toBeVisible();
+    await expect(chevron).toHaveAttribute('aria-label', 'Minimize frame');
+    await expect(head.locator('.tile-count')).toHaveText('2 cards');
+    const [cb, tbx, nb] = await Promise.all([
+      box(chevron),
+      box(head.locator('.frame-title')),
+      box(head.locator('.tile-count')),
+    ]);
+    expect(cb.x).toBeLessThan(tbx.x);
+    expect(tbx.x).toBeLessThan(nb.x);
+    await chevron.click();
+    await expect(head).toHaveClass(/\bmin\b/);
+  });
+
+  test('status: the badge follows the title; Focus is tinted, Done lighter, Dropped dashed and struck', async ({
+    tb,
+  }) => {
+    const f2 = cardDoc('c4', 4, 100, 600, 'Four');
+    const frames = [
+      { ...frameDoc('f1', 'Focus one', 80, 180, 654, 205, ['c1', 'c2']), status: 'focus' },
+      { ...frameDoc('f2', 'Done one', 830, 430, 304, 145, ['c3']), status: 'done' },
+      { ...frameDoc('f3', 'Dropped one', 80, 580, 304, 145, ['c4']), status: 'dropped' },
+    ];
+    await bootBoard(tb, boardDoc('Frames', 1, [c1, c2, c3, f2], { frames }));
+    const badge = frameEl(tb, 'f1').locator('.frame-badge');
+    await expect(badge).toHaveText('● Focus');
+    await expect(badge).toHaveCSS('text-transform', 'uppercase');
+    const [title, b, count] = await Promise.all([
+      box(frameEl(tb, 'f1').locator('.frame-title')),
+      box(badge),
+      box(frameEl(tb, 'f1').locator('.tile-count')),
+    ]);
+    expect(b.x).toBeGreaterThan(title.x);
+    expect(b.x).toBeLessThan(count.x);
+    await expect(frameEl(tb, 'f1')).not.toHaveCSS('background-color', 'rgba(44, 44, 43, 0.03)');
+    await expect(frameEl(tb, 'f2')).toHaveCSS('opacity', '0.8');
+    await expect(frameEl(tb, 'f3')).toHaveCSS('outline-style', 'dashed');
+    await expect(frameEl(tb, 'f3')).toHaveCSS('opacity', '0.7');
+    await expect(frameEl(tb, 'f3').locator('.frame-title')).toHaveCSS(
+      'text-decoration-line',
+      'line-through',
+    );
+  });
+
+  test('the frame menu: plain shortcuts, a STATUS header, the current status highlighted', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, framed);
+    await frameEl(tb, 'f1').locator('.frame-title').hover();
+    await frameEl(tb, 'f1').locator('.frame-more').click();
+    const fm = page.locator('#frame-menu');
+    await expect(fm.locator('kbd')).toHaveCount(0);
+    await expect(fm.locator('.kb').first()).toHaveText('M');
+    await expect(fm.locator('.menu-head')).toHaveCSS('text-transform', 'uppercase');
+    await expect(fm.locator('.menu-sep')).toHaveCount(2);
+    const active = fm.getByRole('menuitemradio', { name: 'Active' });
+    await expect(active).toHaveAttribute('aria-checked', 'true');
+    await page.mouse.move(1200, 700);
+    await expect(active).toHaveCSS('font-weight', '600');
+    await expect(active).toHaveCSS('background-color', 'rgb(244, 243, 243)');
+  });
+
+  test('Solo tints the Solo frame', async ({ tb, page }) => {
+    await bootBoard(tb, framed);
+    await frameEl(tb, 'f1').locator('.frame-title').hover();
+    await frameEl(tb, 'f1').locator('.frame-more').click();
+    await page.locator('#frame-menu').getByRole('menuitem', { name: 'Solo this frame' }).click();
+    await expect(frameEl(tb, 'f1')).toHaveClass(/\bsolo\b/);
+    await page.keyboard.press('Escape');
+    await expect(frameEl(tb, 'f1')).not.toHaveClass(/\bsolo\b/);
   });
 });

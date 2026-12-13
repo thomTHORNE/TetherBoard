@@ -154,8 +154,7 @@ test('deleting the Solo frame ends Solo and brings back the frames minimized bef
 }) => {
   await bootWith(tb, ['f3']);
   await menu(tb, 'f1', 'Solo this frame');
-  await frameEl(tb, 'f1').locator('.frame-title').hover();
-  await frameEl(tb, 'f1').locator('.frame-del').click();
+  await menu(tb, 'f1', 'Delete frame');
   await expect(page.locator('#solo-chip')).toBeHidden();
   expect(await minIds(page)).toEqual(['f3']);
   await expect(tb.card('c2')).toBeVisible();

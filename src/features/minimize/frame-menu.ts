@@ -106,7 +106,9 @@ export function openFrameMenu(id: string, button: HTMLElement, del?: (id: string
     span.textContent = label;
     b.appendChild(span);
     if (key) {
-      const k = document.createElement('kbd');
+      // Plain text, as on the mockups, not a boxed key.
+      const k = document.createElement('span');
+      k.className = 'kb';
       k.textContent = key;
       b.appendChild(k);
     }
@@ -115,9 +117,15 @@ export function openFrameMenu(id: string, button: HTMLElement, del?: (id: string
   };
   items.forEach((it) => (add('menuitem', it.label, it.key).dataset.act = it.act));
   deleteOf = del ?? null;
+  const sep = () => {
+    const d = document.createElement('div');
+    d.className = 'menu-sep';
+    m.appendChild(d);
+  };
   // Status and Delete edit the board, so a viewer who can't edit doesn't get them.
   if (!store.readOnly) {
     const now = frameStatus(frame);
+    sep();
     const head = document.createElement('div');
     head.className = 'menu-head';
     head.setAttribute('role', 'presentation');
@@ -129,9 +137,7 @@ export function openFrameMenu(id: string, button: HTMLElement, del?: (id: string
       b.dataset.status = s;
     });
     if (del) {
-      const sep = document.createElement('div');
-      sep.className = 'menu-sep';
-      m.appendChild(sep);
+      sep();
       const b = add('menuitem', 'Delete frame');
       b.className = 'menu-danger';
       b.dataset.act = 'delete';

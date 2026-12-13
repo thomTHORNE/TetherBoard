@@ -43,8 +43,6 @@ interface FramesEls {
 const FRAME_W = 320,
   FRAME_H = 180;
 const ALT_KEY = /Mac|iPhone|iPad/.test(navigator.platform || '') ? 'Option' : 'Alt';
-const ICON_FRAME_DEL =
-  '<svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg>';
 
 // v1 looked these up once at load; the markup is static, so looking them up
 // once on first use finds the same elements.
@@ -92,11 +90,9 @@ function createFrameEl(fr: Frame): HTMLElement {
     '<button class="frame-style" type="button" aria-label="Show as chip" title="Show as chip">' +
     ICON_STYLE +
     '</button>' +
-    '<button class="frame-more" type="button" aria-label="Frame menu" title="Minimize, solo, open all" aria-haspopup="menu">' +
+    // Delete frame is in this menu: a frame has no delete button (row 11B, as on the mockups).
+    '<button class="frame-more" type="button" aria-label="Frame menu" title="Minimize, solo, status, delete" aria-haspopup="menu">' +
     ICON_MORE +
-    '</button>' +
-    '<button class="frame-del" type="button" aria-label="Delete frame (keeps its cards)" title="Delete frame (keeps its cards)">' +
-    ICON_FRAME_DEL +
     '</button></div>' +
     '<div class="tile-body"><div class="tile-bar"></div><div class="tile-line"></div></div>';
   if (store.readOnly) titleOf(el).readOnly = true;
@@ -598,11 +594,7 @@ export function initFrames(): void {
     if (min) {
       if (min.classList.contains('frame-min')) toggleMinimized(frameIdAround(min));
       else toggleTileStyle(frameIdAround(min));
-      return;
     }
-    const b = e.target.closest('.frame-del');
-    if (!b) return;
-    deleteFrame(frameIdAround(b));
   });
   query('#add-frame', HTMLButtonElement).addEventListener('click', addFrame);
   initMinimize(framesLayer);
