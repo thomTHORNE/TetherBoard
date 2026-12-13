@@ -108,13 +108,14 @@ Only the app listens to `changes`; agents only create documents there.
    - cards: the dragged card (and the multi-selection it moves), the resizing card, the card with focus in a field, the card whose tag popover is open, the card being annotated while a pin is dragged, the card a link is being dragged from;
    - links: the link whose label is being edited;
    - frames: the dragged frame, and the frame whose title has focus.
-   The queue drains again whenever `maybeApplyPending` runs (focusout, drag end and the other existing triggers) and after each snapshot.
+   Besides, **no change applies at all while a pointer gesture is under way**: from a pointerdown until its pointerup or pointercancel, and while a card, frame, resize, pin or link drag is in progress. A gesture keeps the card or frame object it took at pointerdown, and applying a change replaces every object in `store.state`, so the rest of the gesture would be lost (review of row 9, finding 1).
+   The queue drains again whenever `maybeApplyPending` runs (focusout, drag end and the other existing triggers), when a gesture ends, and after each snapshot.
 5. **Applying one change.**
    - Rejected by `applyChange`: write `rejectedBody`. Nothing else changes.
-   - `ok` and `noop`: no board change; acknowledge right away (step 7).
+   - `ok` and `noop`: no board change. Acknowledge right away when nothing is unsaved or being written. Otherwise the next write to resolve acknowledges it: the write in flight if nothing was edited since it started, else the follow-up write. A noop never waits for a later user edit.
    - `ok`: `histCheckpoint()`, set `store.state` and `store.meta`, prune `selected`, `multi`, `hoverCard`, `hoverLink` and `selectedLane` of ids that no longer exist, `syncAll()`, `renderBoardUI()`, `histRemote()`, then `scheduleSave()`. The change is now one undo step. Unsaved local edits stay: the change is applied on top of the current state.
    - With a non-empty `note`, show the toast `Claude: <note>` (text only, no Undo button) **(O)**.
-6. **Remote whole bodies.** After `applyRemote` replaces the open board, every change applied in this session but not yet acknowledged is applied again on top, in order (idempotent). This keeps a parked or late remote body from undoing an agent change. A change that is now rejected is dropped silently from that list.
+6. **Remote whole bodies.** After `applyRemote` replaces the open board, every change applied in this session but not yet acknowledged is applied again on top, in order (idempotent). This keeps a parked or late remote body from undoing an agent change. A change that is now rejected is dropped silently from that list. While unacknowledged changes remain, a save follows, so they are acknowledged even when the remote body already contained them (its no-diff path).
 7. **Acknowledging.** A change is acknowledged after a board write that **started after** it was applied resolves: then `set` the change document to `appliedBody(raw, now)`, and delete it `ACK_DELETE_MS` later. This holds even if the user has switched to another board by then. A failed write leaves the change unacknowledged; the existing save retry covers it. A failed `set` or delete is ignored: the next open handles it.
 8. **One write at a time** per change document: the delete waits for the `set` to finish.
 9. **Deleting the open board** also deletes the change documents its listener holds (best effort).
@@ -132,7 +133,11 @@ End-to-end (`tests/e2e/changes.spec.ts`, fake runtime, another viewer via `remot
 - a change present when the board opens applies;
 - one undo reverts one change, and the undo is saved;
 - view-only and local mode apply nothing;
-- switching boards stops applying the old board's changes.
+- switching boards stops applying the old board's changes;
+- a change to another card that arrives mid-drag waits for the drop, and the whole drag is saved;
+- a change that lands while a board write is in flight is not `applied` until a write that started after it resolves;
+- a noop change that lands while a write is in flight is acknowledged without any further user edit;
+- a remote whole body without an unacknowledged change does not remove it from the screen or the saved board.
 
 ## 6. Docs
 
