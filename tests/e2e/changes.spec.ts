@@ -308,4 +308,157 @@ test.describe('the change inbox', () => {
       await expect(page.locator('#toast-text')).toHaveText('Claude: ' + note.slice(0, 120));
     });
   });
+
+  // Review of row 9, spec 4.4, 4.5, 4.6: the scenarios below pin the gesture
+  // pause, the write-ordered acknowledgement and the re-apply after a remote body.
+  test.describe('during gestures and writes', () => {
+    const state = async (tb: Tether, cid: string) =>
+      (await tb.fake.serverDoc(changePath(cid)))?.state;
+
+    /** Releases held writes and runs the fake's deliveries until `done`. */
+    async function drain(tb: Tether, done: () => Promise<boolean>): Promise<void> {
+      for (let i = 0; i < 20 && !(await done()); i++) {
+        await tb.fake.releaseWrites();
+        await tb.tick(500);
+      }
+    }
+
+    for (const early of [false, true]) {
+      test(`a change to another card ${
+        early ? 'before the drag threshold' : 'mid-drag'
+      } waits for the drop, and the whole drag is saved`, async ({ tb }) => {
+        await bootBoard(tb, base(), { clock: 'manual' });
+        const g = await tb.startCardDrag('c1');
+        if (!early) await g.moveBy(40, 0);
+        await tb.fake.remoteSet(
+          changePath('ch1'),
+          change('2026-12-11T17:40:00Z', [retitle('c2', 'Two!')]),
+        );
+        await tb.tick(1);
+        // Nothing applies while the pointer is down.
+        expect(await title(tb, 'c2')).toBe('Two');
+        expect(await state(tb, 'ch1')).toBeUndefined();
+        await g.moveBy(early ? 200 : 160, 100);
+        await g.drop();
+        await tb.tick(1);
+        await expect(tb.title('c2')).toHaveValue('Two!');
+
+        await settle(tb);
+        const saved = boardDoc('Inbox', 1, [
+          cardDoc('c1', 1, 300, 300, 'One', { desc: DESC }),
+          cardDoc('c2', 2, 500, 200, 'Two!'),
+        ]);
+        await expect.poll(async () => (await boardWrites(tb)).length).toBeGreaterThan(0);
+        tb.expectDoc(await tb.fake.serverDoc('boards/b1'), saved);
+        expect(await state(tb, 'ch1')).toBe('applied');
+      });
+    }
+
+    test('a change is not acknowledged by a write that started before it', async ({ tb }) => {
+      const fake = await tb.boot({
+        clock: 'manual',
+        claude: { db: { docs: { 'boards/b1': base() }, writes: 'hold' } },
+        localStorage: { [KEYS.viewPrefix + BOARD]: ORIGIN_VIEW, [KEYS.last]: BOARD },
+      });
+      await tb.tick(50);
+      await tb.waitForLoad();
+      const held = async () => (await boardWrites(tb)).map((w) => w.status);
+      await tb.typeTitle('c1', ' x');
+      await tb.tick(460);
+      expect(await held()).toEqual(['held']);
+
+      await fake.remoteSet(
+        changePath('ch1'),
+        change('2026-12-11T17:40:00Z', [retitle('c2', 'Two!')]),
+      );
+      await tb.tick(1);
+      await expect(tb.title('c2')).toHaveValue('Two!');
+
+      // Write 1 (without the change) resolves: the change is still pending.
+      expect(await fake.releaseWrites(1)).toBe(1);
+      await tb.tick(50);
+      await tb.tick(50);
+      expect(await state(tb, 'ch1')).toBeUndefined();
+      expect(await writesUnder(tb, changePath('ch1'))).toEqual([]);
+
+      // The follow-up write holds the change; only its resolution acknowledges.
+      await tb.tick(500);
+      await expect.poll(held).toEqual(['confirmed', 'held']);
+      expect(await state(tb, 'ch1')).toBeUndefined();
+      await drain(tb, async () => (await state(tb, 'ch1')) === 'applied');
+      expect(await state(tb, 'ch1')).toBe('applied');
+      tb.expectDoc(await tb.fake.serverDoc('boards/b1'), baseWith('One x', 'Two!'));
+    });
+
+    test('a noop change that lands during a write is acknowledged without further edits', async ({
+      tb,
+    }) => {
+      const fake = await tb.boot({
+        clock: 'manual',
+        claude: { db: { docs: { 'boards/b1': base() }, writes: 'hold' } },
+        localStorage: { [KEYS.viewPrefix + BOARD]: ORIGIN_VIEW, [KEYS.last]: BOARD },
+      });
+      await tb.tick(50);
+      await tb.waitForLoad();
+      await tb.typeTitle('c1', ' x');
+      await tb.tick(460);
+      expect((await boardWrites(tb)).map((w) => w.status)).toEqual(['held']);
+
+      // c2 is already titled 'Two': nothing to change on the board.
+      await fake.remoteSet(
+        changePath('ch1'),
+        change('2026-12-11T17:40:00Z', [retitle('c2', 'Two')]),
+      );
+      await tb.tick(1);
+      expect(await state(tb, 'ch1')).toBeUndefined();
+
+      await drain(tb, async () => (await state(tb, 'ch1')) === 'applied');
+      expect(await state(tb, 'ch1')).toBe('applied');
+      tb.expectDoc(await tb.fake.serverDoc('boards/b1'), baseWith('One x', 'Two'));
+    });
+
+    test('a remote whole body without an unacknowledged change does not undo it', async ({
+      tb,
+    }) => {
+      const fake = await tb.boot({
+        clock: 'manual',
+        claude: { db: { docs: { 'boards/b1': base() }, writes: 'hold' } },
+        localStorage: { [KEYS.viewPrefix + BOARD]: ORIGIN_VIEW, [KEYS.last]: BOARD },
+      });
+      await tb.tick(50);
+      await tb.waitForLoad();
+      const held = async () => (await boardWrites(tb)).map((w) => w.status);
+      await tb.typeTitle('c1', ' x');
+      await tb.leaveField();
+      await tb.tick(460);
+      expect(await held()).toEqual(['held']);
+
+      // The change lands during the write, so that write does not save it.
+      await fake.remoteSet(
+        changePath('ch1'),
+        change('2026-12-11T17:40:00Z', [retitle('c2', 'Two!')]),
+      );
+      await tb.tick(1);
+      await expect(tb.title('c2')).toHaveValue('Two!');
+      // Write 1 ends without the change (it started before it), and the change
+      // is not acknowledged. Then another viewer's body, written without the
+      // change, arrives and applies at once: the board is idle until the
+      // debounced save.
+      expect(await fake.releaseWrites(1)).toBe(1);
+      await tb.tick(50);
+      await fake.remoteSet('boards/b1', baseWith('One y'));
+      await tb.tick(1);
+      await expect(tb.title('c1')).toHaveValue('One y');
+      await expect(tb.title('c2')).toHaveValue('Two!');
+
+      // The change goes on top of that body, is saved and is acknowledged.
+      await drain(tb, async () => (await state(tb, 'ch1')) === 'applied');
+      expect(await state(tb, 'ch1')).toBe('applied');
+      await expect(tb.title('c1')).toHaveValue('One y');
+      await expect(tb.title('c2')).toHaveValue('Two!');
+      await expect
+        .poll(async () => JSON.stringify(await tb.fake.serverDoc('boards/b1')))
+        .toBe(JSON.stringify(baseWith('One y', 'Two!')));
+    });
+  });
 });
