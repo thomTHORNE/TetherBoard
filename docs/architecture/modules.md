@@ -781,12 +781,12 @@ export function closeFrameMenu(): boolean; // true if it was open
 
 ### 5.23 `features/status` (`status-ui.ts`)
 - Added after v1 (docs/workflow-map.md row 4).
-  - **Status menu.** A card's number opens `#status-menu` (made on first use) with Copy reference and Focus 1, Active 2, Done 3, Dropped 4. On a view-only board the number copies the reference directly, as before.
+  - **Status menu.** A card's number opens `#status-menu` (made on first use) with "Copy reference #n", a separator, and Focus 1, Active 2, Done 3, Dropped 4, each with a status icon (`.st-ico`) and a plain digit (`.kb`); the current one is tinted (row 11C, as on the Status mockup). On a view-only board the number copies the reference directly, as before.
   - **Keys 1–4** set the status of the selected cards. They do nothing while typing, on view-only boards, or with a modifier key.
   - **Checkbox.** It sets Done or Active.
   - **Undo and saving.** Each change is one undo step (one `scheduleSave`), and a change that alters nothing saves nothing.
 - **Looks:**
-  - Cards get `st-focus` or `st-dropped`, a `.card-state` label, and `in-dropped` when they sit in a Dropped frame. Done cards are drawn slightly lighter.
+  - Cards get `st-focus` or `st-dropped`, a `.card-state` label (beside the number in `.card-meta`: "● Focus · #3", "Dropped · #5"), and `in-dropped` when they sit in a Dropped frame. Done cards are drawn slightly lighter.
   - Frames get `st-*` and a `.frame-badge`, painted by `paintTile`.
   - Links touching a dropped card get `faded`. `renderLinks` sets this on the full redraw.
   - A minimized Done or Dropped frame defaults to a chip reading "✓ all done" (green) or "dropped" (faded, dashed outline), unless the viewer chose a style. That choice is kept in the record's `chip` or `sum` list, and the store holds it as `sumStyle`.

@@ -60,15 +60,20 @@ export function statusLabel(s: Status): string; // 'Focus' | 'Active' | 'Done' |
   `done` keeps its existing class `done`), and `in-dropped` when the card's
   frame (frameOfCard) has status `dropped` (its own status is unchanged).
 - Look: Focus = thin blue ring with a soft halo (selection keeps its thicker
-  ring), and `.card-state` text "Focus" shown before the number. Dropped (own
-  or `in-dropped`) = faded (opacity about .55), dashed outline, title struck
-  through, no type colour; `.card-state` "Dropped" for own status only. Done =
+  ring), and `.card-state` text "Focus" shown before the number, reading
+  "● Focus · #3" in semibold blue (row 11C). Dropped (own or `in-dropped`) =
+  faded, dashed outline, title struck through, no type colour; own Dropped
+  (row 11C, as on the mockup) is opacity .7 with a dashed strike and a grey
+  type label, and reads "Dropped · #5" (`.card-state` "Dropped" for own status
+  only). The state and number sit together in `.card-meta`. Done =
   today's look, a little lighter (opacity about .8).
 - Links touching a card that is Dropped (own or in-dropped) get class `faded`
   on their back and front groups (`g.lb`, `g.lf`) and label.
 - **Setting it**: clicking the card's number (`.card-num`) opens a menu
-  `#status-menu` (role menu) with items, in order: "Copy reference", then
-  "Focus" (kbd 1), "Active" (2), "Done" (3), "Dropped" (4); the current status
+  `#status-menu` (role menu) with items, in order: "Copy reference #n", a
+  separator, then "Focus" (key hint 1), "Active" (2), "Done" (3), "Dropped" (4),
+  each with its icon (`.st-ico`: dot, ring, square, faint ring) and the digit as
+  plain text (`.kb`); the current status, tinted blue,
   is marked `aria-checked="true"` (role menuitemradio). Copy reference does what
   the number click does today. **(O)** On a view-only board the number click
   copies directly, as today (no menu).
