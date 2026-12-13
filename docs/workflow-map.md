@@ -67,3 +67,12 @@ Design: `docs/proposals/board-views.md`. The saving format (an optional `views` 
 |---|---|---|---|---|---|
 | 12A | Board views: saving format (`views`), `clean()`, projecting the open view into `state` and storing it back, history, sync and three-way merge, export and import, board format doc, schema, Claude guide | Full | A board format change on the save path: `clean()` drops unknown keys and every save now comes from a projection, so a mistake moves cards in other views or erases views | Proposed | |
 | 12B | Views interface: toolbar switcher, new, rename and delete with undo, remembered view and pan/zoom per view, view-only behaviour | Medium | Creating and deleting views writes into saved boards; one reviewer checks that switching never writes and never moves cards in another view | Proposed | |
+
+## Board lock (proposed 2026-12-13)
+
+Design: `docs/proposals/board-lock.md`. The saving format (an optional `lock` key at the end of the board) and decisions D1–D6 need the user's approval. Row 13B starts after 13A merges, and after its mockups (D5).
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 13A | Board lock: saving format (`lock`), `clean()`, pure `src/lock/` (switches, side effects, `violations`), undo and redo refusal, change inbox rejection, sync merge, export and import, board format doc, schema, Claude guide | Medium | An additive format change that every save passes through, like lanes (6A): one reviewer checks old boards clean unchanged and that undo never changes the lock | Proposed | |
+| 13B | Lock interface: toolbar padlock and panel, every card, frame, lane and link gesture asks the lock first, disabled controls and toast, design pass | Light | Interaction and visuals only; saving and the format are done in 13A, the panel only calls its setter | Proposed | |
