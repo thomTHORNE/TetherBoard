@@ -231,9 +231,10 @@ export function maybeApplyPending(): void {
     parked.body,
     'local',
   );
-  // Nothing new (the page's own write coming back, say): the saved board
-  // already holds it, so no undo step and no save.
-  if (remoteBody(merged) === currentBody()) return;
+  // Nothing new: the screen is what was parked last (the page's own write
+  // coming back, say), so the store holds it: no undo step and no save.
+  const shown = currentBody();
+  if (remoteBody(merged) === shown && remoteBody(parked.last) === shown) return;
   histCheckpoint();
   store.state = clean(merged);
   store.meta = { name: nameOf(merged), createdAt: +merged.createdAt || 0 };
