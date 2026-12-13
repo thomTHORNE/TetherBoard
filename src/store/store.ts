@@ -8,6 +8,7 @@ import type { CollectionReference, DB, Assets, Downloads } from '../types/claude
 import type { Change } from '../changes/changes';
 import type {
   Board,
+  BoardDoc,
   BoardEntry,
   BoardMeta,
   Card,
@@ -169,8 +170,13 @@ export interface Store {
   writing: boolean;
   again: boolean;
   saveTimer: ReturnType<typeof setTimeout> | null;
-  /** A raw remote body (frozen when it comes from db), parked until the user is idle. */
-  pendingRemote: unknown;
+  /**
+   * A remote body parked until the user is idle, then merged in. `base`: what
+   * the board was saved as when the first body was parked; `body`: the cleaned
+   * body (the fold of several); `last`: the raw body of the latest, and
+   * `writes`: the board-write count then (docs/specs/merge.md section 2).
+   */
+  pendingRemote: { base: BoardDoc | null; body: BoardDoc; last: unknown; writes: number } | null;
   editingTag: { cardId: string; tagId: string } | null;
   boardEdit: { id: string; kind: 'rename' | 'delete' } | null;
   zTop: number;
