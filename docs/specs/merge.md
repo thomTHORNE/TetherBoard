@@ -37,7 +37,7 @@ Rules. "Same" is deep equality that ignores key order; a missing key is `undefin
    - not in base (or base is `null`), on one side: kept as that side has it; on both sides: merged key by key with `b` = `undefined` (so differing keys go to the preferred side).
 4. **Set merge** of id lists (`frames[].cards`): an id stays if it is on both sides, or on one side and not in base (added). An id in base and missing from either side is gone (removed). With base `null`, every id on either side stays.
 5. **Order:** the preferred side's order of the kept elements, then the elements only the other side has, in its order. The same for the set merge.
-6. **Card numbers:** a card added only on the local side (not in base) whose `num` equals the `num` of a card from the remote side loses `num`; `clean()` gives it the next number. So a number already saved by another viewer (and maybe mentioned by an agent, `#5`) stays with that card **(O)**.
+6. **Card numbers:** a card the local side has and base lacks (whether or not the remote side also has it) loses `num` when a different card on the remote side has the same `num`; `clean()` gives it the next number. So a number already saved by another viewer (and maybe mentioned by an agent, `#5`) stays with that card **(O)**.
 7. What `clean()` repairs after the merge needs no rule here: links to a card that is gone, a card listed by two frames (the first keeps it), duplicate pin `n`, lanes whose parent is gone.
 
 ## 2. App behaviour: `src/features/persistence/persistence.ts` (and `store.ts`)
@@ -47,7 +47,7 @@ Rules. "Same" is deep equality that ignores key order; a missing key is `undefin
    - `body`: the parked body, cleaned (`{ name: nameOf(d), createdAt, ...clean(d) }`), or the fold of several (step 2);
    - `last`: the raw body of the latest remote snapshot parked;
    - `writes`: the board-write counter (`store.inbox.writes`) when `last` was parked.
-2. **Parking** (`defer`): with nothing parked, park as above. With a body already parked, **fold** the new one in instead of replacing: `body = clean(mergeBoards(base, body, newBody, 'remote'))` (the newer body wins conflicts), `last` and `writes` updated, `base` kept. This keeps a parked remote edit when the page's own confirmed write arrives as a snapshot while it is writing (snapshot-first).
+2. **Parking** (`defer`): with nothing parked, park as above. With a body already parked, **fold** the new one in instead of replacing: `body = mergeBoards(base, newBody, body, 'local')`, with the newer body as the *local* argument so it wins conflicts and rule 6 never renumbers a card the older parked body carries; then `last` and `writes` are updated and `base` kept. The fold is not passed through `clean()` (the merge at apply time is). This keeps a parked remote edit when the page's own confirmed write arrives as a snapshot while it is writing (snapshot-first).
 3. **Applying** (`maybeApplyPending`, same conditions as today: something parked, not dirty, not writing, not interacting):
    - `histCheckpoint()`;
    - `merged = mergeBoards(base, local, body, 'local')`, where `local` is `{ name: meta.name, createdAt: meta.createdAt, ...store.state }`; `store.state = clean(merged)`, `store.meta` from `merged`;
