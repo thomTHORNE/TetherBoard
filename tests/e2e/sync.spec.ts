@@ -11,6 +11,8 @@
 // scenarios also check that dist (strict mode) never writes to remote data:
 // any such write throws, and the error guard fails the test.
 import { boardDoc, cardDoc, expect, FIXED_NOW, KEYS, STATUS, test, type Tether } from './fixtures';
+import { frameDoc } from './helpers/docs';
+import { BOARD, bootBoard } from './helpers/editing';
 
 const shared = boardDoc('Shared', 1, [
   cardDoc('c1', 1, 0, 0, 'One'),
@@ -123,7 +125,7 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       tb.expectDoc(await fake.serverDoc('boards/shared'), remote);
     });
 
-    test('a remote write while unsaved typing is overwritten by the local save', async ({ tb }) => {
+    test('a remote write while unsaved typing is merged with the local save', async ({ tb }) => {
       const fake = await bootShared(tb);
       await tb.typeTitle('c1', ' edited');
       await fake.remoteSet('boards/shared', sharedWith('One', 'Two (remote)'));
@@ -133,22 +135,29 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       // Still dirty: the remote body stays parked.
       expect(await titles(tb)).toEqual(['One edited', 'Two']);
 
-      // v1-map T10: the local save wins (last writer wins). With
-      // resolve-first the parked remote body is applied after the write and
-      // then replaced by the page's own confirmed write; either way the
-      // remote change is gone.
+      // row 10: the local save is written, then the parked body is merged
+      // in (under both commit orders): both edits stay, and the merged body
+      // is written because the store lacks the remote retitle.
       await tb.tick(460);
       await tb.tick(50);
       const mine = sharedWith('One edited');
-      expect(await titles(tb)).toEqual(['One edited', 'Two']);
+      const merged = sharedWith('One edited', 'Two (remote)');
+      expect(await titles(tb)).toEqual(['One edited', 'Two (remote)']);
+      await tb.tick(460);
+      await tb.tick(50);
+      await tb.tick(1_000);
       tb.expectDoc(
         (await fake.writes()).map((w) => [w.status, w.body]),
-        [['confirmed', mine]],
+        [
+          ['confirmed', mine],
+          ['confirmed', merged],
+        ],
       );
-      tb.expectDoc(await fake.serverDoc('boards/shared'), mine);
+      expect(await titles(tb)).toEqual(['One edited', 'Two (remote)']);
+      tb.expectDoc(await fake.serverDoc('boards/shared'), merged);
     });
 
-    test('a remote write while the board is dirty, with nobody interacting, is parked', async ({
+    test('a remote write while the board is dirty, with nobody interacting, is parked then merged', async ({
       tb,
     }) => {
       const fake = await bootShared(tb);
@@ -163,16 +172,25 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       await tb.tick(460);
       await tb.tick(50);
       const mine = sharedWith('One', 'Two', 60);
+      // row 10: the parked body is merged after the write: the move and the
+      // remote retitle both stay, and the merged body is written once more.
+      const merged = sharedWith('One', 'Two (remote)', 60);
       await expect(tb.card('c1')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 60, 0)');
-      expect(await titles(tb)).toEqual(['One', 'Two']);
+      expect(await titles(tb)).toEqual(['One', 'Two (remote)']);
+      await tb.tick(460);
+      await tb.tick(50);
+      await tb.tick(1_000);
       tb.expectDoc(
         (await fake.writes()).map((w) => [w.status, w.body]),
-        [['confirmed', mine]],
+        [
+          ['confirmed', mine],
+          ['confirmed', merged],
+        ],
       );
-      tb.expectDoc(await fake.serverDoc('boards/shared'), mine);
+      tb.expectDoc(await fake.serverDoc('boards/shared'), merged);
     });
 
-    test('a parked remote body is applied when the write in flight ends', async ({ tb }) => {
+    test('a parked remote body is merged when the write in flight ends', async ({ tb }) => {
       const fake = await bootShared(tb);
       await fake.holdWrites(true);
       await tb.typeTitle('c1', ' edited');
@@ -183,25 +201,28 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       expect(await titles(tb)).toEqual(['One edited', 'Two']);
 
       // The write ends. resolve-first: flush's `finally` applies the parked
-      // remote body at once (the confirmed snapshot comes a task later).
-      // snapshot-first: the confirmed own write replaced the parked body
-      // first, so the page shows its own write.
+      // body at once. snapshot-first: the confirmed own write is folded into
+      // the parked body first. row 10: either way the merge shows both edits,
+      // where v1 showed one of them.
+      await fake.holdWrites(false); // the merged body's write goes through
       expect(await fake.releaseWrites()).toBe(1);
-      await expect
-        .poll(() => titles(tb))
-        .toEqual(
-          confirmOrder === 'resolve-first' ? ['One', 'Two (remote)'] : ['One edited', 'Two'],
-        );
+      await expect.poll(() => titles(tb)).toEqual(['One edited', 'Two (remote)']);
 
-      // Then the page's own confirmed write is the latest body either way.
+      // The store lacks the remote retitle: one more write carries the merge.
+      await tb.tick(460);
       await tb.tick(50);
-      expect(await titles(tb)).toEqual(['One edited', 'Two']);
+      await tb.tick(1_000);
+      expect(await titles(tb)).toEqual(['One edited', 'Two (remote)']);
       const mine = sharedWith('One edited');
+      const merged = sharedWith('One edited', 'Two (remote)');
       tb.expectDoc(
         (await fake.writes()).map((w) => [w.status, w.body]),
-        [['confirmed', mine]],
+        [
+          ['confirmed', mine],
+          ['confirmed', merged],
+        ],
       );
-      tb.expectDoc(await fake.serverDoc('boards/shared'), mine);
+      tb.expectDoc(await fake.serverDoc('boards/shared'), merged);
     });
 
     test('a remote write during a drag is deferred until the drop', async ({ tb }) => {
@@ -226,7 +247,9 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       await expect(tb.status).toHaveText(STATUS.saved);
     });
 
-    test('a remote write during a drag that moves the card loses to the drop', async ({ tb }) => {
+    test('a remote write during a drag that moves the card is merged with the drop', async ({
+      tb,
+    }) => {
       const fake = await bootShared(tb);
       const drag = await tb.startCardDrag('c1');
       await drag.moveBy(60, 0);
@@ -235,15 +258,23 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       expect(await titles(tb)).toEqual(['One', 'Two']);
       await tb.tick(460);
       await tb.tick(50);
-      // v1-map T10: last writer wins.
+      // row 10: the drop is written, then the parked body is merged: the move
+      // and the remote retitle both stay (v1-map T10 was last writer wins).
       const mine = sharedWith('One', 'Two', 60);
+      const merged = sharedWith('One', 'Two (remote)', 60);
       await expect(tb.card('c1')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 60, 0)');
-      expect(await titles(tb)).toEqual(['One', 'Two']);
+      expect(await titles(tb)).toEqual(['One', 'Two (remote)']);
+      await tb.tick(460);
+      await tb.tick(50);
+      await tb.tick(1_000);
       tb.expectDoc(
         (await fake.writes()).map((w) => [w.status, w.body]),
-        [['confirmed', mine]],
+        [
+          ['confirmed', mine],
+          ['confirmed', merged],
+        ],
       );
-      tb.expectDoc(await fake.serverDoc('boards/shared'), mine);
+      tb.expectDoc(await fake.serverDoc('boards/shared'), merged);
     });
 
     // A Shift-drag on the empty canvas (view pinned at the origin, so client =
@@ -500,13 +531,12 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       expect(await fake.writes()).toHaveLength(1);
     });
 
-    // v1 quirk: the cursor is in a field with nothing unsaved, so a remote
-    // body is parked; the user then types and the save is confirmed. With
-    // resolve-first the confirming snapshot equals lastSavedJson, so the
-    // parked body is never cleared and blur applies it over the newer typing;
-    // the user's next edit then saves it. With snapshot-first the own
-    // confirmed snapshot replaces the parked body and the typing survives.
-    test('a body parked before typing starts replaces the typing on blur (resolve-first)', async ({
+    // Bug 50 (fixed by row 10): the cursor is in a field with nothing
+    // unsaved, so a remote body is parked; the user then types and the save is
+    // confirmed. Blur used to replace the newer typing with the older parked
+    // body (resolve-first) and the next edit saved it. Now the body is merged:
+    // the typing and the remote edit to another card both stay.
+    test('a body parked before typing starts is merged with the typing on blur (bug 50)', async ({
       tb,
     }) => {
       const fake = await bootShared(tb);
@@ -519,6 +549,7 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
       await tb.tick(460);
       await tb.tick(50);
       const mine = sharedWith('One edited');
+      const merged = sharedWith('One edited', 'Two (remote)');
       tb.expectDoc(
         (await fake.writes()).map((w) => [w.status, w.body]),
         [['confirmed', mine]],
@@ -527,59 +558,280 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
 
       await tb.leaveField();
       await tb.tick(1);
-      const lost = confirmOrder === 'resolve-first';
-      // The stale parked body replaces the typed text on screen...
-      expect(await titles(tb)).toEqual(lost ? ['One', 'Two (remote)'] : ['One edited', 'Two']);
-      // ...but applying it writes nothing by itself.
+      // row 10: both edits on screen (v1 showed the stale body, or the typing
+      // alone under snapshot-first)...
+      expect(await titles(tb)).toEqual(['One edited', 'Two (remote)']);
+      // ...and the store lacks the remote retitle, so the merge is written.
       await tb.tick(1_000);
-      expect(await fake.writes()).toHaveLength(1);
-      tb.expectDoc(await fake.serverDoc('boards/shared'), mine);
+      expect(await fake.writes()).toHaveLength(2);
+      tb.expectDoc(await fake.serverDoc('boards/shared'), merged);
 
-      // The next edit saves the whole board, stale text included.
+      // The next edit saves the whole board with both edits in it.
       await tb.typeTitle('c2', '!');
       await tb.tick(460);
       await tb.tick(50);
-      expect(await titles(tb)).toEqual(lost ? ['One', 'Two (remote)!'] : ['One edited', 'Two!']);
+      expect(await titles(tb)).toEqual(['One edited', 'Two (remote)!']);
       tb.expectDoc(
         await fake.serverDoc('boards/shared'),
-        lost ? sharedWith('One', 'Two (remote)!') : sharedWith('One edited', 'Two!'),
+        sharedWith('One edited', 'Two (remote)!'),
       );
-      expect(await fake.writes()).toHaveLength(2);
+      expect(await fake.writes()).toHaveLength(3);
     });
 
-    test('undo after a remote write lost to unsaved typing', async ({ tb, page }) => {
+    test('undo after a remote write merged with unsaved typing', async ({ tb, page }) => {
       const fake = await bootShared(tb);
       await tb.typeTitle('c1', ' edited');
       await fake.remoteSet('boards/shared', sharedWith('One', 'Two (remote)'));
       await tb.leaveField();
-      await tb.tick(460);
-      await tb.tick(50);
-      expect(await titles(tb)).toEqual(['One edited', 'Two']);
+      for (let i = 0; i < 2; i++) {
+        await tb.tick(460);
+        await tb.tick(50);
+      }
+      // row 10: the merge shows both edits (v1: only the typing).
+      expect(await titles(tb)).toEqual(['One edited', 'Two (remote)']);
+      expect(await fake.writes()).toHaveLength(2);
 
-      // Undo steps differ by commit order. With resolve-first the parked
-      // remote body was applied for a moment after the write (T10), and that
-      // state became an undo step of its own; with snapshot-first the page's
-      // own confirmed write replaced the parked body before it was applied.
-      const steps =
-        confirmOrder === 'resolve-first'
-          ? [
-              ['One', 'Two (remote)'],
-              ['One edited', 'Two'],
-              ['One', 'Two'],
-            ]
-          : [['One', 'Two']];
+      // The merge is one undo step, then the typing is one: the same under
+      // both commit orders. Each undo is saved.
+      const steps = [
+        ['One edited', 'Two'],
+        ['One', 'Two'],
+      ] as const;
       for (const step of steps) {
         await page.keyboard.press('Control+z');
         expect(await titles(tb)).toEqual(step);
         await tb.tick(460);
         await tb.tick(50);
-        tb.expectDoc(
-          await fake.serverDoc('boards/shared'),
-          sharedWith(...(step as [string, string])),
-        );
+        tb.expectDoc(await fake.serverDoc('boards/shared'), sharedWith(...step));
       }
       await expect(page.locator('#undo')).toBeDisabled();
-      expect(await fake.writes()).toHaveLength(1 + steps.length);
+      expect(await fake.writes()).toHaveLength(2 + steps.length);
+    });
+
+    // Row 10 (docs/specs/merge.md): a remote body parked while this tab is busy
+    // is merged three ways (base = what was saved, local = the screen, remote
+    // = the parked body). On a conflict this tab wins. The merge is written
+    // when the store lacks something, so every scenario ends with two writes:
+    // this tab's own edit, then the merged body.
+    test.describe('merge of a parked remote body (row 10)', () => {
+      const PATH = 'boards/' + BOARD;
+      const writeBodies = async (tb: Tether) =>
+        (await tb.fake.writes()).map((w) => [w.status, w.body]);
+
+      /** Lets the save, the merge and the write of the merge run. */
+      async function settle(tb: Tether): Promise<void> {
+        for (let i = 0; i < 3; i++) {
+          await tb.tick(460);
+          await tb.tick(50);
+        }
+      }
+
+      /** Boots on `doc`, this tab's edit already made (by `edit`, which may
+       * leave a field focused), then the other viewer writes `remote`. */
+      async function park(
+        tb: Tether,
+        doc: ReturnType<typeof boardDoc>,
+        edit: () => Promise<void>,
+        remote: ReturnType<typeof boardDoc>,
+      ) {
+        await bootBoard(tb, doc, { clock: 'manual' });
+        await edit();
+        await tb.fake.remoteSet(PATH, remote);
+        await tb.leaveField();
+        await tb.tick(1);
+      }
+
+      const three = (t1 = 'One', t2 = 'Two') =>
+        boardDoc('Shared', 1, [
+          cardDoc('c1', 1, 0, 200, t1),
+          cardDoc('c2', 2, 400, 200, t2),
+          cardDoc('c3', 3, 800, 200, 'Three'),
+        ]);
+
+      test('unsaved typing in one card and a remote retitle of another are both saved', async ({
+        tb,
+      }) => {
+        await park(tb, low(), () => tb.typeTitle('c1', ' mine'), low('One', 'Two (remote)'));
+        await settle(tb);
+        const merged = low('One mine', 'Two (remote)');
+        expect(await titles(tb)).toEqual(['One mine', 'Two (remote)']);
+        tb.expectDoc(await writeBodies(tb), [
+          ['confirmed', low('One mine')],
+          ['confirmed', merged],
+        ]);
+        tb.expectDoc(await tb.fake.serverDoc(PATH), merged);
+      });
+
+      test('the same field changed on both sides keeps this tab’s value, and the rest of the remote edit', async ({
+        tb,
+      }) => {
+        await park(tb, low(), () => tb.typeTitle('c1', ' mine'), low('One theirs', 'Two (remote)'));
+        await settle(tb);
+        const merged = low('One mine', 'Two (remote)');
+        expect(await titles(tb)).toEqual(['One mine', 'Two (remote)']);
+        tb.expectDoc(await writeBodies(tb), [
+          ['confirmed', low('One mine')],
+          ['confirmed', merged],
+        ]);
+        tb.expectDoc(await tb.fake.serverDoc(PATH), merged);
+      });
+
+      test('a card the remote side deleted and this tab edited stays, edit included', async ({
+        tb,
+      }) => {
+        const remote = boardDoc('Shared', 1, [
+          cardDoc('c1', 1, 0, 200, 'One (remote)'),
+          cardDoc('c3', 3, 800, 200, 'Three'),
+        ]);
+        await park(tb, three(), () => tb.typeTitle('c2', ' mine'), remote);
+        await settle(tb);
+        const merged = three('One (remote)', 'Two mine');
+        await expect(tb.card('c2')).toHaveCount(1);
+        expect(await titles(tb)).toEqual(['One (remote)', 'Two mine']);
+        tb.expectDoc(await writeBodies(tb), [
+          ['confirmed', three('One', 'Two mine')],
+          ['confirmed', merged],
+        ]);
+        tb.expectDoc(await tb.fake.serverDoc(PATH), merged);
+      });
+
+      test('a card this tab deleted and the remote side edited stays deleted', async ({ tb }) => {
+        await park(
+          tb,
+          three(),
+          async () => {
+            await tb.selectCard('c2');
+            await tb.page.keyboard.press('Delete');
+          },
+          three('One (remote)', 'Two (remote)'),
+        );
+        await settle(tb);
+        const without = (t1: string) =>
+          boardDoc('Shared', 1, [
+            cardDoc('c1', 1, 0, 200, t1),
+            cardDoc('c3', 3, 800, 200, 'Three'),
+          ]);
+        await expect(tb.card('c2')).toHaveCount(0);
+        await expect(tb.title('c1')).toHaveValue('One (remote)');
+        tb.expectDoc(await writeBodies(tb), [
+          ['confirmed', without('One')],
+          ['confirmed', without('One (remote)')],
+        ]);
+        tb.expectDoc(await tb.fake.serverDoc(PATH), without('One (remote)'));
+      });
+
+      test('a card added on each side with the same number: the remote card keeps it, this tab’s gets the next', async ({
+        tb,
+      }) => {
+        const theirs = cardDoc('r3', 3, 0, 500, 'Theirs');
+        const remote = boardDoc('Shared', 1, [
+          cardDoc('c1', 1, 0, 200, 'One'),
+          cardDoc('c2', 2, 400, 200, 'Two'),
+          theirs,
+        ]);
+        let mineId = '';
+        await park(
+          tb,
+          low(),
+          async () => {
+            // View at the origin: the new card sits at the point minus (132, 24).
+            mineId = (await tb.createCardAt(500, 400)).id;
+            await tb.typeTitle(mineId, 'Mine');
+          },
+          remote,
+        );
+        await settle(tb);
+        const mine = (num: number) => cardDoc(mineId, num, 368, 376, 'Mine');
+        const merged = boardDoc(
+          'Shared',
+          1,
+          [cardDoc('c1', 1, 0, 200, 'One'), cardDoc('c2', 2, 400, 200, 'Two'), mine(4), theirs],
+          { seq: 4 },
+        );
+        // This tab's own write comes first (it pins the new card's geometry).
+        tb.expectDoc((await writeBodies(tb))[0], [
+          'confirmed',
+          boardDoc('Shared', 1, [
+            cardDoc('c1', 1, 0, 200, 'One'),
+            cardDoc('c2', 2, 400, 200, 'Two'),
+            mine(3),
+          ]),
+        ]);
+        await expect(tb.card('r3').locator('.card-num')).toHaveText('#3');
+        await expect(tb.card(mineId).locator('.card-num')).toHaveText('#4');
+        tb.expectDoc(await writeBodies(tb), [
+          [
+            'confirmed',
+            boardDoc('Shared', 1, [
+              cardDoc('c1', 1, 0, 200, 'One'),
+              cardDoc('c2', 2, 400, 200, 'Two'),
+              mine(3),
+            ]),
+          ],
+          ['confirmed', merged],
+        ]);
+        tb.expectDoc(await tb.fake.serverDoc(PATH), merged);
+      });
+
+      test('each side adds a different card to the same frame: both are members', async ({
+        tb,
+      }) => {
+        const c1 = cardDoc('c1', 1, 100, 200, 'One');
+        const c2 = cardDoc('c2', 2, 450, 260, 'Two');
+        const c3 = cardDoc('c3', 3, 850, 450, 'Three');
+        const c4 = cardDoc('c4', 4, 300, 255, 'Four'); // inside the frame's box
+        const group = (h: number, cards: string[]) =>
+          frameDoc('f1', 'Group', 80, 180, 654, h, cards);
+        const base = boardDoc('Frames', 1, [c1, c2, c3], {
+          frames: [group(205, ['c1', 'c2'])],
+        });
+        await bootBoard(tb, base, { clock: 'manual' });
+        // This tab drops c3 into the frame (the geometry of frames.spec.ts).
+        const g = await tb.startCardDrag('c3');
+        await g.moveBy(-560, -130);
+        await g.drop();
+        await tb.fake.remoteSet(
+          PATH,
+          boardDoc('Frames', 1, [c1, c2, c3, c4], { frames: [group(205, ['c1', 'c2', 'c4'])] }),
+        );
+        await tb.tick(1);
+        await settle(tb);
+        const moved = cardDoc('c3', 3, 290, 320, 'Three');
+        const merged = boardDoc('Frames', 1, [c1, c2, moved, c4], {
+          frames: [group(265, ['c1', 'c2', 'c3', 'c4'])],
+        });
+        tb.expectDoc((await writeBodies(tb))[0], [
+          'confirmed',
+          boardDoc('Frames', 1, [c1, c2, moved], { frames: [group(265, ['c1', 'c2', 'c3'])] }),
+        ]);
+        await expect(tb.card('c3')).toHaveClass(/\bin-frame\b/);
+        await expect(tb.card('c4')).toHaveClass(/\bin-frame\b/);
+        tb.expectDoc(await writeBodies(tb), [
+          [
+            'confirmed',
+            boardDoc('Frames', 1, [c1, c2, moved], { frames: [group(265, ['c1', 'c2', 'c3'])] }),
+          ],
+          ['confirmed', merged],
+        ]);
+        tb.expectDoc(await tb.fake.serverDoc(PATH), merged);
+      });
+
+      test('one Ctrl+Z after a merge restores what this tab had, and the undo is saved', async ({
+        tb,
+        page,
+      }) => {
+        await park(tb, low(), () => tb.typeTitle('c1', ' mine'), low('One', 'Two (remote)'));
+        await settle(tb);
+        expect(await titles(tb)).toEqual(['One mine', 'Two (remote)']);
+        expect(await tb.fake.writes()).toHaveLength(2);
+
+        await page.keyboard.press('Control+z');
+        expect(await titles(tb)).toEqual(['One mine', 'Two']);
+        await settle(tb);
+        tb.expectDoc(await tb.fake.serverDoc(PATH), low('One mine'));
+        expect(await tb.fake.writes()).toHaveLength(3);
+        await expect(page.locator('#redo')).toBeEnabled();
+      });
     });
   });
 }

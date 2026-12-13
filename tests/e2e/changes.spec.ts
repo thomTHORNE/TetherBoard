@@ -462,3 +462,50 @@ test.describe('the change inbox', () => {
     });
   });
 });
+
+// Row 10 closes docs/specs/changes.md §7: a whole body from another tab that
+// was parked before an agent change was saved used to undo that change when it
+// was applied. It is merged now, so the change stays. The order of the page's
+// own snapshot matters (snapshot-first folds it into the parked body).
+for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
+  test.describe(`a parked older body and an agent change (confirmOrder: ${confirmOrder})`, () => {
+    test.use({ confirmOrder });
+
+    test('a change saved and acknowledged while another tab’s body is parked stays after it is applied', async ({
+      tb,
+    }) => {
+      await bootBoard(tb, base(), { clock: 'manual' });
+      // A field has focus with nothing unsaved: another tab's body is parked.
+      await tb.title('c1').click();
+      await tb.title('c1').press('End');
+      await tb.fake.remoteSet('boards/b1', baseWith('One (tab)'));
+      await tb.tick(1);
+      await expect(tb.title('c1')).toHaveValue('One');
+
+      // The agent's change to the other card applies at once, is saved
+      // (without the parked body) and acknowledged.
+      await tb.fake.remoteSet(
+        changePath('ch1'),
+        change('2026-12-11T17:40:00Z', [retitle('c2', 'Two!')]),
+      );
+      await tb.tick(1);
+      await expect(tb.title('c2')).toHaveValue('Two!');
+      await settle(tb);
+      expect((await tb.fake.serverDoc(changePath('ch1')))?.state).toBe('applied');
+      tb.expectDoc(await tb.fake.serverDoc('boards/b1'), baseWith('One', 'Two!'));
+      await expect(tb.title('c1')).toHaveValue('One');
+
+      // Blur applies the older body: row 10 merges it, so the change stays and
+      // the other tab's retitle arrives; the store lacks it, so it is written.
+      await tb.leaveField();
+      await tb.tick(1);
+      await expect(tb.title('c1')).toHaveValue('One (tab)');
+      await expect(tb.title('c2')).toHaveValue('Two!');
+      await settle(tb);
+      await expect(tb.title('c2')).toHaveValue('Two!');
+      tb.expectDoc(await tb.fake.serverDoc('boards/b1'), baseWith('One (tab)', 'Two!'));
+      expect((await boardWrites(tb)).map((w) => w.status)).toEqual(['confirmed', 'confirmed']);
+      expect((await tb.fake.serverDoc(changePath('ch1')))?.state).toBe('applied');
+    });
+  });
+}
