@@ -7,7 +7,7 @@
 // Boards are seeded with the view at the origin: card coordinates are client
 // coordinates. Cards are 264 × 105 px.
 import { boardDoc, cardDoc, expect, test, type CardDoc, type JsonObject } from './fixtures';
-import { frameDoc, linkDoc } from './helpers/docs';
+import { frameDoc, linkDoc, typeTag } from './helpers/docs';
 import { BOARD, bootBoard, frameEl, shiftClickCard } from './helpers/editing';
 import { toastText } from './helpers/media';
 
@@ -450,4 +450,80 @@ test('an old board without any status loads, and an unrelated edit saves no stat
   );
   const saved = JSON.stringify((await tb.savedBoards())[BOARD]);
   expect(saved).not.toContain('"status"');
+});
+
+// Row 11C: the card status looks and the status menu as on the approved
+// Status mockup (docs/workflow-map.md, audit 7C).
+test.describe('card status design (row 11C)', () => {
+  const typedBoard = boardDoc('Status', 1, [
+    withStatus(
+      cardDoc('c1', 3, 100, 100, 'One', { tags: [typeTag('k1', 'Risk')] }),
+      'focus',
+    ) as never,
+    withStatus(
+      cardDoc('c2', 5, 450, 100, 'Two', { tags: [typeTag('k2', 'Open question')] }),
+      'dropped',
+    ) as never,
+    c3,
+  ]);
+  /** The text the state label adds around itself: before and after. */
+  const marks = (tb: Tb, id: string) =>
+    tb
+      .card(id)
+      .locator('.card-state')
+      .evaluate((el) => ['::before', '::after'].map((p) => getComputedStyle(el, p).content));
+
+  test('Focus reads "● Focus · #3" in semibold accent, with a 5 px halo', async ({ tb }) => {
+    await bootBoard(tb, typedBoard);
+    await expect(tb.card('c1').locator('.card-meta')).toHaveText('Focus#3');
+    expect(await marks(tb, 'c1')).toEqual(['"● "', '" ·"']);
+    // Polled: the number's colour and the card's entry animation run for a moment.
+    const look = () =>
+      tb.card('c1').evaluate((el) => {
+        const n = getComputedStyle(el.querySelector('.card-num') as Element);
+        return { color: n.color, weight: n.fontWeight, shadow: getComputedStyle(el).boxShadow };
+      });
+    await expect.poll(async () => (await look()).color).toBe('rgb(31, 115, 199)');
+    expect((await look()).weight).toBe('600');
+    await expect
+      .poll(async () => (await look()).shadow)
+      .toContain('rgb(229, 242, 252) 0px 0px 0px 5px');
+  });
+
+  test('Dropped reads "Dropped · #5", its type label is grey and it has no type colour', async ({
+    tb,
+  }) => {
+    await bootBoard(tb, typedBoard);
+    const card = tb.card('c2');
+    await expect(card.locator('.card-meta')).toHaveText('Dropped#5');
+    expect(await marks(tb, 'c2')).toEqual(['none', '" ·"']);
+    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).opacity)).toBe('0.7');
+    const look = await card.evaluate((el) => ({
+      type: getComputedStyle(el.querySelector('.type-tag') as Element).color,
+      edge: getComputedStyle(el, '::after').display,
+      dash: getComputedStyle(el.querySelector('.title') as Element).textDecorationStyle,
+    }));
+    expect(look.type).toBe('rgb(125, 122, 117)');
+    expect(look.edge).toBe('none');
+    expect(look.dash).toBe('dashed');
+  });
+
+  test('the menu: "Copy reference #3", a separator, status icons, plain digits, the checked row tinted', async ({
+    tb,
+  }) => {
+    await bootBoard(tb, typedBoard);
+    await num(tb, 'c1').click();
+    await expect(menu(tb).getByRole('menuitem')).toHaveText('Copy reference #3');
+    await expect(menu(tb).locator('.menu-sep')).toHaveCount(1);
+    await expect(menu(tb).locator('kbd')).toHaveCount(0);
+    await expect(menu(tb).locator('.kb')).toHaveText(['1', '2', '3', '4']);
+    await expect(menu(tb).locator('.st-ico')).toHaveCount(4);
+    const checked = menu(tb).getByRole('menuitemradio', { name: 'Focus' });
+    await expect(checked).toHaveAttribute('aria-checked', 'true');
+    const look = await checked.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { bg: cs.backgroundColor, color: cs.color, weight: cs.fontWeight };
+    });
+    expect(look).toEqual({ bg: 'rgb(229, 242, 252)', color: 'rgb(31, 115, 199)', weight: '600' });
+  });
 });

@@ -16,6 +16,8 @@ import { hideToast, showToast } from '../shell/shell';
 
 /** Below the toolbar: where a lane running down shows its title. */
 const TITLE_TOP = 60;
+/** How far the placing hint sits from its guide. */
+const HINT_GAP = 18;
 /** How far past the screen's edge an endless line is drawn. */
 const BLEED = 12;
 /** Pointer travel before a press on a lane becomes a drag. */
@@ -50,6 +52,7 @@ const ui = () => ({
   guide: query('#lane-guide', HTMLElement),
   hint: query('#lane-hint', HTMLElement),
   input: query('#lane-title-input', HTMLInputElement),
+  note: query('#lane-input-hint', HTMLElement),
   tools: query('#lane-tools', HTMLElement),
   plus: query('#lane-plus', HTMLElement),
   preview: query('#lane-preview', HTMLElement),
@@ -203,7 +206,11 @@ function placeTools(): void {
   if (!show || !els) return;
   const t = els.title.getBoundingClientRect();
   tools.style.left = `${t.left}px`;
-  tools.style.top = `${Math.max(t.top - 40, 4)}px`;
+  // 16 px above the title, as on the mockup.
+  tools.style.top = `${Math.max(t.top - tools.offsetHeight - 16, 4)}px`;
+  // The move handle points the way the lane moves.
+  const seg = laneSegments(dirOf(), lanesOf()).get(store.selectedLane ?? '');
+  tools.classList.toggle('v', seg?.o === 'v');
 }
 
 // ---------------------------------------------------------------- placing
@@ -252,15 +259,20 @@ function paintHint(): void {
   });
   const kbd = document.createElement('kbd');
   kbd.textContent = 'Tab';
-  hint.replaceChildren('Click to place a lane', group, kbd);
+  hint.replaceChildren('Lanes run', group, kbd);
 }
 
 function moveGuide(cx: number, cy: number): void {
   if (!placing) return;
-  const { guide } = ui();
+  const { guide, hint } = ui();
   guide.classList.toggle('down', placing.dir === 'down');
   guide.style.cssText = placing.dir === 'across' ? `top: ${cy - 1}px` : `left: ${cx - 1}px`;
   guide.hidden = false;
+  // The hint sits beside the guide, as on the mockup: below it (above near the
+  // window's bottom), at the left edge for a lane across, right of it for one down.
+  const below = cy + HINT_GAP + hint.offsetHeight + 8 <= window.innerHeight;
+  hint.style.top = `${below ? cy + HINT_GAP : cy - HINT_GAP - hint.offsetHeight}px`;
+  hint.style.left = `${placing.dir === 'across' ? 16 : Math.min(cx + 16, window.innerWidth - hint.offsetWidth - 8)}px`;
 }
 
 function place(cx: number, cy: number): void {
@@ -296,6 +308,14 @@ function openInput(what: NonNullable<typeof editing>, value: string): void {
 }
 
 function placeInput(): void {
+  if (!editing) return;
+  placeField();
+  // A new lane's field says what Enter and Esc do, under it (row 11D).
+  ui().note.hidden = editing.id !== null;
+  placeNote();
+}
+
+function placeField(): void {
   if (!editing) return;
   const { input } = ui();
   if (editing.id === null && editing.draft.parent !== undefined) {
@@ -347,10 +367,20 @@ function cancelEdit(): void {
   if (editing) closeInput();
 }
 
+/** The note sits 11 px under the title field, at its left. */
+function placeNote(): void {
+  const { input, note } = ui();
+  if (note.hidden || input.hidden) return;
+  const r = input.getBoundingClientRect();
+  note.style.left = `${r.left}px`;
+  note.style.top = `${r.bottom + 11}px`;
+}
+
 function closeInput(): void {
   editing = null;
-  const { input, guide } = ui();
+  const { input, guide, note } = ui();
   input.hidden = true;
+  note.hidden = true;
   if (document.activeElement === input) input.blur();
   guide.hidden = true;
   guide.classList.remove('placed');
@@ -639,6 +669,12 @@ export function initLanes(): void {
     }
   });
   input.addEventListener('blur', () => commitEdit());
+  // The move handle drags the lane as its line does (row 11D).
+  tools.addEventListener('pointerdown', (e) => {
+    const id = store.selectedLane;
+    if (id && e.target instanceof Element && e.target.closest('[data-act="move"]'))
+      pressLine(id, e);
+  });
   tools.addEventListener('click', (e) => {
     const b = e.target instanceof Element ? e.target.closest('button[data-act]') : null;
     const id = store.selectedLane;
