@@ -6,15 +6,24 @@
 import type { Card, Frame } from '../../schema/types';
 import { MIN_KEY } from '../../schema/keys';
 import { matchesFilter } from '../../filter/filter';
-import { minimizedRecord, parseMinimized, tileStyleOf, tileSummary } from '../../minimize/minimize';
+import {
+  fitNames,
+  minimizedRecord,
+  parseMinimized,
+  tileStyleOf,
+  tileSummary,
+} from '../../minimize/minimize';
 import { frameStatus, statusLabel } from '../../status/status';
 import { cardById, frameById, minFrameOf, store } from '../../store/store';
 import { lsGet, lsRemove, lsSet } from '../../util/storage';
 import { plural } from '../../util/text';
+import { textWidth } from '../../util/text-width';
 import { renderLinks } from '../links/links';
 import { paintMulti, setSelected } from '../selection/selection';
 import { goToCard } from '../cards/cards';
 
+/** A card with no title, in the peek and on a tile's matches line. */
+const UNTITLED = 'Untitled card';
 /** How many cards the peek lists before "and N more". */
 const PEEK_MAX = 6;
 /** The peek opens after the pointer rests this long on a tile, and closes this long after it leaves. */
@@ -23,8 +32,11 @@ const PEEK_OPEN_MS = 250,
 
 export const ICON_MINIMIZE =
   '<svg viewBox="0 0 16 16"><path d="M4 10.5h8"/><path d="M3 3.5h10v9H3z" opacity=".45"/></svg>';
-export const ICON_OPEN = '<svg viewBox="0 0 16 16"><path d="M3 3.5h10v9H3zM3 6.5h10"/></svg>';
-export const ICON_STYLE = '<svg viewBox="0 0 16 16"><path d="M3 4h10v5H3zM3 11.5h6"/></svg>';
+/** The chevron at the front of a tile: it opens the frame. */
+export const ICON_OPEN = '<svg viewBox="0 0 14 14"><path d="M5.5 4l3 3-3 3"/></svg>';
+/** The tile's style toggle: shrink a summary to a chip, grow a chip to a summary. */
+export const ICON_STYLE = '<svg viewBox="0 0 14 14"><path d="M2.5 9.5h9M4 6.5h6"/></svg>';
+const ICON_GROW = '<svg viewBox="0 0 14 14"><path d="M2.5 4.5h9M2.5 7.5h9M2.5 10.5h6"/></svg>';
 
 /** Loads what this browser remembers for the open board. */
 export function loadMinimized(): void {
@@ -133,6 +145,20 @@ function matchesIn(fr: Frame): Card[] {
     .filter((c): c is Card => !!c && matchesFilter(c, store.filterKeys));
 }
 
+/** The matches a tile names on its second line, as many as fit (`fitNames`). */
+function matchLine(line: HTMLElement, found: readonly Card[]): string {
+  const cs = getComputedStyle(line);
+  // Before its first layout the line has no width yet: the summary tile's text column.
+  const room = (line.clientWidth || 240) - parseFloat(cs.paddingLeft);
+  return fitNames(
+    found
+      .slice()
+      .sort((x, y) => x.num - y.num)
+      .map((c) => '#' + c.num + ' ' + (c.title.trim() || UNTITLED)),
+    (t) => textWidth(t, cs.font) <= room,
+  );
+}
+
 function setText(el: Element, text: string): void {
   if (el.textContent !== text) el.textContent = text;
 }
@@ -175,6 +201,7 @@ export function paintTile(fr: Frame, el: HTMLElement): void {
   if (style.title !== other) {
     style.title = other;
     style.setAttribute('aria-label', other);
+    style.innerHTML = chip ? ICON_GROW : ICON_STYLE;
   }
   if (!min) {
     el.classList.remove('match');
@@ -184,22 +211,37 @@ export function paintTile(fr: Frame, el: HTMLElement): void {
   if (el.style.width) el.style.width = '';
   if (el.style.height) el.style.height = '';
   const s = tileSummary(fr, cardById);
-  const matches = matchesIn(fr).length;
+  const found = matchesIn(fr);
+  const matches = found.length;
+  const filtering = store.filterKeys.size > 0;
   el.classList.toggle('match', matches > 0);
+  // A tile with nothing the filter wants steps back, like a card that doesn't match.
+  el.classList.toggle('nomatch', filtering && !matches);
   const count = part(el, '.tile-count');
-  setText(
-    count,
-    matches
-      ? matches + ' match'
-      : chip
-        ? st === 'done'
-          ? '\u2713 done'
-          : st === 'dropped'
-            ? 'dropped'
-            : String(s.count)
-        : plural(s.count, 'card', 'cards'),
-  );
-  setText(part(el, '.tile-line'), s.done + ' done · ' + (s.count - s.done) + ' open');
+  const countText = matches
+    ? matches + ' match'
+    : chip
+      ? st === 'done'
+        ? '\u2713 all done'
+        : st === 'dropped'
+          ? 'dropped'
+          : String(s.count)
+      : plural(s.count, 'card', 'cards');
+  setText(count, countText);
+  const line = part(el, '.tile-line');
+  // On hover the buttons take the count's place, and the line starts with it.
+  if (line.dataset.count !== countText) line.dataset.count = countText;
+  if (!matches) delete line.dataset.names;
+  if (chip) setText(line, '');
+  else if (matches) {
+    // Measured only when the matches change: a tile's width is fixed.
+    const key = found.map((c) => c.num + ' ' + c.title).join('\n');
+    if (line.dataset.names !== key) {
+      line.dataset.names = key;
+      setText(line, matchLine(line, found));
+    }
+  } else if (filtering) setText(line, 'no match');
+  else setText(line, s.done + ' done · ' + (s.count - s.done) + ' open');
   const bar = part(el, '.tile-bar');
   // The bar's segments as one string, so an unchanged bar is not rebuilt.
   const key = s.types.map((t) => t.color + ':' + t.n).join(',') + '/' + s.count;
@@ -285,11 +327,16 @@ function fillPeek(p: HTMLElement, fr: Frame): void {
     const num = document.createElement('span');
     num.className = 'peek-num';
     num.textContent = '#' + c.num;
+    const dot = document.createElement('span');
+    dot.className = 'peek-dot';
+    // The card's type colour, as on the tile's bar; no type, no colour.
+    const type = c.tags.find((x) => x.prop === 'type');
+    if (type) dot.style.background = type.color;
     const t = document.createElement('span');
     t.className = 'peek-title';
-    t.textContent = c.title.trim() || 'Untitled card';
+    t.textContent = c.title.trim() || UNTITLED;
     b.classList.toggle('done', c.done);
-    b.append(num, t);
+    b.append(num, dot, t);
     p.appendChild(b);
   });
   const more = list.length - PEEK_MAX;

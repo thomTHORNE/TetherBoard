@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  fitNames,
   minimizedRecord,
   parseMinimized,
   routeLinks,
@@ -247,5 +248,30 @@ describe('routeLinks', () => {
     );
     expect(r.get('l1')).toMatchObject({ aTile: 'f1', bTile: 'f2', count: 2, hidden: false });
     expect(r.get('l2')).toMatchObject({ hidden: true, drawnAs: 'l1' });
+  });
+});
+
+describe('fitNames (the matches line on a tile)', () => {
+  const names = ['#11 Free tier limits', '#13 Seat minimum', '#14 Trial length'];
+  const upTo = (n: number) => (text: string) => text.length <= n;
+
+  it('names every match when they all fit', () => {
+    expect(fitNames(names, upTo(100))).toBe(
+      '#11 Free tier limits · #13 Seat minimum · #14 Trial length',
+    );
+  });
+
+  it('names as many as fit, then counts the rest', () => {
+    expect(fitNames(names, upTo(50))).toBe('#11 Free tier limits · #13 Seat minimum · +1 more');
+    expect(fitNames(names, upTo(35))).toBe('#11 Free tier limits · +2 more');
+  });
+
+  it('keeps the first name when nothing fits, so the line can be cut short', () => {
+    expect(fitNames(names, upTo(5))).toBe('#11 Free tier limits · +2 more');
+    expect(fitNames(['#11 Free tier limits'], upTo(5))).toBe('#11 Free tier limits');
+  });
+
+  it('is empty without matches', () => {
+    expect(fitNames([], upTo(100))).toBe('');
   });
 });

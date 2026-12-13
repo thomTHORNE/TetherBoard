@@ -315,6 +315,7 @@ export function minimizedRecord(min, chip, frames, sum = []): StoredMinimized | 
 export function tileStyleOf(fr, chip, sum): TileStyle;                        // viewer's choice (chip wins), else chip for a Done or Dropped frame
 export function tileSummary(fr: Frame, cardOf): TileSummary;                 // count, done, first-type-tag shares
 export function routeLinks(links, tileOf): Map<string, Route>;               // hidden / tile ends / merged count / mixed arrows
+export function fitNames(names, fits): string;                               // a tile's matches line: names that fit, then "+N more" (row 11A)
 ```
 - Risks: merging keys on the two routed ends regardless of direction; the first link of a merged group is the one drawn, so its id is the line's `data-link`.
 
@@ -715,6 +716,8 @@ export function lsSet(key: string, value: string): void;        // swallows a fu
 export function lsRemove(key: string): void;
 // util/text.ts
 export function plural(n: number, one: string, many: string): string;
+// util/text-width.ts   (row 11A) one canvas, made on first use
+export function textWidth(text: string, font: string): number;  // px; 0 where canvas can't measure
 // util/guards.ts
 export function isRecord(v: unknown): v is Record<string, unknown>;   // truthy object (arrays included), as v1's truthiness tests
 ```
@@ -736,7 +739,7 @@ export function initTheme(): void;                   // applyTheme(readTheme()),
 - Risks: `#theme-btn`'s `data-mode` picks which of its three icons shows (CSS); the dark palette is written twice in `app.css` (the media query and `[data-theme="dark"]`), so a colour change must change both.
 
 ### 5.21 `features/minimize` (`minimize-ui.ts`)
-- Added after v1 (docs/workflow-map.md row 2). A minimized frame is drawn as a tile at its top-left corner: a summary (title, card count, a bar of type colours, "n done · m open") or a chip (title and count), toggled on the tile. Its cards get `.in-min` (hidden, not hit-testable, still measurable); links into it end on the tile, links that then join the same two things merge into one line labelled ×N (no arrowheads if they point different ways), links inside it hide. Lines ending on a tile get `.routed` and can't be selected or edited; their jump buttons still work and open the frame.
+- Added after v1 (docs/workflow-map.md row 2; look from row 11A, the approved mockups). A minimized frame is drawn as a tile at its top-left corner: a summary, 264 px wide (chevron, title, card count on the right, "n done · m open" under the title, a bar of type colours at the bottom) or a chip, as wide as its title (chevron, title, count). Both have the frame's tint and a stacked edge. The chevron (`.frame-min`) opens it; on hover the style toggle `.frame-style` and the menu button `.frame-more` take the count's place and the count starts the line (`data-count`). A tile has no delete button: Delete frame is in the frame menu. With a filter on, a tile with matches says "N match" and names them on its line (`fitNames`); one with none gets `.nomatch` (dimmed, "no match"). The peek opens below the tile (above it near the window's bottom), each card with its type colour. Its cards get `.in-min` (hidden, not hit-testable, still measurable); links into it end on the tile, links that then join the same two things merge into one line labelled ×N (no arrowheads if they point different ways), links inside it hide. Lines ending on a tile get `.routed` and can't be selected or edited; their jump buttons still work and open the frame.
 - Per viewer: localStorage `tether-min-v1-<boardId>` = `{ min: [frameId], chip: [frameId] }` (`MIN_KEY`, `schema/keys.ts`), loaded by `openBoard`, removed with the board, pruned of gone frames when written. Never in the board: minimizing writes nothing, and `renderFrames` neither fits nor writes back a minimized frame, so its saved box stays the last open one (moved by a tile drag).
 - State: R/W `minimized`, `chipStyle`, `selected`, `multi`, `annotating`; R `state`, `filterKeys`, `frameEls`, `currentId`, `frameDragId`, `dragCardId`. Private: the peek element `#tile-peek` (made on first use), its frame and timers.
 - Opening: the frame button `.frame-min` (or M on a selected frame, also for viewers), a double click on the tile, the peek's "Open frame" or a card in it, `goToCard` and `jumpTo` (`revealCard`). Minimizing selects the frame instead of a hidden card, a link into it, or hidden multi-selected cards. Select-all and the marquee skip hidden cards. A card dropped on a tile joins the frame and hides.
@@ -758,7 +761,7 @@ export function initMinimize(framesLayer: HTMLElement): void;        // hover �
 
 ### 5.22 `features/minimize` (`solo.ts`, `frame-menu.ts`)
 - Added after v1 (docs/workflow-map.md row 3). **Solo** keeps one frame open and minimizes every other one (their tiles get `.faded`); the toolbar chip `#solo-chip` ("Solo: <title>", `#solo-name`, `#solo-end`) shows it. Esc (after the tag popover, board panel, frame menu and pin annotation) or the chip's × ends it: exactly the frames minimized before it (`store.solo.before`) are minimized again, whatever was opened or minimized during it. Starting Solo on another frame keeps the first "before". Solo is not remembered: while it runs, `saveMinimized` stores `before`, so a reload comes back as before Solo. A Solo whose frame is gone ends quietly on the next redraw (`syncSolo`, called by `paintTiles`).
-- **Frame menu** (`#frame-menu`, made on first use) from each frame's `.frame-more` button: Minimize/Open (M), Solo this frame/End solo (Shift+M), Minimize all others, Open all frames. The last two end any Solo and are remembered. Arrow keys move between items; a press outside or Esc closes it. Works on view-only boards (nothing is written to the board).
+- **Frame menu** (`#frame-menu`, made on first use) from each frame's `.frame-more` button: Minimize/Open (M), Solo this frame/End solo (Shift+M), Minimize all others, Open all frames, and (row 11A, not on view-only boards) a red Delete frame after the Status group, which calls the `del` that frames passes in (frame-menu must not import frames). The last two end any Solo and are remembered. Arrow keys move between items; a press outside or Esc closes it. Works on view-only boards (nothing is written to the board).
 - State: R/W `solo`, `minimized` (through `applyMinimized` in `minimize-ui.ts`, which also moves the selection off newly hidden cards and links). Private: the menu element and the frame it is open for.
 ```ts
 // solo.ts
@@ -770,7 +773,7 @@ export function openAll(): void;
 export function syncSolo(): void;          // ends a Solo whose frame is gone; paints the chip
 export function initSolo(): void;          // #solo-end click
 // frame-menu.ts
-export function openFrameMenu(id: string, button: HTMLElement): void;
+export function openFrameMenu(id: string, button: HTMLElement, del?: (id: string) => void): void;
 export function closeFrameMenu(): boolean; // true if it was open
 ```
 - Risks: `syncSolo` can change `minimized` inside a redraw, before measuring; `deleteFrame` redraws links whenever Solo is on, so the frames Solo minimized reroute when it ends.
@@ -786,7 +789,7 @@ export function closeFrameMenu(): boolean; // true if it was open
   - Cards get `st-focus` or `st-dropped`, a `.card-state` label, and `in-dropped` when they sit in a Dropped frame. Done cards are drawn slightly lighter.
   - Frames get `st-*` and a `.frame-badge`, painted by `paintTile`.
   - Links touching a dropped card get `faded`. `renderLinks` sets this on the full redraw.
-  - A minimized Done or Dropped frame defaults to a chip reading "✓ done" or "dropped", unless the viewer chose a style. That choice is kept in the record's `chip` or `sum` list, and the store holds it as `sumStyle`.
+  - A minimized Done or Dropped frame defaults to a chip reading "✓ all done" (green) or "dropped" (faded, dashed outline), unless the viewer chose a style. That choice is kept in the record's `chip` or `sum` list, and the store holds it as `sumStyle`.
 ```ts
 export function setCardsStatus(ids: Iterable<string>, s: Status): void;
 export function openStatusMenu(card: Card, button: HTMLElement): void;

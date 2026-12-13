@@ -47,3 +47,14 @@ Design: `docs/proposals/agent-change-inbox.md`. Step 0 (a spike on the real plat
 |---|---|---|---|---|---|
 | 9 | Change inbox: agents write small change documents; the open app applies them on top of local state, saves, then acknowledges | Full | Changes saving and sync and adds a saved db path; a mistake loses user or agent edits | Agreed | |
 | 10 | Merge parked remote bodies instead of replacing local state (fixes bug 50) | Full | Changes how remote bodies replace local state; bug 50 is a data-loss bug | Agreed | |
+
+## Design fixes: match the approved mockups (planned 2026-12-13)
+
+A design audit found that the features from minimized frames on follow their written specs but not the approved mockups. Each difference has an ID (7A-1, 7B-6 and so on); the audit's groups 7A–7D are rows 11A–11D here, because rows 7–10 were already taken. Decisions: tiles keep the generic "N done · M open" (D5); during Solo the other frames keep their own tile style (D3); a tile's hover shows the style toggle and a ⋯ menu button, the chevron opens it, and Delete moves into the frame menu (D4). The toolbar is left out: it gets its own redesign. Each row gets the design pass (`CLAUDE.md`). One PR per row, each opened after the previous one merges.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 11A | Tiles (audit 7A): chevron, plain count, bar at the bottom, tint and stacked edge, 264 px, hover toggle and ⋯, fitted chips, status chips, filter match line and "no match", peek dots; Delete frame in the frame menu (7B-4) | Light | Visual and per viewer: no format, saving or sync change | Agreed | [#18](https://github.com/thomTHORNE/TetherBoard/pull/18) |
+| 11B | Frames (audit 7B): open header "⌄ Title · N cards", status badge after the title, Dropped, Focus and Done looks, frame menu header, highlighted row and plain shortcuts, Solo tint, no trash icon on open frames | Light | Visual only: no format, saving or sync change | Agreed | |
+| 11C | Card status (audit 7C): "● Focus · #n" and its halo, the Dropped look, the status menu's header, icons, highlighted row and plain digits | Light | Visual only: no format, saving or sync change | Agreed | |
+| 11D | Lanes (audit 7D): ┬ icon, placing hint and dashed guide, title-field hint, selected lane halo and pill ring, 36 px tool bar with move handle and red delete | Light | Visual and interaction only: no format, saving or sync change | Agreed | |

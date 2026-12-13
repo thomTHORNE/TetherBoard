@@ -45,9 +45,19 @@ test.describe('add', () => {
     const title = frameTitle(tb, id);
     await expect(title).toBeFocused();
     await expect(title).toHaveAttribute('placeholder', 'Frame');
-    await expect(title).toHaveJSProperty('size', 6);
+    // The title input is as wide as its text (or placeholder), so a chip tile fits its title.
+    const fits = () =>
+      title.evaluate(
+        (e) => (e as HTMLInputElement).scrollWidth <= (e as HTMLInputElement).clientWidth,
+      );
+    const width = () => title.evaluate((e) => e.getBoundingClientRect().width);
+    expect(await fits()).toBe(true);
+    const before = await width();
+    expect(before).toBeLessThan(64);
     await page.keyboard.type('A longer group title');
-    await expect(title).toHaveJSProperty('size', 21);
+    // Fonts differ between machines: the title grows and still shows all its text.
+    await expect.poll(width).toBeGreaterThan(before * 2);
+    expect(await fits()).toBe(true);
     await page.keyboard.press('Enter');
     await expect(title).not.toBeFocused();
     await tb.expectSaved(
