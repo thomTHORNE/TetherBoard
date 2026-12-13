@@ -72,8 +72,9 @@ describe('storage keys and db path', () => {
 
   it('BOARDS_COLLECTION is the collection v1 opens (v1 has no constant for it)', () => {
     expect(BOARDS_COLLECTION).toBe('boards');
-    // Every db call in the app names the collection through the constant, so
-    // this one literal is the only place the path can drift.
+    // Every db call in the app names the collection through the constant (or,
+    // for the change inbox, through changesPath(), which builds on the same
+    // 'boards/' prefix), so these are the only places the path can drift.
     const calls: string[] = [];
     const walk = (dir: string): void => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -81,11 +82,11 @@ describe('storage keys and db path', () => {
         if (entry.isDirectory()) walk(path);
         else if (path.endsWith('.ts') && !path.endsWith('.d.ts'))
           for (const m of readFileSync(path, 'utf8').matchAll(/\.collection\(([^)]*)\)/g))
-            calls.push(m[1] as string);
+            calls.push((m[1] as string).replace(/^changesPath\(.*/, 'changesPath'));
       }
     };
     walk(join(import.meta.dirname, '../../../src'));
     expect(calls.length).toBeGreaterThan(0);
-    expect(new Set(calls)).toEqual(new Set(['BOARDS_COLLECTION']));
+    expect(new Set(calls)).toEqual(new Set(['BOARDS_COLLECTION', 'changesPath']));
   });
 });

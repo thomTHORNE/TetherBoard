@@ -5,7 +5,7 @@
 import { LAST_KEY, LOCAL_KEY, VIEW_KEY, BOARDS_COLLECTION } from '../../schema/keys';
 import { clean } from '../../schema/clean';
 import { bodyOf } from '../../schema/body';
-import { cardCount, currentBody, sortedBoards, store } from '../../store/store';
+import { cardCount, currentBody, inboxHooks, sortedBoards, store } from '../../store/store';
 import { clearCanvas, restoreView, syncAll } from '../canvas/canvas';
 import { forgetMinimized, loadMinimized } from '../minimize/minimize-ui';
 import { closeTagPop } from '../tags/tags';
@@ -240,6 +240,7 @@ export async function openBoard(id: string): Promise<void> {
   if (location.hash !== '#b-' + id) location.hash = 'b-' + id;
   restoreView();
   renderBoardUI();
+  inboxHooks.open();
 }
 
 /**
@@ -322,6 +323,7 @@ export async function deleteBoard(id: string): Promise<void> {
     handleWriteError(err, () => {});
     return;
   }
+  if (id === store.currentId) inboxHooks.removed();
   store.boards.delete(id);
   lsRemove(VIEW_KEY + id);
   forgetMinimized(id);
