@@ -419,3 +419,109 @@ test('an old board without lanes saves no lane keys after an edit', async ({ tb 
   await tb.expectSaved(BOARD, boardDoc('Old', 1, [cardDoc('c1', 1, 600, 220, 'One!')]));
   expect(JSON.stringify(await saved(tb))).not.toContain('lane');
 });
+
+// Row 11D: lanes as on the approved Lanes and Lane editing mockups
+// (docs/workflow-map.md, audit 7D).
+test.describe('lane design (row 11D)', () => {
+  const tools = (tb: Tb) => tb.page.locator('#lane-tools');
+
+  test('the Lane button shows the ┬ icon', async ({ tb }) => {
+    await bootBoard(tb, boardDoc('Lanes', 1, [c1]));
+    const paths = tb.page.locator('#add-lane svg path');
+    await expect(paths).toHaveCount(2);
+    expect(await paths.evaluateAll((ps) => ps.map((p) => p.getAttribute('d')))).toEqual([
+      'M1.5 7h11',
+      'M7 7v5.5',
+    ]);
+  });
+
+  test('placing: "Lanes run" beside a dashed guide, the chosen direction in dark', async ({
+    tb,
+  }) => {
+    await bootBoard(tb, boardDoc('Lanes', 1, [c1]));
+    await tb.page.locator('#add-lane').click();
+    await expect(hint(tb)).toHaveText(/^Lanes run\s*Across\s*Down\s*Tab$/);
+    await tb.page.mouse.move(300, 300);
+    const guide = tb.page.locator('#lane-guide');
+    await expect(guide).toBeVisible();
+    expect(await guide.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
+    // The hint sits just below the guide, at the left edge.
+    const h = (await hint(tb).boundingBox())!;
+    expect(Math.round(h.x)).toBe(16);
+    expect(h.y).toBeGreaterThan(300);
+    expect(h.y).toBeLessThan(330);
+    const across = hint(tb).getByRole('radio', { name: 'Across' });
+    expect(await across.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+      'rgb(63, 61, 57)',
+    );
+  });
+
+  test('the title field of a new lane says "Enter saves · Esc removes the lane"; renaming does not', async ({
+    tb,
+  }) => {
+    await bootBoard(tb, seeded);
+    await tb.page.locator('#add-lane').click();
+    await tb.page.mouse.click(300, 600);
+    const note = tb.page.locator('#lane-input-hint');
+    await expect(note).toBeVisible();
+    await expect(note).toHaveText('Enter saves · Esc removes the lane');
+    const i = (await titleInput(tb).boundingBox())!;
+    const n = (await note.boundingBox())!;
+    expect(n.y).toBeGreaterThan(i.y + i.height);
+    await tb.page.keyboard.press('Escape');
+    await expect(note).toBeHidden();
+    await titleOf(tb, 'b').click();
+    await expect(titleInput(tb)).toBeFocused();
+    await expect(note).toBeHidden();
+  });
+
+  test('a selected lane keeps its grey line with a halo, and its title gets a double ring', async ({
+    tb,
+  }) => {
+    await bootBoard(tb, seeded);
+    await clickLine(tb, 400, 150);
+    await expect(lane(tb, 'a')).toHaveClass(/\bselected\b/);
+    const title = await titleOf(tb, 'a').evaluate((el) => getComputedStyle(el).boxShadow);
+    expect(title).toContain('rgb(39, 131, 222) 0px 0px 0px 4px');
+    const line0 = await line(tb, 'a').evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { bg: cs.backgroundColor, shadow: cs.boxShadow };
+    });
+    expect(line0).toEqual({
+      bg: 'rgb(159, 155, 148)',
+      shadow: 'rgb(229, 242, 252) 0px 0px 0px 4px',
+    });
+  });
+
+  test('the tools: a 36 px bar with move, rename, a divider and a red delete', async ({ tb }) => {
+    await bootBoard(tb, seeded);
+    await clickLine(tb, 400, 150);
+    await expect(tools(tb)).toBeVisible();
+    expect(Math.round((await tools(tb).boundingBox())!.height)).toBe(36);
+    expect(
+      await tools(tb)
+        .locator(':scope > *')
+        .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? e.className)),
+    ).toEqual(['Drag to move', 'Rename lane', 'lane-tools-sep', 'Delete lane']);
+    const del = tools(tb).getByRole('button', { name: 'Delete lane' });
+    expect(await del.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(207, 81, 72)');
+  });
+
+  test('dragging the move handle moves the lane like dragging its line', async ({ tb, page }) => {
+    await bootBoard(tb, seeded);
+    await clickLine(tb, 400, 150);
+    const handle = tools(tb).getByRole('button', { name: 'Drag to move' });
+    const b = (await handle.boundingBox())!;
+    const x = b.x + b.width / 2,
+      y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + 30, { steps: 3 });
+    await page.mouse.move(x, y + 50, { steps: 3 });
+    await page.mouse.up();
+    await tb.expectSaved(BOARD, lanesBoard([{ ...discovery, at: 200 }, build, pricing]));
+    await expect(lane(tb, 'a')).toHaveClass(/\bselected\b/);
+    await tb.undo();
+    await tb.expectSaved(BOARD, seeded);
+  });
+});

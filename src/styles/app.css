@@ -82,19 +82,24 @@ body.resizing, body.resizing * { cursor: nwse-resize !important; }
 #lanes { position: absolute; inset: 0; pointer-events: none; }
 .lane { position: absolute; inset: 0; }
 .lane-line { position: absolute; background: var(--lane); border-radius: 1px; }
-.lane.selected .lane-line { background: var(--accent); }
+.lane.selected .lane-line { box-shadow: 0 0 0 4px var(--accent-soft); }
 .lane-hit { position: absolute; pointer-events: auto; cursor: grab; touch-action: none; }
 .lane.sub .lane-hit { cursor: default; }
 .lane-title {
   position: absolute; pointer-events: auto; max-width: 240px; height: 24px; padding: 0 10px; border: 0; border-radius: 12px;
-  background: var(--lane-pill); color: var(--lane-ink); font-size: 12.5px; font-weight: 500; line-height: 24px;
+  background: var(--lane-pill); color: var(--lane-ink); font-size: 12.5px; font-weight: 600; line-height: 24px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text;
 }
-.lane.sub .lane-title { background: var(--canvas); color: var(--lane-sub-ink); box-shadow: inset 0 0 0 1px var(--lane-sub-edge); font-weight: 400; }
-.lane.selected .lane-title { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.lane.sub .lane-title { height: 22px; padding: 0 9px; border-radius: 11px; background: var(--canvas); color: var(--lane-sub-ink); box-shadow: inset 0 0 0 1.5px var(--lane-sub-edge); font-size: 12px; line-height: 22px; }
+.lane.selected .lane-title { box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--accent); }
+.lane.sub.selected .lane-title { box-shadow: inset 0 0 0 1.5px var(--lane-sub-edge), 0 0 0 2px var(--canvas), 0 0 0 4px var(--accent); }
 .app.readonly .lane-hit, .app.readonly .lane-title { pointer-events: none; }
-#lane-guide { position: absolute; left: 0; right: 0; height: 2px; background: var(--accent); opacity: .55; }
-#lane-guide.down { right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+/* The placing guide: a dashed blue line, as on the mockup (row 11D). */
+#lane-guide { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed var(--accent); }
+#lane-guide.down { right: auto; top: 0; bottom: 0; width: 0; height: auto; border-top: 0; border-left: 2px dashed var(--accent); }
+/* Placed, while its title is typed, it is drawn as the lane it will be. */
+#lane-guide.placed { border-top-style: solid; border-color: var(--lane); }
+#lane-guide.down.placed { border-top-style: none; border-left-style: solid; }
 /* Row 6B: the + that draws a sub-lane, the sub-lane being drawn and where it will run. */
 #lane-plus {
   position: absolute; z-index: 2; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; display: grid; place-items: center;
@@ -109,22 +114,35 @@ body.resizing, body.resizing * { cursor: nwse-resize !important; }
   font-size: 12.5px; color: var(--muted); white-space: nowrap; pointer-events: none;
 }
 .app.readonly #lane-plus { display: none; }
+/* Placing: the hint beside the guide, the chosen direction in dark (row 11D). */
 .lane-hint {
-  position: fixed; z-index: 270; left: 50%; top: 62px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
-  padding: 5px 6px 5px 12px; border-radius: 8px; background: var(--pop); box-shadow: var(--shadow-pop); font-size: 13px; color: var(--muted);
+  position: fixed; z-index: 270; left: 16px; top: 62px; display: flex; align-items: center; gap: 6px; height: 32px;
+  padding: 0 4px 0 10px; border-radius: 8px; background: var(--pop); box-shadow: var(--shadow-pop); font-size: 12.5px; color: var(--fg); white-space: nowrap;
 }
-.lane-hint [role="radiogroup"] { display: inline-flex; gap: 2px; }
-.lane-hint button { height: 24px; padding: 0 9px; border: 0; border-radius: 5px; background: transparent; color: var(--fg); cursor: pointer; font-size: 12.5px; }
-.lane-hint button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.lane-hint:not(:has(kbd)) { padding-right: 10px; }
+.lane-hint [role="radiogroup"] { display: inline-flex; }
+.lane-hint button { height: 24px; padding: 0 9px; border: 0; border-radius: 5px; background: transparent; color: var(--fg); cursor: pointer; font-size: 12.5px; font-weight: 500; }
+.lane-hint button[aria-checked="true"] { background: var(--lane-ink); color: var(--pop); }
+.lane-hint kbd, .lane-input-hint kbd {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 4px;
+  background: var(--sunken); box-shadow: inset 0 -1px 0 var(--line-strong); font-family: inherit; font-size: 11px; color: var(--muted);
+}
+.lane-input-hint { position: fixed; z-index: 270; font-size: 12px; color: var(--muted); white-space: nowrap; pointer-events: none; }
 .lane-title-input {
-  position: fixed; z-index: 270; width: 200px; height: 30px; padding: 0 10px; border: 0; border-radius: 15px;
-  background: var(--pop); color: var(--fg); font: inherit; font-size: 13px; box-shadow: var(--shadow-pop), inset 0 0 0 1.5px var(--accent); outline: none;
+  position: fixed; z-index: 270; box-sizing: border-box; width: 190px; height: 30px; padding: 0 10px; border: 0; border-radius: 15px;
+  background: var(--pop); color: var(--fg); font: inherit; font-size: 13px; box-shadow: 0 0 0 2px var(--accent), var(--shadow-pop); outline: none;
 }
-.lane-tools { position: fixed; z-index: 270; display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: var(--pop); box-shadow: var(--shadow-pop); }
-.lane-tools button { width: 26px; height: 26px; border: 0; background: transparent; border-radius: 4px; display: grid; place-items: center; color: var(--muted); cursor: pointer; padding: 0; }
+/* A selected lane's tools: a 36 px bar, move handle, rename, divider, red delete (row 11D). */
+.lane-tools { position: fixed; z-index: 270; display: flex; align-items: center; gap: 2px; height: 36px; box-sizing: border-box; padding: 0 4px; border-radius: 8px; background: var(--pop); box-shadow: var(--shadow-pop); }
+.lane-tools button { width: 28px; height: 28px; border: 0; background: transparent; border-radius: 5px; display: grid; place-items: center; color: var(--muted); cursor: pointer; padding: 0; }
 .lane-tools button:hover { color: var(--fg); background: var(--hover); }
-.lane-tools button.danger:hover { color: var(--danger); background: var(--danger-soft); }
-.lane-tools svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.lane-tools .lane-move { cursor: ns-resize; touch-action: none; }
+.lane-tools.v .lane-move { cursor: ew-resize; }
+.lane-tools.v .lane-move svg { transform: rotate(90deg); }
+.lane-tools-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--line); }
+.lane-tools button.danger, .lane-tools button.danger:hover { color: var(--danger); }
+.lane-tools button.danger:hover { background: var(--danger-soft); }
+.lane-tools svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
 #links-back { z-index: 0; }
