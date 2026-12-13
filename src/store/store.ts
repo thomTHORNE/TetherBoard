@@ -118,6 +118,10 @@ export interface Inbox {
   /** Ids of the documents in the last snapshot. */
   docs: Set<string>;
   writes: number;
+  /** The body the write in flight carries. */
+  sent: string;
+  /** A pointer is down: a gesture may be under way, and it holds the objects it started with. */
+  down: boolean;
 }
 
 /**
@@ -131,7 +135,7 @@ export interface InboxHooks {
   close(): void;
   /** Apply what is waiting and no longer held. */
   drain(): void;
-  /** A remote body replaced the board: apply the unacknowledged changes again. True if the board changed. */
+  /** A remote body replaced the board: apply the unacknowledged changes again. True if any remain (a save must follow). */
   reapply(): boolean;
   /** A board write numbered `n` (or the saved state, when none was needed) is confirmed. */
   written(boardId: string, n: number): void;
@@ -259,7 +263,15 @@ export const store: Store = {
   histTimer: null,
   histMuted: false,
   downloadsCap: null,
-  inbox: { unsub: null, boardId: null, entries: new Map(), docs: new Set(), writes: 0 },
+  inbox: {
+    unsub: null,
+    boardId: null,
+    entries: new Map(),
+    docs: new Set(),
+    writes: 0,
+    sent: '',
+    down: false,
+  },
 };
 
 export const inboxHooks: InboxHooks = {

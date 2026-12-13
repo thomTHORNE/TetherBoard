@@ -18,7 +18,7 @@ import {
 } from '../../changes/changes';
 import type { Change, ChangeError, Targets } from '../../changes/changes';
 import type { DocumentReference, QuerySnapshot } from '../../types/claude';
-import { inboxHooks, store } from '../../store/store';
+import { currentBody, inboxHooks, store } from '../../store/store';
 import type { InboxEntry } from '../../store/store';
 import { syncAll } from '../canvas/canvas';
 import { histCheckpoint, histRemote } from '../history/history-ui';
@@ -153,6 +153,9 @@ function inOrder(pick: (e: InboxEntry) => boolean): (InboxEntry & { change: Chan
 function drain(): void {
   const ib = store.inbox;
   if (!ib.boardId || ib.boardId !== store.currentId || store.readOnly) return;
+  // A gesture keeps the objects it took at pointerdown; applying would drop the rest of it.
+  const { dragCardId, frameDragId, resizingId, pinDrag, connecting } = store;
+  if (ib.down || dragCardId || frameDragId || resizingId || pinDrag || connecting) return;
   const queued = inOrder((e) => e.state === 'queued');
   if (!queued.length) return;
   const block = held();
@@ -191,8 +194,10 @@ function applyOne(e: InboxEntry & { change: Change }): void {
   e.state = 'applied';
   e.mark = store.inbox.writes;
   if (r.noop) {
-    // Nothing to save: acknowledge now unless an unsaved edit has yet to be written.
+    // Nothing to save: acknowledge now, or let the write in flight do it if it carries
+    // the whole board; else the follow-up write (the edit's timer or `again`) does.
     if (!store.dirty && !store.writing) ack(e);
+    else if (store.writing && currentBody() === store.inbox.sent) e.mark = store.inbox.writes - 1;
     return;
   }
   histCheckpoint();
@@ -208,17 +213,16 @@ function applyOne(e: InboxEntry & { change: Change }): void {
 
 /** After a remote body replaced the board: puts the unacknowledged changes on top again. */
 function reapply(): boolean {
-  let changed = false;
   for (const e of inOrder((x) => x.state === 'applied' && !x.acked)) {
     const r = applyChange(store.state, store.meta, e.change);
     if (!r.ok) e.state = 'done';
     else if (!r.noop) {
       store.state = r.board;
       store.meta = r.meta;
-      changed = true;
     }
   }
-  return changed;
+  // A save follows while any remain, so its no-diff path acknowledges them.
+  return inOrder((x) => x.state === 'applied' && !x.acked).length > 0;
 }
 
 /** A board write numbered `n` resolved: every change applied before it started is saved. */
@@ -247,5 +251,14 @@ function removed(): void {
 }
 
 export function initChanges(): void {
+  const ib = store.inbox;
+  window.addEventListener('pointerdown', () => (ib.down = true), true);
+  const up = (): void => {
+    ib.down = false;
+    // After the gesture's own handlers have run.
+    setTimeout(drain, 0);
+  };
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
   Object.assign(inboxHooks, { open, close: stop, drain, reapply, written, removed });
 }

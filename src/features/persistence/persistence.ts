@@ -112,6 +112,7 @@ export async function flush(): Promise<void> {
   }
   store.writing = true;
   const n = ++store.inbox.writes;
+  store.inbox.sent = json;
   try {
     await writeBoard(id, json);
     inboxHooks.written(id, n);
