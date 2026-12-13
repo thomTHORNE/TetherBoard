@@ -46,9 +46,10 @@ Rules. "Same" is deep equality that ignores key order; a missing key is `undefin
    - `base`: `JSON.parse(store.lastSavedJson)` when the first body is parked, else `null`;
    - `body`: the parked body, cleaned (`{ name: nameOf(d), createdAt, ...clean(d) }`), or the fold of several (step 2);
    - `last`: the raw body of the latest remote snapshot parked;
-   - `writes`: the board-write counter (`store.inbox.writes`) when `last` was parked.
+   - `writes`: the board-write counter (`store.inbox.writes`) when `last` was parked, less one while a write is in flight (that write may land after `last` and overwrite it; review of row 10, finding 1).
 2. **Parking** (`defer`): with nothing parked, park as above. With a body already parked, **fold** the new one in instead of replacing: `body = mergeBoards(base, newBody, body, 'local')`, with the newer body as the *local* argument so it wins conflicts and rule 6 never renumbers a card the older parked body carries; then `last` and `writes` are updated and `base` kept. The fold is not passed through `clean()` (the merge at apply time is). This keeps a parked remote edit when the page's own confirmed write arrives as a snapshot while it is writing (snapshot-first).
 3. **Applying** (`maybeApplyPending`, same conditions as today: something parked, not dirty, not writing, not interacting):
+   - if the merge equals what is on screen (`remoteBody(merged) === currentBody()`, e.g. the page's own write coming back), drop the parked body and stop: no undo step, no save;
    - `histCheckpoint()`;
    - `merged = mergeBoards(base, local, body, 'local')`, where `local` is `{ name: meta.name, createdAt: meta.createdAt, ...store.state }`; `store.state = clean(merged)`, `store.meta` from `merged`;
    - if no board write started since `writes` and `currentBody() === remoteBody(last)`: `store.lastSavedJson = currentBody()`, nothing to save. Otherwise `lastSavedJson` stays and `scheduleSave()` runs: the store lacks something the merge kept;

@@ -223,7 +223,6 @@ export function maybeApplyPending(): void {
   const parked = store.pendingRemote;
   if (!parked || store.dirty || store.writing || interacting()) return;
   store.pendingRemote = null;
-  histCheckpoint();
   // Three ways, this tab winning conflicts: typing done while the body was
   // parked, and changes saved since, stay with the remote edits.
   const merged = mergeBoards(
@@ -232,6 +231,10 @@ export function maybeApplyPending(): void {
     parked.body,
     'local',
   );
+  // Nothing new (the page's own write coming back, say): the saved board
+  // already holds it, so no undo step and no save.
+  if (remoteBody(merged) === currentBody()) return;
+  histCheckpoint();
   store.state = clean(merged);
   store.meta = { name: nameOf(merged), createdAt: +merged.createdAt || 0 };
   // Nothing to save when no write started since parking and the merge gave the
@@ -301,7 +304,9 @@ function park(d: unknown): void {
         : null,
     body: prev ? mergeBoards(prev.base, body, prev.body, 'local') : body,
     last: d,
-    writes: store.inbox.writes,
+    // A write in flight may land after `d` and overwrite it, so it counts as
+    // a write started since.
+    writes: store.inbox.writes - (store.writing ? 1 : 0),
   };
 }
 
