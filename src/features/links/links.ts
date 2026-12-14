@@ -522,8 +522,12 @@ export function refreshHighlights(): void {
     g.top.classList.toggle('far', far);
     g.base.classList.toggle('far', far);
     g.top.classList.toggle('on', on);
+    // The resting line shows between the ants' dashes: it takes their colour.
+    g.base.classList.toggle('on', on);
     g.fa.classList.toggle('on', on);
     g.fb.classList.toggle('on', on);
+    g.fa.classList.toggle('far', far);
+    g.fb.classList.toggle('far', far);
     g.lab.classList.toggle('on', on);
   });
   const busy = !!(store.connecting || store.dragCardId || store.resizingId);

@@ -417,6 +417,77 @@ test.describe('highlights', () => {
     await expect.poll(() => on(tb)).toEqual([]);
   });
 
+  // Marching ants use the cards' blue (--accent), not the gold of a resting
+  // link: the lit lines, their arrowheads and end dots, the dimmer lineage
+  // lines, and the line drawn while connecting. Both themes.
+  test('marching ants are the card blue, in both themes', async ({ tb, page }) => {
+    await bootBoard(tb, chain);
+    await tb.selectCard('B');
+    await page.mouse.move(1200, 680);
+    await expect.poll(() => on(tb)).toEqual(['l1', 'l2']);
+    const colours = () =>
+      page.evaluate(() => {
+        const css = (sel: string, prop: string) =>
+          [...document.querySelectorAll(sel)].map((e) =>
+            getComputedStyle(e).getPropertyValue(prop),
+          );
+        const probe = document.createElement('div');
+        probe.style.color = 'var(--accent)';
+        document.body.append(probe);
+        const accent = getComputedStyle(probe).color;
+        probe.remove();
+        return {
+          accent,
+          on: css('#links-front .link-front.on', 'stroke'),
+          far: css('#links-front .link-front.far', 'stroke'),
+          arrow: css('#tb-arrow-front path', 'fill'),
+          ends: css('#links-front .end-front.on, #links-front .end-front.far', 'fill'),
+          // The resting line under the ants: tinted blue, its gold arrowheads off.
+          under: css('#links-back .link-base.on, #links-back .link-base.far', 'stroke'),
+          underArrows: css('#links-back .link-base.on, #links-back .link-base.far', 'marker-end'),
+          // A lineage line keeps its own arrowheads (blue ones), when it has any.
+          farArrows: [...document.querySelectorAll('#links-front .link-front.far')].map((e) => [
+            getComputedStyle(e).getPropertyValue('marker-end'),
+            e.getAttribute('marker-end') ? 'url("#tb-arrow-front")' : 'none',
+          ]),
+        };
+      });
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+      // The resting line's stroke eases over .18 s: wait for it to settle.
+      await expect
+        .poll(async () => (await colours()).under)
+        .toEqual(Array(3).fill('rgb(39, 131, 222)'));
+      const c = await colours();
+      expect(c.accent).toBe('rgb(39, 131, 222)');
+      expect(c.on).toEqual([c.accent, c.accent]);
+      expect(c.far).toEqual([c.accent]);
+      expect(c.arrow).toEqual([c.accent]);
+      expect(c.ends.length).toBeGreaterThan(0);
+      expect(new Set(c.ends)).toEqual(new Set([c.accent]));
+      expect(c.under).toEqual([c.accent, c.accent, c.accent]);
+      expect(c.underArrows).toEqual(['none', 'none', 'none']);
+      c.farArrows.forEach(([css, own]) => expect(css).toBe(own));
+    }
+
+    // The line drawn from a card's edge dot while connecting.
+    await tb.card('A').hover();
+    const a = await tb.card('A').locator('.anchor[data-side="bottom"]').boundingBox();
+    if (!a) throw new Error('no anchor');
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(400, 360, { steps: 4 });
+    const temp = await page.evaluate(() => {
+      const css = (sel: string, prop: string) =>
+        [...document.querySelectorAll(sel)].map((e) => getComputedStyle(e).getPropertyValue(prop));
+      return { line: css('.link-temp', 'stroke'), dot: css('.temp-dot', 'fill') };
+    });
+    expect(temp.line).toEqual(['rgb(39, 131, 222)']);
+    expect(new Set(temp.dot)).toEqual(new Set(['rgb(39, 131, 222)']));
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2 - 40, { steps: 4 });
+    await page.mouse.up();
+  });
+
   test('the drawing: curves, arrowheads, labels', async ({ tb, page }) => {
     await bootBoard(
       tb,
