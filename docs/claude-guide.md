@@ -59,9 +59,9 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 
 ## 4. Per-viewer and shared state
 
-Writing a board document changes what every viewer sees; the app applies it live (`applyRemote`), or parks it while the user interacts.
+To change a board that may be open, write a change document to `boards/<id>/changes` (format §7a): the open app applies its ops on top of the user's work, as one undo step, and marks it `applied` or `rejected`. Create a new board with a whole-document `set`. A whole-document write to an open board is applied live when the user is idle, or parked and merged three ways when they are busy (the user wins conflicts), and is lost if the app never receives it (format §7). Either way every viewer sees the result.
 
-Writing the board **cannot** set per-viewer state: lens, filter, minimized frames and tile styles, Solo, view, theme, selection, last board, undo history. The user changes these in the app.
+Neither kind of write can set per-viewer state: lens, filter, minimized frames and tile styles, Solo, view, theme, selection, last board, undo history. The user changes these in the app.
 
 ## 5. Task recipes
 
@@ -72,7 +72,7 @@ Writing the board **cannot** set per-viewer state: lens, filter, minimized frame
 5. **Status looks.** `src/styles/app.css`: `st-focus`, `st-dropped`, `done`, `in-dropped`, `.card-meta`, `.card-state`, `.st-ico`, `.frame-badge`, `faded`, `ghost`. Dark colours are written twice.
 6. **New filter kind.** `matchesFilter`, `filterOptions` in `src/filter/filter.ts`; the bar in `features/filter/filter-ui.ts`.
 7. **Change not shown after a remote update.** `applyRemote`, `interacting()`, `maybeApplyPending` in `features/persistence/persistence.ts`; bugs 5, 13, 50.
-8. **Write a board document** (fixture, test): format §7–§9; e2e fixtures in `tests/e2e/fixtures.ts`.
+8. **Change a board as an agent, or in a test:** a change document (format §7a) for an open board, a whole document (format §7–§9) for a new one; e2e fixtures in `tests/e2e/fixtures.ts`.
 9. **Find a bug.** Its row in `docs/bugs.md`, `rg "bug <n>" src tests`, `rg v1-quirk src`.
 10. **New change op.** `SPECS`, `step`, `targetsOf` in `src/changes/changes.ts`; op table in format §7a and the spec; unit changes.
 11. **Checks.** Copy the commands from CLAUDE.md, Checks.

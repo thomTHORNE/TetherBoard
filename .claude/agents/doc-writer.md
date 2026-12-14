@@ -22,7 +22,7 @@ Only the paths `.claude/role-scopes.json` allows the `doc-writer` role. Check wi
    - Where boards live (`boards/<id>` in the artifact `db`) and how ids are formed.
    - Every field of a board, card, tag, link, frame, image and pin: type, meaning, default, limits, and what the app does with a bad value (taken from the cleaning code, not guessed).
    - The fixed card types and their colours.
-   - Rules for writing safely while the app is open: whole-document writes, last-writer-wins, the 256 KiB limit, and keeping `num` and `seq` consistent.
+   - Rules for writing safely while the app is open: the change inbox (`boards/<id>/changes`: fields, every op, limits, outcome states, from `src/changes/changes.ts` and `src/features/changes/`), whole-document writes and how a parked body is merged (`src/sync/merge.ts`), the 256 KiB limit, and keeping `num` and `seq` consistent.
    - A minimal valid board and a richer example.
 2. **`docs/schema/board.schema.json`:** generated from the TypeScript types by a script in `scripts/schema/`. If generating it needs a new dev dependency, stop and ask under Open questions.
 3. **`README.md`:** what TetherBoard is, how to develop it (`npm install`, `npm run check`, `npm run build`), and where the docs are.
