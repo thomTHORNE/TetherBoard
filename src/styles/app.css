@@ -143,7 +143,8 @@ body.resizing, body.resizing * { cursor: nwse-resize !important; }
 .lane-tools button.danger, .lane-tools button.danger:hover { color: var(--danger); }
 .lane-tools button.danger:hover { background: var(--danger-soft); }
 .lane-tools svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#world.moving { will-change: transform; }
 svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
 #links-back { z-index: 0; }
 #frames { position: absolute; left: 0; top: 0; z-index: 0; }
