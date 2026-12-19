@@ -1,6 +1,6 @@
 # TetherBoard
 
-An infinite-canvas thinking board (cards, links, frames, image pins, tags, multiple boards) that ships as **one HTML file** and runs as a **Claude artifact**. Boards are saved through the artifact `db` (collection `boards`, one document per board), with a `localStorage` fallback outside Claude. Claude collaborates by reading and writing those documents (`docs/board-format.md`).
+An infinite-canvas thinking board (cards, links, frames, image pins, tags, multiple boards) that ships as **one HTML file** and runs as a **Claude artifact**. Boards are saved through the artifact `db` (collection `boards`, one document per board), with a `localStorage` fallback outside Claude. Claude collaborates by reading those documents and changing them, on a board that may be open through change documents in `boards/<id>/changes` (the change inbox; `docs/board-format.md` §7a).
 
 ## Hard requirements
 

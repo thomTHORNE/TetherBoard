@@ -34,6 +34,9 @@ interface CanvasEls {
 let cached: CanvasEls | null = null;
 // The pending write of the view to localStorage (v1's expando `applyView.t`).
 let viewSaveTimer: ReturnType<typeof setTimeout> | undefined;
+// Drops #world's transform hint once the view has been still this long (bug 56).
+let settleTimer: ReturnType<typeof setTimeout> | undefined;
+const SETTLE_MS = 150;
 // Pointers down on the background, the running pan and the running pinch.
 const pointers = new Map<number, Point>();
 let pan: { x: number; y: number; vx: number; vy: number } | null = null;
@@ -59,6 +62,13 @@ function els(): CanvasEls {
 export function applyView(): void {
   const { viewport, world } = els();
   world.style.transform = `translate(${store.view.x}px, ${store.view.y}px) scale(${store.view.k})`;
+  // While the view moves, Chromium shrinks one drawing of the board instead of
+  // redrawing it every frame. Kept on, that drawing stays at full size: zoomed
+  // out its tiles outgrow a small GPU budget and parts of the board go blank
+  // (bug 56). Once the view is still, the board is redrawn at the zoom shown.
+  world.classList.add('moving');
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => world.classList.remove('moving'), SETTLE_MS);
   const g = 24 * store.view.k;
   viewport.style.backgroundSize = `${g}px ${g}px`;
   viewport.style.backgroundPosition = `${store.view.x}px ${store.view.y}px`;

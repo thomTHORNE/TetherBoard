@@ -38,7 +38,7 @@ Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `co
 ### Creating, renaming, deleting
 
 - Create: `set` a new document. It appears in the user's board list at the next snapshot. The app does not switch to it by itself.
-- Rename: change `name` and `set` the document.
+- Rename: on a board that may be open, write a change with a `renameBoard` op (section 7a). Otherwise change `name` and `set` the document.
 - Delete: `doc(id).delete()`. If the user has that board open, the app opens another board (or creates a new empty one). A delete can be undone by the user's next save if their app has not received it yet.
 - The app never writes a board document until the user edits that board. Opening a board does not rewrite it.
 

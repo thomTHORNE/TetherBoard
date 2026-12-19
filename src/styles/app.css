@@ -143,7 +143,8 @@ body.resizing, body.resizing * { cursor: nwse-resize !important; }
 .lane-tools button.danger, .lane-tools button.danger:hover { color: var(--danger); }
 .lane-tools button.danger:hover { background: var(--danger-soft); }
 .lane-tools svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#world.moving { will-change: transform; }
 svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
 #links-back { z-index: 0; }
 #frames { position: absolute; left: 0; top: 0; z-index: 0; }
@@ -305,28 +306,32 @@ svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overfl
 
 .link-base { fill: none; stroke: var(--link); stroke-width: 1.5; transition: stroke .18s var(--ease); }
 .link-hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
-.link-front { fill: none; stroke: var(--link-hi); stroke-width: 2; opacity: 0; transition: opacity .16s var(--ease); }
+.link-front { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0; transition: opacity .16s var(--ease); }
 .link-front.on { opacity: 1; stroke-width: 2.5; stroke-dasharray: 8 6; animation: ants .7s linear infinite; }
 @keyframes ants { to { stroke-dashoffset: -14; } }
-.link-front.far { opacity: 1; stroke: var(--link); stroke-width: 2; stroke-dasharray: 8 6; animation: ants .7s linear infinite; marker-start: none; marker-end: none; }
+.link-front.far { opacity: .55; stroke-width: 2; stroke-dasharray: 8 6; animation: ants .7s linear infinite; }
 .link-base.far { stroke-opacity: .35; }
+/* Under marching ants the resting line turns blue too, and its gold arrowheads give way to the ants' own. */
+.link-base.on, .link-base.far { stroke: var(--accent); marker-start: none; marker-end: none; }
+.link-base.on { stroke-opacity: .35; }
 @media (prefers-reduced-motion: reduce) { .link-front.on, .link-front.far { animation: none; } }
 .end-base { fill: var(--link); transition: fill .18s var(--ease); }
-.end-front { fill: var(--link-hi); opacity: 0; transition: opacity .16s var(--ease); }
+.end-front { fill: var(--accent); opacity: 0; transition: opacity .16s var(--ease); }
 .end-front.on { opacity: 1; }
-.link-temp { fill: none; stroke: var(--link-hi); stroke-width: 2; stroke-dasharray: 5 5; animation: dash .6s linear infinite; }
-.temp-dot { fill: var(--link-hi); }
+.end-front.far { opacity: .55; }
+.link-temp { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; animation: dash .6s linear infinite; }
+.temp-dot { fill: var(--accent); }
 @keyframes dash { to { stroke-dashoffset: -10; } }
 
 .arrow-base { fill: var(--link); }
-.arrow-front { fill: var(--link-hi); }
+.arrow-front { fill: var(--accent); }
 #link-labels { position: absolute; left: 0; top: 0; z-index: 1; }
 .link-label {
   position: absolute; transform: translate(-50%, -50%); padding: 1px 7px; border-radius: 4px; white-space: nowrap;
   background: var(--canvas); color: var(--muted); font-size: 12px; line-height: 18px; cursor: pointer;
   box-shadow: inset 0 0 0 1px var(--link); transition: color .15s, box-shadow .15s;
 }
-.link-label.on { color: var(--fg); box-shadow: inset 0 0 0 1px var(--link-hi); }
+.link-label.on { color: var(--fg); box-shadow: inset 0 0 0 1px var(--accent); }
 .lb.faded, .lf.faded, .link-label.faded { opacity: .35; }
 .link-label-input {
   position: absolute; z-index: 100002; transform: translate(-50%, -50%); width: 160px; height: 26px; padding: 0 8px;
