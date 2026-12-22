@@ -5,6 +5,7 @@ An infinite-canvas thinking board (cards, links, frames, image pins, tags, multi
 - Boards are saved through the artifact `db` (collection `boards`, one document per board). Outside Claude the page falls back to `localStorage`.
 - Cards and frames have a status. Click a card's number to open the status menu, or press 1 to 4 to set Focus, Active, Done or Dropped. The frame menu has a Status group.
 - The lens (Space, then V) shows All, only what is Current (Done and Dropped fade back), or Focus (Focus cards, Focus frames and their direct neighbours). It is your own view: it is remembered in your browser and never saved into the board.
+- Space opens the action list, where one key runs a row (N card, F frame, L lane, I image, V lens, 0 fit, B boards). Space again, or a click on the box at the top, searches the board and its actions.
 - Lanes divide the board with titled lines, all across or all down. Add one with Lane (or L); drag the + that appears on a lane off one side to start a sub-lane there. Click a title to rename, select a lane and drag it to move it, and press Delete to remove it with its sub-lanes.
 - Claude collaborates by reading those board documents and changing them: an open board through small change documents in `boards/<id>/changes` (the change inbox), a new board by writing it whole. Both are in [`docs/board-format.md`](docs/board-format.md).
 
@@ -19,6 +20,16 @@ npm ci              # install (npm install also works)
 npm run check       # every check: types, lint, schema, unit, build, dist, e2e, harness
 npm run build       # writes dist/index.html, the one-file app
 ```
+
+## Publish
+
+The app runs as the artifact [Tether Board](https://claude.ai/artifact/6UtUDXvBcUsfAwyLKVFzRR). Always update that artifact: its boards live in its own `db`, so a new artifact starts empty. Publish only when the user asks, from a commit whose app code is on `main` with CI green.
+
+1. `npm run build`, then `npm run check:dist`.
+2. Copy `dist/index.html` and add the two lines the platform wants and the build leaves out: `<!DOCTYPE html>` first, and the live page's `<meta name="claude:search" …>` right after `<title>` (correct it if the app has outgrown it).
+3. Check that the live page is only the last build plus those two lines (the `data-commit` on its embedded guide names the commit). If it holds anything else, stop and ask.
+4. Publish over it with its current version as the base. Leave the title, icon, contract and declared capabilities (`db`, `assets`, `downloads`, `desktop`) as they are.
+5. Read it back: the new `data-commit`, the same capabilities, the same boards.
 
 ## Docs
 

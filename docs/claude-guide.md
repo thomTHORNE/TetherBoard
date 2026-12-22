@@ -48,6 +48,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 
 | Key or gesture | Action | Ignored when |
 |---|---|---|
+| Space; twice | Action list, one key per row; search | typing, a menu is open, on a tabbed-to button |
 | 1–4 | Focus, Active, Done, Dropped on selected cards, one undo step | typing, view-only, modifier |
 | N / F / L | New card / new frame / place a lane (Tab picks the first lane's direction) | typing, view-only |
 | M | Selected frame: minimize or open. Image card: annotate | typing; image cards also view-only |
