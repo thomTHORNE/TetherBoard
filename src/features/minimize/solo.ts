@@ -1,11 +1,15 @@
 // Solo: one frame stays open and every other frame minimizes, until Esc or
-// the toolbar chip's × ends it and the frames minimized before come back
+// its chip's × in the field ends it and the frames minimized before come back
 // exactly (docs/architecture/modules.md section 5.22). Like minimizing, it is
 // this viewer's alone and never written into the board; it is not remembered
 // across loads either: the stored record keeps the frames minimized before it.
 import { frameById, store } from '../../store/store';
 import { query } from '../../util/dom';
+import { refreshView } from '../field/view-chips';
 import { applyMinimized, saveMinimized } from './minimize-ui';
+
+// The title of the Solo frame the field was last written with; null for no Solo.
+let painted: string | null = null;
 
 /** Keeps `id` open and minimizes every other frame. Starting another Solo keeps the first one's "before". */
 export function startSolo(id: string): void {
@@ -42,7 +46,7 @@ export function openAll(): void {
 
 /**
  * Called on every redraw, before measuring: a Solo whose frame has gone
- * (deleted here, by undo or by another viewer) ends quietly, and the toolbar
+ * (deleted here, by undo or by another viewer) ends quietly, and the field's
  * chip names the frame. Changes no geometry, so redrawing goes on as usual.
  */
 export function syncSolo(): void {
@@ -51,18 +55,15 @@ export function syncSolo(): void {
     store.solo = null;
     saveMinimized();
   }
-  const chip = query('#solo-chip', HTMLElement);
+  // Runs on every redraw, so the field is written only when the name to show has changed.
   const fr = store.solo && frameById(store.solo.frame);
-  if (chip.hidden !== !fr) chip.hidden = !fr;
-  if (fr) {
-    // Text only: the title is the user's.
-    const name = fr.title.trim() || 'Untitled frame';
-    const label = query('#solo-name', HTMLElement);
-    if (label.textContent !== name) label.textContent = name;
-  }
+  const title = fr ? fr.title : null;
+  if (title === painted) return;
+  painted = title;
+  refreshView();
 }
 
-/** The toolbar chip's × ends Solo. */
+/** The chip's × ends Solo. */
 export function initSolo(): void {
   query('#solo-end', HTMLButtonElement).addEventListener('click', endSolo);
 }

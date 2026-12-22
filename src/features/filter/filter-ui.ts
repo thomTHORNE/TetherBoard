@@ -4,14 +4,13 @@
 // features/field/results.ts.
 import { boardTags, matchesFilter, statusOptions } from '../../filter/filter';
 import { cardById, store } from '../../store/store';
-import { refreshResults } from '../field/results';
+import { refreshView, viewChip } from '../field/view-chips';
 import { renderLinks } from '../links/links';
 import { query } from '../../util/dom';
 import { plural } from '../../util/text';
 
 interface FilterEls {
   box: HTMLDivElement;
-  input: HTMLInputElement;
   chips: HTMLDivElement;
   count: HTMLSpanElement;
 }
@@ -27,28 +26,16 @@ function ui(): FilterEls {
   return els;
 }
 
-/** Rebuilds the chips, the cards' `.match` class, the count and the placeholder from `store.filterTags`. */
+/** Rebuilds the chips, the cards' `.match` class and the count from `store.filterTags`. */
 export function renderFilter(): void {
-  const { box, input, chips, count } = ui();
+  const { box, chips, count } = ui();
   // filterKeys is replaced, never mutated: it is rebuilt only here.
   store.filterKeys = new Set(store.filterTags.map((t) => t.key));
   chips.textContent = '';
   store.filterTags.forEach((t) => {
-    const chip = document.createElement('span');
-    chip.className = 'tag';
-    chip.style.setProperty('--tc', t.color);
-    chip.title =
-      (t.prop === 'is' ? 'Status: ' : t.prop === 'type' ? 'Type: ' : 'Custom: ') + t.label;
-    const lab = document.createElement('span');
-    lab.className = 'tag-label';
-    lab.textContent = t.label;
-    const x = document.createElement('button');
-    x.type = 'button';
-    x.className = 'chip-x';
-    x.dataset.key = t.key;
-    x.setAttribute('aria-label', 'Remove filter ' + t.label);
-    x.innerHTML = '<svg viewBox="0 0 9 9"><path d="M2 2l5 5M7 2L2 7"/></svg>';
-    chip.append(lab, x);
+    const kind = t.prop === 'is' ? 'Status: ' : t.prop === 'type' ? 'Type: ' : 'Custom: ';
+    const chip = viewChip(t.key, t.label, kind + t.label, t.color);
+    chip.lastElementChild?.setAttribute('aria-label', 'Remove filter ' + t.label);
     chips.appendChild(chip);
   });
   let n = 0;
@@ -60,8 +47,7 @@ export function renderFilter(): void {
   });
   count.textContent = store.filterKeys.size ? plural(n, 'card', 'cards') : '';
   box.classList.toggle('active', store.filterKeys.size > 0);
-  input.placeholder = store.filterKeys.size ? 'Search' : 'Search or filter';
-  refreshResults();
+  refreshView();
   // A tile counts its matching cards, and its size can change with that count.
   if (store.minimized.size) renderLinks();
 }
@@ -95,7 +81,7 @@ export function initFilter(): void {
   const input = query('#filter-input', HTMLInputElement);
   const chips = query('#filter-chips', HTMLDivElement);
   const count = query('#filter-count', HTMLSpanElement);
-  els = { box, input, chips, count };
+  els = { box, chips, count };
 
   // Pointer and click targets here are always elements; v1 would have thrown
   // on anything else, which did nothing, as returning does.
