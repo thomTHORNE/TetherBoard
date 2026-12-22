@@ -1,6 +1,6 @@
 # Proposal: desktop toolbar (one field)
 
-Status: **proposed 2026-12-22**, waiting for the user's decisions in section 10. Workflow map rows 14A, 14B and 14C. Nothing is built until a row is Agreed.
+Status: **rows 14A, 14B and 14C agreed 2026-12-22** (T1 in section 10). T2–T4 follow the recommendations unless the user says otherwise.
 
 Mockups: artboards Desktop 1, 2 and 3 on the design canvas "TetherBoard toolbar options" (https://claude.ai/artifact/JyPDvycGgjhTWnFxQv5ctd). The other artboards show how later features would fit; they are not part of this proposal. The mobile toolbar is a separate, later redesign.
 
