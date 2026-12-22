@@ -128,7 +128,7 @@ Mockups L1–L3 are the design. L4 shows the later per-switch menu and is not bu
 - **The refusal note** (L3): "The board is locked", with a "Switch to Edit" button that unlocks.
 - **Before the toolbar redesign** (D4). Today's toolbar has no dock to hide, so in Read today's making buttons are disabled through `applyEditable()`, as in View only. The switch goes at the toolbar's right end. The redesign moves it into D3's place later.
 - **Design pass** (`CLAUDE.md`). Render L1–L3's states in the built app at the mockups' size, light and dark, next to their mockups.
-- **Size.** About 2–3 KB minified (the switch, chip, note, `src/lock/` and the guard helper). The build is 263,451 of 270,000 bytes, and the toolbar redesign needs the same headroom, so the PR reports the exact cost.
+- **Size.** About 2–3 KB minified (the switch, chip, note, `src/lock/` and the guard helper). The build is 263,451 of 270,000 bytes (the limit is 285,000 since 2026-12-22), and the toolbar redesign needs the same headroom, so the PR reports the exact cost.
 
 ## 8. Docs and checks
 

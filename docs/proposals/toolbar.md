@@ -126,7 +126,7 @@ Below 760 px the field takes its own second row, full width. A tap opens search 
 
 ## 8. Risks
 
-- **Size.** The build is 264,302 bytes of 270,000, so 5,698 are left. These rows will probably pass that. If one does, it stops and asks for a higher limit.
+- **Size.** The build was 264,302 bytes before these rows and is 271,077 with 14A. The user raised the limit from 270,000 to 285,000 for all three (2026-12-22).
 - **Tests.** About 100 lines in 25 end-to-end files use controls that move in 14C. They get one helper that opens the field first; what they check doesn't change.
 - **Learning.** Buttons that were visible are one key away. The field's own words, the Space key shown in it, and double-click to make a card carry that.
 

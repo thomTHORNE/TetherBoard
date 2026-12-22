@@ -13,9 +13,10 @@ import { EMBEDDED_DOCS, checkEmbedded } from '../../scripts/embed-docs.mjs';
 // also became minified, then to 245,000 to embed docs/board-format.md for
 // Claude, then to 255,000 for the change inbox (2026-12-12) and to 260,000 for
 // the merge of parked remote bodies (2026-12-13), then to 270,000 for the
-// design fixes that match the approved mockups (rows 11B-11D, 2026-12-13).
+// design fixes that match the approved mockups (rows 11B-11D, 2026-12-13),
+// then to 285,000 for the one-field toolbar (rows 14A-14C, 2026-12-22).
 // Keep in sync with CLAUDE.md.
-export const SIZE_BUDGET = 270_000;
+export const SIZE_BUDGET = 285_000;
 const ENTRY = 'index.html';
 
 /** Every file under dir, recursively, as paths relative to dir. */
