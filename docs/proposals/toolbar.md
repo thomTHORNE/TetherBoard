@@ -104,7 +104,7 @@ Rules that keep it predictable:
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `src/search/search.ts` (new, pure)          | `search(board, boards, actions, keys, text)` returns ordered groups of rows; matching and ranking       |
 | `src/filter/filter.ts`                      | Unchanged; search calls it                                                                             |
-| `src/features/field/field-ui.ts` (new)      | The three states, focus, keys inside the field, the results list                                        |
+| `src/features/field/results.ts` (new)      | The text box and the results list (14A); the three states and their keys (14C)                                        |
 | `src/features/field/actions.ts` (new)       | One table of actions: name, key, group, run, available, planned. The list, search and keys read it      |
 | `src/features/field/view-chips.ts` (new)    | The composed view: chips, "+N", the "Showing" row                                                      |
 | `src/features/filter/filter-ui.ts`          | Keeps `renderFilter`, `addFilter`, `removeFilter`; its menu moves to the field                          |

@@ -28,6 +28,7 @@ src/
   geometry/                  sides.ts (re-exports `SIDES`), curve.ts, links.ts, frames.ts, view.ts, measure.ts (RectOf, PinRectOf types)
   graph/graph.ts             lineageLinks, sameEnds
   filter/filter.ts           matchesFilter, boardTags, filterOptions, numQuery
+  search/search.ts           search over the board and the board list (pure; added after v1, §5.11)
   history/history.ts         stack rules (pure)
   tidy/tidy.ts               layout, snapshot, restore, easing (pure)
   sync/sync.ts               write-error, snapshot, local-store and board-order decisions (pure)
@@ -37,7 +38,8 @@ src/
     persistence/persistence.ts   save loop, remote apply, read-only, startLocal/startDb/finishLoad
     canvas/canvas.ts         view (pan, zoom, fit), whole-board render (syncAll, clearCanvas), rectOf
     cards/ selection/ links/ frames/ pins/ images/ tags/ boards/ io/ desktop/   one file each: cards.ts, selection.ts, ...
-    filter/filter-ui.ts      filter bar UI (the rules are in src/filter/filter.ts)
+    filter/filter-ui.ts      filter chips, rings and count (the rules are in src/filter/filter.ts)
+    field/results.ts         the bar's text box and results list (the rules are in src/search/search.ts)
     history/history-ui.ts    undo/redo UI (the rules are in src/history/history.ts)
     tidy/tidy-ui.ts          tidy UI (the layout is in src/tidy/tidy.ts)
     global/global.ts         document/window-level listeners: outside press, shortcuts, resize, new-card buttons
@@ -462,6 +464,7 @@ export function rectOf(id: string): Rect;               // throws the engine's T
 export function measuredRectOf(): RectOf;               // measures every card once, then answers as rectOf (bug 51)
 export function isBackground(t: EventTarget | null): boolean;   // boolean, v1 returned the truthy value
 export function flyTo(target: View): void;              // eased 320 ms flight (instant under reduced motion)
+export function flyToRects(rects: readonly Rect[]): void;   // flies to the view that centres these boxes
 export function viewOfCard(id: string): View;           // centres and zooms to one card, at most 100%
 ```
 - Added after v1: `flyTo` animates the view (centre point and log-zoom interpolate); a pan, wheel, `zoomAt`, `fitAll` or `restoreView` stops a running flight (private `flight`).
@@ -519,6 +522,7 @@ export function linkHighlighted(l: Link): boolean;
 export function chainFocus(): string | null;
 export function addLink(a: string, b: string, as?: Side | null, bs?: Side | null, am?: string | null, bm?: string | null): void;
 export function deleteLink(id: string): void;
+export function goToLink(id: string): void;   // flies to its two cards and selects it
 export function editLinkLabel(id: string): void;
 export function endLabelEdit(commit: boolean): void;
 export function dragLine(e: PointerEvent, capEl: HTMLElement, fromId: string, fromSide: Side | null | undefined,
@@ -547,6 +551,7 @@ export function endFrameDrop(): void;
 export function takeOutOfFrame(ids: readonly string[]): void;
 export function addFrame(): void;
 export function deleteFrame(id: string): void;
+export function goToFrame(id: string): void;   // flies to the frame or its tile and selects it
 ```
 - Risks: `renderFrames` writes frame geometry into `state` (1460); Alt handling via capture listeners on `window`; drop destination excludes home frames; drag tip texts with curly quotes and `kbd`; the drop's `point`/`client` carry-over (§4).
 
@@ -610,17 +615,27 @@ export function closeTagPopOnOutsidePress(target: EventTarget | null): void;   /
 - Risks: blank tags are removed only through `closeTagPop`; `#tag-remove` does not call `renderFilter` and its `maybeApplyPending()` is dead (bug 37); the chip selector uses the unescaped tag id (bug 36); swatch and type-button creation order.
 
 ### 5.11 `features/filter` (`filter-ui.ts`)
-- v1: `renderFilter` 2476, `renderFilterMenu` 2508, `openFilterMenu` 2537, `closeFilterMenu` 2538, `addFilter` 2539, `removeFilter` 2545; listeners 2546–2565. The rules are in `src/filter/filter.ts` (§3.4).
-- State: R/W `filterTags`, `filterKeys`; R `state.cards`, `cardEls`. Private: `els` (set by `initFilter`; `ui()` throws before), `filterActive`, `renderFilterMenu`, `openFilterMenu`, `closeFilterMenu`, `keyOf`. `addFilter`/`removeFilter` are exported but have no importer outside the module.
-- **`initFilter()`** looks up the bar's elements and registers 8 listeners: `#tag-filter` `pointerdown`; `#filter-input` `focus`, `input`, `keydown`, `blur`; `#filter-menu` `pointerdown`, `click`; `#filter-chips` `click`.
-- Imports: pins (`flashPin`), cards (`goToCard`). Imported by: canvas and tags (`renderFilter`).
+- v1: `renderFilter` 2476, `renderFilterMenu` 2508, `openFilterMenu` 2537, `closeFilterMenu` 2538, `addFilter` 2539, `removeFilter` 2545; listeners 2546–2565. The rules are in `src/filter/filter.ts` (§3.4). Row 14A moved the menu and the text box's listeners to `features/field/results.ts` (below).
+- State: R/W `filterTags`, `filterKeys`; R `state.cards`, `cardEls`. Private: `els` (set by `initFilter`; `ui()` throws before), `keyOf`. `addFilter` and `removeFilter` are called by `features/field`.
+- **`initFilter()`** looks up the bar's elements and registers 2 listeners: `#tag-filter` `pointerdown`; `#filter-chips` `click`.
+- Imports: field (`refreshResults`), links. Imported by: canvas and tags (`renderFilter`), field (`addFilter`, `removeFilter`).
 ```ts
 export function initFilter(): void;
 export function renderFilter(): void;
 export function addFilter(key: string): void;
 export function removeFilter(key: string): void;
 ```
-- Risks: placeholder texts; Enter with a `#number` jumps instead of filtering; Escape stops propagation; blur closes on a 0 ms timeout; ArrowDown on an empty menu leaves `filterActive` at -1 (bug 33).
+- Risks: placeholder texts.
+
+**`features/field` (`results.ts`)**, added after v1 (docs/workflow-map.md row 14A; design `docs/proposals/toolbar.md` §5, mockup Desktop 3). The text box's keys and the results list in `#filter-menu`. What a text finds, and in which order, is `search()` in `src/search/search.ts` (pure).
+- State: R `state`, `boards`, `currentId`, `filterKeys`, `filterTags`. Private: `els`, `active` (the highlighted row's id), `wasEmpty`, `full` (categories shown in full). Nothing is saved.
+- Rows are `.filter-opt` buttons; `data-key` is the row's id: a filter's key, or `card:`, `frame:`, `lane:`, `link:`, `note:`, `board:`, `goto:` with an id, or `more:` with a category's label.
+- Going somewhere is the owner's function: `goToCard`, `goToFrame`, `goToLane`, `goToLink`, `flashPin`, `openBoard`.
+```ts
+export function initResults(): void;
+export function refreshResults(): void;   // redraws the list if it is open; called by renderFilter
+```
+- Risks: Escape stops propagation; blur closes on a 0 ms timeout; Enter looks its row up again and does nothing if it has gone.
 
 ### 5.12 `features/history` (`history-ui.ts`)
 - v1: `syncHistUI` 2394, `histReset` 2398, `histCheckpoint` 2408, `histTouch` 2415, `histRemote` 2421, `histApply` 2427, `histBusy` 2439, `undo` 2440, `redo` 2450; listeners 2460–2461. The stack rules are in `src/history/history.ts` (§3.5).

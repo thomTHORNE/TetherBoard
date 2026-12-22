@@ -806,16 +806,34 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 #filter-input::placeholder { color: var(--faint); }
 .filter-count { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 2px; }
 .filter-count:empty { display: none; }
+/* Centred on the window, not the bar; `top` is set where it is drawn. */
 .filter-menu {
-  position: absolute; z-index: 270; left: 0; top: 38px; width: 260px; max-height: 320px; overflow-y: auto; padding: 4px;
-  border-radius: 8px; background: var(--pop); box-shadow: var(--shadow-pop); animation: pop-in .12s var(--ease);
-  display: flex; flex-direction: column; gap: 1px;
+  position: fixed; z-index: 270; left: max(10px, calc(50% - 320px)); width: min(640px, calc(100vw - 20px));
+  max-height: min(620px, calc(100vh - 120px)); padding: 6px; display: flex; flex-direction: column;
+  border-radius: 12px; background: var(--pop); box-shadow: var(--shadow-pop); animation: pop-in .12s var(--ease); cursor: default;
 }
-.filter-menu h3 { margin: 6px 8px 2px; font-size: 11.5px; font-weight: 500; color: var(--faint); }
-.filter-opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; border: 0; border-radius: 5px; background: transparent; cursor: pointer; text-align: left; }
-.filter-opt:hover, .filter-opt.on { background: var(--hover); }
-.filter-opt small { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
-.filter-empty { padding: 8px; color: var(--faint); font-size: 12.5px; }
+.filter-list { overflow-y: auto; min-height: 0; }
+.filter-group { display: flex; }
+.filter-group + .filter-group { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 4px; }
+.filter-group h3 { flex: none; width: 92px; margin: 0; padding: 7px 0 0 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.filter-group > div { flex: 1; min-width: 0; }
+.filter-opt {
+  width: 100%; height: 30px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 9px; font-size: 13.5px; white-space: nowrap;
+}
+.filter-opt:hover { background: var(--hover); }
+.filter-opt.on { background: var(--accent-soft); }
+.filter-opt svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.filter-opt[data-key^="board:"] svg { color: var(--muted); }
+.filter-opt .tag-label { overflow: hidden; text-overflow: ellipsis; }
+.filter-opt small { flex: 0 9999 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12.5px; }
+.filter-verb { margin-left: auto; font-size: 12px; color: var(--muted); }
+.filter-opt.on .filter-verb::after {
+  content: "Enter"; display: inline-flex; align-items: center; height: 20px; margin-left: 9px; padding: 0 5px; border-radius: 4px;
+  background: var(--hover); box-shadow: inset 0 0 0 1px var(--line); font-size: 11.5px; font-weight: 500; color: var(--fg);
+}
+.filter-empty { padding: 8px; color: var(--muted); font-size: 12.5px; }
+.filter-foot { margin-top: 6px; padding: 8px 10px 4px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; border-radius: 6px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); }
 .seg button { height: 26px; border: 0; border-radius: 4px; background: transparent; cursor: pointer; font-size: 12.5px; color: var(--muted); }
 .seg button[aria-checked="true"] { background: var(--pop); color: var(--fg); font-weight: 500; box-shadow: var(--shadow-card); }

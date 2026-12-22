@@ -14,7 +14,7 @@ import { routeLinks } from '../../minimize/minimize';
 import { droppedCardIds } from '../../status/status';
 import { paintLens } from '../status/lens-ui';
 import type { RectOf } from '../../geometry/measure';
-import { flyTo, measuredRectOf, rectOf, toWorld, viewOfCard } from '../canvas/canvas';
+import { flyTo, flyToRects, measuredRectOf, rectOf, toWorld, viewOfCard } from '../canvas/canvas';
 import { setSelected } from '../selection/selection';
 import { measureTiles, paintTiles, renderFrames, tileRect } from '../frames/frames';
 import { revealCard } from '../minimize/minimize-ui';
@@ -711,6 +711,16 @@ export function jumpTo(id: string): void {
   flyTo(viewOfCard(id));
   setSelected({ type: 'card', id });
   el.style.zIndex = String(++store.zTop);
+}
+
+/** Flies the view to the link's two cards (opening the frames they are behind) and selects the link. */
+export function goToLink(id: string): void {
+  const l = store.state.links.find((x) => x.id === id);
+  if (!l) return;
+  revealCard(l.a);
+  revealCard(l.b);
+  flyToRects([rectOf(l.a), rectOf(l.b)]);
+  setSelected({ type: 'link', id });
 }
 
 /** Links card a to card b (optionally at these sides and pins), unless they are the same card or already joined. */

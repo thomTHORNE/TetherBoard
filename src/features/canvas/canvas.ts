@@ -132,8 +132,17 @@ export function flyTo(target: View): void {
 
 /** The view that centres the card and zooms to it (at most 100%, as far out as it needs to fit). */
 export function viewOfCard(id: string): View {
+  return viewOfRects([rectOf(id)]);
+}
+
+function viewOfRects(rects: readonly Rect[]): View {
   const { viewport } = els();
-  return fitViewToRects([rectOf(id)], viewport.clientWidth, viewport.clientHeight, 1);
+  return fitViewToRects(rects, viewport.clientWidth, viewport.clientHeight, 1);
+}
+
+/** Flies to the view that centres these boxes, at most at 100%. */
+export function flyToRects(rects: readonly Rect[]): void {
+  flyTo(viewOfRects(rects));
 }
 
 /** The world point under the client point (cx, cy). */

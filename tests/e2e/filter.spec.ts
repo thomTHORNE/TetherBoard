@@ -1,9 +1,9 @@
-// The tag filter: the menu and its keyboard navigation, filtering by one or
-// several tags, removing chips, number search ("#3" jumps to card 3) and
-// clearing (v1-map §2.14; modules.md §5.11). Filtering is a view: nothing is
+// The filter bar: the results list and its keyboard navigation, filtering by
+// one or several tags, removing chips, search (docs/proposals/toolbar.md
+// section 5, row 14A), number search ("#3" jumps to card 3) and clearing (v1-map §2.14; modules.md §5.11). Filtering is a view: nothing is
 // saved and nothing enters undo.
 import { boardDoc, cardDoc, expect, KEYS, test, type Tether } from './fixtures';
-import { customTag, typeTag } from './helpers/docs';
+import { customTag, frameDoc, linkDoc, typeTag } from './helpers/docs';
 import { addTag, BOARD, bootBoard } from './helpers/editing';
 
 // ux appears twice ('ux' and 'UX '): one filter key, the first label wins.
@@ -42,7 +42,7 @@ test('the menu lists the board tags; arrows move, Enter adds, Backspace removes'
   page,
 }) => {
   await bootBoard(tb, board);
-  await expect(input(tb)).toHaveAttribute('placeholder', 'Filter by tag or #number');
+  await expect(input(tb)).toHaveAttribute('placeholder', 'Search or filter');
   await input(tb).click();
   await expect(menu(tb)).toBeVisible();
   await expect(menu(tb).locator('h3')).toHaveText(['Type', 'Custom']);
@@ -53,7 +53,12 @@ test('the menu lists the board tags; arrows move, Enter adds, Backspace removes'
     'api',
     'ux',
   ]);
-  await expect(menu(tb).locator('.filter-opt small')).toHaveText(['1', '1', '1', '2']);
+  await expect(menu(tb).locator('.filter-opt small')).toHaveText([
+    '1 card',
+    '1 card',
+    '1 card',
+    '2 cards',
+  ]);
   expect(await activeKey(tb)).toBe('type:goal');
 
   await page.keyboard.press('ArrowDown');
@@ -69,7 +74,7 @@ test('the menu lists the board tags; arrows move, Enter adds, Backspace removes'
   expect(await matching(tb)).toEqual(['f1', 'f2']);
   await expect(page.locator('#filter-count')).toHaveText('2 cards');
   await expect(page.locator('#tag-filter')).toHaveClass(/\bactive\b/);
-  await expect(input(tb)).toHaveAttribute('placeholder', 'Add tag');
+  await expect(input(tb)).toHaveAttribute('placeholder', 'Search');
   await expect(input(tb)).toBeFocused();
   expect(await optionKeys(tb)).toEqual(['type:goal', 'type:risk', 'custom:api']);
   expect(await activeKey(tb)).toBe('type:goal');
@@ -85,7 +90,7 @@ test('the menu lists the board tags; arrows move, Enter adds, Backspace removes'
   expect(await matching(tb)).toEqual(['f1', 'f2', 'f3']);
   await expect(page.locator('#filter-count')).toHaveText('3 cards');
   await page.keyboard.type('zzz');
-  await expect(menu(tb).locator('.filter-empty')).toHaveText('No other tags match');
+  await expect(menu(tb).locator('.filter-empty')).toHaveText('Nothing matches');
 
   // Escape clears the text first, then closes the menu and leaves the input.
   await page.keyboard.press('Escape');
@@ -152,7 +157,7 @@ test('click options to filter; the chips’ × buttons clear', async ({ tb, page
   expect(await matching(tb)).toEqual([]);
   await expect(page.locator('#filter-count')).toHaveText('');
   await expect(page.locator('#tag-filter')).not.toHaveClass(/\bactive\b/);
-  await expect(input(tb)).toHaveAttribute('placeholder', 'Filter by tag or #number');
+  await expect(input(tb)).toHaveAttribute('placeholder', 'Search or filter');
   await expectNothingSaved(tb);
 });
 
@@ -178,8 +183,9 @@ test.describe('number search', () => {
     await bootBoard(tb, board);
     await input(tb).click();
     await page.keyboard.type('#3');
-    await expect(menu(tb).locator('.filter-goto')).toHaveText('Enter: go to #3 Three');
-    await expect(menu(tb).locator('.filter-empty')).toHaveText('No other tags match');
+    await expect(menu(tb).locator('h3')).toHaveText(['Go to']);
+    expect(await activeKey(tb)).toBe('goto:f3');
+    await expect(menu(tb).locator('.filter-opt.on .tag-label')).toHaveText('#3 Three');
     await page.keyboard.press('Enter');
     await expect(menu(tb)).toBeHidden();
     await expect(input(tb)).toHaveValue('');
@@ -197,13 +203,13 @@ test.describe('number search', () => {
     await bootBoard(tb, board);
     await input(tb).click();
     await page.keyboard.type('9');
-    await expect(menu(tb).locator('.filter-goto')).toHaveCount(0);
+    await expect(menu(tb).locator('.filter-opt')).toHaveCount(0);
     await page.keyboard.press('Enter');
     await expect(menu(tb)).toBeVisible();
     await expect(input(tb)).toHaveValue('9');
     await page.keyboard.press('Escape');
     await page.keyboard.type('1');
-    await expect(menu(tb).locator('.filter-goto')).toHaveText('Enter: go to #1 One');
+    expect(await activeKey(tb)).toBe('goto:f1');
     await page.keyboard.press('Enter');
     await expect(tb.card('f1')).toHaveClass(/\bselected\b/);
     await expect(page.locator('#world')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 408, 96.5)');
@@ -217,4 +223,186 @@ test('a board without tags says so', async ({ tb, page }) => {
   await expect(menu(tb).locator('.filter-opt')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(menu(tb)).toBeHidden();
+});
+
+// One text that every category answers. Card c9 is far away, so going to it moves the view.
+test.describe('search', () => {
+  const c1 = cardDoc('c1', 1, 100, 200, 'Ship the pricing page', {
+    tags: [customTag('t', 'pricing')],
+  });
+  const c2 = cardDoc('c2', 2, 500, 200, 'Calls', { desc: 'ask what price they show' });
+  const c9 = cardDoc('c9', 9, 4000, 3000, 'Price <b>anchors</b>');
+  const all = {
+    ...boardDoc('Search', 1, [c1, c2, c9], {
+      links: [linkDoc('l1', 'c1', 'c2', 'forward', { label: 'sets the price' })],
+      frames: [frameDoc('fr', 'Pricing research', 3980, 2960, 304, 170, ['c9'])],
+    }),
+    laneDir: 'across',
+    lanes: [{ id: 'ln', title: 'Price tests', at: 2000 }],
+  };
+  const type = async (tb: Tether, text: string) => {
+    await input(tb).click();
+    await tb.page.keyboard.type(text);
+  };
+  const goDown = async (tb: Tether, key: string) => {
+    for (let i = 0; i < 20 && (await activeKey(tb)) !== key; i++)
+      await tb.page.keyboard.press('ArrowDown');
+    expect(await activeKey(tb)).toBe(key);
+  };
+  const x = (tb: Tether, sel: string) =>
+    tb.page.locator(sel).evaluate((e) => {
+      const r = e.getBoundingClientRect();
+      return Math.round(r.left + r.width / 2);
+    });
+
+  test('one text lists every category, titles as plain text', async ({ tb }) => {
+    await bootBoard(tb, all, { others: { b2: boardDoc('Pricing 2025', 2, []) } });
+    await type(tb, 'pri');
+    await expect(menu(tb).locator('h3')).toHaveText([
+      'Cards',
+      'Filter',
+      'Frames',
+      'Lanes',
+      'Links',
+      'Boards',
+    ]);
+    expect(await optionKeys(tb)).toEqual([
+      'card:c9',
+      'card:c1',
+      'card:c2',
+      'custom:pricing',
+      'frame:fr',
+      'lane:ln',
+      'link:l1',
+      'board:b2',
+    ]);
+    await expect(menu(tb).locator('.filter-opt.on .tag-label')).toHaveText(
+      '#9 Price <b>anchors</b>',
+    );
+    await expect(menu(tb).locator('.filter-opt.on .tag-label b')).toHaveText('Pri');
+    await expectNothingSaved(tb);
+  });
+
+  test('Enter goes to a card, closes the list and selects the card', async ({ tb, page }) => {
+    await bootBoard(tb, all);
+    await type(tb, 'anchors');
+    await page.keyboard.press('Enter');
+    await expect(menu(tb)).toBeHidden();
+    await expect(input(tb)).toHaveValue('');
+    await expect(tb.card('c9')).toHaveClass(/\bselected\b/);
+    expect(await x(tb, '.card[data-id="c9"]')).toBe(640);
+    await expectNothingSaved(tb);
+  });
+
+  test('a frame, a lane and a link can be gone to', async ({ tb, page }) => {
+    await bootBoard(tb, all);
+    await type(tb, 'research');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.frame[data-id="fr"]')).toHaveClass(/\bselected\b/);
+    await expect.poll(() => x(tb, '.frame[data-id="fr"]')).toBe(640);
+
+    await type(tb, 'price tests');
+    await page.keyboard.press('Enter');
+    const lane = page.locator('.lane.selected');
+    await expect(lane.locator('.lane-title')).toHaveText('Price tests');
+    await expect
+      .poll(async () => Math.round((await lane.locator('.lane-line').boundingBox())?.y ?? 0))
+      .toBeGreaterThan(300);
+
+    await type(tb, 'sets the');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#link-tools')).toBeVisible();
+    await expect(page.locator('.frame[data-id="fr"]')).not.toHaveClass(/\bselected\b/);
+    await expectNothingSaved(tb);
+  });
+
+  test('a card or link behind a minimized frame opens it; a minimized frame is found as its tile', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, all);
+    await type(tb, 'research');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('m');
+    const fr = page.locator('.frame[data-id="fr"]');
+    await expect(fr).toHaveClass(/\bmin\b/);
+    await type(tb, 'research');
+    await page.keyboard.press('Enter');
+    await expect(fr).toHaveClass(/\bmin\b/);
+    await expect.poll(() => x(tb, '.frame[data-id="fr"]')).toBe(640);
+    await type(tb, 'anchors');
+    await page.keyboard.press('Enter');
+    await expect(fr).not.toHaveClass(/\bmin\b/);
+    await expect(tb.card('c9')).toBeVisible();
+  });
+
+  test('a tag result adds a chip and keeps the list open', async ({ tb, page }) => {
+    await bootBoard(tb, all);
+    await type(tb, 'pri');
+    await goDown(tb, 'custom:pricing');
+    await page.keyboard.press('Enter');
+    await expect(chips(tb)).toHaveText(['pricing']);
+    await expect(input(tb)).toBeFocused();
+    expect(await matching(tb)).toEqual(['c1']);
+  });
+
+  test('a board result opens the board', async ({ tb, page }) => {
+    await bootBoard(tb, all, { others: { b2: boardDoc('Pricing 2025', 2, []) } });
+    await type(tb, '2025');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#board-name')).toHaveText('Pricing 2025');
+    await expect(menu(tb)).toBeHidden();
+  });
+
+  test('more than five matches fold into a row that shows them all', async ({ tb, page }) => {
+    const cards = Array.from({ length: 8 }, (_, i) =>
+      cardDoc('k' + i, i + 1, 100, 100 * i, 'Same'),
+    );
+    await bootBoard(tb, boardDoc('Many', 1, cards));
+    await type(tb, 'same');
+    await expect(menu(tb).locator('.filter-opt')).toHaveCount(6);
+    await goDown(tb, 'more:Cards');
+    await expect(menu(tb).locator('.filter-opt.on')).toHaveText('3 more');
+    await page.keyboard.press('Enter');
+    await expect(menu(tb).locator('.filter-opt')).toHaveCount(8);
+    expect(await activeKey(tb)).toBe('card:k5');
+    await expect(input(tb)).toHaveValue('same');
+  });
+
+  test('a row that appears in an empty list is highlighted, also after ArrowDown (bug 33)', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, all);
+    await type(tb, 'zzz');
+    await page.keyboard.press('ArrowDown');
+    await tb.fake.remoteSet('boards/' + BOARD, {
+      ...all,
+      cards: [c1, c2, { ...c9, title: 'zzz' }],
+    });
+    await expect(menu(tb).locator('.filter-opt.on .tag-label')).toHaveText('#9 zzz');
+    await page.keyboard.press('Enter');
+    await expect(tb.card('c9')).toHaveClass(/\bselected\b/);
+  });
+
+  test('the highlighted row is gone after a remote change: Enter does nothing else', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, all);
+    await type(tb, 'pri');
+    expect(await activeKey(tb)).toBe('card:c9');
+    await tb.fake.remoteSet('boards/' + BOARD, {
+      ...all,
+      cards: [c1, c2],
+      frames: [],
+    });
+    await expect(menu(tb).locator('.filter-opt[data-key="card:c9"]')).toHaveCount(0);
+    await expect(menu(tb).locator('.filter-opt.on')).toHaveCount(0);
+    await page.keyboard.press('Enter');
+    await expect(menu(tb)).toBeVisible();
+    await expect(page.locator('.card.selected')).toHaveCount(0);
+    await page.keyboard.press('ArrowDown');
+    expect(await activeKey(tb)).toBe('card:c1');
+  });
 });
