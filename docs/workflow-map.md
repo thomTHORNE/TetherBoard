@@ -58,3 +58,32 @@ A design audit found that the features from minimized frames on follow their wri
 | 11B | Frames (audit 7B): open header "⌄ Title · N cards", status badge after the title, Dropped, Focus and Done looks, frame menu header, highlighted row and plain shortcuts, Solo tint, no trash icon on open frames | Light | Visual only: no format, saving or sync change | Agreed | [#19](https://github.com/thomTHORNE/TetherBoard/pull/19) |
 | 11C | Card status (audit 7C): "● Focus · #n" and its halo, the Dropped look, the status menu's header, icons, highlighted row and plain digits | Light | Visual only: no format, saving or sync change | Agreed | [#21](https://github.com/thomTHORNE/TetherBoard/pull/21) |
 | 11D | Lanes (audit 7D): ┬ icon, placing hint and dashed guide, title-field hint, selected lane halo and pill ring, 36 px tool bar with move handle and red delete | Light | Visual and interaction only: no format, saving or sync change | Agreed |[#22](https://github.com/thomTHORNE/TetherBoard/pull/22) |
+
+## Board views (proposed 2026-12-13)
+
+Design: `docs/proposals/board-views.md`. The saving format (an optional `views` key at the end of the board) and decisions D1–D7 need the user's approval. Row 12B starts after 12A merges.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 12A | Board views: saving format (`views`), `clean()`, projecting the open view into `state` and storing it back, history, sync and three-way merge, export and import, board format doc, schema, Claude guide | Full | A board format change on the save path: `clean()` drops unknown keys and every save now comes from a projection, so a mistake moves cards in other views or erases views | Proposed | |
+| 12B | Views interface: toolbar switcher, new, rename and delete with undo, remembered view and pan/zoom per view, view-only behaviour | Medium | Creating and deleting views writes into saved boards; one reviewer checks that switching never writes and never moves cards in another view | Proposed | |
+
+## Board lock (proposed 2026-12-13)
+
+Design: `docs/proposals/board-lock.md`, the first version: the D3 toolbar's Edit/Read switch is a whole-board lock (mockups L1–L3 on the toolbar canvas). The saving format (an optional `lock` key at the end of the board) and decisions D1–D6 need the user's approval. Row 13B starts after 13A merges. The per-switch lock is `docs/proposals/board-lock-advanced.md`, row 13C, deferred until 13A and 13B merge.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 13A | Board lock: saving format (`lock`, every switch name), pure `src/lock/`, the lock in `store.meta` and every `bodyOf()` caller, merge, `canEdit()` across the guards, `setLocked()`, change inbox waiting while locked, export and import, board format doc, schema, Claude guide | Medium | An additive format change on the save path: one missed `bodyOf()` or `store.meta` caller silently drops the lock; one reviewer checks old boards save byte-identical and that undo never changes the lock | Proposed | |
+| 13B | Lock interface: Edit/Read switch, "Locked for everyone" chip, refusal note, board list padlock, design pass against mockups L1–L3 | Light | Interaction and visuals only; the format and the guards are done in 13A, the switch only calls `setLocked()` | Proposed | |
+| 13C | Per-switch lock (`board-lock-advanced.md`): the switches menu (mockup L4), side effects, `needs()` and `violations()` | Medium | Writes into saved boards and changes what each gesture may do; deferred | Deferred | |
+
+## Desktop toolbar (agreed 2026-12-22)
+
+Design: `docs/proposals/toolbar.md`, mockups Desktop 1–3 on the toolbar canvas. The user agreed the rows (T1) on 2026-12-22; T2–T4 follow the recommendations unless the user says otherwise. PRs are opened in this order, each after the previous one merges. Independent of the board lock (rows 13A, 13B). The mobile toolbar is a later redesign.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 14A | Search: cards, filters, frames, lanes, links, image notes and boards in one result list, in today's filter bar (Desktop 3) | Light | Only reads the boards already in memory; pure logic with unit tests | Agreed | [#23](https://github.com/thomTHORNE/TetherBoard/pull/23) |
+| 14B | The field at rest: "Showing" with lens, Solo and filter chips, long values, "+N" (Desktop 1) | Light | Per-viewer display only; filter and lens rules don't change | Agreed | |
+| 14C | Space and the action list: the tools, lens, theme and zoom move into the field, planned rows greyed, the edge cleared (Desktop 1, 2) | Light | Moves controls and calls the same functions; nothing new is saved. About 25 end-to-end files need a helper to reach the moved controls | Agreed | |

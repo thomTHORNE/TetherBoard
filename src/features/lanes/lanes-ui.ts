@@ -9,7 +9,7 @@ import type { Lane, LaneDir } from '../../schema/types';
 import { store } from '../../store/store';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
-import { syncAll } from '../canvas/canvas';
+import { flyTo, syncAll, toWorld } from '../canvas/canvas';
 import { scheduleSave } from '../persistence/persistence';
 import { setSelected } from '../selection/selection';
 import { hideToast, showToast } from '../shell/shell';
@@ -196,6 +196,24 @@ export function selectLane(id: string | null): void {
   store.selectedLane = id;
   laneEls.forEach((els, lid) => els.root.classList.toggle('selected', lid === id));
   placeTools();
+}
+
+/**
+ * Flies the view to the lane, at the zoom shown, and selects it. A top lane
+ * has no start, so the view only moves across it; a sub-lane's start is centred.
+ */
+export function goToLane(id: string): void {
+  const seg = laneSegments(dirOf(), lanesOf()).get(id);
+  if (!seg) return;
+  const { viewport } = ui();
+  const r = viewport.getBoundingClientRect();
+  const { k } = store.view;
+  const at = toWorld(r.left + r.width / 2, r.top + r.height / 2);
+  const along = seg.o === 'h' ? 'x' : 'y';
+  at[along === 'x' ? 'y' : 'x'] = seg.c;
+  if (Number.isFinite(seg.from)) at[along] = seg.from;
+  flyTo({ k, x: r.width / 2 - at.x * k, y: r.height / 2 - at.y * k });
+  selectLane(id);
 }
 
 function placeTools(): void {

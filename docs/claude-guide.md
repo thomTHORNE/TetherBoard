@@ -31,6 +31,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Images, pins | `#add-image`, paste, drop; M annotates (pins, notes); Clean up images deletes unused stored ones | board `image`, `marks`, `mseq`; localStorage `tether-img-<key>` | board part | `features/images`, `features/pins` | e2e images, pins | format §5 |
 | Selection | Click; Shift or Ctrl/Cmd+click adds (not view-only); marquee; Ctrl/Cmd+A | memory `selected`, `multi` | no | `features/selection` | e2e cards | modules §5.5 |
 | Filter | `#filter-input`: tag and `is:<status>` chips ring matches (`.match`); a card's own status only | memory `filterKeys` | no | `filter`, `features/filter` | e2e filter; unit filter | status spec §3 |
+| Search | The same box: cards (title, description), filters, frames, lanes, link labels, image notes, other boards, `#n`, `#n.p`; Enter goes there, rings or opens | none | no | `search`, `features/field` | e2e filter; unit search | `docs/proposals/toolbar.md` §5 |
 | Lens | `#lens` Show: All, Current, Focus. Fades (`.ghost`), never hides; empty Focus shows `#lens-hint` "No Focus cards yet" | localStorage `tether-lens`, all boards | no | `features/status/lens-ui.ts` | e2e lens; unit status | modules §5.24 |
 | Tidy | `#tidy` lays cards out in columns; toast Undo | memory `tidyUndo` | no | `tidy`, `features/tidy` | e2e tidy; unit tidy | modules §5.13 |
 | Undo, redo | `#undo`, `#redo` and keys | memory `history` | no | `history`, `features/history` | e2e history; unit history | modules §5.12 |
@@ -70,7 +71,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 3. **New per-viewer setting.** Key in `src/schema/keys.ts`, `lsGet`/`lsSet`/`lsRemove` from `util/storage`; nothing in the board. Add it to CLAUDE.md's key list and here.
 4. **New toolbar control.** `index.html`, the feature's `init*` called from `src/main.ts`; toolbar screenshots change, baselines only from CI.
 5. **Status looks.** `src/styles/app.css`: `st-focus`, `st-dropped`, `done`, `in-dropped`, `.card-meta`, `.card-state`, `.st-ico`, `.frame-badge`, `faded`, `ghost`. Dark colours are written twice.
-6. **New filter kind.** `matchesFilter`, `filterOptions` in `src/filter/filter.ts`; the bar in `features/filter/filter-ui.ts`.
+6. **New filter kind.** `matchesFilter`, `filterOptions` in `src/filter/filter.ts`; the chips in `features/filter/filter-ui.ts`. **New search category:** `src/search/search.ts`, and what Enter does in `features/field/results.ts`.
 7. **Change not shown after a remote update.** `applyRemote`, `interacting()`, `maybeApplyPending` in `features/persistence/persistence.ts`; bugs 5, 13, 50.
 8. **Change a board as an agent, or in a test:** a change document (format §7a) for an open board, a whole document (format §7–§9) for a new one; e2e fixtures in `tests/e2e/fixtures.ts`.
 9. **Find a bug.** Its row in `docs/bugs.md`, `rg "bug <n>" src tests`, `rg v1-quirk src`.

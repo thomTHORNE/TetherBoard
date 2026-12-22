@@ -13,6 +13,7 @@ import './styles/app.css';
 import { CARD_W } from './schema/constants';
 import { store } from './store/store';
 import { initFilter } from './features/filter/filter-ui';
+import { initResults } from './features/field/results';
 import { setupDesktop } from './features/desktop/desktop';
 import { applyView, initCanvas, initZoomControls, syncAll } from './features/canvas/canvas';
 import { initTags } from './features/tags/tags';
@@ -65,6 +66,7 @@ initHistory();
 
 /* ---------- tag filter ---------- */
 initFilter();
+initResults();
 
 /* ---------- lens ---------- */
 // New since v1; read before the first board renders, so it opens already faded.

@@ -8,7 +8,7 @@ import { frameAt, frameRect } from '../../geometry/frames';
 import type { RectOf } from '../../geometry/measure';
 import type { FrameDrop } from '../../store/store';
 import { cardById, frameById, frameOfCard, hasCard, minFrameOf, store } from '../../store/store';
-import { measuredRectOf, rectOf, toWorld } from '../canvas/canvas';
+import { flyToRects, measuredRectOf, rectOf, toWorld } from '../canvas/canvas';
 import { paintMulti, setSelected, startMarquee } from '../selection/selection';
 import { closeTagPop } from '../tags/tags';
 import { renderLinks } from '../links/links';
@@ -421,6 +421,14 @@ export function addFrame(): void {
   const el = store.frameEls.get(fr.id);
   if (el) requestAnimationFrame(() => titleOf(el).focus());
   scheduleSave();
+}
+
+/** Flies the view to the frame, or to its tile while minimized, and selects it. */
+export function goToFrame(id: string): void {
+  const fr = frameById(id);
+  if (!fr) return;
+  flyToRects([isMinimized(id) ? tileRect(fr) : frameRect(fr, rectOf, hasCard)]);
+  setSelected({ type: 'frame', id });
 }
 
 /** Deletes the frame; its cards stay. */

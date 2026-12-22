@@ -1,0 +1,234 @@
+// Search over the open board and the board list (docs/proposals/toolbar.md
+// section 5): pure, no DOM. The order of the categories never changes, so the
+// same text always gives the same list; a category without a match is left out.
+import { filterOptions, numQuery, statusOptions } from '../filter/filter';
+import type { Board, BoardTag, Card, Link, Pin } from '../schema/types';
+import { cardStatus, statusLabel } from '../status/status';
+import { plural } from '../util/text';
+
+/** Rows a category shows before the rest fold into "N more". */
+export const MAX_ROWS = 5;
+
+/** A half-open range of a string: where the text matched. */
+export type Range = readonly [number, number];
+
+export type HitKind = 'card' | 'filter' | 'frame' | 'lane' | 'link' | 'note' | 'board';
+
+export interface Hit {
+  /** Unique in a list, and the same row's id after the board changes. A filter's is its key. */
+  id: string;
+  kind: HitKind;
+  label: string;
+  at: Range | null;
+  sub: string;
+  subAt: Range | null;
+  /** The id of the card (a note's card too), frame, lane, link or board, or the filter's key. */
+  target: string;
+  pinId?: string;
+}
+
+export interface Group {
+  label: string;
+  hits: Hit[];
+  /** Matches left out of `hits`. */
+  more: number;
+}
+
+export interface SearchInput {
+  board: Board;
+  boards: Iterable<{ id: string; name: string }>;
+  currentId: string | null;
+  /** The filters that are on: not offered again. */
+  keys: ReadonlySet<string>;
+  text: string;
+  /** Labels of the categories to list in full. */
+  all?: ReadonlySet<string>;
+}
+
+/** Without case and accents. */
+const fold = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Where the folded text `q` is in `s`, as a range of `s` itself (folding can change lengths). */
+function rangeOf(s: string, q: string): Range | null {
+  if (!q) return null;
+  let folded = '';
+  const from: number[] = [];
+  let i = 0;
+  for (const ch of s) {
+    const f = fold(ch);
+    for (let n = 0; n < f.length; n++) from.push(i);
+    folded += f;
+    i += ch.length;
+  }
+  const k = folded.indexOf(q);
+  if (k < 0) return null;
+  const end = from[k + q.length];
+  return [from[k] as number, end ?? s.length];
+}
+
+const shift = (r: Range | null, by: number): Range | null => r && [r[0] + by, r[1] + by];
+
+const oneLine = (s: string): string => s.replace(/\s+/g, ' ').trim();
+
+/** The description around its match, on one line. */
+function excerpt(desc: string, q: string): { sub: string; subAt: Range | null } {
+  const s = oneLine(desc);
+  const r = rangeOf(s, q);
+  if (!r) return { sub: s.slice(0, 60), subAt: null };
+  // Starts at a word, up to 12 characters before the match.
+  const start = r[0] <= 12 ? 0 : s.lastIndexOf(' ', Math.max(r[0] - 6, 0)) + 1;
+  const end = Math.min(s.length, Math.max(r[1], start + 60));
+  const head = start > 0 ? '… ' : '';
+  return {
+    sub: head + s.slice(start, end) + (end < s.length ? '…' : ''),
+    subAt: shift(r, head.length - start),
+  };
+}
+
+/** The row for something whose name is `name`, after a `#n ` or `#n.p ` if it has a number. */
+function hit(kind: HitKind, target: string, name: string, q: string, num = '', sub = ''): Hit {
+  const lead = num && num + ' ';
+  return {
+    id: kind + ':' + target,
+    kind,
+    label: lead + name,
+    at: shift(rangeOf(name, q), lead.length),
+    sub,
+    subAt: null,
+    target,
+  };
+}
+
+const cardHit = (c: Card, q: string): Hit =>
+  hit('card', c.id, c.title.trim() || 'Untitled card', q, '#' + c.num, statusLabel(cardStatus(c)));
+
+const noteHit = (c: Card, p: Pin, q: string): Hit => ({
+  ...hit('note', c.id, p.note.trim() || 'Marker ' + p.n, q, `#${c.num}.${p.n}`),
+  id: 'note:' + c.id + '/' + p.id,
+  pinId: p.id,
+});
+
+const filterHit = (t: { key: string; label: string }, n: number, q: string): Hit => ({
+  ...hit('filter', t.key, t.label, q, '', plural(n, 'card', 'cards')),
+  id: t.key,
+});
+
+function linkEnds(l: Link, cards: ReadonlyMap<string, Card>): string {
+  const a = cards.get(l.a),
+    b = cards.get(l.b);
+  if (!a || !b) return '';
+  return `#${a.num} ${l.dir === 'both' ? '↔' : l.dir === 'none' ? '–' : '→'} #${b.num}`;
+}
+
+/** The items whose name has `q`, those that start with it first; ties keep their order. */
+function named<T>(items: Iterable<T>, name: (t: T) => string, q: string): T[] {
+  const starts: T[] = [],
+    has: T[] = [];
+  for (const t of items) {
+    const k = fold(name(t).trim()).indexOf(q);
+    if (k >= 0) (k ? has : starts).push(t);
+  }
+  return [...starts, ...has];
+}
+
+function goTo(input: SearchInput): Hit[] {
+  const t = numQuery(input.text, input.board.cards);
+  if (!t) return [];
+  const h = t.pin ? noteHit(t.card, t.pin, '') : cardHit(t.card, '');
+  return [{ ...h, id: 'goto:' + t.card.id }];
+}
+
+function cardHits(cards: readonly Card[], q: string): Hit[] {
+  const inTitle = named(cards, (c) => c.title, q);
+  const seen = new Set(inTitle);
+  const inDesc = cards.filter((c) => !seen.has(c) && fold(oneLine(c.desc)).includes(q));
+  return [
+    ...inTitle.map((c) => cardHit(c, q)),
+    ...inDesc.map((c) => ({ ...cardHit(c, q), at: null, ...excerpt(c.desc, q) })),
+  ];
+}
+
+function filterHits(input: SearchInput, q: string): Hit[] {
+  const { board, keys, text } = input;
+  const count = (key: string): number =>
+    board.cards.filter((c) => 'is:' + cardStatus(c) === key).length;
+  return [
+    ...statusOptions(text, keys).map((o) => filterHit(o, count(o.key), q)),
+    ...named(filterOptions(board.cards, keys, ''), (t) => t.label, q).map((t) =>
+      filterHit(t, t.count, q),
+    ),
+  ];
+}
+
+function noteHits(cards: readonly Card[], q: string): Hit[] {
+  const notes = cards.flatMap((card) => (card.marks || []).map((pin) => ({ card, pin })));
+  return named(notes, (n) => n.pin.note, q).map((n) => noteHit(n.card, n.pin, q));
+}
+
+/** Rows for things with a plain name: frames, lanes, links and boards. */
+function plainHits<T extends { id: string }>(
+  kind: HitKind,
+  items: Iterable<T>,
+  name: (t: T) => string,
+  q: string,
+  sub?: (t: T) => string,
+): Hit[] {
+  return named(items, name, q).map((t) => hit(kind, t.id, name(t).trim(), q, '', sub?.(t)));
+}
+
+/** Without a text: the board's tags, by kind, as the filter menu always listed them. */
+function tagGroups(input: SearchInput): Group[] {
+  const tags = filterOptions(input.board.cards, input.keys, '');
+  const group = (label: string, of: (t: BoardTag) => boolean): Group => ({
+    label,
+    hits: tags.filter(of).map((t) => filterHit(t, t.count, '')),
+    more: 0,
+  });
+  return [
+    group('Type', (t) => t.prop === 'type'),
+    group('Custom', (t) => t.prop !== 'type'),
+  ].filter((g) => g.hits.length);
+}
+
+/** Everything `input.text` finds, by category. */
+export function search(input: SearchInput): Group[] {
+  const { board, all } = input;
+  const q = fold(input.text.trim());
+  if (!q) return tagGroups(input);
+  const byId = new Map(board.cards.map((c) => [c.id, c]));
+  const others = [...input.boards].filter((b) => b.id !== input.currentId);
+  const found: [string, Hit[]][] = [
+    ['Go to', goTo(input)],
+    ['Cards', cardHits(board.cards, q)],
+    ['Filter', filterHits(input, q)],
+    [
+      'Frames',
+      plainHits(
+        'frame',
+        board.frames,
+        (f) => f.title,
+        q,
+        (f) => plural(f.cards.length, 'card', 'cards'),
+      ),
+    ],
+    ['Lanes', plainHits('lane', board.lanes || [], (l) => l.title, q)],
+    [
+      'Links',
+      plainHits(
+        'link',
+        board.links,
+        (l) => l.label || '',
+        q,
+        (l) => linkEnds(l, byId),
+      ),
+    ],
+    ['Image notes', noteHits(board.cards, q)],
+    ['Boards', plainHits('board', others, (b) => b.name, q)],
+  ];
+  return found
+    .filter(([, hits]) => hits.length)
+    .map(([label, hits]) => {
+      const shown = all?.has(label) ? hits : hits.slice(0, MAX_ROWS);
+      return { label, hits: shown, more: hits.length - shown.length };
+    });
+}

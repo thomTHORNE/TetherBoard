@@ -11,7 +11,7 @@ An infinite-canvas thinking board (cards, links, frames, image pins, tags, multi
 ## Where things are
 
 - Read `docs/claude-guide.md` first: feature map, per-viewer vs board state, recipes.
-- `src/`: `main.ts` (boot), `schema/ geometry/ graph/ history/ tidy/ filter/ sync/` (pure logic, no DOM), `store/` (the only shared mutable state), `features/<feature>/` (DOM and interaction), `util/`, `styles/`, `types/claude.d.ts`.
+- `src/`: `main.ts` (boot), `schema/ geometry/ graph/ history/ tidy/ filter/ search/ sync/` (pure logic, no DOM), `store/` (the only shared mutable state), `features/<feature>/` (DOM and interaction), `util/`, `styles/`, `types/claude.d.ts`.
 - `tests/unit/` (Vitest, snapshot-based), `tests/e2e/` (Playwright against `dist` with the fake runtime in `tests/support/`), `tests/build/`.
 - `docs/bugs.md` (known bugs), `docs/workflow-map.md` (the workflow each planned feature uses), `docs/architecture/modules.md` (modules as built), `docs/board-format.md`, `docs/runtime/`.
 
@@ -64,7 +64,7 @@ A feature with an approved mockup gets a dedicated design pass before its pull r
 3. Make the smallest code change that fixes it. Remove the `// v1-quirk:` marker.
 4. Run only the affected test files (see Checks). Never weaken, skip or delete a test to make it pass; ask the user instead.
 5. Move the bug's row to **Fixed** in `docs/bugs.md` (with the commit). A new bug you notice gets the next number under **Open, found later**: note it, don't fix it.
-6. Commit and push to the session's branch. CI runs the full suite on the push.
+6. Commit and push to the session's branch. CI runs the full suite once the branch has a pull request, then on each push to it.
 7. Open a pull request into `main` (see Pull requests).
 8. Reply briefly with the PR link: what behaviour changed, which tests changed, anything noticed but left alone.
 
@@ -72,7 +72,7 @@ Ask the user instead of guessing when the intended behaviour is unclear, a fix n
 
 ## Checks
 
-`npm run check` runs: `typecheck`, `lint` (ESLint + Prettier), `schema:check`, `test:unit`, `build`, `check:dist` (one file, no external URLs, the embedded guide and data contract, minified, size ≤ 270,000 bytes), `test:e2e`, `test:harness`. CI runs it on every push in Playwright's Docker image.
+`npm run check` runs: `typecheck`, `lint` (ESLint + Prettier), `schema:check`, `test:unit`, `build`, `check:dist` (one file, no external URLs, the embedded guide and data contract, minified, size ≤ 285,000 bytes), `test:e2e`, `test:harness`. CI runs it on every pull request and on `main`, in Playwright's Docker image.
 
 Locally, keep output short and run only what the change touches:
 

@@ -1,0 +1,242 @@
+// The field's text box and its results list (docs/proposals/toolbar.md
+// section 5): what a text finds, the highlighted row, and what Enter or a
+// click does. The search rules are in src/search/search.ts; the chips and the
+// rings are in features/filter/filter-ui.ts.
+import { search } from '../../search/search';
+import type { Group, Hit, HitKind, Range } from '../../search/search';
+import { cardById, store } from '../../store/store';
+import { query } from '../../util/dom';
+import { openBoard } from '../boards/boards';
+import { goToCard } from '../cards/cards';
+import { addFilter, removeFilter } from '../filter/filter-ui';
+import { goToFrame } from '../frames/frames';
+import { goToLane } from '../lanes/lanes-ui';
+import { goToLink } from '../links/links';
+import { flashPin } from '../pins/pins';
+
+const ICONS: Readonly<Record<HitKind, string>> = {
+  card: '<rect x="2" y="3" width="10" height="8" rx="1.5"/><path d="M4.5 6h5M4.5 8.5h3"/>',
+  filter: '<path d="M1.5 7.5V2h5.5l5.5 5.5-5.5 5.5z"/><circle cx="4.5" cy="4.8" r=".9"/>',
+  frame: '<rect x="1.5" y="1.5" width="11" height="11" rx="2"/><path d="M1.5 4.5h11"/>',
+  lane: '<path d="M1.5 7h11"/><path d="M7 7v5.5"/>',
+  link: '<path d="M6 8a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 8 2.5l-.8.8"/><path d="M8 6a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 6 11.5l.8-.8"/>',
+  note: '<path d="M7 12.5S2.8 8.6 2.8 5.7a4.2 4.2 0 0 1 8.4 0C11.2 8.6 7 12.5 7 12.5z"/><circle cx="7" cy="5.7" r="1.2"/>',
+  board: '<rect x="1.5" y="2" width="11" height="10" rx="2"/><path d="M5.5 2v10"/>',
+};
+/** What Enter does, for the rows that don't go somewhere on the board. */
+const VERBS: Readonly<Partial<Record<HitKind, string>>> = { filter: 'ring', board: 'open' };
+const FOOT =
+  '↑ ↓ move · Enter does what the row says · #12 goes to card 12, #3.2 to its image note · is:focus filters by status · Esc goes back';
+/** The id of a category's "N more" row is this and the category's label. */
+const MORE = 'more:';
+
+interface FieldEls {
+  box: HTMLElement;
+  input: HTMLInputElement;
+  menu: HTMLElement;
+}
+
+// Private feature state: the elements, set by initResults; the highlighted
+// row's id, null for none; whether the list last drawn was empty; and the
+// categories the user asked to see in full.
+let els: FieldEls | null = null;
+let active: string | null = null;
+let wasEmpty = false;
+let full = new Set<string>();
+
+function ui(): FieldEls {
+  if (!els) throw new Error('initResults() has not run');
+  return els;
+}
+
+const groups = (): Group[] =>
+  search({
+    board: store.state,
+    boards: store.boards.values(),
+    currentId: store.currentId,
+    keys: store.filterKeys,
+    text: ui().input.value,
+    all: full,
+  });
+
+const rowIds = (gs: readonly Group[]): string[] =>
+  gs.flatMap((g) => [...g.hits.map((h) => h.id), ...(g.more ? [MORE + g.label] : [])]);
+
+function span(cls: string, text: string, at: Range | null = null): HTMLSpanElement {
+  const el = document.createElement('span');
+  el.className = cls;
+  if (at) {
+    const b = document.createElement('b');
+    b.textContent = text.slice(at[0], at[1]);
+    el.append(text.slice(0, at[0]), b, text.slice(at[1]));
+  } else el.textContent = text;
+  return el;
+}
+
+function rowEl(id: string): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'filter-opt' + (id === active ? ' on' : '');
+  b.dataset.key = id;
+  return b;
+}
+
+function hitEl(h: Hit): HTMLButtonElement {
+  const b = rowEl(h.id);
+  b.innerHTML = `<svg viewBox="0 0 14 14" aria-hidden="true">${ICONS[h.kind]}</svg>`;
+  const sub = document.createElement('small');
+  sub.append(...span('', h.sub, h.subAt).childNodes);
+  b.append(span('tag-label', h.label, h.at), sub, span('filter-verb', VERBS[h.kind] ?? 'go to'));
+  return b;
+}
+
+/** Draws the list for the text as it is now, under the field. */
+function render(): void {
+  const { box, input, menu } = ui();
+  const gs = groups();
+  const ids = rowIds(gs);
+  // A row that has gone takes the highlight with it: Enter must not run its neighbour.
+  if (active !== null && !ids.includes(active)) active = null;
+  if (active === null && wasEmpty) active = ids[0] ?? null;
+  wasEmpty = !ids.length;
+  menu.textContent = '';
+  menu.style.top = box.getBoundingClientRect().bottom + 6 + 'px';
+  const list = document.createElement('div');
+  list.className = 'filter-list';
+  gs.forEach((g) => {
+    const row = document.createElement('div');
+    row.className = 'filter-group';
+    const h = document.createElement('h3');
+    h.textContent = g.label;
+    const rows = document.createElement('div');
+    rows.append(...g.hits.map(hitEl));
+    if (g.more) {
+      const b = rowEl(MORE + g.label);
+      b.textContent = g.more + ' more';
+      rows.append(b);
+    }
+    row.append(h, rows);
+    list.append(row);
+  });
+  if (!gs.length) {
+    const p = document.createElement('div');
+    p.className = 'filter-empty';
+    p.textContent = input.value.trim()
+      ? 'Nothing matches'
+      : store.filterTags.length
+        ? 'No other tags on this board'
+        : 'No tags on this board yet';
+    list.append(p);
+  }
+  const foot = document.createElement('div');
+  foot.className = 'filter-foot';
+  foot.textContent = FOOT;
+  menu.append(list, foot);
+  menu.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
+}
+
+/** Redraws the list if it is open (after a change to the board or the filter). */
+export function refreshResults(): void {
+  if (els && !els.menu.hidden) render();
+}
+
+/** Highlights the first row and draws the list: for a new text, or a new filter. */
+function restart(): void {
+  full = new Set();
+  active = rowIds(groups())[0] ?? null;
+  ui().menu.hidden = false;
+  render();
+}
+
+function close(): void {
+  const { input, menu } = ui();
+  input.value = '';
+  menu.hidden = true;
+  input.blur();
+}
+
+function move(by: 1 | -1): void {
+  const ids = rowIds(groups());
+  const i = active === null ? -1 : ids.indexOf(active);
+  active = ids[i < 0 ? 0 : Math.min(ids.length - 1, Math.max(0, i + by))] ?? null;
+  render();
+}
+
+/** Does what the row says: the row is looked up again, as the board may have changed since it was drawn. */
+function run(id: string | null): void {
+  const gs = groups();
+  const g = gs.find((x) => MORE + x.label === id);
+  if (g) {
+    // The highlight goes on to the first row that was folded.
+    full.add(g.label);
+    active = groups().find((x) => x.label === g.label)?.hits[g.hits.length]?.id ?? null;
+    render();
+    return;
+  }
+  const hit = gs.flatMap((x) => x.hits).find((h) => h.id === id);
+  if (!hit) return render();
+  if (hit.kind === 'filter') {
+    ui().input.value = '';
+    addFilter(hit.target);
+    restart();
+    return;
+  }
+  close();
+  goTo(hit);
+}
+
+function goTo(hit: Hit): void {
+  if (hit.kind === 'frame') goToFrame(hit.target);
+  else if (hit.kind === 'lane') goToLane(hit.target);
+  else if (hit.kind === 'link') goToLink(hit.target);
+  else if (hit.kind === 'board') void openBoard(hit.target);
+  else {
+    const card = cardById(hit.target);
+    if (!card) return;
+    goToCard(card);
+    const pin = (card.marks || []).find((p) => p.id === hit.pinId);
+    if (pin) flashPin(card, pin);
+  }
+}
+
+/** Looks up the field's elements and registers their listeners. */
+export function initResults(): void {
+  const box = query('#tag-filter', HTMLElement);
+  const input = query('#filter-input', HTMLInputElement);
+  const menu = query('#filter-menu', HTMLElement);
+  els = { box, input, menu };
+
+  input.addEventListener('focus', restart);
+  input.addEventListener('input', restart);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      move(e.key === 'ArrowDown' ? 1 : -1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      run(active);
+    } else if (e.key === 'Backspace' && !input.value && store.filterTags.length) {
+      removeFilter(store.filterTags[store.filterTags.length - 1].key);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      // Keeps the window keydown's Escape (close popover/panel, deselect) from also running.
+      e.stopPropagation();
+      if (input.value) {
+        input.value = '';
+        restart();
+      } else close();
+    }
+  });
+  // Deferred one task: the list stays open if focus is back in the input by then.
+  input.addEventListener('blur', () =>
+    setTimeout(() => {
+      if (document.activeElement !== input) menu.hidden = true;
+    }, 0),
+  );
+  window.addEventListener('resize', refreshResults);
+  menu.addEventListener('pointerdown', (e) => e.preventDefault());
+  menu.addEventListener('click', (e) => {
+    const b = e.target instanceof Element ? e.target.closest('.filter-opt') : null;
+    if (b instanceof HTMLElement) run(b.dataset.key ?? null);
+  });
+}
