@@ -1,9 +1,9 @@
 // The lens (docs/workflow-map.md row 5): All, Current or Focus, from the
-// toolbar's #lens. It only changes how cards, frames and links look (`.ghost`),
+// field's #lens. It only changes how cards, frames and links look (`.ghost`),
 // so it works on view-only boards and is never written into a board. The
 // choice is this viewer's, one for every board, kept in localStorage.
 import { LENS_KEY } from '../../schema/keys';
-import { lensFaded, parseLens } from '../../status/status';
+import { LENSES, lensFaded, parseLens } from '../../status/status';
 import type { Lens } from '../../status/status';
 import { store } from '../../store/store';
 import { query } from '../../util/dom';
@@ -46,6 +46,9 @@ export function initLens(): void {
   store.lens = parseLens(lsGet(LENS_KEY));
   paintButtons();
   refreshView();
+  query('#lens-step', HTMLButtonElement).addEventListener('click', () =>
+    setLens(LENSES[(LENSES.indexOf(store.lens) + 1) % LENSES.length] ?? 'all'),
+  );
   query('#lens', HTMLElement).addEventListener('click', (e) => {
     const b = e.target instanceof Element ? e.target.closest('button[data-lens]') : null;
     if (b instanceof HTMLButtonElement) setLens(parseLens(b.dataset.lens ?? null));

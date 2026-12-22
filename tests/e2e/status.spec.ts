@@ -125,7 +125,7 @@ test.describe('card status menu', () => {
     await bootBoard(tb, plain);
     await pick(tb, 'c1', 'Dropped');
     await expect(tb.card('c1')).toHaveClass(/\bst-dropped\b/);
-    await undoBtn(tb).click();
+    await tb.act(undoBtn(tb));
     await expect(tb.card('c1')).not.toHaveClass(/\bst-dropped\b/);
     await expect(undoBtn(tb)).toBeDisabled();
     await tb.expectSaved(BOARD, plain);

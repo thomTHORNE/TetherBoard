@@ -24,6 +24,7 @@ test('boots in db mode against the fake, and the first save lands in the fake db
   expect(first.map((d) => d.kind === 'snapshot' && d.fromCache)).toEqual([true, false]);
   expect(await fake.writes()).toEqual([]); // 'My first board' is created quietly
 
+  await page.locator('#field-space').click();
   await page.locator('#new-card').click();
   await expect.poll(async () => (await fake.writes()).map((w) => w.status)).toEqual(['confirmed']);
   const boards = await fake.serverDocs('boards');
@@ -92,6 +93,7 @@ test('while the store is unreachable, a save stays pending until it is reachable
   await page.goto('');
   await page.clock.runFor(100);
   await expect(page.locator('#board-name')).toHaveText('Offline'); // from the cached copy
+  await page.locator('#field-space').click();
   await page.locator('#new-card').click();
   await page.clock.runFor(5_000);
   expect((await fake.writes()).map((w) => w.status)).toEqual(['pending']);
@@ -108,6 +110,7 @@ test('the store survives a reload: edit, reload, the board is still there', asyn
   const fake = await installFakeClaude(page);
   await page.goto('');
   await expect(status(page)).toHaveText('Saved');
+  await page.locator('#field-space').click();
   await page.locator('#new-card').click();
   await page.locator('.card .title').fill('Kept across reloads');
   await expect.poll(async () => (await fake.writes()).at(-1)?.status).toBe('confirmed');
@@ -151,6 +154,7 @@ test('stored assets survive a reload too', async ({ page }) => {
 test('persistAcrossLoads: false starts every load from the config', async ({ page }) => {
   const fake = await installFakeClaude(page, { persistAcrossLoads: false });
   await page.goto('');
+  await page.locator('#field-space').click();
   await page.locator('#new-card').click();
   await expect.poll(async () => (await fake.writes()).length).toBe(1);
   await expect.poll(async () => Object.keys(await fake.serverDocs('boards')).length).toBe(1);
@@ -164,6 +168,7 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
     const errors = collectErrors(page);
     const fake = await installFakeClaude(page, { db: { confirmOrder } });
     await page.goto('');
+    await page.locator('#field-space').click();
     await page.locator('#new-card').click();
     await expect
       .poll(async () => (await fake.writes()).map((w) => w.status))

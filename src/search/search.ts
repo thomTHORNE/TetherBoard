@@ -12,7 +12,7 @@ export const MAX_ROWS = 5;
 /** A half-open range of a string: where the text matched. */
 export type Range = readonly [number, number];
 
-export type HitKind = 'card' | 'filter' | 'frame' | 'lane' | 'link' | 'note' | 'board';
+export type HitKind = 'card' | 'filter' | 'frame' | 'lane' | 'link' | 'note' | 'board' | 'action';
 
 export interface Hit {
   /** Unique in a list, and the same row's id after the board changes. A filter's is its key. */
@@ -22,7 +22,7 @@ export interface Hit {
   at: Range | null;
   sub: string;
   subAt: Range | null;
-  /** The id of the card (a note's card too), frame, lane, link or board, or the filter's key. */
+  /** The id of the card (a note's card too), frame, lane, link or board, the filter's key, or the action's name. */
   target: string;
   pinId?: string;
 }
@@ -41,6 +41,8 @@ export interface SearchInput {
   /** The filters that are on: not offered again. */
   keys: ReadonlySet<string>;
   text: string;
+  /** What can be run now, by name. */
+  actions?: readonly { name: string }[];
   /** Labels of the categories to list in full. */
   all?: ReadonlySet<string>;
 }
@@ -224,6 +226,11 @@ export function search(input: SearchInput): Group[] {
     ],
     ['Image notes', noteHits(board.cards, q)],
     ['Boards', plainHits('board', others, (b) => b.name, q)],
+    // Last, so that Enter on a half-typed word never changes the board while anything else matches.
+    [
+      'Actions',
+      named(input.actions ?? [], (a) => a.name, q).map((a) => hit('action', a.name, a.name, q)),
+    ],
   ];
   return found
     .filter(([, hits]) => hits.length)

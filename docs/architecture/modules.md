@@ -39,6 +39,9 @@ src/
     canvas/canvas.ts         view (pan, zoom, fit), whole-board render (syncAll, clearCanvas), rectOf
     cards/ selection/ links/ frames/ pins/ images/ tags/ boards/ io/ desktop/   one file each: cards.ts, selection.ts, ...
     filter/filter-ui.ts      filter chips, rings and count (the rules are in src/filter/filter.ts)
+    field/field-state.ts     the field's three states: at rest, action list, search
+    field/action-list.ts     the action list: opening, keys, closing (rows are in index.html)
+    field/actions.ts         the table of actions: name, key, control
     field/view-chips.ts      what shapes the view, as chips in the field at rest and in the list
     field/results.ts         the bar's text box and results list (the rules are in src/search/search.ts)
     history/history-ui.ts    undo/redo UI (the rules are in src/history/history.ts)
@@ -651,6 +654,21 @@ export function removePart(key: string): void; // 'lens', 'solo' or a filter's k
 ```
 - Risks: `GAP`, `PADDING` and `INPUT` repeat app.css; the list is inside `#tag-filter`, so a selector for the field's own chips must not reach into it.
 
+**`features/field` (`field-state.ts`, `action-list.ts`, `actions.ts`)**, added after v1 (row 14C; design `docs/proposals/toolbar.md` §3, §4, mockup Desktop 2). The field has three states, set only by `setField`: at rest, the action list (`#field-actions`), search (`#filter-menu`). Both open in `#field-drop`.
+
+- The rows are static markup in `index.html`: the controls keep their ids and their own listeners (`#new-card`, `#undo`, `#lens`, the zoom buttons, `#theme-btn` and the rest), so running an action is a click on its control, and `disabled` says it can't run now. `ACTIONS` maps names and keys to controls, for the list's keys and for search. Planned rows are only markup, with `aria-disabled`; the feature that builds one makes it a button and adds its line.
+- The list has the focus itself, so letters run rows. It stops every unmodified key, so the board's single keys never act under it; `Ctrl` keys go through, and undo and redo close it. A row in `[data-stay]` (lens, zoom, theme) leaves it open.
+- On a touch screen, or below 760 px, a search without a text shows the actions too (`#field-drop.both`), as there is no Space key.
+- Space itself is in `features/global` (§5.17).
+
+```ts
+export function setField(next: FieldState): void; // 'rest' | 'actions' | 'search'
+export function openActions(): void;              // Space, #field-space click
+export function runAction(name: string): void;
+export function initFieldState(): void;           // window resize
+export function initActionList(): void;           // list keydown, click, focusout; #field-space, #field-search, #field-boards click
+```
+
 ### 5.12 `features/history` (`history-ui.ts`)
 - v1: `syncHistUI` 2394, `histReset` 2398, `histCheckpoint` 2408, `histTouch` 2415, `histRemote` 2421, `histApply` 2427, `histBusy` 2439, `undo` 2440, `redo` 2450; listeners 2460–2461. The stack rules are in `src/history/history.ts` (§3.5).
 - State: R/W `history`, `histTimer`, `histMuted`, `state`, `selected`, `multi`, `hoverCard`, `hoverLink`, `tidyUndo`; R `readOnly`, `loaded`, `editingTag`, `labelEdit`, drag flags. Private: `histApply`, `histBusy`, `els()`. `histTimer`/`histMuted` are read only here.
@@ -729,6 +747,7 @@ export function initGlobal(): void;          // window keydown, then window resi
 ```
 - Imports: tags, boards, selection, history-ui, links, frames, pins, cards. Imported by: `main.ts` only.
 - Risks: shortcut branch order and non-exclusive branches (no `return` after Delete); Ctrl+Alt+A selects all (bug 49); the outside-press listener must stay one capture listener (or two registered in the same order: tags first, then board panel); the board-panel half reads `#board-btn`/`#board-panel` itself.
+- **Space** (row 14C, `docs/proposals/toolbar.md` §4) opens the action list, unless a text has the focus, a button reached with Tab has it, a menu, popover or the board panel is open, or a pointer is down. "Reached with Tab" is `:focus-visible` read at `focusin`: at `keydown` it is true of a clicked button too.
 
 ### 5.18 `util`
 - v1: `$` 666 (dom, now `query`); `uid` 701 (id); `sleep` 705 (async); `lsGet` 703, `lsSet` 704 (storage, plus the new `lsRemove`); `plural` 2571 (text). New, no v1 function: `isRecord` (guards; shared by `features/images` and `features/io`, which each had a private copy). `clamp` 983 and `cssId` 984 are private to `features/pins`. `plural` is pure.
@@ -756,7 +775,7 @@ export function isRecord(v: unknown): v is Record<string, unknown>;   // truthy 
 Boot only; v1's script ran as one IIFE at module scope now (same statement order). It imports `styles/app.css` first (the build puts it back in `<head>`), then calls `initTheme()` (new since v1, first so nothing is drawn in the wrong theme; §5.20), then, in v1's registration order: `initFrames()`, `initLinks()`, `initTidy()`, `initCards()`, `initTags()`, `initOutsidePress()`, `initHistory()`, `initFilter()`, `initBoards()`, `initIo()`, `initCleanImages()`, `initCanvas()`, `initNewCardButton()`, `initImages()`, `initEmptyNewButton()`, `initZoomControls()`, `initGlobal()`; then `setupDesktop()` (unawaited); then the initial `store.view`, `applyView()`, `syncAll()`; then the `claude.use` calls in the order `downloads`, `assets`, `db` (a missing `db` or a rejection runs `startLocal()`, otherwise `startDb(database)`), or `startLocal()` when `window.claude` is absent. Listener order matters only where two listeners share a target and event (`#viewport` `pointermove`: canvas, then `images`' `lastClient`; `window` `keydown` capture in frames vs bubble in global; the `document` capture `pointerdown`), but keeping the whole order is cheapest. The v1 lines each init stands for: frames 1516–1637, links incl. markers 1651–1845, tidy 1989–1990, cards 2163–2257, tags 2280–2383, outside press 2384, history 2460–2461, filter 2546–2565, boards 2641–2643 and 2779, io 2716 and 2744, clean-images 2743, canvas 2788–2833, `#new-card` 2836, images 2837–2859, `#empty-new` 2860, zoom 2861–2865, global 2866–2886.
 
 ### 5.20 `features/theme`
-- New since v1 (no v1 lines). The colour theme: System, Light or Dark, cycled by `#theme-btn` in the toolbar. `app.css` reads `<html data-theme="light|dark">`; no attribute is System, where its `prefers-color-scheme` rule follows the OS live. The choice is the viewer's, kept in localStorage `tether-theme` (`'light'` or `'dark'`; System removes the key; any other value reads as System), never in a board document. Works the same in db and local mode, and in a view-only board.
+- New since v1 (no v1 lines). The colour theme: System, Light or Dark, cycled by `#theme-btn` in the action list, which names it in `#theme-name`. `app.css` reads `<html data-theme="light|dark">`; no attribute is System, where its `prefers-color-scheme` rule follows the OS live. The choice is the viewer's, kept in localStorage `tether-theme` (`'light'` or `'dark'`; System removes the key; any other value reads as System), never in a board document. Works the same in db and local mode, and in a view-only board.
 - State: no store access. Private: the current mode, in `initTheme`'s closure. Imports only `util/dom` and `util/storage`. Imported by: `main.ts` only.
 ```ts
 export type ThemeMode = 'system' | 'light' | 'dark';
@@ -827,7 +846,7 @@ export function closeStatusMenu(): boolean; // true if it was open
 - Risks: `faded` is set only on the full redraw, so anything that changes a status must call `renderLinks()`.
 
 ### 5.24 `features/status` (`lens-ui.ts`)
-- Added after v1 (docs/workflow-map.md row 5). The toolbar's `#lens` radio group shows **All**, **Current** or **Focus** (`lensFaded` in `status`). What the lens leaves out gets `.ghost`: cards, frames, and links with a ghost end. Ghosts stay clickable, and hover, selection or a filter match brings them forward. Focus with nothing in focus fades nothing and shows `#lens-hint`. Any lens but All also has a chip in the field (`#lens-chip`, §5.11).
+- Added after v1 (docs/workflow-map.md row 5). The `#lens` radio group in the action list (`#lens-step`, or V there, goes to the next) shows **All**, **Current** or **Focus** (`lensFaded` in `status`). What the lens leaves out gets `.ghost`: cards, frames, and links with a ghost end. Ghosts stay clickable, and hover, selection or a filter match brings them forward. Focus with nothing in focus fades nothing and shows `#lens-hint`. Any lens but All also has a chip in the field (`#lens-chip`, §5.11).
 - Per viewer, one setting for every board: localStorage `tether-lens` (`LENS_KEY`, removed for All). Read by `initLens` before the first board renders. Never written into a board, so it works on view-only boards.
 - State: R/W `lens`; R `state`, `cardEls`, `frameEls`.
 ```ts

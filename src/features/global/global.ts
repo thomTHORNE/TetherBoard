@@ -18,6 +18,7 @@ import { deletePin, setAnnotating } from '../pins/pins';
 import { addCardAtCenter, deleteCard } from '../cards/cards';
 import { STATUSES } from '../../status/status';
 import { closeStatusMenu, setCardsStatus } from '../status/status-ui';
+import { openActions } from '../field/action-list';
 import { deleteLane, laneEscape, startPlacing } from '../lanes/lanes-ui';
 import { query } from '../../util/dom';
 
@@ -40,7 +41,7 @@ export function initOutsidePress(): void {
   );
 }
 
-/** The toolbar's "New card" button. */
+/** The field's "New card" button. */
 export function initNewCardButton(): void {
   query('#new-card', HTMLButtonElement).addEventListener('click', addCardAtCenter);
 }
@@ -50,9 +51,21 @@ export function initEmptyNewButton(): void {
   query('#empty-new', HTMLButtonElement).addEventListener('click', addCardAtCenter);
 }
 
+/** A menu, popover or panel is open: Space is its own. */
+const popupOpen = (): boolean =>
+  !!store.editingTag ||
+  !query('#board-panel', HTMLElement).hidden ||
+  !!document.querySelector('[role="menu"]:not([hidden])');
+
 /** The window keyboard shortcuts (v1-map section 4.4), then the window resize. */
 export function initGlobal(): void {
   const boardPanel = query('#board-panel', HTMLElement);
+  // What the keyboard gave the focus to. `:focus-visible` can't be asked at
+  // keydown, when it is true of a clicked button too.
+  let tabbed: EventTarget | null = null;
+  window.addEventListener('focusin', (e) => {
+    tabbed = e.target instanceof Element && e.target.matches(':focus-visible') ? e.target : null;
+  });
   window.addEventListener('keydown', (e) => {
     const a = document.activeElement;
     const typing = a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT');
@@ -64,6 +77,14 @@ export function initGlobal(): void {
       else if (store.solo && !typing) endSolo();
       else if (store.selected || store.multi.size) setSelected(null);
       else if (!typing) laneEscape();
+      return;
+    }
+    // Space opens the action list (docs/proposals/toolbar.md section 4). A button
+    // reached with Tab is pressed by it, as everywhere; one that was clicked isn't.
+    if (e.key === ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+      if (typing || a === tabbed || popupOpen()) return;
+      e.preventDefault();
+      if (!e.repeat && !store.inbox.down) openActions();
       return;
     }
     // M minimizes or opens the selected frame; it changes nothing in the board, so viewers can too.

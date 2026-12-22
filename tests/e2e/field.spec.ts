@@ -46,8 +46,9 @@ async function ring(tb: Tether, ...labels: string[]) {
   }
   await tb.page.keyboard.press('Escape');
 }
-const lens = (tb: Tether, name: string) =>
-  tb.page.locator('#lens').getByRole('radio', { name }).click();
+const lens = async (tb: Tether, name: string) => {
+  await tb.act(tb.page.locator('#lens').getByRole('radio', { name, includeHidden: true }));
+};
 const solo = async (tb: Tether) => {
   await frameEl(tb, 'f1').click({ position: { x: 290, y: 130 } });
   await tb.page.keyboard.press('Shift+M');
@@ -57,7 +58,7 @@ test('with nothing set it has words and no icon; the magnifier comes with the se
   tb,
 }) => {
   await bootBoard(tb, board);
-  await expect(input(tb)).toHaveAttribute('placeholder', 'Find or show');
+  await expect(input(tb)).toHaveAttribute('placeholder', 'Do, find or show');
   await expect(lead(tb)).toBeHidden();
   await expect(more(tb)).toBeHidden();
   await expect(field(tb).locator('> svg')).toBeHidden();
@@ -117,7 +118,7 @@ test('one line: a long value stops at 140 px, the rest folds into +N, which open
   expect(await field(tb).evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
 
   // A narrower window folds more, and a wider one shows them again.
-  await page.setViewportSize({ width: 1300, height: 720 });
+  await page.setViewportSize({ width: 900, height: 720 });
   await expect.poll(async () => (await parts(tb)).length).toBeLessThan(shown.length);
   await page.setViewportSize({ width: 1600, height: 720 });
   await expect.poll(() => parts(tb)).toEqual(shown);

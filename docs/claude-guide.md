@@ -17,7 +17,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Feature | What the user sees and does | State | Shared | Code | Tests | Docs |
 |---|---|---|---|---|---|---|
 | Boards panel | `#board-btn`: create, rename, delete, switch; the last board reopens | board (the doc); localStorage `tether-last-board` | doc only | `features/boards` | e2e boards | format §2 |
-| Canvas | Pan, wheel or pinch zoom, `#zoom-fit`; view kept per board | localStorage `tether-view-v2-<id>` | no | `features/canvas`, `geometry` | e2e view; unit geometry | modules §5.3 |
+| Canvas | Pan, wheel or pinch zoom, Space then 0 (`#zoom-fit`) fits; view kept per board | localStorage `tether-view-v2-<id>` | no | `features/canvas`, `geometry` | e2e view; unit geometry | modules §5.3 |
 | Cards | Title, description, resize, delete; `num`; the number's menu has Copy reference (`#n`, `#n.p` for a pin); `#n` + Enter in the filter jumps | board `cards`, `num`, `seq` | yes | `features/cards` | e2e cards | format §5, §7 |
 | Markdown descriptions | Formatted view, click to edit; Ctrl/Cmd+B/I/E/K; Enter continues lists; Tab/Shift+Tab nest; checklist boxes toggle | board `desc` (plain text) | yes | `markdown`, `features/cards/markdown-view.ts` | e2e markdown; unit markdown | format §5 |
 | Card status | Focus, Active, Done, Dropped: number menu `#status-menu`, keys 1–4, checkbox. Precedence dropped > done > focus > active | board `done`, `status` | yes | `status`, `features/status/status-ui.ts` | e2e status; unit status | `docs/specs/status.md` |
@@ -32,8 +32,9 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Selection | Click; Shift or Ctrl/Cmd+click adds (not view-only); marquee; Ctrl/Cmd+A | memory `selected`, `multi` | no | `features/selection` | e2e cards | modules §5.5 |
 | Filter | `#filter-input`: tag and `is:<status>` chips ring matches (`.match`); a card's own status only | memory `filterKeys` | no | `filter`, `features/filter` | e2e filter; unit filter | status spec §3 |
 | The view, written out | The same box at rest: "Showing", then a chip for the lens (`#lens-chip`), Solo (`#solo-chip`) and each filter; × removes one, `#filter-more` "+N" opens the list with all of them | none | no | `features/field/view-chips.ts` | e2e field; unit fit | `docs/proposals/toolbar.md` §2 |
-| Search | The same box, clicked: cards (title, description), filters, frames, lanes, link labels, image notes, other boards, `#n`, `#n.p`; Enter goes there, rings or opens | none | no | `search`, `features/field` | e2e filter; unit search | `docs/proposals/toolbar.md` §5 |
-| Lens | `#lens` Show: All, Current, Focus. Fades (`.ghost`), never hides; empty Focus shows `#lens-hint` "No Focus cards yet" | localStorage `tether-lens`, all boards | no | `features/status/lens-ui.ts` | e2e lens; unit status | modules §5.24 |
+| Action list | Space, then one key per row (New card N … Boards B); undo, redo, Tidy, zoom, theme and install by click; planned rows are grey. On touch, a tap opens it with search | none | per row | `features/field/action-list.ts`, `actions.ts` | e2e actions; unit actions | `docs/proposals/toolbar.md` §3, §4 |
+| Search | The same box, clicked or Space twice: cards (title, description), filters, frames, lanes, link labels, image notes, other boards, actions, `#n`, `#n.p`; Enter goes there, rings, opens or runs | none | no | `search`, `features/field` | e2e filter; unit search | `docs/proposals/toolbar.md` §5 |
+| Lens | `#lens`, in the action list, Show: All, Current, Focus. Fades (`.ghost`), never hides; empty Focus shows `#lens-hint` "No Focus cards yet" | localStorage `tether-lens`, all boards | no | `features/status/lens-ui.ts` | e2e lens; unit status | modules §5.24 |
 | Tidy | `#tidy` lays cards out in columns; toast Undo | memory `tidyUndo` | no | `tidy`, `features/tidy` | e2e tidy; unit tidy | modules §5.13 |
 | Undo, redo | `#undo`, `#redo` and keys | memory `history` | no | `history`, `features/history` | e2e history; unit history | modules §5.12 |
 | Import, export | Panel: Export all boards, Import file | none (writes boards) | — | `features/io` | e2e io | format §10 |
@@ -70,7 +71,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 1. **Set a status.** `setCardStatus`, `setFrameStatus`, `cardStatus` in `src/status/status.ts`, never raw `done`/`status`. In the UI `setCardsStatus` (`features/status/status-ui.ts`) is one undo step; then `renderLinks()` so `faded` and the lens update. Tests: unit and e2e status.
 2. **New card or frame property.** Format change: ask the user first. `src/schema/types.ts`, `clean.ts` (key order), `docs/board-format.md`, `scripts/schema/generate.mjs` (`npm run schema:check`); old documents must clean to the same text. Don't read snapshots whole.
 3. **New per-viewer setting.** Key in `src/schema/keys.ts`, `lsGet`/`lsSet`/`lsRemove` from `util/storage`; nothing in the board. Add it to CLAUDE.md's key list and here.
-4. **New toolbar control.** `index.html`, the feature's `init*` called from `src/main.ts`; toolbar screenshots change, baselines only from CI.
+4. **New action.** A row in `index.html` `#field-actions` (a planned row comes alive), its line in `features/field/actions.ts`, the feature's `init*` called from `src/main.ts`.
 5. **Status looks.** `src/styles/app.css`: `st-focus`, `st-dropped`, `done`, `in-dropped`, `.card-meta`, `.card-state`, `.st-ico`, `.frame-badge`, `faded`, `ghost`. Dark colours are written twice.
 6. **New filter kind.** `matchesFilter`, `filterOptions` in `src/filter/filter.ts`; the chips in `features/filter/filter-ui.ts`. **New search category:** `src/search/search.ts`, and what Enter does in `features/field/results.ts`.
 7. **Change not shown after a remote update.** `applyRemote`, `interacting()`, `maybeApplyPending` in `features/persistence/persistence.ts`; bugs 5, 13, 50.

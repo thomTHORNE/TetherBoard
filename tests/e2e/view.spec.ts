@@ -28,16 +28,16 @@ test('zooming a restored view saves it with its key order unchanged (x,y,k)', as
 }) => {
   const before = '{"x":10,"y":20,"k":1}';
   await bootWithView(tb, before);
-  await page.locator('#zoom-in').click();
+  await tb.act('#zoom-in');
   const after = await storedView(tb, before);
   expect(after).toBe('{"x":-116,"y":-48,"k":1.2}');
   await expect(page.locator('#zoom-level')).not.toHaveText('100%');
 });
 
-test('zooming a restored k,x,y view keeps that order', async ({ tb, page }) => {
+test('zooming a restored k,x,y view keeps that order', async ({ tb }) => {
   const before = '{"k":1,"x":10,"y":20}';
   await bootWithView(tb, before);
-  await page.locator('#zoom-in').click();
+  await tb.act('#zoom-in');
   const after = await storedView(tb, before);
   expect(after).toBe('{"k":1.2,"x":-116,"y":-48}');
 });

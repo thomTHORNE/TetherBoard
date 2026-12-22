@@ -33,7 +33,7 @@ const links = [
 const board = boardDoc('Lens', 6, [c1, c2, c3 as never, c4 as never, c5, c6], { links });
 
 const lensBtn = (tb: Tb, name: string) =>
-  tb.page.locator('#lens').getByRole('radio', { name, exact: true });
+  tb.page.locator('#lens').getByRole('radio', { name, exact: true, includeHidden: true });
 const back = (tb: Tb, id: string) =>
   tb.page.locator(`#links-back g.lb:has(> .link-hit[data-link="${id}"])`);
 
@@ -55,7 +55,7 @@ test('the lens starts on All and fades nothing', async ({ tb }) => {
 
 test('Current fades done and dropped cards and their links', async ({ tb }) => {
   await bootBoard(tb, board);
-  await lensBtn(tb, 'Current').click();
+  await tb.act(lensBtn(tb, 'Current'));
   await expect(lensBtn(tb, 'Current')).toHaveAttribute('aria-checked', 'true');
   await expectGhosts(tb, ['c2', 'c4']);
   await expect(back(tb, 'l1')).toHaveClass(/\bghost\b/);
@@ -73,14 +73,14 @@ test('Current fades a Done frame with all its cards', async ({ tb }) => {
       links,
     }),
   );
-  await lensBtn(tb, 'Current').click();
+  await tb.act(lensBtn(tb, 'Current'));
   await expect(frameEl(tb, 'f1')).toHaveClass(/\bghost\b/);
   await expectGhosts(tb, ['c2', 'c4', 'c6']);
 });
 
 test('Focus keeps Focus cards and their direct neighbours bright', async ({ tb }) => {
   await bootBoard(tb, board);
-  await lensBtn(tb, 'Focus').click();
+  await tb.act(lensBtn(tb, 'Focus'));
   await expectGhosts(tb, ['c2', 'c4', 'c6']);
   await expect(back(tb, 'l2')).not.toHaveClass(/\bghost\b/);
   await expect(back(tb, 'l1')).toHaveClass(/\bghost\b/);
@@ -89,7 +89,7 @@ test('Focus keeps Focus cards and their direct neighbours bright', async ({ tb }
 
 test('Focus with no Focus card fades nothing and shows a hint', async ({ tb }) => {
   await bootBoard(tb, boardDoc('Plain', 2, [c1, cardDoc('c2', 2, 450, 100, 'Two')]));
-  await lensBtn(tb, 'Focus').click();
+  await tb.act(lensBtn(tb, 'Focus'));
   await expect(tb.page.locator('#lens-hint')).toBeVisible();
   await expect(tb.page.locator('#lens-hint')).toContainText('Focus');
   await expect(tb.page.locator('.ghost')).toHaveCount(0);
@@ -102,7 +102,7 @@ test('Focus with no Focus card fades nothing and shows a hint', async ({ tb }) =
 
 test('a status change updates the lens at once', async ({ tb }) => {
   await bootBoard(tb, board);
-  await lensBtn(tb, 'Current').click();
+  await tb.act(lensBtn(tb, 'Current'));
   await tb.selectCard('c1');
   await tb.page.keyboard.press('3');
   await expect(tb.card('c1')).toHaveClass(/\bghost\b/);
@@ -111,7 +111,7 @@ test('a status change updates the lens at once', async ({ tb }) => {
 
 test('a faded card can still be selected and edited', async ({ tb }) => {
   await bootBoard(tb, board);
-  await lensBtn(tb, 'Current').click();
+  await tb.act(lensBtn(tb, 'Current'));
   await tb.selectCard('c2');
   await expect(tb.card('c2')).toHaveClass(/\bselected\b/);
   await tb.typeTitle('c2', '!');
@@ -120,14 +120,14 @@ test('a faded card can still be selected and edited', async ({ tb }) => {
 
 test('the lens is remembered across a reload and writes nothing to the board', async ({ tb }) => {
   await bootBoard(tb, board);
-  await lensBtn(tb, 'Focus').click();
+  await tb.act(lensBtn(tb, 'Focus'));
   await expect(tb.card('c6')).toHaveClass(/\bghost\b/);
   expect(await tb.fake.writes()).toEqual([]);
   expect(await tb.page.evaluate(() => localStorage.getItem('tether-lens'))).toBe('focus');
   await tb.reload();
   await expect(lensBtn(tb, 'Focus')).toHaveAttribute('aria-checked', 'true');
   await expect(tb.card('c6')).toHaveClass(/\bghost\b/);
-  await lensBtn(tb, 'All').click();
+  await tb.act(lensBtn(tb, 'All'));
   expect(await tb.page.evaluate(() => localStorage.getItem('tether-lens'))).toBeNull();
 });
 
@@ -135,13 +135,13 @@ test('the lens works on a view-only board', async ({ tb }) => {
   await bootBoard(tb, board);
   await tb.fake.revoke();
   await tb.expectViewOnly();
-  await lensBtn(tb, 'Current').click();
+  await tb.act(lensBtn(tb, 'Current'));
   await expectGhosts(tb, ['c2', 'c4']);
 });
 
 test('the lens is one setting for every board', async ({ tb }) => {
   await bootBoard(tb, board, { others: { other: boardDoc('Other', 1, [c2]) } });
-  await lensBtn(tb, 'Current').click();
+  await tb.act(lensBtn(tb, 'Current'));
   await expect(tb.card('c2')).toHaveClass(/\bghost\b/);
   await tb.page.evaluate(() => localStorage.setItem('tether-last-board', 'other'));
   await tb.reload();

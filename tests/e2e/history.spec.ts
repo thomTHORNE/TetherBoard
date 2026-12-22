@@ -65,7 +65,7 @@ test('undo and redo over a move, a link, a checkbox and a title', async ({ tb, p
   await page.keyboard.press('ControlOrMeta+z');
   await expect(page.locator('#links-back .link-hit')).toHaveCount(0);
   await settle(tb, s1);
-  await undoBtn(tb).click();
+  await tb.act(undoBtn(tb));
   await expect(tb.card('h1')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 100, 200)');
   await settle(tb, s0);
   await expect(undoBtn(tb)).toBeDisabled();
@@ -74,9 +74,9 @@ test('undo and redo over a move, a link, a checkbox and a title', async ({ tb, p
   await settle(tb, s1);
   await page.keyboard.press('ControlOrMeta+y');
   await settle(tb, s2);
-  await redoBtn(tb).click();
+  await tb.act(redoBtn(tb));
   await settle(tb, s3);
-  await redoBtn(tb).click();
+  await tb.act(redoBtn(tb));
   await settle(tb, s4);
   await expect(redoBtn(tb)).toBeDisabled();
   await expect(undoBtn(tb)).toBeEnabled();
@@ -114,7 +114,7 @@ test('undo within 500 ms of an edit takes the checkpoint first', async ({ tb, pa
   // The board is back to what was saved: nothing to write.
   await settle(tb, s0);
   expect(await tb.fake.writes()).toEqual([]);
-  await redoBtn(tb).click();
+  await tb.act(redoBtn(tb));
   await settle(tb, boardDoc('History', 1, [cardDoc('h1', 1, 100, 200, 'One a'), h2]));
 });
 
@@ -131,7 +131,7 @@ test('shortcuts are ignored while typing', async ({ tb, page }) => {
   await tb.leaveField();
   await settle(tb, s0);
   await expect(undoBtn(tb)).toBeEnabled();
-  await undoBtn(tb).click();
+  await tb.act(undoBtn(tb));
   await settle(tb, boardDoc('History', 1, [cardDoc('h1', 1, 100, 200, 'Onea'), h2]));
 });
 
@@ -140,7 +140,7 @@ test('a new edit clears redo once its checkpoint is taken', async ({ tb }) => {
   await tb.typeTitle('h1', ' a');
   await tb.leaveField();
   await tb.tick(600);
-  await undoBtn(tb).click();
+  await tb.act(undoBtn(tb));
   await settle(tb, s0);
   await expect(redoBtn(tb)).toBeEnabled();
 
@@ -157,12 +157,12 @@ test('a new edit clears redo once its checkpoint is taken', async ({ tb }) => {
 
   // v1-quirk: redo looks enabled in that window, but pressing it first takes
   // the checkpoint, which clears redo: nothing is redone.
-  await undoBtn(tb).click();
+  await tb.act(undoBtn(tb));
   await settle(tb, s0);
   await tb.typeTitle('h1', ' c');
   await tb.tick(100);
   await expect(redoBtn(tb)).toBeEnabled();
-  await redoBtn(tb).click();
+  await tb.act(redoBtn(tb));
   await expect(redoBtn(tb)).toBeDisabled();
   await settle(tb, boardDoc('History', 1, [cardDoc('h1', 1, 100, 200, 'One c'), h2]));
 });
@@ -254,13 +254,13 @@ test('undo applies a checkpoint that rendering changes; redo still works', async
   await expect(undoBtn(tb)).toBeEnabled();
   await expect(redoBtn(tb)).toBeDisabled();
 
-  await undoBtn(tb).click();
+  await tb.act(undoBtn(tb));
   await expect(tb.title('h2')).toHaveValue('Two');
   await settle(tb, sUndone);
   await expect(undoBtn(tb)).toBeEnabled();
   await expect(redoBtn(tb)).toBeEnabled();
 
-  await redoBtn(tb).click();
+  await tb.act(redoBtn(tb));
   await expect(tb.title('h2')).toHaveValue('Two b');
   await settle(tb, sTallEdited);
   await expect(undoBtn(tb)).toBeEnabled();
@@ -318,7 +318,7 @@ for (const confirmOrder of ['resolve-first', 'snapshot-first'] as const) {
           await tb.typeTitle('h1', ' b');
           await tb.leaveField();
           await settle(tb, popBoard('P a b'));
-          await undoBtn(tb).click(); // undo: [P], redo: [P a b]
+          await tb.act(undoBtn(tb)); // undo: [P], redo: [P a b]
           await settle(tb, popBoard('P a'));
           const before = (await tb.fake.writes()).length;
 
@@ -493,7 +493,7 @@ for (const [name, gesture] of Object.entries(busyGestures)) {
       await tb.typeTitle('h1', ' b');
       await tb.leaveField();
       await settle(tb, gesture.before('One a b'));
-      await undoBtn(tb).click(); // undo: [One], redo: [One a b]
+      await tb.act(undoBtn(tb)); // undo: [One], redo: [One a b]
       await settle(tb, gesture.before('One a'));
       const before = (await tb.fake.writes()).length;
 
@@ -607,7 +607,7 @@ test('undo hides the tidy toast and its Undo no longer does anything', async ({ 
     },
   );
   await bootBoard(tb, messy);
-  await page.locator('#tidy').click();
+  await tb.act('#tidy');
   await expect(page.locator('#toast')).toBeVisible();
   await expect(page.locator('#toast-undo')).toBeVisible();
   await tb.expectSaved(BOARD, tidied);

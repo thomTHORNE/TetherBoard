@@ -25,7 +25,8 @@ Three things stay on the top edge: the board name with its save status (left), o
 - The board name and the status text also end in "…" before they reach the field.
 
 - **Leaving the search drops its text**, so the field never mixes a half-typed word with what the view shows.
-- **Until 14C clears the edge**, the field takes only the window's extra width: 248 px in a window of 1280 px, 480 px from 1512 px on. Below 1320 px the word "Showing" is left out, so that whole chips fit.
+- **Narrower windows.** The field is 480 px wide from 1280 px on, then 37.5% of the window. Below 1100 px the word "Showing" is left out, so that whole chips fit; below 760 px see section 7.
+- The "No Focus cards yet" hint stands after the chips and gives way to them.
 
 Several filters keep today's meaning: a card matches if it has **any** of them (`matchesFilter`). The "Showing" row says "any of".
 
@@ -52,6 +53,8 @@ Space opens it; the next key runs a row and closes it. V steps the lens and keep
 
 - **Planned rows** are grey, say "Planned", show no key, don't react to hover or arrows, and are `aria-disabled`. Pressing their future letter does nothing. Each comes alive in the pull request that builds its feature. Search doesn't offer them.
 - **Not available now** (nothing to undo, a view-only board) is also grey but keeps its key, so the two can be told apart.
+- The lens, zoom and theme keep the list open, so the result can be seen and pressed on.
+- The Space key shown in the field is a button that opens the list, for the mouse and for touch.
 - Today's single keys (N, F, L, M, 1–4, Delete, Ctrl Z and the rest) keep working without Space.
 
 ## 4. The Space key
@@ -123,13 +126,13 @@ Each row is one pull request, leaves the app complete, and has its own design pa
 2. **14B · The field at rest.** Section 2: no icon, "Showing", lens and Solo chips, long values, "+N". Until 14C the words are "Find or show".
 3. **14C · Space and the action list.** Sections 3 and 4: the tools, lens, theme and zoom move into the field, the edge is cleared (Desktop 1 and 2). The tips line shows only on an empty board.
 
-The lock (13A, 13B) is independent and can come before or after. Until 13B merges, the switch shows Edit as on and Read as planned.
+The lock (13A, 13B) is independent and can come before or after. Until 13B merges, the switch shows Edit as on and Read as planned; a view-only board, whose status says so, shows no switch.
 
-Below 760 px the field takes its own second row, full width. A tap opens search with the action list under it while the text is empty, so a phone loses nothing before the mobile redesign.
+Below 760 px the field takes its own second row, full width. A tap opens search with the action list under it while the text is empty, there and on any touch screen, so touch loses nothing before the mobile redesign.
 
 ## 8. Risks
 
-- **Size.** The build was 264,302 bytes before these rows and is 271,077 with 14A. The user raised the limit from 270,000 to 285,000 for all three (2026-12-22).
+- **Size.** The build was 264,302 bytes before these rows, 271,077 with 14A and is just under 285,000 with 14C. The user raised the limit from 270,000 to 285,000 for all three (2026-12-22).
 - **Tests.** About 100 lines in 25 end-to-end files use controls that move in 14C. They get one helper that opens the field first; what they check doesn't change.
 - **Learning.** Buttons that were visible are one key away. The field's own words, the Space key shown in it, and double-click to make a card carry that.
 

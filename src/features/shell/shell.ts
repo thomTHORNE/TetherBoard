@@ -17,6 +17,8 @@ export function setStatus(kind: StatusKind, text: string): void {
   statusEl ??= query('#status', HTMLElement);
   statusEl.dataset.kind = kind;
   statusEl.textContent = text;
+  // The bar cuts a long one short.
+  statusEl.title = text;
 }
 
 /** The resting status for the current mode; says nothing while still connecting. */

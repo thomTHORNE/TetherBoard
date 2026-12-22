@@ -73,7 +73,7 @@ test.describe('add', () => {
     page,
   }) => {
     await bootBoard(tb, free);
-    await page.locator('#add-frame').click();
+    await tb.act('#add-frame');
     const id = tb.ids[0];
     // Centred on the viewport centre (640, 360): 320 × 180.
     await expect(frameEl(tb, id)).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 480, 270)');
@@ -92,10 +92,10 @@ test.describe('add', () => {
     );
   });
 
-  test('a card in another frame moves to the new frame', async ({ tb, page }) => {
+  test('a card in another frame moves to the new frame', async ({ tb }) => {
     await bootBoard(tb, framed);
     await tb.selectCard('c2');
-    await page.locator('#add-frame').click();
+    await tb.act('#add-frame');
     const id = tb.ids[0];
     await tb.expectSaved(
       BOARD,

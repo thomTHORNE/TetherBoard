@@ -61,12 +61,9 @@ test.describe('the debounced save', () => {
     );
   });
 
-  test('status sequence: Saved, Saving… while the write is in flight, Saved', async ({
-    tb,
-    page,
-  }) => {
+  test('status sequence: Saved, Saving… while the write is in flight, Saved', async ({ tb }) => {
     const fake = await tb.boot({ claude: { db: { writes: 'hold' } } });
-    await page.locator('#new-card').click();
+    await tb.act('#new-card');
     await expect(tb.status).toHaveText(STATUS.saving);
     await expect(tb.status).toHaveAttribute('data-kind', 'saving');
     await expect.poll(async () => (await fake.writes()).map((w) => w.status)).toEqual(['held']);
@@ -83,9 +80,9 @@ test.describe('the debounced save', () => {
     ]);
   });
 
-  test('local mode status sequence', async ({ tb, page }) => {
+  test('local mode status sequence', async ({ tb }) => {
     await tb.boot({ claude: { absent: true } });
-    await page.locator('#new-card').click();
+    await tb.act('#new-card');
     await tb.waitForSaved();
     expect(await tb.statusLog()).toEqual([
       STATUS.opening,
@@ -342,7 +339,7 @@ test.describe('save errors', () => {
       await tb.tick(50);
       await tb.waitForLoad();
       await fake.failNext({ op: 'db.set', code, at: 'commit' });
-      await page.locator('#new-card').click();
+      await tb.act('#new-card');
       await expect(tb.cards).toHaveCount(1);
       await tb.tick(460);
       // The rollback snapshot arrives while the failed write is still in

@@ -41,7 +41,7 @@ test.describe('local mode (no window.claude)', () => {
     expect(await tb.localItem(KEYS.boards)).toBeNull();
 
     // The first edit saves the whole store.
-    await page.locator('#new-card').click();
+    await tb.act('#new-card');
     await tb.waitForSaved();
     tb.expectDoc(JSON.parse((await tb.localItem(KEYS.boards)) ?? 'null'), {
       boards: { [id]: boardDoc('My first board', FIXED_NOW, [cardDoc(tb.ids[1], 1, 0, 10)]) },
@@ -278,13 +278,13 @@ test.describe('db mode', () => {
 });
 
 test.describe('fallback to local mode', () => {
-  test('use("db") resolving null runs on localStorage', async ({ tb, page }) => {
+  test('use("db") resolving null runs on localStorage', async ({ tb }) => {
     const fake = await tb.boot({ claude: { capabilities: { db: null } } });
     await expect(tb.status).toHaveText(STATUS.savedLocal);
     await expect(tb.boardName).toHaveText('My first board');
     expect(await tb.statusLog()).toEqual([STATUS.opening, STATUS.savedLocal]);
 
-    await page.locator('#new-card').click();
+    await tb.act('#new-card');
     await tb.waitForSaved();
     expect(await fake.writes()).toEqual([]);
     tb.expectDoc(JSON.parse((await tb.localItem(KEYS.boards)) ?? 'null'), {

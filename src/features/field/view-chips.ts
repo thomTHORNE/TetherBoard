@@ -97,10 +97,18 @@ export function foldChips(): void {
   // At their full width, not as the line has shrunk them.
   box.classList.add('measure');
   const wide = (el: Element): number => el.getBoundingClientRect().width;
-  // The word and the count each take a gap too, when they are shown.
-  const beside = ['#field-lead', '#filter-count'].map((q) => wide(query(q, HTMLElement)));
+  // The word, the count and the key each take a gap too, when they are shown.
+  const beside = ['#field-lead', '#filter-count', '#field-space'].map((q) =>
+    wide(query(q, HTMLElement)),
+  );
   const room =
-    box.clientWidth - PADDING - INPUT - GAP - beside.reduce((n, w) => n + (w && w + GAP), 0);
+    box.clientWidth -
+    PADDING -
+    INPUT -
+    GAP -
+    // The hint shrinks to nothing, but for its gap.
+    (query('#lens-hint', HTMLElement).hidden ? 0 : GAP) -
+    beside.reduce((n, w) => n + (w && w + GAP), 0);
   const n = fitCount(chips.map(wide), GAP, room, MORE);
   box.classList.remove('measure');
   chips.forEach((c, i) => c.classList.toggle('folded', i >= n));

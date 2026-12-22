@@ -21,6 +21,7 @@ async function expectOffer(tb: Tether, offer: typeof INSTALL | null): Promise<vo
     await expect(button(tb)).toBeHidden();
     return;
   }
+  await tb.openActions();
   await expect(button(tb)).toBeVisible();
   await expect(button(tb).locator('span')).toHaveText(offer.label);
   await expect(button(tb)).toHaveAttribute('title', offer.title);
@@ -42,7 +43,7 @@ test.describe('in a browser that can install the app', () => {
     expect(await fake.desktopCalls()).toEqual([{ method: 'install.state', args: [] }]);
 
     // request() resolves 'installed': v1 asks state() again and offers Open.
-    await button(tb).click();
+    await tb.act(button(tb));
     await expectOffer(tb, OPEN);
     expect(await fake.desktopCalls()).toEqual([
       { method: 'install.state', args: [] },
@@ -51,7 +52,7 @@ test.describe('in a browser that can install the app', () => {
     ]);
 
     // open() resolves 'opened': the button stays as it is.
-    await button(tb).click();
+    await tb.act(button(tb));
     await expect
       .poll(async () => (await fake.desktopCalls()).map((c) => c.method))
       .toEqual(['install.state', 'install.request', 'install.state', 'install.open']);
@@ -62,7 +63,7 @@ test.describe('in a browser that can install the app', () => {
   test('already installed: Open app at once', async ({ tb }) => {
     const fake = await bootDesktop(tb, { kind: 'browser', installState: 'installed' });
     await expectOffer(tb, OPEN);
-    await button(tb).click();
+    await tb.act(button(tb));
     await expect
       .poll(async () => (await fake.desktopCalls()).map((c) => c.method))
       .toEqual(['install.state', 'install.open']);
@@ -83,7 +84,7 @@ test.describe('in a browser that can install the app', () => {
 
   test('a cancelled install request keeps Install app', async ({ tb }) => {
     const fake = await bootDesktop(tb, { kind: 'browser', requestResult: 'cancelled' });
-    await button(tb).click();
+    await tb.act(button(tb));
     await expect
       .poll(async () => (await fake.desktopCalls()).map((c) => c.method))
       .toEqual(['install.state', 'install.request']);
@@ -92,7 +93,7 @@ test.describe('in a browser that can install the app', () => {
 
   test('a request that ends in another state hides the button', async ({ tb }) => {
     const fake = await bootDesktop(tb, { kind: 'browser', requestResult: 'unsupported' });
-    await button(tb).click();
+    await tb.act(button(tb));
     await expectOffer(tb, null);
     expect((await fake.desktopCalls()).map((c) => c.method)).toEqual([
       'install.state',
@@ -103,7 +104,7 @@ test.describe('in a browser that can install the app', () => {
   test('a rejected request changes nothing and reports no error', async ({ tb }) => {
     const fake = await bootDesktop(tb, { kind: 'browser' });
     await fake.failNext({ op: 'desktop.install.request', code: 'unavailable' });
-    await button(tb).click();
+    await tb.act(button(tb));
     await expect
       .poll(async () => (await fake.desktopCalls()).map((c) => c.method))
       .toEqual(['install.state', 'install.request']);

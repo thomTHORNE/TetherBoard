@@ -1,5 +1,5 @@
 
-/* Layout: full-bleed pannable canvas; flat floating toolbar top-left (boards, new card, status), zoom bar bottom-right; quiet surfaces, one blue accent */
+/* Layout: full-bleed pannable canvas; three things on the top edge (board and status, the field, edit or read); quiet surfaces, one blue accent */
 :root {
   --canvas: #ffffff;
   --grid: #e6e5e3;
@@ -18,6 +18,9 @@
   --accent-hover: #1f73c7;
   --accent-ink: #ffffff;
   --accent-soft: #e5f2fc;
+  /* Between the text and its muted grey; and a control's grey, opaque over the board. */
+  --soft: color-mix(in srgb, var(--fg) 60%, var(--muted));
+  --field: linear-gradient(var(--hover), var(--hover)), var(--panel);
   --link: #dcc28f;
   --link-hi: #cb9434;
   --done: #2783de;
@@ -142,7 +145,10 @@ body.resizing, body.resizing * { cursor: nwse-resize !important; }
 .lane-tools-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--line); }
 .lane-tools button.danger, .lane-tools button.danger:hover { color: var(--danger); }
 .lane-tools button.danger:hover { background: var(--danger-soft); }
-.lane-tools svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* The line icons of every bar, row and chip. */
+.lane-tools svg, .frame-min svg, .frame-style svg, .btn svg, .board-btn svg, .mode svg, .act > svg, .by-click svg, .filter-opt svg, .view-chip > svg {
+  width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 #world.moving { will-change: transform; }
 svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
@@ -192,7 +198,6 @@ svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overfl
 }
 .frame-min { order: -1; }
 .frame-min:hover, .frame-style:hover { color: var(--fg); background: var(--hover); }
-.frame-min svg, .frame-style svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .frame:not(.min) .tile-count { display: block; font-size: 13.5px; white-space: nowrap; }
 .frame:not(.min) .tile-count::before { content: "· "; }
 .frame-style, .tile-count, .tile-body { display: none; }
@@ -650,20 +655,30 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .app.readonly .card { cursor: default; }
 .app.readonly .card-del, .app.readonly .tag-add, .app.readonly .resize { display: none; }
 
+/* Three things on the edge (docs/proposals/toolbar.md, Desktop 1): the board, the field in the middle, the mode. */
 .toolbar {
-  position: fixed; z-index: 200; top: calc(10px + env(safe-area-inset-top, 0px)); left: max(10px, env(safe-area-inset-left, 0px));
-  right: max(10px, env(safe-area-inset-right, 0px)); pointer-events: none;
-  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  position: fixed; z-index: 200; top: calc(11px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px)); pointer-events: none;
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 37.5vw, 480px) minmax(0, 1fr); align-items: center; gap: 12px;
 }
-.toolbar > * { pointer-events: auto; }
-.brand {
-  display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px 0 8px; border-radius: 6px;
-  background: var(--panel); box-shadow: var(--shadow-card);
-  font-weight: 600; font-size: 14px; margin-right: 4px;
+.bar-left, .bar-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.bar-right { justify-content: flex-end; }
+.bar-left > *, .bar-right > *, .tag-filter { pointer-events: auto; }
+/* Not see-through: a card under the name would make it unreadable. */
+.board-btn {
+  flex: 0 1 auto; min-width: 92px; height: 32px; padding: 0 9px; border: 0; border-radius: 6px; background: var(--canvas); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap;
 }
-.brand svg { width: 18px; height: 18px; }
+.board-btn:hover, .board-btn[aria-expanded="true"] { background: linear-gradient(var(--hover), var(--hover)), var(--canvas); }
+.board-btn .brand { width: 18px; height: 18px; }
 .brand .mark-a { stroke: var(--accent); }
 .brand .mark-b { stroke: var(--muted); }
+#board-name { overflow: hidden; text-overflow: ellipsis; }
+.mode { display: inline-flex; align-items: center; gap: 2px; flex: none; height: 32px; padding: 0 3px; border-radius: 6px; background: var(--field); font-size: 13px; cursor: default; }
+.mode span { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 5px; color: var(--faint); }
+.mode .on { background: var(--pop); color: var(--accent); font-weight: 500; box-shadow: var(--shadow-card); }
+/* Its status already says "View only", and Edit would be untrue. */
+.app.readonly .mode { display: none; }
 .btn {
   height: 32px; padding: 0 10px; border-radius: 6px; border: 0; background: var(--panel); box-shadow: var(--shadow-card);
   display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500; color: var(--fg);
@@ -672,22 +687,15 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .btn:hover { background: var(--hover); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
 .btn.primary:hover { background: var(--accent-hover); }
-.btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .btn:disabled { opacity: .45; cursor: default; }
-.btn.icon { width: 32px; padding: 0; justify-content: center; }
-.hist { display: inline-flex; gap: 2px; }
 #theme-btn .ti { display: none; color: var(--muted); }
 #theme-btn:hover .ti { color: var(--fg); }
 #theme-btn[data-mode="system"] .ti-system, #theme-btn[data-mode="light"] .ti-light, #theme-btn[data-mode="dark"] .ti-dark { display: block; }
-#board-btn { max-width: min(280px, 60vw); }
-#board-btn[aria-expanded="true"] { background: var(--hover); }
-#board-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.board-icon { color: var(--muted); }
 .status {
-  height: 26px; padding: 0 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px;
-  color: var(--muted); font-size: 12.5px; margin-left: 4px;
+  flex: 0 1 auto; min-width: 5.6em; height: 28px; padding: 0 10px; border-radius: 14px; background: var(--field);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 500; line-height: 28px; color: var(--soft);
 }
-.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--faint); }
+.status::before { content: ""; display: inline-block; vertical-align: 1px; margin-right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--faint); }
 .status[data-kind="saved"]::before { background: var(--ok); }
 .status[data-kind="saving"]::before { background: var(--accent); animation: pulse 1s ease-in-out infinite; }
 .status[data-kind="warn"]::before { background: var(--warn); }
@@ -746,20 +754,14 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .io-msg[data-kind="error"] { color: var(--danger); }
 .app.readonly #import-label { display: none; }
 
-.zoombar {
-  position: fixed; z-index: 200; right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  display: flex; align-items: center; border-radius: 6px; background: var(--panel); box-shadow: var(--shadow-card); overflow: hidden;
-}
-.zoombar button { height: 30px; min-width: 30px; padding: 0 8px; border: 0; background: transparent; cursor: pointer; color: var(--muted); display: grid; place-items: center; transition: color .12s, background-color .12s; }
-.zoombar button:hover { color: var(--fg); background: var(--hover); }
-.zoombar svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#zoom-level { min-width: 50px; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+/* Beside the empty board's invitation only: a board in use needs no lesson. */
 .hint {
   position: fixed; z-index: 200; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  color: var(--faint); font-size: 12px; display: flex; gap: 14px; flex-wrap: wrap; pointer-events: none; max-width: calc(100% - 200px);
+  color: var(--faint); font-size: 12px; display: none; gap: 14px; flex-wrap: wrap; pointer-events: none; max-width: calc(100% - 24px);
 }
 .hint kbd { font-family: inherit; color: var(--muted); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); border-radius: 3px; padding: 0 4px; }
-@media (max-width: 640px) { .hint { display: none; } }
+.empty:not([hidden]) + .hint { display: flex; }
+@media (max-width: 640px) { .empty:not([hidden]) + .hint { display: none; } }
 
 .empty {
   position: fixed; z-index: 150; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(360px, calc(100% - 32px));
@@ -774,51 +776,102 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .empty-art .ea-dot { fill: var(--card); stroke: var(--accent); }
 .empty-art .ea-end { fill: var(--accent); }
 
-.lens { display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 7px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); flex: none; }
-.lens-label { padding: 0 6px 0 5px; font-size: 12px; color: var(--muted); }
-.lens button { height: 24px; padding: 0 9px; border: 0; border-radius: 5px; background: transparent; cursor: pointer; font: inherit; font-size: 12.5px; color: var(--muted); }
+.lens { display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; background: linear-gradient(var(--hover), var(--hover)), var(--pop); }
+.lens button { height: 22px; padding: 0 8px; border: 0; border-radius: 4px; background: transparent; cursor: pointer; font-size: 12px; color: var(--muted); }
 .lens button:hover { color: var(--fg); }
 .lens button[aria-checked="true"] { background: var(--pop); color: var(--accent); font-weight: 500; box-shadow: var(--shadow-card); }
-.lens-hint { font-size: 12px; color: var(--muted); white-space: nowrap; }
-/* The field (docs/proposals/toolbar.md section 2). Until the tools leave the bar (row 14C) it only takes the
-   window's extra width, so it pushes nothing onto a second row; its extra 2px of height moves nothing either. */
+/* Gives way to the chips. */
+.lens-hint { flex: 0 9999 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--muted); }
+/* The field (docs/proposals/toolbar.md section 2). */
 .tag-filter {
-  position: relative; flex: none; width: clamp(248px, calc(100vw - 1032px), 480px); max-width: 100%; height: 34px; margin: -1px 0; padding: 0 8px 0 12px;
-  border-radius: 8px; background: linear-gradient(var(--hover), var(--hover)), var(--panel);
+  position: relative; min-width: 0; height: 34px; padding: 0 8px 0 12px;
+  border-radius: 8px; background: var(--field);
   display: flex; align-items: center; gap: 7px; font-size: 13px; white-space: nowrap; cursor: text;
 }
 .tag-filter.open { background: var(--panel); box-shadow: 0 0 0 2px var(--accent); }
 .tag-filter > svg { width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; flex: none; }
-.tag-filter:not(.open) > svg, .tag-filter:not(.showing) > .field-lead, .tag-filter.open > :is(.field-lead, .view-chip, .filter-chips, .field-more), .view-chip.folded { display: none; }
+.tag-filter:not(.open) > svg, .tag-filter.acting > :is(svg, .filter-count), .tag-filter:not(.showing) > .field-lead, .tag-filter.open > :is(.field-lead, .view-chip, .filter-chips, .field-more, .lens-hint, .field-space), .view-chip.folded { display: none; }
 .field-lead { flex: none; line-height: 20px; color: var(--muted); }
 /* Too narrow for the word and a whole chip: the chip says more. */
-@media (max-width: 1319px) { .tag-filter > .field-lead { display: none; } }
+@media (max-width: 1100px) { .tag-filter > .field-lead { display: none; } }
 /* Its chips stand on the field's own line, after the lens and Solo. */
 .filter-chips { display: contents; }
 .tag.view-chip { cursor: default; flex: 0 1 auto; min-width: 40px; max-width: 140px; height: 22px; padding: 0 7px; gap: 5px; border-radius: 5px; font-size: 12px; font-weight: 500; line-height: 18px; }
 .measure .view-chip { flex: none; }
 .tag.view-chip:hover { background: color-mix(in srgb, var(--tc) 16%, var(--card)); }
-.tag.view-chip.fades { background: var(--line); color: color-mix(in srgb, var(--fg) 60%, var(--muted)); }
+.tag.view-chip.fades { background: var(--line); color: var(--soft); }
 .view-chip b { font-weight: inherit; }
-.view-chip > svg { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.view-chip > svg { width: 12px; height: 12px; }
 .chip-x { flex: none; border: 0; background: transparent; color: inherit; cursor: pointer; width: 16px; height: 16px; margin: 0 -4px; padding: 0; border-radius: 3px; display: grid; place-items: center; opacity: .7; }
 .chip-x:hover { opacity: 1; background: color-mix(in srgb, currentColor 18%, transparent); }
 .chip-x svg { width: 8px; height: 8px; stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; }
-.field-more { flex: none; height: 22px; padding: 0 7px; border: 0; border-radius: 5px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-strong); cursor: pointer; font-size: 12px; font-weight: 500; color: color-mix(in srgb, var(--fg) 60%, var(--muted)); }
+.field-more { flex: none; height: 22px; padding: 0 7px; border: 0; border-radius: 5px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-strong); cursor: pointer; font-size: 12px; font-weight: 500; color: var(--soft); }
 .field-more:hover { color: var(--fg); }
 #filter-input { flex: 1 1 0; min-width: 8px; height: 28px; border: 0; background: transparent; color: var(--fg); font: inherit; outline: none; padding: 0; }
 #filter-input::placeholder { color: var(--muted); opacity: 1; }
 .tag-filter.showing:not(.open) #filter-input::placeholder { color: transparent; }
 .filter-count { flex: none; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .filter-count:empty { display: none; }
-/* Centred on the window, not the bar; `top` is set where it is drawn. */
-.filter-menu {
+.field-space { flex: none; padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: pointer; line-height: 1; }
+.field-space kbd, .act-row > kbd, .act kbd, .zoom button {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 4px;
+  background: var(--hover); box-shadow: inset 0 0 0 1px var(--line); font: 500 11.5px/1 var(--font-body); color: var(--soft);
+}
+/* What is open under the field: the results, or the action list; on a touch screen both. Centred on the window; `top` is set where it opens. */
+.field-drop {
   position: fixed; z-index: 270; left: max(10px, calc(50% - 320px)); width: min(640px, calc(100vw - 20px));
-  max-height: min(620px, calc(100vh - 120px)); padding: 6px; display: flex; flex-direction: column;
+  max-height: min(620px, calc(100dvh - 72px)); padding: 6px; display: flex; flex-direction: column;
   border-radius: 12px; background: var(--pop); box-shadow: var(--shadow-pop); animation: pop-in .12s var(--ease); cursor: default;
-  white-space: normal;
+  white-space: normal; overflow-y: auto;
+}
+.filter-menu { display: flex; flex-direction: column; min-height: 0; }
+/* Together they scroll as one. */
+.both > .filter-menu { flex: none; }
+.both #field-search { display: none; }
+.both > .filter-menu > .filter-foot { display: none; }
+.both > .field-actions { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.field-actions:focus { outline: none; }
+.act-cols { display: flex; gap: 6px; }
+.act-cols > div { flex: 1; min-width: 0; }
+.act-cols h3 { margin: 0; padding: 8px 8px 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.act {
+  width: 100%; height: 30px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; text-align: left;
+  display: flex; align-items: center; gap: 9px; font-size: 13.5px; white-space: nowrap;
+}
+.act > span:first-of-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#field-search > svg, .act-row > div > svg, #field-boards > svg { color: var(--muted); }
+button.act { cursor: pointer; }
+button.act:not(:disabled):hover { background: var(--hover); }
+.act:focus-visible { outline: none; background: var(--accent-soft); }
+/* Not now is grey with its key; planned is grey with the word. */
+button.act:disabled, .act[aria-disabled] { color: var(--faint); cursor: default; }
+button.act:disabled kbd { color: inherit; }
+.planned { flex: none; padding: 1px 7px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 11.5px; font-weight: 500; line-height: 18px; color: var(--muted); }
+.by-click { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); }
+.by-click svg { width: 12px; height: 12px; stroke: var(--faint); }
+.act-row { display: flex; align-items: center; padding-right: 8px; border-radius: 6px; }
+.act-row > .act { flex: 1; width: auto; min-width: 0; }
+.act-more { flex: none; }
+.act-row > kbd { margin-left: 9px; }
+.zoom { display: inline-flex; align-items: center; gap: 2px; }
+.zoom button { border: 0; cursor: pointer; }
+.field-space:hover kbd, .zoom button:hover { color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-strong); }
+#zoom-level { min-width: 44px; background: none; box-shadow: none; font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+/* Keys and "click" say nothing to a finger. */
+@media (max-width: 759px), (pointer: coarse) {
+  .field-actions :is(kbd, .by-click, .filter-foot) { display: none; }
+  .act { height: 40px; }
+  .zoom button, .lens button { min-width: 36px; height: 32px; }
+}
+@media (max-width: 759px) {
+  .toolbar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }
+  .tag-filter { grid-area: 2 / 1 / auto / -1; }
+  .field-space { display: none; }
+  .field-drop { max-height: calc(100dvh - 104px); }
+  .act-cols { flex-direction: column; gap: 0; }
 }
 .filter-list { overflow-y: auto; min-height: 0; }
+.both > .filter-menu > .filter-list { overflow: visible; }
 .filter-group { display: flex; }
 .filter-group + .filter-group { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 4px; }
 .filter-group h3 { flex: none; width: 92px; margin: 0; padding: 7px 0 0 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
@@ -833,7 +886,6 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 }
 .filter-opt:hover { background: var(--hover); }
 .filter-opt.on { background: var(--accent-soft); }
-.filter-opt svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .filter-opt[data-key^="board:"] svg { color: var(--muted); }
 .filter-opt .tag-label { overflow: hidden; text-overflow: ellipsis; }
 .filter-opt small { flex: 0 9999 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12.5px; }

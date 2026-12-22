@@ -36,7 +36,7 @@ async function clickLine(tb: Tb, x: number, y: number): Promise<void> {
 test.describe('placing a lane', () => {
   test('Lane, click, title: the first lane is saved across, last in the board', async ({ tb }) => {
     await bootBoard(tb, boardDoc('Lanes', 1, [c1]));
-    await tb.page.locator('#add-lane').click();
+    await tb.act('#add-lane');
     await expect(hint(tb)).toBeVisible();
     await expect(hint(tb).getByRole('radio', { name: 'Across' })).toHaveAttribute(
       'aria-checked',
@@ -439,7 +439,7 @@ test.describe('lane design (row 11D)', () => {
     tb,
   }) => {
     await bootBoard(tb, boardDoc('Lanes', 1, [c1]));
-    await tb.page.locator('#add-lane').click();
+    await tb.act('#add-lane');
     await expect(hint(tb)).toHaveText(/^Lanes run\s*Across\s*Down\s*Tab$/);
     await tb.page.mouse.move(300, 300);
     const guide = tb.page.locator('#lane-guide');
@@ -460,7 +460,7 @@ test.describe('lane design (row 11D)', () => {
     tb,
   }) => {
     await bootBoard(tb, seeded);
-    await tb.page.locator('#add-lane').click();
+    await tb.act('#add-lane');
     await tb.page.mouse.click(300, 600);
     const note = tb.page.locator('#lane-input-hint');
     await expect(note).toBeVisible();
