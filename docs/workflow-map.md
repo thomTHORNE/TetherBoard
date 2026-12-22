@@ -77,3 +77,13 @@ Design: `docs/proposals/board-lock.md`, the first version: the D3 toolbar's Edit
 | 13A | Board lock: saving format (`lock`, every switch name), pure `src/lock/`, the lock in `store.meta` and every `bodyOf()` caller, merge, `canEdit()` across the guards, `setLocked()`, change inbox waiting while locked, export and import, board format doc, schema, Claude guide | Medium | An additive format change on the save path: one missed `bodyOf()` or `store.meta` caller silently drops the lock; one reviewer checks old boards save byte-identical and that undo never changes the lock | Proposed | |
 | 13B | Lock interface: Edit/Read switch, "Locked for everyone" chip, refusal note, board list padlock, design pass against mockups L1–L3 | Light | Interaction and visuals only; the format and the guards are done in 13A, the switch only calls `setLocked()` | Proposed | |
 | 13C | Per-switch lock (`board-lock-advanced.md`): the switches menu (mockup L4), side effects, `needs()` and `violations()` | Medium | Writes into saved boards and changes what each gesture may do; deferred | Deferred | |
+
+## Desktop toolbar (proposed 2026-12-22)
+
+Design: `docs/proposals/toolbar.md`, mockups Desktop 1–3 on the toolbar canvas. Decisions T1–T4 need the user's approval. PRs are opened in this order, each after the previous one merges. Independent of the board lock (rows 13A, 13B). The mobile toolbar is a later redesign.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 14A | Search: cards, filters, frames, lanes, links, image notes and boards in one result list, in today's filter bar (Desktop 3) | Light | Only reads the boards already in memory; pure logic with unit tests | Proposed | |
+| 14B | The field at rest: "Showing" with lens, Solo and filter chips, long values, "+N" (Desktop 1) | Light | Per-viewer display only; filter and lens rules don't change | Proposed | |
+| 14C | Space and the action list: the tools, lens, theme and zoom move into the field, planned rows greyed, the edge cleared (Desktop 1, 2) | Light | Moves controls and calls the same functions; nothing new is saved. About 25 end-to-end files need a helper to reach the moved controls | Proposed | |
