@@ -28,50 +28,65 @@
   </div>
 
   <header class="toolbar">
-    <div class="brand">
-      <svg viewBox="0 0 18 18" aria-hidden="true"><rect class="mark-a" x="1.5" y="2.5" width="7" height="5" rx="1.5" fill="none" stroke-width="1.5"/><rect class="mark-b" x="9.5" y="10.5" width="7" height="5" rx="1.5" fill="none" stroke-width="1.5"/><path class="mark-a" d="M8.5 5h2.5a2 2 0 0 1 2 2v3.5" fill="none" stroke-width="1.5"/></svg>
-      Tether
+    <div class="bar-left">
+      <button class="board-btn" id="board-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="board-panel" title="Switch board">
+        <svg class="brand" viewBox="0 0 18 18" aria-hidden="true"><rect class="mark-a" x="1.5" y="2.5" width="7" height="5" rx="1.5" fill="none" stroke-width="1.5"/><rect class="mark-b" x="9.5" y="10.5" width="7" height="5" rx="1.5" fill="none" stroke-width="1.5"/><path class="mark-a" d="M8.5 5h2.5a2 2 0 0 1 2 2v3.5" fill="none" stroke-width="1.5"/></svg>
+        <span id="board-name">Boards</span>
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 5.5l3 3 3-3"/></svg>
+      </button>
+      <span class="status" id="status" data-kind="idle">Opening boards…</span>
     </div>
-    <button class="btn" id="board-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="board-panel" title="Switch board">
-      <svg class="board-icon" viewBox="0 0 14 14"><rect x="1.5" y="2" width="11" height="10" rx="2"/><path d="M5.5 2v10"/></svg>
-      <span id="board-name">Boards</span>
-      <svg viewBox="0 0 14 14"><path d="M4 5.5l3 3 3-3"/></svg>
-    </button>
-    <button class="btn primary" id="new-card" type="button" disabled><svg viewBox="0 0 14 14"><path d="M7 2v10M2 7h10"/></svg>New card</button>
-    <button class="btn" id="tidy" type="button" disabled title="Arrange cards in columns so connections run as straight as possible"><svg viewBox="0 0 14 14"><rect x="1.5" y="2" width="4" height="3" rx="1"/><rect x="8.5" y="2" width="4" height="3" rx="1"/><rect x="8.5" y="9" width="4" height="3" rx="1"/><path d="M5.5 3.5h3M7 3.5v7h1.5"/></svg>Tidy</button>
-    <span class="hist">
-      <button class="btn icon" id="undo" type="button" disabled title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 14 14"><path d="M4.5 2.5L2 5l2.5 2.5"/><path d="M2 5h6.5a3.5 3.5 0 0 1 0 7H5"/></svg></button>
-      <button class="btn icon" id="redo" type="button" disabled title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 14 14"><path d="M9.5 2.5L12 5 9.5 7.5"/><path d="M12 5H5.5a3.5 3.5 0 0 0 0 7H9"/></svg></button>
-    </span>
-    <button class="btn" id="add-frame" type="button" disabled title="Group the selected cards in a frame (F)"><svg viewBox="0 0 14 14"><rect x="1.5" y="1.5" width="11" height="11" rx="2"/><path d="M1.5 4.5h11"/></svg>Frame</button>
-    <button class="btn" id="add-lane" type="button" disabled title="Add a lane across or down the board (L)"><svg viewBox="0 0 14 14"><path d="M1.5 7h11"/><path d="M7 7v5.5"/></svg>Lane</button>
-    <button class="btn" id="add-image" type="button" disabled title="Add an image (or paste it with Ctrl+V, or drop a file on the board)"><svg viewBox="0 0 14 14"><rect x="1.5" y="2.5" width="11" height="9" rx="1.5"/><circle cx="5" cy="6" r="1.1"/><path d="M12.5 9.5l-3-3-6 5"/></svg>Image</button>
-    <input type="file" id="image-file" accept="image/*" multiple hidden>
     <div class="tag-filter" id="tag-filter" role="search">
-      <svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4"/><path d="M9 9l3 3"/></svg>
+      <svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-find"/></svg>
       <span class="field-lead" id="field-lead">Showing</span>
-      <span class="tag view-chip fades" id="lens-chip" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7s2-4 5.5-4 5.5 4 5.5 4-2 4-5.5 4-5.5-4-5.5-4z"/><circle cx="7" cy="7" r="1.6"/></svg><span class="tag-label" id="lens-name"></span><button class="chip-x" type="button" id="lens-end" aria-label="Show all cards" title="Show all cards"><svg viewBox="0 0 9 9"><path d="M2 2l5 5M7 2L2 7"/></svg></button></span>
-      <span class="tag view-chip fades" id="solo-chip" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7s2-4 5.5-4 5.5 4 5.5 4-2 4-5.5 4-5.5-4-5.5-4z"/><circle cx="7" cy="7" r="1.6"/></svg><span class="tag-label">Solo: <b id="solo-name"></b></span><button class="chip-x" type="button" id="solo-end" aria-label="End solo (Esc)" title="End solo (Esc)"><svg viewBox="0 0 9 9"><path d="M2 2l5 5M7 2L2 7"/></svg></button></span>
+      <span class="tag view-chip fades" id="lens-chip" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-eye"/></svg><span class="tag-label" id="lens-name"></span><button class="chip-x" type="button" id="lens-end" title="Show all cards"><svg viewBox="0 0 9 9"><path d="M2 2l5 5M7 2L2 7"/></svg></button></span>
+      <span class="tag view-chip fades" id="solo-chip" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-eye"/></svg><span class="tag-label">Solo: <b id="solo-name"></b></span><button class="chip-x" type="button" id="solo-end" title="End solo (Esc)"><svg viewBox="0 0 9 9"><path d="M2 2l5 5M7 2L2 7"/></svg></button></span>
       <div class="filter-chips" id="filter-chips"></div>
       <button class="field-more" type="button" id="filter-more" aria-label="Show everything that shapes the view" title="Show everything that shapes the view" hidden></button>
-      <input type="text" id="filter-input" placeholder="Find or show" autocomplete="off" aria-label="Search the board, filter cards by tag, or go to a card number" aria-controls="filter-menu">
+      <span class="lens-hint" id="lens-hint" role="status" hidden>No Focus cards yet: press 1 on a card</span>
+      <input type="text" id="filter-input" placeholder="Do, find or show" autocomplete="off" aria-label="Search the board, filter cards by tag, go to a card number, or run an action" aria-controls="filter-menu">
       <span class="filter-count" id="filter-count"></span>
-      <div class="filter-menu" id="filter-menu" hidden></div>
+      <button class="field-space" id="field-space" type="button" aria-label="Actions (Space)" title="Everything you can do (Space)" aria-controls="field-actions"><kbd>Space</kbd></button>
+      <div class="field-drop" id="field-drop" hidden>
+        <div class="filter-menu" id="filter-menu" hidden></div>
+        <div class="field-actions" id="field-actions" role="dialog" aria-label="Actions" tabindex="-1" hidden>
+    <div class="act-cols">
+    <div>
+    <h3>Make</h3>
+    <button class="act" id="new-card" type="button" disabled><svg viewBox="0 0 14 14"><g id="i-card"><rect x="2" y="3" width="10" height="8" rx="1.5"/><path d="M4.5 6h5M4.5 8.5h3"/></g></svg><span>New card</span><kbd>N</kbd></button>
+    <button class="act" id="add-frame" type="button" disabled title="Group the selected cards in a frame (F)"><svg viewBox="0 0 14 14"><g id="i-frame"><rect x="1.5" y="1.5" width="11" height="11" rx="2"/><path d="M1.5 4.5h11"/></g></svg><span>Frame</span><kbd>F</kbd></button>
+    <button class="act" id="add-lane" type="button" disabled title="Add a lane across or down the board (L)"><svg viewBox="0 0 14 14"><g id="i-lane"><path d="M1.5 7h11"/><path d="M7 7v5.5"/></g></svg><span>Lane</span><kbd>L</kbd></button>
+    <button class="act" id="add-image" type="button" disabled title="Add an image (or paste it with Ctrl+V, or drop a file on the board)"><svg viewBox="0 0 14 14"><rect x="1.5" y="2.5" width="11" height="9" rx="1.5"/><circle cx="5" cy="6" r="1.1"/><path d="M12.5 9.5l-3-3-6 5"/></svg><span>Image</span><kbd>I</kbd></button>
+    <div class="act" aria-disabled="true"><svg viewBox="0 0 14 14"><g id="i-link"><path d="M6 8a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 8 2.5l-.8.8"/><path d="M8 6a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 6 11.5l.8-.8"/></g></svg><span>Link selected cards</span><span class="planned">Planned</span></div>
+    <h3>Arrange</h3>
+    <button class="act" id="undo" type="button" disabled><svg viewBox="0 0 14 14"><path d="M4.5 2.5L2 5l2.5 2.5"/><path d="M2 5h6.5a3.5 3.5 0 0 1 0 7H5"/></svg><span>Undo</span><kbd>Ctrl Z</kbd></button>
+    <button class="act" id="redo" type="button" disabled><svg viewBox="0 0 14 14"><path d="M9.5 2.5L12 5 9.5 7.5"/><path d="M12 5H5.5a3.5 3.5 0 0 0 0 7H9"/></svg><span>Redo</span><kbd>Ctrl ⇧ Z</kbd></button>
+    <button class="act" id="tidy" type="button" disabled title="Arrange cards in columns so connections run as straight as possible"><svg viewBox="0 0 14 14"><rect x="1.5" y="2" width="4" height="3" rx="1"/><rect x="8.5" y="2" width="4" height="3" rx="1"/><rect x="8.5" y="9" width="4" height="3" rx="1"/><path d="M5.5 3.5h3M7 3.5v7h1.5"/></svg><span>Tidy</span><small class="by-click"><svg viewBox="0 0 14 14"><g id="i-click"><path d="M3 1.5l8 5-3.6.9L6 11z"/></g></svg>click</small></button>
     </div>
-    <div class="lens" id="lens" role="radiogroup" aria-label="Show" title="Show everything, only what is current, or what is in focus">
-      <span class="lens-label" aria-hidden="true">Show</span>
-      <button type="button" role="radio" data-lens="all" aria-checked="true">All</button>
-      <button type="button" role="radio" data-lens="current" aria-checked="false">Current</button>
-      <button type="button" role="radio" data-lens="focus" aria-checked="false">Focus</button>
+    <div>
+    <h3>Find and show</h3>
+    <button class="act" id="field-search" type="button"><svg viewBox="0 0 14 14"><g id="i-find"><circle cx="6" cy="6" r="4"/><path d="M9 9l3 3"/></g></svg><span>Search</span><kbd>Space</kbd></button>
+    <div class="act-row" data-stay><button class="act" id="lens-step" type="button" title="Show the next: All, Current, Focus"><svg viewBox="0 0 14 14"><g id="i-eye"><path d="M1.5 7s2-4 5.5-4 5.5 4 5.5 4-2 4-5.5 4-5.5-4-5.5-4z"/><circle cx="7" cy="7" r="1.6"/></g></svg><span>Show</span></button><div class="lens act-more" id="lens" role="radiogroup" aria-label="Show" title="Show everything, only what is current, or what is in focus"><button type="button" role="radio" data-lens="all" aria-checked="true">All</button><button type="button" role="radio" data-lens="current" aria-checked="false">Current</button><button type="button" role="radio" data-lens="focus" aria-checked="false">Focus</button></div><kbd>V</kbd></div>
+    <button class="act" id="zoom-fit" type="button"><svg viewBox="0 0 14 14"><path d="M1.5 4.5v-3h3M9.5 1.5h3v3M12.5 9.5v3h-3M4.5 12.5h-3v-3"/></svg><span>Fit the board</span><kbd>0</kbd></button>
+    <div class="act-row" data-stay><div class="act"><svg viewBox="0 0 14 14"><use href="#i-find"/></svg><span>Zoom</span></div><span class="act-more zoom" role="group" aria-label="Zoom"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-level" aria-label="Reset zoom to 100%" title="Back to 100%">100%</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button></span></div>
+    <div class="act" aria-disabled="true"><svg viewBox="0 0 14 14"><rect x="1.5" y="2" width="11" height="10" rx="2"/><path d="M8.5 2v10"/></svg><span>Siblings and Focus list</span><span class="planned">Planned</span></div>
+    <div class="act" aria-disabled="true"><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="2.5"/><path d="M7 1v3M7 10v3M1 7h3M10 7h3"/></svg><span>Scanner</span><span class="planned">Planned</span></div>
+    <h3>Board</h3>
+    <button class="act" id="field-boards" type="button"><svg viewBox="0 0 14 14"><g id="i-board"><rect x="1.5" y="2" width="11" height="10" rx="2"/><path d="M5.5 2v10"/></g></svg><span>Boards, export, import</span><kbd>B</kbd></button>
+    <button class="act" id="theme-btn" type="button" data-stay><svg class="ti ti-system" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5"/><path d="M7 2a5 5 0 0 0 0 10z" fill="currentColor"/></svg><svg class="ti ti-light" viewBox="0 0 14 14"><circle cx="7" cy="7" r="2.5"/><path d="M7 1.3v1.4M7 11.3v1.4M1.3 7h1.4M11.3 7h1.4M3 3l1 1M10 10l1 1M3 11l1-1M10 4l1-1"/></svg><svg class="ti ti-dark" viewBox="0 0 14 14"><path d="M11.8 8.7A5 5 0 1 1 5.3 2.2a4 4 0 0 0 6.5 6.5z"/></svg><span id="theme-name"></span><small class="by-click"><svg viewBox="0 0 14 14"><use href="#i-click"/></svg>click</small></button>
+    <button class="act" id="install-app" type="button" hidden><svg viewBox="0 0 14 14"><path d="M7 2v7M4 6.5L7 9.5l3-3M2.5 12h9"/></svg><span>Install app</span><small class="by-click"><svg viewBox="0 0 14 14"><use href="#i-click"/></svg>click</small></button>
+    <div class="act" aria-disabled="true"><svg viewBox="0 0 14 14"><g id="i-lock"><rect x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></g></svg><span>Read (lock the board)</span><span class="planned">Planned</span></div>
+    <div class="act" aria-disabled="true"><svg viewBox="0 0 14 14"><path d="M1.5 8h3l1 1.5h3l1-1.5h3"/><path d="M3 2.5h8l1.5 5.5v4h-11v-4z"/></svg><span>Changes from outside</span><span class="planned">Planned</span></div>
     </div>
-    <span class="lens-hint" id="lens-hint" role="status" hidden>No Focus cards yet: press 1 on a card</span>
-    <button class="btn icon" id="theme-btn" type="button" data-mode="system" aria-label="Theme: System" title="Theme: System (follows your device). Click for Light">
-      <svg class="ti ti-system" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M7 2a5 5 0 0 0 0 10z" fill="currentColor"/></svg>
-      <svg class="ti ti-light" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="2.5"/><path d="M7 1.3v1.4M7 11.3v1.4M1.3 7h1.4M11.3 7h1.4M3 3l1 1M10 10l1 1M3 11l1-1M10 4l1-1"/></svg>
-      <svg class="ti ti-dark" viewBox="0 0 14 14" aria-hidden="true"><path d="M11.8 8.7A5 5 0 1 1 5.3 2.2a4 4 0 0 0 6.5 6.5z"/></svg>
-    </button>
-    <span class="status" id="status" data-kind="idle">Opening boards…</span>
-    <button class="btn" id="install-app" type="button" hidden><svg viewBox="0 0 14 14"><path d="M7 2v7M4 6.5L7 9.5l3-3M2.5 12h9"/></svg><span>Install app</span></button>
+    </div>
+    <div class="filter-foot">A key runs its row · Space searches · ↑ ↓ Enter also work · Esc closes</div>
+    </div>
+    </div>
+    </div>
+    <div class="bar-right">
+    <div class="mode" id="mode" role="group" aria-label="Edit or read"><span class="on" aria-current="true"><svg viewBox="0 0 14 14"><path d="M2 12l.6-2.6L9.5 2.5l2 2-6.9 6.9z"/></svg>Edit</span><span aria-disabled="true" title="Planned"><svg viewBox="0 0 14 14"><use href="#i-lock"/></svg>Read</span></div>
+    </div>
+    <input type="file" id="image-file" accept="image/*" multiple hidden>
   </header>
 
   <div class="board-panel" id="board-panel" role="dialog" aria-label="Boards" hidden>
@@ -89,24 +104,6 @@
     </div>
   </div>
 
-  <div class="zoombar" role="group" aria-label="Zoom">
-    <button type="button" id="zoom-out" aria-label="Zoom out"><svg viewBox="0 0 14 14"><path d="M3 7h8"/></svg></button>
-    <button type="button" id="zoom-level" aria-label="Reset zoom to 100%">100%</button>
-    <button type="button" id="zoom-in" aria-label="Zoom in"><svg viewBox="0 0 14 14"><path d="M7 3v8M3 7h8"/></svg></button>
-    <button type="button" id="zoom-fit" aria-label="Fit all cards" title="Fit all cards"><svg viewBox="0 0 14 14"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9"/></svg></button>
-  </div>
-
-  <div class="hint" aria-hidden="true">
-    <span>Double-click canvas to add a card</span>
-    <span>Drag a card's edge dot onto another card to connect</span>
-    <span>Drag a card's corner to resize</span>
-    <span>Click a connection to change its arrow or ends</span>
-    <span><kbd>Shift</kbd> + click or drag to select several cards</span>
-    <span>Label a path from its connection toolbar</span>
-    <span>Drop a card into a frame to group it; hold <kbd>Alt</kbd> while dropping to take it out</span>
-    <span><kbd>Ctrl</kbd> + <kbd>V</kbd> pastes an image; double-click it to mark it up</span>
-    <span><kbd>Ctrl</kbd> + scroll to zoom</span>
-  </div>
   <div id="drag-tip" hidden></div>
 
   <div class="empty" id="empty" hidden>
@@ -120,6 +117,18 @@
     <h2 id="empty-title">Start your map</h2>
     <p>Add a card for each idea, then drag the dot on a card's edge onto another card to link them.</p>
     <button class="btn primary" type="button" id="empty-new"><svg viewBox="0 0 14 14"><path d="M7 2v10M2 7h10"/></svg>Add first card</button>
+  </div>
+
+  <div class="hint" aria-hidden="true">
+    <span>Double-click canvas to add a card</span>
+    <span>Drag a card's edge dot onto another card to connect</span>
+    <span>Drag a card's corner to resize</span>
+    <span>Click a connection to change its arrow or ends</span>
+    <span><kbd>Shift</kbd> + click or drag to select several cards</span>
+    <span>Label a path from its connection toolbar</span>
+    <span>Drop a card into a frame to group it; hold <kbd>Alt</kbd> while dropping to take it out</span>
+    <span><kbd>Ctrl</kbd> + <kbd>V</kbd> pastes an image; double-click it to mark it up</span>
+    <span><kbd>Ctrl</kbd> + scroll to zoom</span>
   </div>
 
   <div class="lane-hint" id="lane-hint" role="status" hidden></div>

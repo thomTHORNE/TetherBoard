@@ -13,26 +13,33 @@ import { goToFrame } from '../frames/frames';
 import { goToLane } from '../lanes/lanes-ui';
 import { goToLink } from '../links/links';
 import { flashPin } from '../pins/pins';
-import { foldChips, removePart, showingRow } from './view-chips';
+import { offered, runAction } from './actions';
+import { fieldState, setField } from './field-state';
+import { removePart, showingRow } from './view-chips';
 
+/** The rows' icons: those of the action list in index.html, or drawn here when it has none. */
 const ICONS: Readonly<Record<HitKind, string>> = {
-  card: '<rect x="2" y="3" width="10" height="8" rx="1.5"/><path d="M4.5 6h5M4.5 8.5h3"/>',
+  card: '<use href="#i-card"/>',
   filter: '<path d="M1.5 7.5V2h5.5l5.5 5.5-5.5 5.5z"/><circle cx="4.5" cy="4.8" r=".9"/>',
-  frame: '<rect x="1.5" y="1.5" width="11" height="11" rx="2"/><path d="M1.5 4.5h11"/>',
-  lane: '<path d="M1.5 7h11"/><path d="M7 7v5.5"/>',
-  link: '<path d="M6 8a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 8 2.5l-.8.8"/><path d="M8 6a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 6 11.5l.8-.8"/>',
+  frame: '<use href="#i-frame"/>',
+  lane: '<use href="#i-lane"/>',
+  link: '<use href="#i-link"/>',
   note: '<path d="M7 12.5S2.8 8.6 2.8 5.7a4.2 4.2 0 0 1 8.4 0C11.2 8.6 7 12.5 7 12.5z"/><circle cx="7" cy="5.7" r="1.2"/>',
-  board: '<rect x="1.5" y="2" width="11" height="10" rx="2"/><path d="M5.5 2v10"/>',
+  board: '<use href="#i-board"/>',
+  action: '<path d="M8 1.5L3 8h4l-1 4.5L11 6H7z"/>',
 };
 /** What Enter does, for the rows that don't go somewhere on the board. */
-const VERBS: Readonly<Partial<Record<HitKind, string>>> = { filter: 'ring', board: 'open' };
+const VERBS: Readonly<Partial<Record<HitKind, string>>> = {
+  filter: 'ring',
+  board: 'open',
+  action: 'run',
+};
 const FOOT =
   '↑ ↓ move · Enter does what the row says · #12 goes to card 12, #3.2 to its image note · is:focus filters by status · Esc goes back';
 /** The id of a category's "N more" row is this and the category's label. */
 const MORE = 'more:';
 
 interface FieldEls {
-  box: HTMLElement;
   input: HTMLInputElement;
   menu: HTMLElement;
 }
@@ -56,6 +63,7 @@ const groups = (): Group[] =>
     boards: store.boards.values(),
     currentId: store.currentId,
     keys: store.filterKeys,
+    actions: offered(),
     text: ui().input.value,
     all: full,
   });
@@ -93,7 +101,7 @@ function hitEl(h: Hit): HTMLButtonElement {
 
 /** Draws the list for the text as it is now, under the field. */
 function render(): void {
-  const { box, input, menu } = ui();
+  const { input, menu } = ui();
   const gs = groups();
   const ids = rowIds(gs);
   // A row that has gone takes the highlight with it: Enter must not run its neighbour.
@@ -101,7 +109,6 @@ function render(): void {
   if (active === null && wasEmpty) active = ids[0] ?? null;
   wasEmpty = !ids.length;
   menu.textContent = '';
-  menu.style.top = box.getBoundingClientRect().bottom + 6 + 'px';
   const list = document.createElement('div');
   list.className = 'filter-list';
   gs.forEach((g) => {
@@ -147,22 +154,12 @@ export function refreshResults(): void {
 function restart(): void {
   full = new Set();
   active = rowIds(groups())[0] ?? null;
-  ui().menu.hidden = false;
-  ui().box.classList.add('open');
+  setField('search');
   render();
 }
 
-/** Back to rest: the text goes too, as the field then says only what the view shows. */
-function rest(): void {
-  const { box, input, menu } = ui();
-  input.value = '';
-  menu.hidden = true;
-  box.classList.remove('open');
-  foldChips();
-}
-
 function close(): void {
-  rest();
+  setField('rest');
   ui().input.blur();
 }
 
@@ -201,6 +198,7 @@ function goTo(hit: Hit): void {
   else if (hit.kind === 'lane') goToLane(hit.target);
   else if (hit.kind === 'link') goToLink(hit.target);
   else if (hit.kind === 'board') void openBoard(hit.target);
+  else if (hit.kind === 'action') runAction(hit.target);
   else {
     const card = cardById(hit.target);
     if (!card) return;
@@ -212,10 +210,9 @@ function goTo(hit: Hit): void {
 
 /** Looks up the field's elements and registers their listeners. */
 export function initResults(): void {
-  const box = query('#tag-filter', HTMLElement);
   const input = query('#filter-input', HTMLInputElement);
   const menu = query('#filter-menu', HTMLElement);
-  els = { box, input, menu };
+  els = { input, menu };
 
   input.addEventListener('focus', restart);
   input.addEventListener('input', restart);
@@ -241,11 +238,14 @@ export function initResults(): void {
   // Deferred one task: the list stays open if focus is back in the input by then.
   input.addEventListener('blur', () =>
     setTimeout(() => {
-      if (document.activeElement !== input) rest();
+      if (document.activeElement !== input && fieldState() === 'search') setField('rest');
     }, 0),
   );
   window.addEventListener('resize', refreshResults);
-  menu.addEventListener('pointerdown', (e) => e.preventDefault());
+  // A press on what is open keeps the focus, and a touch keyboard, where they are.
+  query('#field-drop', HTMLElement).addEventListener('pointerdown', (e) => {
+    if (fieldState() === 'search') e.preventDefault();
+  });
   menu.addEventListener('click', (e) => {
     const b = e.target instanceof Element ? e.target.closest('.filter-opt, .chip-x') : null;
     if (!(b instanceof HTMLElement)) return;

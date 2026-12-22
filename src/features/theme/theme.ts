@@ -1,4 +1,4 @@
-// Colour theme: System, Light or Dark, cycled by the toolbar's #theme-btn.
+// Colour theme: System, Light or Dark, cycled by the field's #theme-btn.
 // app.css reads <html data-theme>: no attribute means System, where its
 // prefers-color-scheme rule lets the OS decide (and follow it live). The
 // choice belongs to the viewer, not the board, so it is kept in this browser's
@@ -28,6 +28,7 @@ export function applyTheme(mode: ThemeMode): void {
   const btn = query('#theme-btn', HTMLButtonElement);
   btn.dataset.mode = mode;
   btn.setAttribute('aria-label', 'Theme: ' + LABEL[mode]);
+  query('#theme-name', HTMLElement).textContent = 'Theme: ' + LABEL[mode];
   btn.title =
     'Theme: ' +
     LABEL[mode] +

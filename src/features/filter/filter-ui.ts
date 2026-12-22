@@ -87,7 +87,8 @@ export function initFilter(): void {
   // on anything else, which did nothing, as returning does.
   box.addEventListener('pointerdown', (e) => {
     if (!(e.target instanceof Element)) return;
-    if (!e.target.closest('button')) {
+    // What opens under the field is inside it, but isn't the text box.
+    if (!e.target.closest('button, #field-drop')) {
       e.preventDefault();
       input.focus();
     }

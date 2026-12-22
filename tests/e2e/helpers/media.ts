@@ -101,7 +101,7 @@ export function noisePng(name: string, w: number, h: number): TestFile {
 /** Adds images with the toolbar's Image button and the file chooser. */
 export async function chooseImages(tb: Tether, files: TestFile[]): Promise<void> {
   const chooser = tb.page.waitForEvent('filechooser');
-  await tb.page.locator('#add-image').click();
+  await tb.act('#add-image');
   await (await chooser).setFiles(files);
 }
 

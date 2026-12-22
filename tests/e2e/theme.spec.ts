@@ -51,21 +51,21 @@ test('the button cycles System, Light, Dark and back, and saves the choice', asy
   await bootWith(tb);
   const btn = page.locator('#theme-btn');
 
-  await btn.click();
+  await tb.act(btn);
   await expect(btn).toHaveAttribute('data-mode', 'light');
   await expect(btn).toHaveAttribute('aria-label', 'Theme: Light');
   expect(await attr(page)).toBe('light');
   expect(await canvas(page)).toBe(LIGHT_CANVAS);
   expect(await tb.localItem(THEME_KEY)).toBe('light');
 
-  await btn.click();
+  await tb.act(btn);
   await expect(btn).toHaveAttribute('data-mode', 'dark');
   expect(await attr(page)).toBe('dark');
   expect(await tb.localItem(THEME_KEY)).toBe('dark');
   await page.emulateMedia({ colorScheme: 'light' });
   expect(await canvas(page)).toBe(DARK_CANVAS);
 
-  await btn.click();
+  await tb.act(btn);
   await expect(btn).toHaveAttribute('data-mode', 'system');
   expect(await attr(page)).toBeNull();
   expect(await canvas(page)).toBe(LIGHT_CANVAS);
@@ -79,8 +79,8 @@ test('a saved choice is applied on the next load', async ({ tb, page }) => {
   expect(await attr(page)).toBe('dark');
   expect(await canvas(page)).toBe(DARK_CANVAS);
 
-  await page.locator('#theme-btn').click(); // dark -> system
-  await page.locator('#theme-btn').click(); // system -> light
+  await tb.act('#theme-btn'); // dark -> system
+  await tb.act('#theme-btn'); // system -> light
   await tb.reload();
   await expect(page.locator('#theme-btn')).toHaveAttribute('data-mode', 'light');
   expect(await canvas(page)).toBe(LIGHT_CANVAS);
@@ -96,8 +96,8 @@ test('an unknown stored value means System', async ({ tb, page }) => {
 
 test('the theme never changes a board document', async ({ tb, page }) => {
   const fake = await bootWith(tb);
-  await page.locator('#theme-btn').click();
-  await page.locator('#theme-btn').click();
+  await tb.act('#theme-btn');
+  await tb.act('#theme-btn');
   await page.waitForTimeout(1200); // longer than any save debounce
   expect(await fake.writes()).toEqual([]);
 });
@@ -105,8 +105,8 @@ test('the theme never changes a board document', async ({ tb, page }) => {
 test('works outside Claude (local mode)', async ({ tb, page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await tb.boot({ claude: { absent: true } });
-  await page.locator('#theme-btn').click();
-  await page.locator('#theme-btn').click();
+  await tb.act('#theme-btn');
+  await tb.act('#theme-btn');
   expect(await attr(page)).toBe('dark');
   expect(await tb.localItem(THEME_KEY)).toBe('dark');
 });

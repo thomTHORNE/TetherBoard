@@ -42,7 +42,7 @@ test('the menu lists the board tags; arrows move, Enter adds, Backspace removes'
   page,
 }) => {
   await bootBoard(tb, board);
-  await expect(input(tb)).toHaveAttribute('placeholder', 'Find or show');
+  await expect(input(tb)).toHaveAttribute('placeholder', 'Do, find or show');
   await input(tb).click();
   await expect(menu(tb)).toBeVisible();
   await expect(menu(tb).locator('h3')).toHaveText(['Type', 'Custom']);
@@ -156,7 +156,7 @@ test('click options to filter; the chips’ × buttons clear', async ({ tb, page
   expect(await matching(tb)).toEqual([]);
   await expect(page.locator('#filter-count')).toHaveText('');
   await expect(page.locator('#tag-filter')).not.toHaveClass(/\bactive\b/);
-  await expect(input(tb)).toHaveAttribute('placeholder', 'Find or show');
+  await expect(input(tb)).toHaveAttribute('placeholder', 'Do, find or show');
   await expectNothingSaved(tb);
 });
 

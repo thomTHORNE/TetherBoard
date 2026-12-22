@@ -167,3 +167,12 @@ describe('long lists', () => {
     expect(run('', { board: clean({}), boards: [] })).toEqual([]);
   });
 });
+
+describe('actions', () => {
+  const actions = [{ name: 'Pristine view' }, { name: 'New card' }];
+  test('come last, by name, and only with a text', () => {
+    expect(shape(run('pri', { actions })).at(-1)).toEqual(['Actions', ['action:Pristine view']]);
+    expect(shape(run('CARD', { actions }))).toContainEqual(['Actions', ['action:New card']]);
+    expect(shape(run('', { actions })).map(([label]) => label)).not.toContain('Actions');
+  });
+});

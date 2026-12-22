@@ -42,7 +42,7 @@ const tidiedLinks = [
 const tidied = boardDoc('Tidy', 1, tidiedCards, { links: tidiedLinks });
 
 async function tidy(tb: Tether) {
-  await tb.page.locator('#tidy').click();
+  await tb.act('#tidy');
   await expect(tb.page.locator('#toast')).toBeVisible();
 }
 
@@ -99,7 +99,7 @@ test('Ctrl+Z undoes a tidy too, and hides the toast', async ({ tb, page }) => {
 
 test('fewer than two cards: Tidy does nothing', async ({ tb, page }) => {
   await bootBoard(tb, boardDoc('Tidy', 1, [cardDoc('A', 1, 600, 380, 'Start')]));
-  await page.locator('#tidy').click();
+  await tb.act('#tidy');
   await expect(page.locator('#toast')).toBeHidden();
   await expect(tb.status).toHaveText(tb.savedText);
   expect(await tb.fake.writes()).toEqual([]);
@@ -308,7 +308,7 @@ test('the tidy animation: eased steps over 380 ms, saved and fitted only at the 
 }) => {
   await bootBoard(tb, messy, { clock: 'manual' });
   await logFrames(tb);
-  await page.locator('#tidy').click();
+  await tb.act('#tidy');
   const t0 = await now(tb);
   await tb.tick(100);
   const mid = await frames(tb);
@@ -347,7 +347,7 @@ test('reduced motion: tidy ends in the first frame and schedules the save there'
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await bootBoard(tb, messy, { clock: 'manual' });
   await logFrames(tb);
-  await page.locator('#tidy').click();
+  await tb.act('#tidy');
   // Nothing happens synchronously: the first frame has not run.
   expect(await frames(tb)).toEqual([]);
   expect(await transformOf(tb, 'A')).toBe(pos(START.get('A')!));
@@ -367,7 +367,7 @@ test('reduced motion: tidy ends in the first frame and schedules the save there'
 // ---------------------------------------------------------------- tag popover
 
 for (const key of ['Enter', 'Space'] as const) {
-  test(`${key} on #tidy with the tag popover open closes it unsaved, tidies, saves once`, async ({
+  test(`${key} on the field’s key, then Tidy, with the tag popover open closes it unsaved, tidies, saves once`, async ({
     tb,
     page,
   }) => {
@@ -376,8 +376,12 @@ for (const key of ['Enter', 'Space'] as const) {
     await expect(page.locator('#tag-pop')).toBeVisible();
     // The new tag is blank; closing the popover drops it again.
     await expect(tagChip(tb, 'A', tb.ids[0]!)).toHaveCount(1);
-    await page.locator('#tidy').focus();
+    // By keyboard alone: a press outside would close the popover before Tidy runs.
+    await page.locator('#field-space').focus();
     await page.keyboard.press(key);
+    await expect(page.locator('#tag-pop')).toBeVisible();
+    await page.locator('#tidy').focus();
+    await page.keyboard.press('Enter');
     await expect(page.locator('#tag-pop')).toBeHidden();
     await expect(tagChip(tb, 'A', tb.ids[0]!)).toHaveCount(0);
     // closeTagPop(true) saves nothing itself; the animation is still running.
@@ -397,7 +401,7 @@ for (const key of ['Enter', 'Space'] as const) {
 
 test('a card deleted during the animation is skipped by the later frames', async ({ tb, page }) => {
   await bootBoard(tb, messy, { clock: 'manual' });
-  await page.locator('#tidy').click();
+  await tb.act('#tidy');
   await tb.tick(100);
   await tb.selectCard('B');
   await page.keyboard.press('Delete');

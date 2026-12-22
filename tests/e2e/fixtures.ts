@@ -53,7 +53,7 @@
 // `tests/e2e/helpers/<area>.ts` as plain functions that take `tb` first:
 //
 //   export async function addFrame(tb: Tether): Promise<void> {
-//     await tb.page.locator('#add-frame').click();
+//     await tb.act('#add-frame');
 //   }
 //
 // `tb.page`, `tb.fake`, `tb.clock`, `tb.ids`, `tb.mode` and the locators below
@@ -471,6 +471,21 @@ export class Tether {
     }
   }
 
+  /** Opens the field's action list, unless it is open. */
+  async openActions(): Promise<void> {
+    if (await this.page.locator('#field-actions').isHidden())
+      await this.page.locator('#field-space').click();
+  }
+
+  /** Clicks a control that lives in the action list, after opening it; the list is closed again. */
+  async act(control: string | Locator): Promise<void> {
+    await this.openActions();
+    await (typeof control === 'string' ? this.page.locator(control) : control).click();
+    // The lens, zoom and theme leave it open, over the board.
+    if (await this.page.locator('#field-actions').isVisible())
+      await this.page.keyboard.press('Escape');
+  }
+
   // ---- cards
 
   /** Ids of the cards on the canvas, in DOM order. */
@@ -550,10 +565,10 @@ export class Tether {
   // ---- history
 
   async undo(): Promise<void> {
-    await this.page.locator('#undo').click();
+    await this.act('#undo');
   }
   async redo(): Promise<void> {
-    await this.page.locator('#redo').click();
+    await this.act('#redo');
   }
 
   // ---- board panel

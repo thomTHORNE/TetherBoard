@@ -123,8 +123,8 @@ test('jumps reach a card far off screen and zoom back in to it, then on along th
   page,
 }) => {
   await bootBoard(tb, board);
-  await page.locator('#zoom-out').click();
-  await page.locator('#zoom-out').click();
+  await tb.act('#zoom-out');
+  await tb.act('#zoom-out');
   await hoverCard(tb, 'B');
   const p = await at(tb, 'l2', 'a');
   await page.mouse.move(p.x, p.y, { steps: 5 });

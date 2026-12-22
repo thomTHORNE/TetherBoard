@@ -200,7 +200,7 @@ test.describe('create', () => {
       seq: 7,
     });
     await bootBoard(tb, doc);
-    await page.locator('#new-card').click();
+    await tb.act('#new-card');
     const a = tb.ids[0];
     await expect(tb.card(a).locator('.card-num')).toHaveText('#8');
     // 2 cards: offset 36 px from the centre point.
@@ -213,7 +213,7 @@ test.describe('create', () => {
     await page.keyboard.press('Delete');
     await expect(tb.card(a)).toHaveCount(0);
     await tb.expectSaved(BOARD, boardDoc('Edit', 1, cardsOf(doc), { seq: 8 }));
-    await page.locator('#new-card').click();
+    await tb.act('#new-card');
     const b = tb.ids[1];
     await expect(tb.card(b).locator('.card-num')).toHaveText('#9');
     await tb.expectSaved(BOARD, boardDoc('Edit', 1, [...cardsOf(doc), cardDoc(b, 9, 544, 346)]));

@@ -4,7 +4,7 @@ An infinite-canvas thinking board (cards, links, frames, image pins, tags, multi
 
 - Boards are saved through the artifact `db` (collection `boards`, one document per board). Outside Claude the page falls back to `localStorage`.
 - Cards and frames have a status. Click a card's number to open the status menu, or press 1 to 4 to set Focus, Active, Done or Dropped. The frame menu has a Status group.
-- The lens in the toolbar shows All, only what is Current (Done and Dropped fade back), or Focus (Focus cards, Focus frames and their direct neighbours). It is your own view: it is remembered in your browser and never saved into the board.
+- The lens (Space, then V) shows All, only what is Current (Done and Dropped fade back), or Focus (Focus cards, Focus frames and their direct neighbours). It is your own view: it is remembered in your browser and never saved into the board.
 - Lanes divide the board with titled lines, all across or all down. Add one with Lane (or L); drag the + that appears on a lane off one side to start a sub-lane there. Click a title to rename, select a lane and drag it to move it, and press Delete to remove it with its sub-lanes.
 - Claude collaborates by reading those board documents and changing them: an open board through small change documents in `boards/<id>/changes` (the change inbox), a new board by writing it whole. Both are in [`docs/board-format.md`](docs/board-format.md).
 

@@ -13,6 +13,8 @@ import './styles/app.css';
 import { CARD_W } from './schema/constants';
 import { store } from './store/store';
 import { initFilter } from './features/filter/filter-ui';
+import { initActionList } from './features/field/action-list';
+import { initFieldState } from './features/field/field-state';
 import { initResults } from './features/field/results';
 import { initViewChips } from './features/field/view-chips';
 import { setupDesktop } from './features/desktop/desktop';
@@ -67,7 +69,9 @@ initHistory();
 
 /* ---------- tag filter ---------- */
 initFilter();
+initFieldState();
 initResults();
+initActionList();
 initViewChips();
 
 /* ---------- lens ---------- */
