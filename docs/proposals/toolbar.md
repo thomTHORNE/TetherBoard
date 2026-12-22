@@ -24,6 +24,9 @@ Three things stay on the top edge: the board name with its save status (left), o
 - **More than fits.** Chips that don't fit fold into "+N". Clicking it opens search, where a "Showing" row lists every part in full, wraps, and lets each be removed. Scrolling was rejected because it hides that a filter is on; wrapping, because it covers the board and moves the edge.
 - The board name and the status text also end in "…" before they reach the field.
 
+- **Leaving the search drops its text**, so the field never mixes a half-typed word with what the view shows.
+- **Until 14C clears the edge**, the field takes only the window's extra width: 248 px in a window of 1280 px, 480 px from 1512 px on. Below 1320 px the word "Showing" is left out, so that whole chips fit.
+
 Several filters keep today's meaning: a card matches if it has **any** of them (`matchesFilter`). The "Showing" row says "any of".
 
 ## 3. The action list

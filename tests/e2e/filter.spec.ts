@@ -42,7 +42,7 @@ test('the menu lists the board tags; arrows move, Enter adds, Backspace removes'
   page,
 }) => {
   await bootBoard(tb, board);
-  await expect(input(tb)).toHaveAttribute('placeholder', 'Search or filter');
+  await expect(input(tb)).toHaveAttribute('placeholder', 'Find or show');
   await input(tb).click();
   await expect(menu(tb)).toBeVisible();
   await expect(menu(tb).locator('h3')).toHaveText(['Type', 'Custom']);
@@ -74,7 +74,6 @@ test('the menu lists the board tags; arrows move, Enter adds, Backspace removes'
   expect(await matching(tb)).toEqual(['f1', 'f2']);
   await expect(page.locator('#filter-count')).toHaveText('2 cards');
   await expect(page.locator('#tag-filter')).toHaveClass(/\bactive\b/);
-  await expect(input(tb)).toHaveAttribute('placeholder', 'Search');
   await expect(input(tb)).toBeFocused();
   expect(await optionKeys(tb)).toEqual(['type:goal', 'type:risk', 'custom:api']);
   expect(await activeKey(tb)).toBe('type:goal');
@@ -157,7 +156,7 @@ test('click options to filter; the chips’ × buttons clear', async ({ tb, page
   expect(await matching(tb)).toEqual([]);
   await expect(page.locator('#filter-count')).toHaveText('');
   await expect(page.locator('#tag-filter')).not.toHaveClass(/\bactive\b/);
-  await expect(input(tb)).toHaveAttribute('placeholder', 'Search or filter');
+  await expect(input(tb)).toHaveAttribute('placeholder', 'Find or show');
   await expectNothingSaved(tb);
 });
 

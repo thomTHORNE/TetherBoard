@@ -13,6 +13,7 @@ import { goToFrame } from '../frames/frames';
 import { goToLane } from '../lanes/lanes-ui';
 import { goToLink } from '../links/links';
 import { flashPin } from '../pins/pins';
+import { foldChips, removePart, showingRow } from './view-chips';
 
 const ICONS: Readonly<Record<HitKind, string>> = {
   card: '<rect x="2" y="3" width="10" height="8" rx="1.5"/><path d="M4.5 6h5M4.5 8.5h3"/>',
@@ -131,6 +132,8 @@ function render(): void {
   const foot = document.createElement('div');
   foot.className = 'filter-foot';
   foot.textContent = FOOT;
+  const showing = showingRow();
+  if (showing) menu.append(showing);
   menu.append(list, foot);
   menu.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
 }
@@ -145,14 +148,22 @@ function restart(): void {
   full = new Set();
   active = rowIds(groups())[0] ?? null;
   ui().menu.hidden = false;
+  ui().box.classList.add('open');
   render();
 }
 
-function close(): void {
-  const { input, menu } = ui();
+/** Back to rest: the text goes too, as the field then says only what the view shows. */
+function rest(): void {
+  const { box, input, menu } = ui();
   input.value = '';
   menu.hidden = true;
-  input.blur();
+  box.classList.remove('open');
+  foldChips();
+}
+
+function close(): void {
+  rest();
+  ui().input.blur();
 }
 
 function move(by: 1 | -1): void {
@@ -230,13 +241,15 @@ export function initResults(): void {
   // Deferred one task: the list stays open if focus is back in the input by then.
   input.addEventListener('blur', () =>
     setTimeout(() => {
-      if (document.activeElement !== input) menu.hidden = true;
+      if (document.activeElement !== input) rest();
     }, 0),
   );
   window.addEventListener('resize', refreshResults);
   menu.addEventListener('pointerdown', (e) => e.preventDefault());
   menu.addEventListener('click', (e) => {
-    const b = e.target instanceof Element ? e.target.closest('.filter-opt') : null;
-    if (b instanceof HTMLElement) run(b.dataset.key ?? null);
+    const b = e.target instanceof Element ? e.target.closest('.filter-opt, .chip-x') : null;
+    if (!(b instanceof HTMLElement)) return;
+    if (b.classList.contains('chip-x')) removePart(b.dataset.key ?? '');
+    else run(b.dataset.key ?? null);
   });
 }

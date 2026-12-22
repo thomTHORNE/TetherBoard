@@ -39,6 +39,7 @@ src/
     canvas/canvas.ts         view (pan, zoom, fit), whole-board render (syncAll, clearCanvas), rectOf
     cards/ selection/ links/ frames/ pins/ images/ tags/ boards/ io/ desktop/   one file each: cards.ts, selection.ts, ...
     filter/filter-ui.ts      filter chips, rings and count (the rules are in src/filter/filter.ts)
+    field/view-chips.ts      what shapes the view, as chips in the field at rest and in the list
     field/results.ts         the bar's text box and results list (the rules are in src/search/search.ts)
     history/history-ui.ts    undo/redo UI (the rules are in src/history/history.ts)
     tidy/tidy-ui.ts          tidy UI (the layout is in src/tidy/tidy.ts)
@@ -618,14 +619,13 @@ export function closeTagPopOnOutsidePress(target: EventTarget | null): void;   /
 - v1: `renderFilter` 2476, `renderFilterMenu` 2508, `openFilterMenu` 2537, `closeFilterMenu` 2538, `addFilter` 2539, `removeFilter` 2545; listeners 2546–2565. The rules are in `src/filter/filter.ts` (§3.4). Row 14A moved the menu and the text box's listeners to `features/field/results.ts` (below).
 - State: R/W `filterTags`, `filterKeys`; R `state.cards`, `cardEls`. Private: `els` (set by `initFilter`; `ui()` throws before), `keyOf`. `addFilter` and `removeFilter` are called by `features/field`.
 - **`initFilter()`** looks up the bar's elements and registers 2 listeners: `#tag-filter` `pointerdown`; `#filter-chips` `click`.
-- Imports: field (`refreshResults`), links. Imported by: canvas and tags (`renderFilter`), field (`addFilter`, `removeFilter`).
+- Imports: field (`refreshView`, `viewChip`), links. Imported by: canvas and tags (`renderFilter`), field (`addFilter`, `removeFilter`).
 ```ts
 export function initFilter(): void;
 export function renderFilter(): void;
 export function addFilter(key: string): void;
 export function removeFilter(key: string): void;
 ```
-- Risks: placeholder texts.
 
 **`features/field` (`results.ts`)**, added after v1 (docs/workflow-map.md row 14A; design `docs/proposals/toolbar.md` §5, mockup Desktop 3). The text box's keys and the results list in `#filter-menu`. What a text finds, and in which order, is `search()` in `src/search/search.ts` (pure).
 - State: R `state`, `boards`, `currentId`, `filterKeys`, `filterTags`. Private: `els`, `active` (the highlighted row's id), `wasEmpty`, `full` (categories shown in full). Nothing is saved.
@@ -633,9 +633,23 @@ export function removeFilter(key: string): void;
 - Going somewhere is the owner's function: `goToCard`, `goToFrame`, `goToLane`, `goToLink`, `flashPin`, `openBoard`.
 ```ts
 export function initResults(): void;
-export function refreshResults(): void;   // redraws the list if it is open; called by renderFilter
+export function refreshResults(): void;   // redraws the list if it is open; called by refreshView
 ```
+- Leaving the field drops its text (row 14B): at rest it says only what the view shows.
 - Risks: Escape stops propagation; blur closes on a 0 ms timeout; Enter looks its row up again and does nothing if it has gone.
+
+**`features/field` (`view-chips.ts`)**, added after v1 (row 14B; design `docs/proposals/toolbar.md` §2, mockup Desktop 1). What shapes this viewer's view, in the order lens, Solo, filters: on one line in the field at rest, in full in the open list's "Showing" row (`.filter-showing`).
+- State: R `lens`, `solo`, `filterTags`. No private state; the field's looks hang on two classes of `#tag-filter`: `.showing` (something shapes the view) and `.open` (the list is open, so the chips are there and not in the field).
+- `#lens-chip` and `#solo-chip` are static markup; the filter chips are made by `renderFilter` with `viewChip`. Those that don't fit get `.folded` and are counted in `#filter-more`; how many fit is `fitCount` in `src/util/fit.ts` (pure).
+```ts
+export function initViewChips(): void;    // #lens-end and #filter-more click, window resize
+export function refreshView(): void;      // after a change to the lens, Solo or the filter
+export function foldChips(): void;        // after a change to the room there is
+export function viewChip(key: string, label: string, title: string, color?: string): HTMLElement;
+export function showingRow(): HTMLElement | null;
+export function removePart(key: string): void; // 'lens', 'solo' or a filter's key
+```
+- Risks: `GAP`, `PADDING` and `INPUT` repeat app.css; the list is inside `#tag-filter`, so a selector for the field's own chips must not reach into it.
 
 ### 5.12 `features/history` (`history-ui.ts`)
 - v1: `syncHistUI` 2394, `histReset` 2398, `histCheckpoint` 2408, `histTouch` 2415, `histRemote` 2421, `histApply` 2427, `histBusy` 2439, `undo` 2440, `redo` 2450; listeners 2460–2461. The stack rules are in `src/history/history.ts` (§3.5).
@@ -775,7 +789,7 @@ export function initMinimize(framesLayer: HTMLElement): void;        // hover �
 - Risks: a tile's size depends on its text, so `renderLinks` paints tiles before it measures (`paintTiles`, `measureTiles` in frames); the partial redraw (`renderLinks(changed)`) assumes routing changes only on a full redraw, so anything that minimizes, opens, or moves a card into or out of a minimized frame must call `renderLinks()`.
 
 ### 5.22 `features/minimize` (`solo.ts`, `frame-menu.ts`)
-- Added after v1 (docs/workflow-map.md row 3). **Solo** keeps one frame open and minimizes every other one (their tiles get `.faded`); the toolbar chip `#solo-chip` ("Solo: <title>", `#solo-name`, `#solo-end`) shows it. Esc (after the tag popover, board panel, frame menu and pin annotation) or the chip's × ends it: exactly the frames minimized before it (`store.solo.before`) are minimized again, whatever was opened or minimized during it. Starting Solo on another frame keeps the first "before". Solo is not remembered: while it runs, `saveMinimized` stores `before`, so a reload comes back as before Solo. A Solo whose frame is gone ends quietly on the next redraw (`syncSolo`, called by `paintTiles`).
+- Added after v1 (docs/workflow-map.md row 3). **Solo** keeps one frame open and minimizes every other one (their tiles get `.faded`); the field's chip `#solo-chip` ("Solo: <title>", `#solo-name`, `#solo-end`; §5.11) shows it. Esc (after the tag popover, board panel, frame menu and pin annotation) or the chip's × ends it: exactly the frames minimized before it (`store.solo.before`) are minimized again, whatever was opened or minimized during it. Starting Solo on another frame keeps the first "before". Solo is not remembered: while it runs, `saveMinimized` stores `before`, so a reload comes back as before Solo. A Solo whose frame is gone ends quietly on the next redraw (`syncSolo`, called by `paintTiles`).
 - **Frame menu** (`#frame-menu`, made on first use) from each frame's `.frame-more` button: Minimize/Open (M), Solo this frame/End solo (Shift+M), Minimize all others, Open all frames, and (row 11A, not on view-only boards) a red Delete frame after the Status group, which calls the `del` that frames passes in (frame-menu must not import frames). The last two end any Solo and are remembered. Arrow keys move between items; a press outside or Esc closes it. Works on view-only boards (nothing is written to the board). Look from row 11B, as on the mockups: section heads in small capitals, separators (`.menu-sep`) before Status and before Delete, plain key hints (`.kb`), the checked row on the hover colour. The frame being soloed gets `.solo` (a light tint); the other tiles keep their own style, faded.
 - State: R/W `solo`, `minimized` (through `applyMinimized` in `minimize-ui.ts`, which also moves the selection off newly hidden cards and links). Private: the menu element and the frame it is open for.
 ```ts
@@ -785,7 +799,7 @@ export function endSolo(): void;
 export function toggleSolo(id: string): void;
 export function minimizeOthers(id: string): void;
 export function openAll(): void;
-export function syncSolo(): void;          // ends a Solo whose frame is gone; paints the chip
+export function syncSolo(): void;          // ends a Solo whose frame is gone; refreshes the field when the name to show changed
 export function initSolo(): void;          // #solo-end click
 // frame-menu.ts
 export function openFrameMenu(id: string, button: HTMLElement, del?: (id: string) => void): void;
@@ -813,7 +827,7 @@ export function closeStatusMenu(): boolean; // true if it was open
 - Risks: `faded` is set only on the full redraw, so anything that changes a status must call `renderLinks()`.
 
 ### 5.24 `features/status` (`lens-ui.ts`)
-- Added after v1 (docs/workflow-map.md row 5). The toolbar's `#lens` radio group shows **All**, **Current** or **Focus** (`lensFaded` in `status`). What the lens leaves out gets `.ghost`: cards, frames, and links with a ghost end. Ghosts stay clickable, and hover, selection or a filter match brings them forward. Focus with nothing in focus fades nothing and shows `#lens-hint`.
+- Added after v1 (docs/workflow-map.md row 5). The toolbar's `#lens` radio group shows **All**, **Current** or **Focus** (`lensFaded` in `status`). What the lens leaves out gets `.ghost`: cards, frames, and links with a ghost end. Ghosts stay clickable, and hover, selection or a filter match brings them forward. Focus with nothing in focus fades nothing and shows `#lens-hint`. Any lens but All also has a chip in the field (`#lens-chip`, §5.11).
 - Per viewer, one setting for every board: localStorage `tether-lens` (`LENS_KEY`, removed for All). Read by `initLens` before the first board renders. Never written into a board, so it works on view-only boards.
 - State: R/W `lens`; R `state`, `cardEls`, `frameEls`.
 ```ts

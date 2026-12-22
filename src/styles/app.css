@@ -276,15 +276,6 @@ svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overfl
 .st-ico.st-active { box-shadow: inset 0 0 0 1.5px var(--muted); }
 .st-ico.st-done { border-radius: 2px; background: var(--muted); }
 .st-ico.st-dropped { box-shadow: inset 0 0 0 1.5px var(--dropped-line); }
-.solo-chip {
-  flex: none; height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 0 4px 0 10px; border-radius: 14px;
-  background: var(--accent-soft); color: var(--accent); font-size: 13px; white-space: nowrap; max-width: 220px;
-}
-.solo-chip > span { overflow: hidden; text-overflow: ellipsis; }
-.solo-chip b { font-weight: 600; }
-#solo-end { flex: none; width: 20px; height: 20px; border: 0; border-radius: 10px; padding: 0; background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center; }
-#solo-end:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
-#solo-end svg { width: 9px; height: 9px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; }
 .lb.routed .link-hit, .link-label.routed { pointer-events: none; }
 .tile-peek {
   position: fixed; left: 0; top: 0; z-index: 160; width: 320px; padding: 6px; border-radius: 8px;
@@ -448,8 +439,6 @@ textarea:focus { outline: none; background: var(--hover); box-shadow: 0 0 0 3px 
   transition: color .12s, background-color .12s;
 }
 .card-num:hover { color: var(--fg); background: var(--hover); }
-.filter-goto { padding: 6px 8px 8px; color: var(--muted); font-size: 12.5px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
-.filter-goto b { color: var(--fg); font-weight: 500; }
 .card-del {
   flex: none; width: 22px; height: 22px; margin: -1px -4px 0 0; border: 0; background: transparent; border-radius: 4px;
   display: grid; place-items: center; color: var(--faint); cursor: pointer; opacity: 0; transition: opacity .15s, color .15s, background-color .15s;
@@ -791,32 +780,53 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .lens button:hover { color: var(--fg); }
 .lens button[aria-checked="true"] { background: var(--pop); color: var(--accent); font-weight: 500; box-shadow: var(--shadow-card); }
 .lens-hint { font-size: 12px; color: var(--muted); white-space: nowrap; }
+/* The field (docs/proposals/toolbar.md section 2). Until the tools leave the bar (row 14C) it only takes the
+   window's extra width, so it pushes nothing onto a second row; its extra 2px of height moves nothing either. */
 .tag-filter {
-  position: relative; height: 32px; padding: 0 6px 0 9px; border-radius: 6px; background: var(--panel); box-shadow: var(--shadow-card);
-  display: flex; align-items: center; gap: 4px; min-width: 0; max-width: min(420px, 100%); cursor: text;
+  position: relative; flex: none; width: clamp(248px, calc(100vw - 1032px), 480px); max-width: 100%; height: 34px; margin: -1px 0; padding: 0 8px 0 12px;
+  border-radius: 8px; background: linear-gradient(var(--hover), var(--hover)), var(--panel);
+  display: flex; align-items: center; gap: 7px; font-size: 13px; white-space: nowrap; cursor: text;
 }
-.tag-filter.active { box-shadow: inset 0 0 0 1px var(--accent), var(--shadow-card); }
+.tag-filter.open { background: var(--panel); box-shadow: 0 0 0 2px var(--accent); }
 .tag-filter > svg { width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; flex: none; }
-.filter-chips { display: flex; gap: 4px; min-width: 0; overflow: hidden; }
-.filter-chips .tag { cursor: default; gap: 4px; padding-right: 2px; flex: none; }
-.chip-x { border: 0; background: transparent; color: inherit; cursor: pointer; width: 16px; height: 16px; padding: 0; border-radius: 3px; display: grid; place-items: center; opacity: .7; }
-.chip-x:hover { opacity: 1; background: color-mix(in srgb, var(--tc) 22%, transparent); }
-.chip-x svg { width: 9px; height: 9px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; }
-#filter-input { flex: 1 1 90px; min-width: 70px; height: 28px; border: 0; background: transparent; color: var(--fg); font: inherit; font-size: 13px; outline: none; padding: 0 2px; }
-#filter-input::placeholder { color: var(--faint); }
-.filter-count { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 2px; }
+.tag-filter:not(.open) > svg, .tag-filter:not(.showing) > .field-lead, .tag-filter.open > :is(.field-lead, .view-chip, .filter-chips, .field-more), .view-chip.folded { display: none; }
+.field-lead { flex: none; line-height: 20px; color: var(--muted); }
+/* Too narrow for the word and a whole chip: the chip says more. */
+@media (max-width: 1319px) { .tag-filter > .field-lead { display: none; } }
+/* Its chips stand on the field's own line, after the lens and Solo. */
+.filter-chips { display: contents; }
+.tag.view-chip { cursor: default; flex: 0 1 auto; min-width: 40px; max-width: 140px; height: 22px; padding: 0 7px; gap: 5px; border-radius: 5px; font-size: 12px; font-weight: 500; line-height: 18px; }
+.measure .view-chip { flex: none; }
+.tag.view-chip:hover { background: color-mix(in srgb, var(--tc) 16%, var(--card)); }
+.tag.view-chip.fades { background: var(--line); color: color-mix(in srgb, var(--fg) 60%, var(--muted)); }
+.view-chip b { font-weight: inherit; }
+.view-chip > svg { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.chip-x { flex: none; border: 0; background: transparent; color: inherit; cursor: pointer; width: 16px; height: 16px; margin: 0 -4px; padding: 0; border-radius: 3px; display: grid; place-items: center; opacity: .7; }
+.chip-x:hover { opacity: 1; background: color-mix(in srgb, currentColor 18%, transparent); }
+.chip-x svg { width: 8px; height: 8px; stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; }
+.field-more { flex: none; height: 22px; padding: 0 7px; border: 0; border-radius: 5px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-strong); cursor: pointer; font-size: 12px; font-weight: 500; color: color-mix(in srgb, var(--fg) 60%, var(--muted)); }
+.field-more:hover { color: var(--fg); }
+#filter-input { flex: 1 1 0; min-width: 8px; height: 28px; border: 0; background: transparent; color: var(--fg); font: inherit; outline: none; padding: 0; }
+#filter-input::placeholder { color: var(--muted); opacity: 1; }
+.tag-filter.showing:not(.open) #filter-input::placeholder { color: transparent; }
+.filter-count { flex: none; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .filter-count:empty { display: none; }
 /* Centred on the window, not the bar; `top` is set where it is drawn. */
 .filter-menu {
   position: fixed; z-index: 270; left: max(10px, calc(50% - 320px)); width: min(640px, calc(100vw - 20px));
   max-height: min(620px, calc(100vh - 120px)); padding: 6px; display: flex; flex-direction: column;
   border-radius: 12px; background: var(--pop); box-shadow: var(--shadow-pop); animation: pop-in .12s var(--ease); cursor: default;
+  white-space: normal;
 }
 .filter-list { overflow-y: auto; min-height: 0; }
 .filter-group { display: flex; }
 .filter-group + .filter-group { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 4px; }
 .filter-group h3 { flex: none; width: 92px; margin: 0; padding: 7px 0 0 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
 .filter-group > div { flex: 1; min-width: 0; }
+.filter-showing { flex: none; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.filter-showing > div { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 4px 8px; color: var(--muted); font-size: 12px; }
+.filter-showing .tag.view-chip { max-width: 100%; height: auto; min-height: 22px; padding: 2px 7px; }
+.filter-showing .tag-label { white-space: normal; overflow-wrap: anywhere; }
 .filter-opt {
   width: 100%; height: 30px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; text-align: left;
   display: flex; align-items: center; gap: 9px; font-size: 13.5px; white-space: nowrap;

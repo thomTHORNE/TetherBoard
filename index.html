@@ -49,8 +49,12 @@
     <input type="file" id="image-file" accept="image/*" multiple hidden>
     <div class="tag-filter" id="tag-filter" role="search">
       <svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4"/><path d="M9 9l3 3"/></svg>
+      <span class="field-lead" id="field-lead">Showing</span>
+      <span class="tag view-chip fades" id="lens-chip" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7s2-4 5.5-4 5.5 4 5.5 4-2 4-5.5 4-5.5-4-5.5-4z"/><circle cx="7" cy="7" r="1.6"/></svg><span class="tag-label" id="lens-name"></span><button class="chip-x" type="button" id="lens-end" aria-label="Show all cards" title="Show all cards"><svg viewBox="0 0 9 9"><path d="M2 2l5 5M7 2L2 7"/></svg></button></span>
+      <span class="tag view-chip fades" id="solo-chip" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7s2-4 5.5-4 5.5 4 5.5 4-2 4-5.5 4-5.5-4-5.5-4z"/><circle cx="7" cy="7" r="1.6"/></svg><span class="tag-label">Solo: <b id="solo-name"></b></span><button class="chip-x" type="button" id="solo-end" aria-label="End solo (Esc)" title="End solo (Esc)"><svg viewBox="0 0 9 9"><path d="M2 2l5 5M7 2L2 7"/></svg></button></span>
       <div class="filter-chips" id="filter-chips"></div>
-      <input type="text" id="filter-input" placeholder="Search or filter" autocomplete="off" aria-label="Search the board, filter cards by tag, or go to a card number" aria-controls="filter-menu">
+      <button class="field-more" type="button" id="filter-more" aria-label="Show everything that shapes the view" title="Show everything that shapes the view" hidden></button>
+      <input type="text" id="filter-input" placeholder="Find or show" autocomplete="off" aria-label="Search the board, filter cards by tag, or go to a card number" aria-controls="filter-menu">
       <span class="filter-count" id="filter-count"></span>
       <div class="filter-menu" id="filter-menu" hidden></div>
     </div>
@@ -61,7 +65,6 @@
       <button type="button" role="radio" data-lens="focus" aria-checked="false">Focus</button>
     </div>
     <span class="lens-hint" id="lens-hint" role="status" hidden>No Focus cards yet: press 1 on a card</span>
-    <span class="solo-chip" id="solo-chip" hidden><span>Solo: <b id="solo-name"></b></span><button type="button" id="solo-end" aria-label="End solo (Esc)" title="End solo (Esc)"><svg viewBox="0 0 9 9"><path d="M2 2l5 5M7 2L2 7"/></svg></button></span>
     <button class="btn icon" id="theme-btn" type="button" data-mode="system" aria-label="Theme: System" title="Theme: System (follows your device). Click for Light">
       <svg class="ti ti-system" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M7 2a5 5 0 0 0 0 10z" fill="currentColor"/></svg>
       <svg class="ti ti-light" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="2.5"/><path d="M7 1.3v1.4M7 11.3v1.4M1.3 7h1.4M11.3 7h1.4M3 3l1 1M10 10l1 1M3 11l1-1M10 4l1-1"/></svg>
