@@ -228,6 +228,8 @@ test('search finds actions last, and Enter runs one', async ({ tb }) => {
   await expect(menu(tb).locator('h3')).toHaveText(['Actions']);
   await press(tb, 'Enter');
   await expect(tb.cards).toHaveCount(3);
+  // The new title takes the focus a frame later.
+  await expect(tb.page.locator('#cards .title:focus')).toHaveValue('');
   await press(tb, 'Escape', 'Escape');
   await board0(tb);
   await press(tb, 'Space', 'Space');
