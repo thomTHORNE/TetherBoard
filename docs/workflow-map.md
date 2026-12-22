@@ -85,5 +85,5 @@ Design: `docs/proposals/toolbar.md`, mockups Desktop 1–3 on the toolbar canvas
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
 | 14A | Search: cards, filters, frames, lanes, links, image notes and boards in one result list, in today's filter bar (Desktop 3) | Light | Only reads the boards already in memory; pure logic with unit tests | Agreed | [#23](https://github.com/thomTHORNE/TetherBoard/pull/23) |
-| 14B | The field at rest: "Showing" with lens, Solo and filter chips, long values, "+N" (Desktop 1) | Light | Per-viewer display only; filter and lens rules don't change | Agreed | |
+| 14B | The field at rest: "Showing" with lens, Solo and filter chips, long values, "+N" (Desktop 1) | Light | Per-viewer display only; filter and lens rules don't change | Agreed || [#27](https://github.com/thomTHORNE/TetherBoard/pull/27) |
 | 14C | Space and the action list: the tools, lens, theme and zoom move into the field, planned rows greyed, the edge cleared (Desktop 1, 2) | Light | Moves controls and calls the same functions; nothing new is saved. About 25 end-to-end files need a helper to reach the moved controls | Agreed | |
