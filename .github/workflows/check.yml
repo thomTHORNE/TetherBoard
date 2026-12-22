@@ -1,7 +1,10 @@
 name: check
 
+# One run per change: a pull request is tested merged with main, and main itself
+# after each merge. A branch without a pull request gets no run.
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
