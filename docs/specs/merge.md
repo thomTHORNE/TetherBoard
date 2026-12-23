@@ -29,7 +29,7 @@ The caller runs `clean()` on the result. The result may hold a card without `num
 Rules. "Same" is deep equality that ignores key order; a missing key is `undefined`.
 
 1. **One value, three ways** (`pick(b, l, r)`): if `l` is the same as `b`, take `r`; else if `r` is the same as `b`, take `l`; else if `l` is the same as `r`, take `l`; else the preferred side's. An `undefined` result leaves the key out.
-2. **Top level:** `name`, `createdAt` and `laneDir` by `pick`. `seq` is the larger of local and remote. `cards`, `links`, `frames`, `lanes` by the keyed merge (rule 3); a missing list is `[]`. Other top-level keys: dropped (`clean()` drops them anyway).
+2. **Top level:** `name`, `createdAt` and `laneDir` by `pick`; `lock` by `pick` on whether each side is locked, written only as `true`. `seq` is the larger of local and remote. `cards`, `links`, `frames`, `lanes` by the keyed merge (rule 3); a missing list is `[]`. Other top-level keys: dropped (`clean()` drops them anyway).
 3. **Keyed merge** of lists of objects with a string `id` (`cards`, `links`, `frames`, `lanes`, and inside a card `tags` and `marks`). For each id:
    - in base, local and remote: merged key by key over the union of the three's keys: `frames[].cards` by the set merge (rule 4), a card's `tags` and `marks` by the keyed merge, every other key by `pick`;
    - in base, missing from one side: if the other side is the same as base, it is gone. If the other side changed it, the **preferred side decides**: the preferred side deleted it → gone; the preferred side edited it → kept as that side has it;

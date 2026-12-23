@@ -99,15 +99,19 @@ export interface Lane {
   side?: 1 | -1;
 }
 
-/** Persisted document body: bodyOf() = { name, createdAt, ...clean(s) }. */
+/** Persisted document body: bodyOf() = { name, createdAt, ...clean(s) }, then `lock` when locked. */
 export interface BoardDoc extends Board {
   name: string;
   createdAt: number;
+  /** The board lock: written only as `true`, last (docs/board-format.md). */
+  lock?: true;
 }
 
 export interface BoardMeta {
   name: string;
   createdAt: number;
+  /** The open board's lock. Kept out of `state`, so undo and redo never change it. */
+  lock?: true;
 }
 
 /** One entry of the board list. `data` is the raw body (frozen when it comes from db). */

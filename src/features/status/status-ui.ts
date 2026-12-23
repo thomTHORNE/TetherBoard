@@ -5,7 +5,7 @@
 import type { Card } from '../../schema/types';
 import { STATUSES, cardStatus, setCardStatus, statusLabel } from '../../status/status';
 import type { Status } from '../../status/status';
-import { cardById, store } from '../../store/store';
+import { canEdit, cardById, store } from '../../store/store';
 import { copyRef, updateCardEl } from '../cards/cards';
 import { renderLinks } from '../links/links';
 import { scheduleSave } from '../persistence/persistence';
@@ -16,7 +16,7 @@ let menuCard: string | null = null;
 
 /** Sets the status on these cards. Cards that already have it are left alone; nothing is saved if none changes. */
 export function setCardsStatus(ids: Iterable<string>, s: Status): void {
-  if (store.readOnly || !store.loaded) return;
+  if (!canEdit() || !store.loaded) return;
   const changed: Card[] = [];
   for (const id of ids) {
     const card = cardById(id);

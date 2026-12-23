@@ -320,7 +320,17 @@ export function pinOf(cardId: string, pinId: string): Pin | null {
 
 /** The open board's document body as saved (compared with `lastSavedJson`). */
 export function currentBody(): string {
-  return bodyOf(store.meta.name, store.meta.createdAt, store.state);
+  return bodyOf(store.meta.name, store.meta.createdAt, store.state, lockedNow());
+}
+
+/** Whether the open board is locked (docs/proposals/board-lock.md). */
+export function lockedNow(): boolean {
+  return store.meta.lock === true;
+}
+
+/** Whether the open board may change: this tab can save and the board isn't locked. */
+export function canEdit(): boolean {
+  return !store.readOnly && !lockedNow();
 }
 
 export function sortedBoards(): BoardEntry[] {

@@ -6,7 +6,7 @@
 import { laneSegments, laneStop, laneSubtree } from '../../lanes/lanes';
 import type { LaneSegment } from '../../lanes/lanes';
 import type { Lane, LaneDir } from '../../schema/types';
-import { store } from '../../store/store';
+import { canEdit, store } from '../../store/store';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 import { flyTo, syncAll, toWorld } from '../canvas/canvas';
@@ -219,7 +219,7 @@ export function goToLane(id: string): void {
 function placeTools(): void {
   const { tools } = ui();
   const els = store.selectedLane ? laneEls.get(store.selectedLane) : undefined;
-  const show = !!els && !els.root.hidden && !editing && !store.readOnly;
+  const show = !!els && !els.root.hidden && !editing && canEdit();
   if (tools.hidden === show) tools.hidden = !show;
   if (!show || !els) return;
   const t = els.title.getBoundingClientRect();
@@ -235,7 +235,7 @@ function placeTools(): void {
 
 /** Starts placing a lane (the Lane button, or L). */
 export function startPlacing(): void {
-  if (store.readOnly || !store.loaded) return;
+  if (!canEdit() || !store.loaded) return;
   if (placing) return stopPlacing();
   cancelEdit();
   selectLane(null);
@@ -364,7 +364,7 @@ function commitEdit(): void {
   if (!e) return;
   const title = ui().input.value.trim().slice(0, 80);
   closeInput();
-  if (!title || store.readOnly) return;
+  if (!title || !canEdit()) return;
   if (e.id === null) {
     if (!store.state.lanes?.length) store.state.laneDir = e.dir;
     // Key order id, title, at, then parent and side for a sub-lane, as clean() writes it.
@@ -409,7 +409,7 @@ function closeInput(): void {
 /** Opens the title field on lane `id` to rename it. */
 export function renameLane(id: string): void {
   const lane = laneById(id);
-  if (!lane || store.readOnly) return;
+  if (!lane || !canEdit()) return;
   selectLane(id);
   openInput({ id }, lane.title);
 }
@@ -419,7 +419,7 @@ export function renameLane(id: string): void {
 /** Deletes lane `id` and its sub-lanes; the toast's Undo puts them back. */
 export function deleteLane(id: string): void {
   const lane = laneById(id);
-  if (!lane || store.readOnly) return;
+  if (!lane || !canEdit()) return;
   const gone = new Set(laneSubtree(lanesOf(), id));
   const before = lanesOf();
   const left = before.filter((l) => !gone.has(l.id));
@@ -448,7 +448,7 @@ export function deleteLane(id: string): void {
 function restoreDeleted(): void {
   const d = deleted;
   deleted = null;
-  if (!d || store.readOnly || query('#toast-text', HTMLElement).textContent !== d.text) return;
+  if (!d || !canEdit() || query('#toast-text', HTMLElement).textContent !== d.text) return;
   const now = new Map(lanesOf().map((l) => [l.id, l]));
   const back = d.before.map((l) => now.get(l.id) ?? l);
   const known = new Set(back.map((l) => l.id));
@@ -466,7 +466,7 @@ function restoreDeleted(): void {
  * parent, within the parent's length.
  */
 function pressLine(id: string, e: PointerEvent): void {
-  if (store.readOnly) return;
+  if (!canEdit()) return;
   e.preventDefault();
   const lane = laneById(id);
   const segs = laneSegments(dirOf(), lanesOf());
@@ -523,7 +523,7 @@ function showPlus(id: string | null, cx = 0, cy = 0): void {
 
 /** The lane whose + belongs under the pointer at `t`, if any. */
 function plusLane(t: EventTarget | null): string | null {
-  if (store.readOnly || !store.loaded || placing || editing || drawing) return null;
+  if (!canEdit() || !store.loaded || placing || editing || drawing) return null;
   if (!(t instanceof Element)) return null;
   const id = t.closest('#lane-plus')
     ? (ui().plus.dataset.lane ?? null)
@@ -548,7 +548,7 @@ function runText(segs: Map<string, LaneSegment>, seg: LaneSegment, side: number)
  */
 function pressNew(id: string, e: PointerEvent): void {
   const seg = laneSegments(dirOf(), lanesOf()).get(id);
-  if (!seg || store.readOnly) return;
+  if (!seg || !canEdit()) return;
   e.preventDefault();
   const h = seg.o === 'h';
   const at = Math.round(toBoard(alongOnScreen(seg, e.clientX, e.clientY), h ? 'x' : 'y'));
@@ -578,7 +578,7 @@ function pressNew(id: string, e: PointerEvent): void {
     drawing = null;
     run.hidden = true;
     showPlus(null);
-    if (d?.side && !store.readOnly) {
+    if (d?.side && canEdit()) {
       selectLane(null);
       openInput({ id: null, draft: { at: d.at, parent: id, side: d.side }, dir: dirOf() }, '');
     } else selectLane(id);
@@ -617,7 +617,7 @@ export function initLanes(): void {
     const t = e.target instanceof Element ? e.target : null;
     const root = t?.closest<HTMLElement>('.lane');
     const id = root?.dataset.lane;
-    if (!t || !id || store.readOnly || placing) return;
+    if (!t || !id || !canEdit() || placing) return;
     if (t.classList.contains('lane-title')) {
       e.preventDefault();
       renameLane(id);
@@ -627,7 +627,7 @@ export function initLanes(): void {
   // The + sits in the layer, not in a lane: a press on it draws from the lane it is on.
   ui().plus.addEventListener('pointerdown', (e) => {
     const id = ui().plus.dataset.lane;
-    if (!id || store.readOnly || placing) return;
+    if (!id || !canEdit() || placing) return;
     e.stopPropagation();
     pressNew(id, e);
   });

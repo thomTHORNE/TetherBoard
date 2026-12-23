@@ -47,6 +47,9 @@
     },
     "createdAt": {
       "type": "number"
+    },
+    "lock": {
+      "const": true
     }
   },
   "required": [

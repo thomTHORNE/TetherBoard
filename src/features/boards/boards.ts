@@ -5,13 +5,28 @@
 import { LAST_KEY, LOCAL_KEY, VIEW_KEY, BOARDS_COLLECTION } from '../../schema/keys';
 import { clean } from '../../schema/clean';
 import { bodyOf } from '../../schema/body';
-import { cardCount, currentBody, inboxHooks, sortedBoards, store } from '../../store/store';
+import {
+  cardCount,
+  currentBody,
+  inboxHooks,
+  lockedNow,
+  sortedBoards,
+  store,
+} from '../../store/store';
+import type { BoardEntry } from '../../schema/types';
+import { lockOf } from '../../lock/lock';
 import { clearCanvas, restoreView, syncAll } from '../canvas/canvas';
 import { forgetMinimized, loadMinimized } from '../minimize/minimize-ui';
 import { closeTagPop } from '../tags/tags';
 import { histReset } from '../history/history-ui';
 import { savedStatus } from '../shell/shell';
-import { flushNow, handleWriteError, scheduleSave, writeBoard } from '../persistence/persistence';
+import {
+  applyEditable,
+  flushNow,
+  handleWriteError,
+  scheduleSave,
+  writeBoard,
+} from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 import { lsRemove, lsSet } from '../../util/storage';
@@ -148,7 +163,7 @@ export function renderBoardUI(): void {
         openBoard(b.id);
       });
       li.appendChild(open);
-      if (!store.readOnly) {
+      if (!store.readOnly && !boardLocked(b)) {
         const ren = document.createElement('button');
         ren.type = 'button';
         ren.className = 'row-btn';
@@ -174,6 +189,11 @@ export function renderBoardUI(): void {
     }
     boardList.appendChild(li);
   });
+}
+
+/** Whether a board is locked: the open one by its meta, any other by its stored body. */
+function boardLocked(b: BoardEntry): boolean {
+  return b.id === store.currentId ? lockedNow() : lockOf(b.data);
 }
 
 /** Puts the panel under the board button, kept 8 px inside the window's left and right edges. */
@@ -221,6 +241,7 @@ export async function openBoard(id: string): Promise<void> {
   if (!b) return;
   store.currentId = id;
   store.meta = { name: b.name, createdAt: b.createdAt };
+  if (lockOf(b.data)) store.meta.lock = true;
   store.state = clean(b.data || {});
   store.lastSavedJson = b.unsaved ? null : currentBody();
   // v1-quirk: `dirty` is cleared without a status update, so after a remote
@@ -235,6 +256,7 @@ export async function openBoard(id: string): Promise<void> {
   clearCanvas();
   loadMinimized();
   syncAll();
+  applyEditable();
   histReset();
   lsSet(LAST_KEY, id);
   if (location.hash !== '#b-' + id) location.hash = 'b-' + id;
@@ -270,6 +292,9 @@ export function createBoard(name: string, quiet?: boolean): Promise<void> {
 export async function renameBoard(id: string, raw: string): Promise<void> {
   const name = (String(raw || '').trim() || 'Untitled board').slice(0, 80);
   store.boardEdit = null;
+  const entry = store.boards.get(id);
+  // A locked board's name is part of what the lock keeps.
+  if (entry && boardLocked(entry)) return renderBoardUI();
   if (id === store.currentId) {
     store.meta.name = name;
     const b = store.boards.get(id);
@@ -299,6 +324,7 @@ export async function deleteBoard(id: string): Promise<void> {
   store.boardEdit = null;
   const b = store.boards.get(id);
   if (!b) return;
+  if (boardLocked(b)) return renderBoardUI();
   if (id === store.currentId) {
     // v1-quirk: the pending save is dropped before the delete is tried, so if
     // the delete fails the board stays with its unsaved edits never written

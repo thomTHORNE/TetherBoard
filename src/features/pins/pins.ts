@@ -5,7 +5,7 @@
 // follow the card at any width.
 import type { Card, Pin, PinRect, PinRef } from '../../schema/types';
 import type { PinRectOf } from '../../geometry/measure';
-import { cardById, pinOf, store } from '../../store/store';
+import { canEdit, cardById, pinOf, store } from '../../store/store';
 import { addLink, dragLine, refreshHighlights, renderLinks } from '../links/links';
 import { setSelected } from '../selection/selection';
 import { assetUrl } from '../images/images';
@@ -78,7 +78,7 @@ function noteEl(m: Pin): HTMLLIElement {
   t.rows = 1;
   t.placeholder = 'Describe this spot';
   t.setAttribute('aria-label', 'Note ' + m.n);
-  if (store.readOnly) t.readOnly = true;
+  if (!canEdit()) t.readOnly = true;
   const d = document.createElement('button');
   d.type = 'button';
   d.className = 'pn-del';
@@ -137,7 +137,7 @@ export function renderImage(el: HTMLElement, card: Card): void {
     marks.forEach((m) => pins.appendChild(pinEl(m)));
   }
   // The read-only flag is part of the key because noteEl sets readOnly on the textareas.
-  const nsig = JSON.stringify(marks.map((m) => m.id + ':' + m.n)) + String(store.readOnly);
+  const nsig = JSON.stringify(marks.map((m) => m.id + ':' + m.n)) + String(!canEdit());
   if (notes._sig !== nsig) {
     notes._sig = nsig;
     notes.textContent = '';
@@ -205,7 +205,7 @@ export function newPin(card: Card, x: number, y: number): Pin {
 /** Removes the pin and every link end attached to it (no-op when view-only or there is no such card). */
 export function deletePin(cardId: string, pinId: string): void {
   const card = cardById(cardId);
-  if (!card || !card.marks || store.readOnly) return;
+  if (!card || !card.marks || !canEdit()) return;
   card.marks = card.marks.filter((m) => m.id !== pinId);
   // The link stays, attached to the card's side instead.
   store.state.links.forEach((l) => {

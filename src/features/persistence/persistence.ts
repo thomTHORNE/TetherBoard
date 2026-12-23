@@ -8,8 +8,8 @@
 import type { CollectionReference, DB, DbError } from '../../types/claude';
 import { BOARDS_COLLECTION, LAST_KEY, LOCAL_KEY, OLD_LOCAL_KEY } from '../../schema/keys';
 import { clean } from '../../schema/clean';
-import type { BoardDoc, Fields } from '../../schema/types';
-import { nameOf, remoteBody } from '../../schema/body';
+import type { BoardDoc } from '../../schema/types';
+import { metaOf, nameOf, remoteBody } from '../../schema/body';
 import {
   classifyWriteError,
   entryFromDoc,
@@ -22,10 +22,12 @@ import {
 } from '../../sync/sync';
 import { mergeBoards } from '../../sync/merge';
 import {
+  canEdit,
   cardById,
   currentBody,
   frameById,
   inboxHooks,
+  lockedNow,
   sortedBoards,
   store,
 } from '../../store/store';
@@ -160,40 +162,70 @@ export async function flushNow(): Promise<void> {
   while (store.writing) await sleep(40);
 }
 
-/** Turns view-only mode on or off: toolbar, card fields and checkboxes, history buttons, status. */
+/** Turns view-only mode on or off: the open board's controls, create and clean controls, status. */
 export function setReadOnly(on: boolean): void {
   store.readOnly = on;
   els().app.classList.toggle('readonly', on);
-  query('#new-card', HTMLButtonElement).disabled = on || !store.loaded;
-  query('#tidy', HTMLButtonElement).disabled = on || !store.loaded;
-  query('#add-frame', HTMLButtonElement).disabled = on || !store.loaded;
-  query('#add-lane', HTMLButtonElement).disabled = on || !store.loaded;
-  if (on) stopLaneEditing();
+  query('#clean-images', HTMLButtonElement).hidden = on;
+  if (on) inboxHooks.close();
+  query('#board-new', HTMLFormElement).hidden = on;
+  applyEditable();
+  if (on) {
+    setStatus('warn', 'View only');
+    renderBoardUI();
+  }
+}
+
+/**
+ * Sets the open board's lock (only the user does, with the switch) and saves
+ * it. Locking and unlocking add no undo step: `state` does not change.
+ */
+export function setLocked(on: boolean): void {
+  if (store.readOnly || !store.currentId || lockedNow() === on) return;
+  if (on) store.meta.lock = true;
+  else delete store.meta.lock;
+  applyEditable();
+  renderBoardUI();
+  scheduleSave();
+  // A change still queued (the user was holding its card) is rejected now.
+  inboxHooks.drain();
+}
+
+/**
+ * Applies whether the open board may change (`canEdit()`: not view-only, not
+ * locked) to its controls: the making buttons, card fields and checkboxes,
+ * history buttons, lane editing, annotating and the tag popover.
+ */
+export function applyEditable(): void {
+  const off = !canEdit();
+  els().app.classList.toggle('locked', lockedNow() && !store.readOnly);
+  query('#new-card', HTMLButtonElement).disabled = off || !store.loaded;
+  query('#tidy', HTMLButtonElement).disabled = off || !store.loaded;
+  query('#add-frame', HTMLButtonElement).disabled = off || !store.loaded;
+  query('#add-lane', HTMLButtonElement).disabled = off || !store.loaded;
+  if (off) stopLaneEditing();
   // v1-quirk: only readOnly and loaded are tested, not asset access, so the Image
   // button is enabled without it and choosing a file ends in a toast
   // (bugs.md bug 23; finishLoad does the same).
-  query('#add-image', HTMLButtonElement).disabled = on || !store.loaded;
-  query('#clean-images', HTMLButtonElement).hidden = on;
-  if (on && store.annotating) setAnnotating(null);
-  if (on) inboxHooks.close();
+  query('#add-image', HTMLButtonElement).disabled = off || !store.loaded;
+  if (off && store.annotating) setAnnotating(null);
   syncHistUI();
-  query('#empty-new', HTMLButtonElement).hidden = on;
-  query('#board-new', HTMLFormElement).hidden = on;
+  query('#empty-new', HTMLButtonElement).hidden = off;
   const { cardsLayer } = els();
   cardsLayer.querySelectorAll('textarea').forEach((t) => {
-    t.readOnly = on;
+    t.readOnly = off;
   });
   // Each card's `.check` and description checklist box `.md-task` is a button
   // (cards' markup); the type argument only informs the checker, as v1 set
   // `disabled` on whatever matched.
   cardsLayer.querySelectorAll<HTMLButtonElement>('.check, .md-task').forEach((b) => {
-    b.disabled = on;
+    b.disabled = off;
   });
-  if (on) {
-    closeTagPop(true);
-    setStatus('warn', 'View only');
-    renderBoardUI();
-  }
+  // Frame titles drawn before a lock arrived.
+  document.querySelectorAll<HTMLInputElement>('#frames .frame-title').forEach((t) => {
+    t.readOnly = off;
+  });
+  if (off) closeTagPop(true);
 }
 
 /**
@@ -225,19 +257,14 @@ export function maybeApplyPending(): void {
   store.pendingRemote = null;
   // Three ways, this tab winning conflicts: typing done while the body was
   // parked, and changes saved since, stay with the remote edits.
-  const merged = mergeBoards(
-    parked.base,
-    { name: store.meta.name, createdAt: store.meta.createdAt, ...store.state },
-    parked.body,
-    'local',
-  );
+  const merged = mergeBoards(parked.base, { ...store.meta, ...store.state }, parked.body, 'local');
   // Nothing new: the screen is what was parked last (the page's own write
   // coming back, say), so the store holds it: no undo step and no save.
   const shown = currentBody();
   if (remoteBody(merged) === shown && remoteBody(parked.last) === shown) return;
   histCheckpoint();
   store.state = clean(merged);
-  store.meta = { name: nameOf(merged), createdAt: +merged.createdAt || 0 };
+  store.meta = metaOf(merged);
   // Nothing to save when no write started since parking and the merge gave the
   // remote body back; otherwise the store lacks something the merge kept.
   const nothingNew =
@@ -255,9 +282,7 @@ export function maybeApplyPending(): void {
 export function applyRemote(data: unknown): void {
   histCheckpoint();
   store.state = clean(data);
-  // `as number` only satisfies the checker: unary plus is v1's coercion and
-  // throws on a BigInt or a Symbol.
-  store.meta = { name: nameOf(data), createdAt: +((data as Fields).createdAt as number) || 0 };
+  store.meta = metaOf(data);
   store.lastSavedJson = currentBody();
   if (settle()) scheduleSave();
 }
@@ -281,6 +306,8 @@ function settle(): boolean {
   )
     store.selected = null;
   syncAll();
+  // A remote body can lock or unlock the board.
+  applyEditable();
   histRemote();
   renderBoardUI();
   return reapplied;
@@ -288,7 +315,7 @@ function settle(): boolean {
 
 // A remote body as a document, the way a save would write it.
 function docOf(d: unknown): BoardDoc {
-  return { name: nameOf(d), createdAt: +((d as Fields).createdAt as number) || 0, ...clean(d) };
+  return { ...metaOf(d), ...clean(d) };
 }
 
 // Parks a remote body. The first is merged against what was last saved; a

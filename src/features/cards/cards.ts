@@ -8,7 +8,7 @@ import { CARD_W, IMG_MAX_W, MAX_W, MIN_W, PALETTE } from '../../schema/constants
 import { cardType } from '../../schema/tags';
 import { matchesFilter } from '../../filter/filter';
 import { cardStatus, setCardStatus } from '../../status/status';
-import { cardById, pinOf, store } from '../../store/store';
+import { canEdit, cardById, pinOf, store } from '../../store/store';
 import { applyView, syncAll, toWorld } from '../canvas/canvas';
 import { refreshHighlights, renderLinks, startConnect } from '../links/links';
 import { beginFrameDrop, endFrameDrop, takeOutOfFrame, trackFrameDrop } from '../frames/frames';
@@ -109,7 +109,7 @@ function renderDesc(el: HTMLElement, card: Card, blurred = false): void {
   el.classList.toggle('md', md);
   if (view._mdSrc !== card.desc) {
     view._mdSrc = card.desc;
-    renderMarkdown(view, parseMarkdown(card.desc), store.readOnly);
+    renderMarkdown(view, parseMarkdown(card.desc), !canEdit());
   }
   if (md && view.offsetParent !== null) {
     const lh = parseFloat(getComputedStyle(view).lineHeight) || 20;
@@ -119,7 +119,7 @@ function renderDesc(el: HTMLElement, card: Card, blurred = false): void {
 
 /** Swaps the formatted view for the textarea and puts the caret at the end of the text. */
 function editDesc(el: HTMLElement): void {
-  if (store.readOnly) return;
+  if (!canEdit()) return;
   const desc = el.querySelector('.desc') as HTMLTextAreaElement;
   el.classList.add('desc-edit');
   autosize(desc);
@@ -176,7 +176,7 @@ export function createCardEl(card: Card): HTMLElement {
     }
   });
   el.addEventListener('animationend', () => el.classList.remove('enter'));
-  if (store.readOnly) {
+  if (!canEdit()) {
     el.querySelectorAll('textarea').forEach((t) => (t.readOnly = true));
     (el.querySelector('.check') as HTMLButtonElement).disabled = true;
   }
@@ -189,7 +189,7 @@ export function createCardEl(card: Card): HTMLElement {
 export function renderTags(el: HTMLElement, card: Card): void {
   const cache = el as HTMLElement & TagSigCache;
   // The view-only flag is part of the key because the add button depends on it.
-  const sig = JSON.stringify(card.tags) + String(store.readOnly);
+  const sig = JSON.stringify(card.tags) + String(!canEdit());
   if (cache._tagSig === sig) return;
   cache._tagSig = sig;
   // Every card element has both containers (createCardEl).
@@ -220,7 +220,7 @@ export function renderTags(el: HTMLElement, card: Card): void {
   el.classList.toggle('typed', !!ty);
   if (ty) el.style.setProperty('--type-c', ty.color);
   else el.style.removeProperty('--type-c');
-  if (!store.readOnly) {
+  if (canEdit()) {
     const add = document.createElement('button');
     add.type = 'button';
     add.className = 'tag-add';
@@ -278,7 +278,7 @@ export function updateCardEl(card: Card): HTMLElement {
 
 /** Adds an empty card at world (x, y), selects it and focuses its title. */
 export function addCard(x: number, y: number): void {
-  if (store.readOnly || !store.loaded) return;
+  if (!canEdit() || !store.loaded) return;
   store.state.seq =
     Math.max(+store.state.seq || 0, ...store.state.cards.map((c) => c.num || 0)) + 1;
   // Key order is the saved order. Appended last: the frames' dblclick takes the
@@ -313,7 +313,7 @@ export function addCardAtCenter(): void {
 
 /** Deletes the card with its links and frame memberships; its element fades out. */
 export function deleteCard(id: string): void {
-  if (store.readOnly) return;
+  if (!canEdit()) return;
   const el = store.cardEls.get(id);
   store.state.cards = store.state.cards.filter((c) => c.id !== id);
   store.state.links = store.state.links.filter((l) => l.a !== id && l.b !== id);
@@ -592,13 +592,13 @@ function onPointerDown(e: PointerEvent): void {
   if (store.editingTag && !target.closest('.tag')) closeTagPop();
   const anchor = target.closest<HTMLElement>('.anchor');
   if (anchor) {
-    if (!store.readOnly && e.button === 0) startConnect(e, id, anchor);
+    if (canEdit() && e.button === 0) startConnect(e, id, anchor);
     return;
   }
   const pinT = target.closest<HTMLElement>('.pin'),
     boxT = target.closest('.img-box');
   if (
-    !store.readOnly &&
+    canEdit() &&
     e.button === 0 &&
     store.annotating === id &&
     boxT &&
@@ -610,7 +610,7 @@ function onPointerDown(e: PointerEvent): void {
     startAnnotate(e, id, el, pinT);
     return;
   }
-  if (pinT && !store.readOnly && e.button === 0 && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+  if (pinT && canEdit() && e.button === 0 && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
     if (!(store.selected && store.selected.type === 'card' && store.selected.id === id))
       setSelected({ type: 'card', id });
     startPinConnect(e, id, pinT);
@@ -630,16 +630,12 @@ function onPointerDown(e: PointerEvent): void {
     else set.add(id);
     if (!set.size) setSelected(null);
     else setMulti(set);
-    if (store.multi.size > 1 && store.multi.has(id)) startGroupDrag(e, [...store.multi], el, false);
+    // Selecting works on a locked board; moving does not.
+    if (canEdit() && store.multi.size > 1 && store.multi.has(id))
+      startGroupDrag(e, [...store.multi], el, false);
     return;
   }
-  if (
-    store.multi.size > 1 &&
-    store.multi.has(id) &&
-    !store.readOnly &&
-    e.button === 0 &&
-    !onContent
-  ) {
+  if (store.multi.size > 1 && store.multi.has(id) && canEdit() && e.button === 0 && !onContent) {
     // Focus inside the card layer is on a textarea or a button.
     if (document.activeElement && cardsLayer.contains(document.activeElement))
       (document.activeElement as HTMLElement).blur();
@@ -648,7 +644,7 @@ function onPointerDown(e: PointerEvent): void {
   }
   if (!(store.selected && store.selected.type === 'card' && store.selected.id === id))
     setSelected({ type: 'card', id });
-  if (store.readOnly || e.button !== 0) return;
+  if (!canEdit() || e.button !== 0) return;
   const handle = target.closest<HTMLElement>('.resize');
   if (handle) {
     startResize(e, id, el, handle);
@@ -666,13 +662,13 @@ function onDblClick(e: MouseEvent): void {
   // v1-quirk: in Chromium this branch is never reached for a real double-click:
   // the pointer capture of the card drag retargets the dblclick, so annotate
   // mode opens only from the Annotate button or the M key (bugs.md bug 20).
-  if (ibox && !store.readOnly && !target.closest('button')) {
+  if (ibox && canEdit() && !target.closest('button')) {
     const cid = (ibox.closest('.card') as HTMLElement).dataset.id as string;
     if (store.annotating !== cid) setAnnotating(cid);
     return;
   }
   const handle = target.closest('.resize');
-  if (!handle || store.readOnly) return;
+  if (!handle || !canEdit()) return;
   e.stopPropagation();
   const card = cardById((handle.closest('.card') as HTMLElement).dataset.id as string);
   if (!card) return;
@@ -687,7 +683,8 @@ function onDblClick(e: MouseEvent): void {
 function onInput(e: Event): void {
   const t = e.target;
   // v1 tested tagName === 'TEXTAREA'; the same elements pass.
-  if (!(t instanceof HTMLTextAreaElement)) return;
+  // A read-only field can still get an input event from the browser's undo.
+  if (!(t instanceof HTMLTextAreaElement) || !canEdit()) return;
   const card = cardById((t.closest('.card') as HTMLElement).dataset.id as string);
   if (!card) return;
   if (t.classList.contains('pn-text')) {
@@ -718,7 +715,7 @@ function onKeyDown(e: KeyboardEvent): void {
     e.preventDefault();
     editDesc(t.closest('.card') as HTMLElement);
   }
-  if (t.classList.contains('desc') && !store.readOnly && !e.altKey && !e.isComposing) {
+  if (t.classList.contains('desc') && canEdit() && !e.altKey && !e.isComposing) {
     const ta = t as HTMLTextAreaElement;
     const [a, b, v] = [ta.selectionStart, ta.selectionEnd, ta.value];
     const mod = (e.ctrlKey || e.metaKey) && !e.shiftKey;
@@ -755,7 +752,7 @@ function onClick(e: MouseEvent): void {
   const numBtn = target.closest<HTMLElement>('.card-num');
   if (numBtn) {
     // The number opens the status menu, which has Copy reference; a viewer who can't edit gets the copy at once.
-    if (store.readOnly) copyRef(card);
+    if (!canEdit()) copyRef(card);
     else openStatusMenu(card, numBtn);
     return;
   }
@@ -773,7 +770,7 @@ function onClick(e: MouseEvent): void {
     renderLinks();
     return;
   }
-  if (store.readOnly) return;
+  if (!canEdit()) return;
   const task = target.closest<HTMLElement>('.md-task');
   if (task) {
     card.desc = toggleTask(card.desc, Number(task.dataset.line));

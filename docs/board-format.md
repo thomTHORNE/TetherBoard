@@ -11,6 +11,7 @@ Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `co
 - One board is one document at `boards/<id>` in the artifact `db`. Collection `boards`, document id `<id>`.
 - To change an existing board that may be open, write a change document (section 7a, the change inbox). Whole-document `set` or `update` on such a board is discouraged: the app may merge it with the user's work, but a write the app never sees can be overwritten by the user's next save. To create a new board, `set` the whole body with `db.collection('boards').doc(id).set(body)`.
 - The app never rejects a document. It repairs it on load (`clean()`) and silently drops what it can't use. Check section 8 for what gets dropped.
+- A board with `"lock": true` is locked by the user (section 4). Change nothing on it: tell the user and wait until they switch it to Edit. Never add or remove `lock` yourself.
 - Keep every card's `num` unique and `seq` at least as large as the biggest `num`.
 - Keep the document well under 256 KiB.
 - Text fields are data, never markup. HTML in a title or description shows as literal text.
@@ -64,8 +65,9 @@ On load, on every remote change and on every save, the body goes through `clean(
 | `links` | Link[] | The arrows between cards. | Not an array becomes `[]`. See Link for what is dropped. |
 | `laneDir` | `"across"` or `"down"`, optional | Which way the board's top lanes run: across (horizontal lines at a `y`) or down (vertical lines at an `x`). One direction per board. | Written only together with `lanes`. Anything but `"down"` is `"across"`. Dropped when there are no lanes. |
 | `lanes` | Lane[], optional | Titled divider lines (section 6, Lane). | Not an array, or no valid lanes, removes both `lanes` and `laneDir`. |
+| `lock` | `true`, optional | The board is locked: only the user locks and unlocks it, with the Edit/Read switch. While locked, the app changes nothing saved in the board, writes it only to unlock, and rejects change documents with `locked` (section 7a). | Only exactly `true` locks. Anything else (`false`, a string, a list) counts as unlocked and is dropped. Unlocking removes the key. |
 
-Key order: `name, createdAt, cards, seq, frames, links, laneDir, lanes`. A board without lanes has neither key, exactly as before lanes existed.
+Key order: `name, createdAt, cards, seq, frames, links, laneDir, lanes, lock`. A board without lanes has neither lane key, and an unlocked board has no `lock`, exactly as before these existed.
 
 ## 5. Card, tag, image, pin
 
@@ -235,7 +237,7 @@ Key order: `id, title, at, parent, side`. A top lane has only `id, title, at`. T
 
 ## 7. Writing safely while the app is open
 
-Prefer the change inbox (section 7a) for any board that may be open. The rest of this section is for whole-document writes (a new board, or a board nobody has open).
+Prefer the change inbox (section 7a) for any board that may be open. The rest of this section is for whole-document writes (a new board, or a board nobody has open). Never write a locked board (`"lock": true`, section 4).
 
 ### Whole-document writes, last writer wins
 
@@ -245,7 +247,7 @@ Prefer the change inbox (section 7a) for any board that may be open. The rest of
 - Write one document at a time and wait for each write to finish before the next write to the same document.
 - The user's app saves 450 ms after each edit, and it writes the whole board from its own memory. Until the user's app has received your write, every edit the user makes on that board is saved over it; if the app then never receives your version (polling delivers only the latest), your change is lost. Delivery is usually immediate but can take about 30 seconds when the platform falls back to polling.
 
-**Avoiding lost writes.** The app has no lock, and you can't tell whether the user is editing. Before writing a board the user may have open, ask them to stop editing it or switch to another board, or put your changes on a new board. To confirm a write survived, wait a few seconds, read again and compare. If your change is missing, re-apply it to the fresh document and write again. Never write back your older copy: that erases the user's edit. Reading the document right after writing proves nothing, because your own write is what you read back.
+**Avoiding lost writes.** The app has no write lock (the board `lock` stops changes, it doesn't reserve the board for you), and you can't tell whether the user is editing. Before writing a board the user may have open, ask them to stop editing it or switch to another board, or put your changes on a new board. To confirm a write survived, wait a few seconds, read again and compare. If your change is missing, re-apply it to the fresh document and write again. Never write back your older copy: that erases the user's edit. Reading the document right after writing proves nothing, because your own write is what you read back.
 
 ### What the app does when your write arrives
 
@@ -311,6 +313,7 @@ Ops. Objects hold the fields of sections 5 and 6, cleaned like any body. "No-op"
 - All or nothing: one bad op (unknown op, wrong field, key not allowed, "rejects" above) rejects the whole change. A board over 200,000 bytes after the change is rejected too.
 - Write it with `db_write`: one `set` of a new document at the path, no `ifVersion`, `idempotencyKey` = the change id. Several changes (each its own path) may go in one call.
 - Check the outcome with `db_list` of `boards/<boardId>/changes`. `state: "applied"`: done; the app deletes it about 60 s later. `state: "rejected"` with `error: {op, reason}` (`op` is the 0-based index, `-1` the change itself): nothing changed; kept 7 days; fix and send a new change. No `state`: pending, because no editor has the board open (or it is view-only); it applies when the board is opened (a board saved for the first time listens only after it is reopened).
+- A locked board (`"lock": true`) rejects every change with `error: {op: -1, reason: "locked"}`, including one that was pending when the user locked it. Check `lock` before sending; if the board is locked, ask the user to switch it to Edit, then send the change again.
 - Pending changes are not in `boards/<boardId>` yet.
 - The app applies a change on top of the user's unsaved edits, waits while the user holds something it touches (typing in the card, dragging, resizing, tag popover), applies nothing while the user drags anything, and makes it one undo step for the user.
 
@@ -337,6 +340,7 @@ Example: tick a checklist item and add a link.
 | A lane with a duplicate id, a blank title or a non-number `at` | Drops it. |
 | A sub-lane whose `parent` is missing or forms a loop, or without `side` | Drops it and its own sub-lanes. |
 | `laneDir` without lanes, or any value but `"down"` | Drops it, or makes it `"across"`. |
+| `lock` that is not exactly `true` | Drops it: the board is unlocked. |
 | Unknown keys anywhere | Drops them at the next save. |
 | `image` without a non-empty string `asset` | Drops `image`, `marks` and `mseq`. |
 | `marks` or `mseq` on a card without a valid `image` | Drops them. |
@@ -397,7 +401,7 @@ An empty board is valid. This one has two cards and one link.
 }
 ```
 
-The smallest possible board is `{"name":"Empty","createdAt":1765000000000,"cards":[],"seq":0,"frames":[],"links":[]}`.
+The smallest possible board is `{"name":"Empty","createdAt":1765000000000,"cards":[],"seq":0,"frames":[],"links":[]}`. The same board locked is `{"name":"Empty","createdAt":1765000000000,"cards":[],"seq":0,"frames":[],"links":[],"lock":true}`.
 
 ### Richer board
 

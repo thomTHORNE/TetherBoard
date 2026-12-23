@@ -8,7 +8,7 @@ import { facing, nearestSide, pinAnchor, SIDES, sidePoint } from '../../geometry
 import { curve, pointNearEnd } from '../../geometry/curve';
 import { lineageLinks, sameEnds } from '../../graph/graph';
 import type { Connecting, JumpAt, LinkEls } from '../../store/store';
-import { cardById, frameById, store } from '../../store/store';
+import { canEdit, cardById, frameById, store } from '../../store/store';
 import type { Route } from '../../minimize/minimize';
 import { routeLinks } from '../../minimize/minimize';
 import { droppedCardIds } from '../../status/status';
@@ -161,7 +161,7 @@ export function initLinks(): void {
   linkTools.addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return;
     const btn = e.target.closest('button[data-act]');
-    if (!(btn instanceof HTMLElement) || store.readOnly) return;
+    if (!(btn instanceof HTMLElement) || !canEdit()) return;
     const l = store.state.links.find((x) => x.id === linkTools.dataset.link);
     if (!l) return;
     if (btn.dataset.act === 'delete') {
@@ -233,8 +233,7 @@ export function initLinks(): void {
 
   [endA, endB].forEach((h) =>
     h.addEventListener('pointerdown', (e) => {
-      if (store.readOnly || e.button !== 0 || !store.selected || store.selected.type !== 'link')
-        return;
+      if (!canEdit() || e.button !== 0 || !store.selected || store.selected.type !== 'link') return;
       const selId = store.selected.id;
       const l = store.state.links.find((x) => x.id === selId);
       if (!l) return;
@@ -539,7 +538,7 @@ export function refreshHighlights(): void {
     g.jb.classList.toggle('show', !busy && jumpShown(l, 'b'));
   });
   const showId =
-    !store.readOnly &&
+    canEdit() &&
     !busy &&
     (store.hoverLink ||
       (store.selected && store.selected.type === 'link' ? store.selected.id : null));
@@ -561,7 +560,7 @@ export function refreshHighlights(): void {
     styleBtn.title = STYLE_NAME[link.dir] + ' (click to change)';
   } else linkTools.classList.remove('show');
   const selLink =
-    !store.readOnly &&
+    canEdit() &&
     !busy &&
     store.selected &&
     store.selected.type === 'link' &&
@@ -750,7 +749,7 @@ export function addLink(
 
 /** Removes the link (no-op when view-only) and clears its hover and selection. */
 export function deleteLink(id: string): void {
-  if (store.readOnly) return;
+  if (!canEdit()) return;
   store.state.links = store.state.links.filter((l) => l.id !== id);
   if (store.hoverLink === id) store.hoverLink = null;
   // Compares the id only, whatever the selection's type, as v1 did.
@@ -764,7 +763,7 @@ export function editLinkLabel(id: string): void {
   const { linkTools, labelInput } = els();
   const l = store.state.links.find((x) => x.id === id),
     g = store.linkEls.get(id);
-  if (!l || !g || store.readOnly) return;
+  if (!l || !g || !canEdit()) return;
   store.labelEdit = id;
   // v1-quirk: sets the selection directly, not through setSelected, so a
   // multi-selection and the cards' .selected classes stay as they were (bug 15).

@@ -3,7 +3,7 @@
 // (docs/architecture/modules.md section 5.12).
 import { clean } from '../../schema/clean';
 import { commit, redoStep, resetHistory, snapState, undoStep } from '../../history/history';
-import { store } from '../../store/store';
+import { canEdit, store } from '../../store/store';
 import { syncAll } from '../canvas/canvas';
 import { hideToast } from '../shell/shell';
 import { closeTagPop } from '../tags/tags';
@@ -31,11 +31,10 @@ function els(): HistoryEls {
 /** Enables the undo and redo buttons; undo is also enabled while a checkpoint is pending. */
 export function syncHistUI(): void {
   const { undoBtn, redoBtn } = els();
-  undoBtn.disabled =
-    store.readOnly || !store.loaded || !(store.history.undo.length || store.histTimer);
+  undoBtn.disabled = !canEdit() || !store.loaded || !(store.history.undo.length || store.histTimer);
   // v1-quirk: a new edit leaves the redo stack alone until its checkpoint runs
   // (500 ms later), so Redo looks enabled meanwhile (bugs.md bug 26).
-  redoBtn.disabled = store.readOnly || !store.loaded || !store.history.redo.length;
+  redoBtn.disabled = !canEdit() || !store.loaded || !store.history.redo.length;
 }
 
 /** Starts a fresh history at the current board (on opening a board). */
@@ -101,7 +100,7 @@ function histBusy(): boolean {
 }
 
 export function undo(): void {
-  if (store.readOnly || !store.loaded || histBusy()) return;
+  if (!canEdit() || !store.loaded || histBusy()) return;
   histCheckpoint();
   const prev = undoStep(store.history);
   if (prev === null) return;
@@ -115,7 +114,7 @@ export function undo(): void {
 }
 
 export function redo(): void {
-  if (store.readOnly || !store.loaded || histBusy()) return;
+  if (!canEdit() || !store.loaded || histBusy()) return;
   histCheckpoint();
   const next = redoStep(store.history);
   if (next === null) return;

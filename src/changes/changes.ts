@@ -365,7 +365,10 @@ export function applyChange(
     if (reason) return { ok: false, error: { op: i, reason } };
     w = clean(w);
   }
-  if (new TextEncoder().encode(bodyOf(ctx.name, meta.createdAt, w)).length > MAX_BOARD_BYTES)
+  if (
+    new TextEncoder().encode(bodyOf(ctx.name, meta.createdAt, w, meta.lock === true)).length >
+    MAX_BOARD_BYTES
+  )
     return { ok: false, error: { op: -1, reason: 'board too large' } };
   return {
     ok: true,

@@ -4,7 +4,7 @@
 // Each is its own init so main.ts can register them at v1's positions: the
 // outside press right after the tag popover (v1 2384), the buttons around the
 // image and zoom inits (v1 2836-2865), keydown and resize last (v1 2866-2886).
-import { cardById, minFrameOf, store } from '../../store/store';
+import { cardById, lockedNow, minFrameOf, store } from '../../store/store';
 import { closeTagPop, closeTagPopOnOutsidePress, placePop } from '../tags/tags';
 import { closeBoardPanel, placeBoardPanel } from '../boards/boards';
 import { paintMulti, setMulti, setSelected } from '../selection/selection';
@@ -105,6 +105,21 @@ export function initGlobal(): void {
       return;
     }
     if (typing || store.readOnly || !store.loaded) return;
+    // v1-quirk: unlike undo/redo, select-all does not test `!altKey`, so
+    // Ctrl+Alt+A also selects every card.
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
+      e.preventDefault();
+      // Cards behind a tile are left out: they can't be seen.
+      const ids = store.state.cards.filter((c) => !minFrameOf(c.id)).map((c) => c.id);
+      if (ids.length) setMulti(ids);
+      return;
+    }
+    // Selecting works on a locked board; nothing below does. The browser's own
+    // undo is stopped too: it would still reach the last card field typed in.
+    if (lockedNow()) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && 'zZyY'.includes(e.key)) e.preventDefault();
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z')) {
       e.preventDefault();
       if (e.shiftKey) redo();
@@ -147,14 +162,6 @@ export function initGlobal(): void {
       else if (store.selected!.type === 'card') deleteCard(store.selected!.id);
       else if (store.selected!.type === 'frame') deleteFrame(store.selected!.id);
       else deleteLink(store.selected!.id);
-    }
-    // v1-quirk: unlike undo/redo, select-all does not test `!altKey`, so
-    // Ctrl+Alt+A also selects every card.
-    if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
-      e.preventDefault();
-      // Cards behind a tile are left out: they can't be seen.
-      const ids = store.state.cards.filter((c) => !minFrameOf(c.id)).map((c) => c.id);
-      if (ids.length) setMulti(ids);
     }
     // 1-4 set Focus, Active, Done, Dropped on the selected card or cards, as one edit.
     const slot = ['1', '2', '3', '4'].indexOf(e.key);
