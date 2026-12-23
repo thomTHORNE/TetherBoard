@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `npm run check:dist`: the build must be one self-contained file within budget
+// `npm run check:dist`: the build must be one self-contained file
 // (CLAUDE.md → Hard requirements and Checks). Run after `npm run build`.
 // Usage: node tests/build/check-dist.mjs [dist-dir]
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -8,15 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { findExternalUrls } from './external-urls.mjs';
 import { EMBEDDED_DOCS, checkEmbedded } from '../../scripts/embed-docs.mjs';
 
-// A fixed budget (user decision): first 115% of v1's 176,357 bytes
-// (202,810), raised to 215,000 with the markdown descriptions, when the build
-// also became minified, then to 245,000 to embed docs/board-format.md for
-// Claude, then to 255,000 for the change inbox (2026-12-12) and to 260,000 for
-// the merge of parked remote bodies (2026-12-13), then to 270,000 for the
-// design fixes that match the approved mockups (rows 11B-11D, 2026-12-13),
-// then to 285,000 for the one-field toolbar (rows 14A-14C, 2026-12-22).
-// Keep in sync with CLAUDE.md.
-export const SIZE_BUDGET = 285_000;
+// No size limit (user decision, 2026-12-23): it ran from 202,810 to 285,000
+// bytes; the size is printed instead, and every pull request reports it.
 const ENTRY = 'index.html';
 
 /** Every file under dir, recursively, as paths relative to dir. */
@@ -29,10 +22,9 @@ function listFiles(dir) {
 
 /**
  * @param {string} dist directory to check
- * @param {number} [budget] maximum size of index.html in bytes
  * @returns {{ failures: string[], size?: number }}
  */
-export function checkDist(dist, budget = SIZE_BUDGET) {
+export function checkDist(dist) {
   const failures = [];
   let files;
   try {
@@ -50,7 +42,6 @@ export function checkDist(dist, budget = SIZE_BUDGET) {
 
   const path = join(dist, ENTRY);
   const size = statSync(path).size;
-  if (size > budget) failures.push(`${ENTRY} is ${size} bytes, over the ${budget}-byte budget`);
   for (const { label, url, line } of findExternalUrls(readFileSync(path, 'utf8'))) {
     failures.push(`external URL in ${label} at line ${line}: ${url.slice(0, 120)}`);
   }
@@ -71,5 +62,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     failures.forEach((f) => console.error('  ' + f));
     process.exit(1);
   }
-  console.log(`check:dist: ${ENTRY} OK (${size} bytes, budget ${SIZE_BUDGET})`);
+  console.log(`check:dist: ${ENTRY} OK (${size} bytes)`);
 }

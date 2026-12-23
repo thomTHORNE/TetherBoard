@@ -73,7 +73,7 @@ Ask the user instead of guessing when the intended behaviour is unclear, a fix n
 
 ## Checks
 
-`npm run check` runs: `typecheck`, `lint` (ESLint + Prettier), `schema:check`, `test:unit`, `build`, `check:dist` (one file, no external URLs, the embedded guide and data contract, minified, size ≤ 285,000 bytes), `test:e2e`, `test:harness`. CI runs it on every pull request and on `main`, in Playwright's Docker image.
+`npm run check` runs: `typecheck`, `lint` (ESLint + Prettier), `schema:check`, `test:unit`, `build`, `check:dist` (one file, no external URLs, the embedded guide and data contract, minified; it prints the size, which every pull request reports), `test:e2e`, `test:harness`. CI runs it on every pull request and on `main`, in Playwright's Docker image.
 
 Locally, keep output short and run only what the change touches:
 
