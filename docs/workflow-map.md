@@ -96,3 +96,11 @@ Design: `docs/proposals/contributed-cards.md`, mockups Letterhead 1–7 on the t
 |---|---|---|---|---|---|
 | 15A | Contributed mark: saving format, `clean()`, marking in the change inbox's `addCard`, kept through merge and remote bodies, board format doc, schema, Claude guide | Medium | An additive format change on the save path: `clean()` drops unknown keys, so one missed place silently loses the mark; one reviewer checks old boards save byte-identical | Agreed | [#34](https://github.com/thomTHORNE/TetherBoard/pull/34) |
 | 15B | Letterhead: the band on cards in every state, the label in the peek list and search rows, a neutral change toast, design pass against Letterhead 1–7 | Light | Visual only: the format and saving are done in 15A | Agreed | [#35](https://github.com/thomTHORNE/TetherBoard/pull/35) |
+
+## Scanner (planned 2026-12-23)
+
+Design: `docs/proposals/scanner.md`, mockups Desktop 6 and 6b on the toolbar canvas, with a playable prototype. The user approved the behaviour and the look on 2026-12-23. Desktop only.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 16 | Scanner: Space, X; captured pointer with adaptive glide, crosshair, two contour heatmaps lit by the crosshair, arrow-key jumps, filter, design pass against Desktop 6 and 6b | Light | Changes only the viewer's own view: no format, saving or sync change, and tests check that it never writes the board | Proposed | |
