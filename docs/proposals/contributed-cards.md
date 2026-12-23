@@ -1,6 +1,6 @@
 # Proposal: contributed cards
 
-Status: **design approved 2026-12-23**, not built. The user approved the saved format (section 3), the toast and rows 15A and 15B in `docs/workflow-map.md` the same day.
+Status: **design approved 2026-12-23**; saving is built (row 15A), the look is not (row 15B). The user approved the saved format (section 3), the toast and rows 15A and 15B in `docs/workflow-map.md` the same day.
 
 A card an AI agent adds to the board looks different from a card the user writes. Mockups: the design canvas "TetherBoard toolbar options" (https://claude.ai/artifact/JyPDvycGgjhTWnFxQv5ctd), row "Contributed cards: letterhead, every state", artboards Letterhead 1–7. They were drawn from the app's own markup and CSS, so their values can be copied.
 
@@ -47,6 +47,8 @@ One optional key on a card, after `status`:
 | Undo and redo | Undoing a change removes its cards; redo brings them back marked |
 
 **The mark doesn't get lost.** When a remote body arrives, a card that is marked on either side stays marked, both when the body replaces the state (`applyRemote`) and when it is merged (`src/sync/merge.ts`). An agent that rebuilds a board and forgets the key then can't turn its cards into the user's in a tab that has the board open.
+
+Two limits. Putting a mark back never writes a locked board by itself, so the mark stays in memory until the user unlocks it; reloading or switching boards before that loses it. And undoing a whole-document write that itself marked an existing card takes that mark away again.
 
 ## 5. Implementation
 

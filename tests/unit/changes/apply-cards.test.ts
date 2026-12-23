@@ -57,6 +57,37 @@ describe('addCard', () => {
     expect(high.board.seq).toBe(12);
   });
 
+  it('marks the card as contributed, whatever the op says', () => {
+    for (const extra of [
+      {},
+      { contributed: false },
+      { contributed: 'no' },
+      { contributed: true },
+    ]) {
+      const r = ok(board(), [{ op: 'addCard', card: { id: 'n1', ...extra } }]);
+      expect(cardOf(r.board, 'n1').contributed).toBe(true);
+      // The user's own cards stay unmarked.
+      expect(r.board.cards.filter((c) => 'contributed' in c).map((c) => c.id)).toEqual(['n1']);
+    }
+  });
+
+  it('keeps the mark through every later op, and no op can set or unset it', () => {
+    const b = ok(board(), [{ op: 'addCard', card: { id: 'n1', title: 'New' } }]).board;
+    const r = ok(b, [
+      { op: 'patchCard', id: 'n1', set: { title: 'Newer' } },
+      { op: 'setStatus', id: 'n1', status: 'done' },
+      { op: 'editText', card: 'c1', field: 'title', old: 'One', new: 'Uno' },
+    ]);
+    expect(cardOf(r.board, 'n1')).toMatchObject({ title: 'Newer', done: true, contributed: true });
+    expect(cardOf(r.board, 'c1')).not.toHaveProperty('contributed');
+    for (const patch of [
+      { id: 'n1', set: { contributed: false } },
+      { id: 'n1', unset: ['contributed'] },
+      { id: 'c1', set: { contributed: true } },
+    ])
+      expect(bad(b, [{ op: 'patchCard', ...patch }]).reason).toBe('field not allowed: contributed');
+  });
+
   it('keeps a num given as numeric text', () => {
     const r = ok(board({ seq: 7 }), [{ op: 'addCard', card: { id: 'n1', num: '5' } }]);
     expect(cardOf(r.board, 'n1').num).toBe(5);

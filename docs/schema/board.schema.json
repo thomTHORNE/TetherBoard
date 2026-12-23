@@ -89,6 +89,9 @@
             "dropped"
           ]
         },
+        "contributed": {
+          "const": true
+        },
         "tags": {
           "type": "array",
           "items": {
