@@ -253,7 +253,8 @@ test.describe('on a narrow window', () => {
     page,
   }) => {
     await bootBoard(tb, board);
-    await select(tb, 'A');
+    // A plain press: Playwright's click() scrolls #viewport itself first, which no user can.
+    await page.mouse.click(85, 155);
     // A tap on the field opens search with the list under it.
     const open = async () => {
       await page.locator('#filter-input').click();
