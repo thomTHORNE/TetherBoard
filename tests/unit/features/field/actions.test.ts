@@ -25,7 +25,7 @@ describe('ACTIONS', () => {
     const planned = [...html.matchAll(/aria-disabled="true">.*?<span>([^<]*)<\/span>/g)].map(
       (m) => m[1],
     );
-    expect(planned).toHaveLength(5);
+    expect(planned).toHaveLength(4);
     for (const p of planned) expect(ACTIONS.map((a) => a.name)).not.toContain(p);
   });
 });

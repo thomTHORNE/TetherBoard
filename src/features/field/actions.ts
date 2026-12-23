@@ -33,6 +33,8 @@ export const ACTIONS: readonly Action[] = [
   { name: 'Zoom to 100%', control: '#zoom-level' },
   { name: 'Boards, export, import', key: 'b', control: '#field-boards' },
   { name: 'Theme', control: '#theme-btn' },
+  // No key (user decision, 2026-12-23): the switch at the top right is always at hand.
+  { name: 'Lock or unlock the board', control: '#lock-toggle' },
   { name: 'Install app', control: '#install-app' },
 ];
 

@@ -35,6 +35,7 @@ import {
   initNewCardButton,
   initOutsidePress,
 } from './features/global/global';
+import { initLockUI } from './features/lock/lock-ui';
 import { initTheme } from './features/theme/theme';
 import { initLens } from './features/status/lens-ui';
 import { initLanes } from './features/lanes/lanes-ui';
@@ -103,6 +104,7 @@ initImages();
 initEmptyNewButton();
 initZoomControls();
 initGlobal();
+initLockUI();
 
 /* ---------- desktop app ---------- */
 setupDesktop();

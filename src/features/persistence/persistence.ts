@@ -198,7 +198,27 @@ export function setLocked(on: boolean): void {
  */
 export function applyEditable(): void {
   const off = !canEdit();
-  els().app.classList.toggle('locked', lockedNow() && !store.readOnly);
+  const locked = lockedNow() && !store.readOnly;
+  els().app.classList.toggle('locked', locked);
+  // The switch and its action list row (row 13B); view-only hides the switch.
+  query('#mode', HTMLElement).hidden = !store.loaded;
+  for (const [id, on] of [
+    ['#mode-edit', !locked],
+    ['#mode-read', locked],
+  ] as const) {
+    const el = query(id, HTMLElement);
+    el.classList.toggle('on', on);
+    if (on) el.setAttribute('aria-current', 'true');
+    else el.removeAttribute('aria-current');
+  }
+  query('#lock-toggle', HTMLButtonElement).disabled = store.readOnly || !store.loaded;
+  query('#lock-toggle-text', HTMLElement).textContent = locked
+    ? 'Edit (unlock the board)'
+    : 'Read (lock the board)';
+  query('#actions-foot', HTMLElement).textContent = locked
+    ? 'Locked for everyone: Make and Arrange are off until Edit'
+    : 'A key runs its row \u00b7 Space searches \u00b7 \u2191 \u2193 Enter also work \u00b7 Esc closes';
+  if (!locked) query('#lock-note', HTMLElement).hidden = true;
   query('#new-card', HTMLButtonElement).disabled = off || !store.loaded;
   query('#tidy', HTMLButtonElement).disabled = off || !store.loaded;
   query('#add-frame', HTMLButtonElement).disabled = off || !store.loaded;

@@ -5,6 +5,7 @@
 // outside press right after the tag popover (v1 2384), the buttons around the
 // image and zoom inits (v1 2836-2865), keydown and resize last (v1 2866-2886).
 import { cardById, lockedNow, minFrameOf, store } from '../../store/store';
+import { showLockNote } from '../lock/lock-ui';
 import { closeTagPop, closeTagPopOnOutsidePress, placePop } from '../tags/tags';
 import { closeBoardPanel, placeBoardPanel } from '../boards/boards';
 import { paintMulti, setMulti, setSelected } from '../selection/selection';
@@ -117,7 +118,16 @@ export function initGlobal(): void {
     // Selecting works on a locked board; nothing below does. The browser's own
     // undo is stopped too: it would still reach the last card field typed in.
     if (lockedNow()) {
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && 'zZyY'.includes(e.key)) e.preventDefault();
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && !e.altKey && 'zZyY'.includes(e.key)) {
+        e.preventDefault();
+        showLockNote();
+      } else if (!mod && !e.altKey && 'nNfFlLiI'.includes(e.key)) showLockNote();
+      else if (
+        (e.key === 'Delete' || e.key === 'Backspace') &&
+        (store.selected || store.multi.size || store.selectedLane)
+      )
+        showLockNote();
       return;
     }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z')) {
