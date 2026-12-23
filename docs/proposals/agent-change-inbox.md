@@ -124,7 +124,7 @@ After the ops run, the board goes through `clean()`, like any body. Text from a 
   3. `syncAll()`, then `histRemote()`: the change is one undo step.
   4. Mark the board dirty and schedule a save.
 
-  **Unsaved local edits are kept**, because the change applies on top of the current state. The status line shows `Claude: <note>` for a few seconds.
+  **Unsaved local edits are kept**, because the change applies on top of the current state. A toast shows `Contributed: <note>` for a few seconds (`Claude: <note>` until row 15B).
 - **Acknowledge:**
   1. When a `flush` that *started after* the apply resolves, the app `set`s the change document to `{...change, state: "applied", appliedAt}`.
   2. 60 s later it deletes the document. The delay gives other viewers time to see the change (section 4.5) and lets the agent see the outcome.

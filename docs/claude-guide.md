@@ -80,7 +80,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 2. **New card or frame property.** Format change: ask the user first. `src/schema/types.ts`, `clean.ts` (key order), `docs/board-format.md`, `scripts/schema/generate.mjs` (`npm run schema:check`); old documents must clean to the same text. Don't read snapshots whole.
 3. **New per-viewer setting.** Key in `src/schema/keys.ts`, `lsGet`/`lsSet`/`lsRemove` from `util/storage`; nothing in the board. Add it to CLAUDE.md's key list and here.
 4. **New action.** A row in `index.html` `#field-actions` (a planned row comes alive), its line in `features/field/actions.ts`, the feature's `init*` called from `src/main.ts`.
-5. **Status looks.** `src/styles/app.css`: `st-focus`, `st-dropped`, `done`, `in-dropped`, `.card-meta`, `.card-state`, `.st-ico`, `.frame-badge`, `faded`, `ghost`. Dark colours are written twice.
+5. **Status looks.** `src/styles/app.css`: `st-focus`, `st-dropped`, `done`, `in-dropped`, `.card-meta`, `.card-state`, `.st-ico`, `.frame-badge`, `faded`, `ghost`. A contributed card's band and row label: `.from`, `.from-tag`, `.card.contributed`, tokens `--from*`; a look for the number, state or grip has to work on the band too. Dark colours are written twice.
 6. **New filter kind.** `matchesFilter`, `filterOptions` in `src/filter/filter.ts`; the chips in `features/filter/filter-ui.ts`. **New search category:** `src/search/search.ts`, and what Enter does in `features/field/results.ts`.
 7. **Change not shown after a remote update.** `applyRemote`, `interacting()`, `maybeApplyPending` in `features/persistence/persistence.ts`; bugs 5, 13, 50.
 8. **Change a board as an agent, or in a test:** first read the board; if it has `"lock": true`, change nothing and ask the user to switch to Edit. Then a change document (format §7a) for an open board, a whole document (format §7–§9) for a new one, with `"contributed": true` on the cards you add; e2e fixtures in `tests/e2e/fixtures.ts`.
@@ -110,6 +110,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 - Screenshots compare in CI only; `__snapshots__` files are megabytes.
 - The change inbox is a second db listener (`boards/<id>/changes`), only in db mode, not view-only; tests that count listeners expect it.
 - A parked remote body is merged against `pendingRemote.base` (the board as saved when it was parked), not `lastSavedJson`; the user's side wins conflicts (`sync/merge.ts`).
+- A remote body can't take away `contributed`: `keepMarks` (`sync/contributed.ts`) puts a lost mark back and saves it once. On a locked board it stays in memory until the save that unlocks it, so a reload before that loses it.
 - View-only still allows minimize, Solo, lens, filter, theme.
 - Guards that stop a board edit ask `canEdit()` (not view-only, not locked); saving and the inbox listener ask `store.readOnly`, so the lock itself still saves.
 - The lock is in `store.meta`, so undo and redo never change it. Every `bodyOf()` caller keeps it: the open board passes `lockedNow()`, a stored body defaults to its own `lock`.
