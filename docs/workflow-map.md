@@ -112,4 +112,4 @@ Design: `docs/proposals/links-focus-sidebar.md`, mockups Desktop 5A and 5C on th
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
 | 17A | Sidebar: the selected card's links and the Focus list, S key and action row, hover and click to fly, folding, touch, design pass against 5A and 5C | Light | Per viewer and read-only: no format, saving or sync change | Agreed | [#39](https://github.com/thomTHORNE/TetherBoard/pull/39) |
-| 17B | Remove the `.link-jump` arrows, their code and `link-jump.spec.ts` | Light | Only removes a control the sidebar replaces; nothing saved changes | Agreed | |
+| 17B | Remove the `.link-jump` arrows, their code and `link-jump.spec.ts` | Light | Only removes a control the sidebar replaces; nothing saved changes | Agreed | [#41](https://github.com/thomTHORNE/TetherBoard/pull/41) |
