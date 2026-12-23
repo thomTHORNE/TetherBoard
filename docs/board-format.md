@@ -371,7 +371,7 @@ Both examples pass `clean()` unchanged, and loading does not rewrite them. The a
 
 ### Minimal board
 
-An empty board is valid. This one has two cards and one link.
+An empty board is valid. This one has two cards and one link, as an agent writes it: every card you add has `"contributed": true`.
 
 ```json
 {
@@ -385,6 +385,7 @@ An empty board is valid. This one has two cards and one link.
       "title": "Launch the site",
       "desc": "",
       "done": false,
+      "contributed": true,
       "tags": [],
       "num": 1
     },
@@ -395,6 +396,7 @@ An empty board is valid. This one has two cards and one link.
       "title": "Write the copy",
       "desc": "",
       "done": false,
+      "contributed": true,
       "tags": [],
       "num": 2
     }
@@ -409,7 +411,7 @@ The smallest possible board is `{"name":"Empty","createdAt":1765000000000,"cards
 
 ### Richer board
 
-Type and custom tags, a done card, a Focus card and a Dropped card, a Done frame, sized cards, an image card with a point pin and a box pin, a labelled link attached to a pin, a frame with two members, and a `seq` above every `num`.
+Type and custom tags, a done card, a Focus card and a Dropped card, a Done frame, sized cards, an image card with a point pin and a box pin, a labelled link attached to a pin, a frame with two members, and `seq` at the highest `num`. The user made `g1` and `i1`; an agent added `a1` and `r1`.
 
 ```json
 {
@@ -435,6 +437,7 @@ Type and custom tags, a done card, a Focus card and a Dropped card, a Done frame
       "title": "Draft three plan names",
       "desc": "Use <b>plain</b> words. (Shown as literal text.)",
       "done": true,
+      "contributed": true,
       "tags": [
         { "id": "t2", "prop": "type", "label": "Action", "color": "#50946e" },
         { "id": "t3", "prop": "custom", "label": "copy", "color": "#9a6bb4" }
@@ -450,6 +453,7 @@ Type and custom tags, a done card, a Focus card and a Dropped card, a Done frame
       "desc": "See the screenshot.",
       "done": false,
       "status": "dropped",
+      "contributed": true,
       "tags": [{ "id": "t4", "prop": "type", "label": "Risk", "color": "#d27b2d" }],
       "num": 3
     },
@@ -508,7 +512,7 @@ Type and custom tags, a done card, a Focus card and a Dropped card, a Done frame
 }
 ```
 
-To add a card to this board: `seq` becomes 5, and the new card gets `"num": 5`.
+To add a card to this board: `seq` becomes 5, and the new card gets `"num": 5` and `"contributed": true`.
 
 ## 10. Export file
 

@@ -94,7 +94,7 @@ Can they be built reliably? Yes. The open board and every other board's document
 | 8   | Boards      | Name of another board                    | Opens it                         | New match; `openBoard` exists                               |
 | 9   | Actions     | Name of a row in section 3               | Runs it                          | The action list                                             |
 
-**Later, not offered now:** cards on other boards (the data is there, but opening a board and then going to a card needs its own design), and `by:claude` (boards don't store who wrote a card; it needs the content ownership feature and a format change).
+**Later, not offered now:** cards on other boards (the data is there, but opening a board and then going to a card needs its own design), and `by:claude` (possible since row 15A: a card an AI agent added is saved with `"contributed": true`; not planned yet).
 
 Rules that keep it predictable:
 
