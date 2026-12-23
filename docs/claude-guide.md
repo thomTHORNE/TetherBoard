@@ -50,21 +50,24 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Key or gesture | Action | Ignored when |
 |---|---|---|
 | Space; twice | Action list, one key per row; search | typing, a menu is open, on a tabbed-to button |
-| 1–4 | Focus, Active, Done, Dropped on selected cards, one undo step | typing, view-only, modifier |
-| N / F / L | New card / new frame / place a lane (Tab picks the first lane's direction) | typing, view-only |
-| M | Selected frame: minimize or open. Image card: annotate | typing; image cards also view-only |
+| 1–4 | Focus, Active, Done, Dropped on selected cards, one undo step | typing, view-only, locked, modifier |
+| N / F / L | New card / new frame / place a lane (Tab picks the first lane's direction) | typing, view-only, locked (shows the lock note) |
+| M | Selected frame: minimize or open. Image card: annotate | typing; image cards also view-only, locked |
 | Shift+M | Solo the selected frame | typing |
-| Delete, Backspace | Delete selected pin, lane, cards, frame or link | typing, view-only |
-| Ctrl/Cmd+A | Select visible cards (bug 49: Ctrl+Alt+A too) | typing, view-only |
-| Ctrl/Cmd+Z; Ctrl/Cmd+Y or Shift+Ctrl/Cmd+Z | Undo; redo | typing, view-only |
+| Delete, Backspace | Delete selected pin, lane, cards, frame or link | typing, view-only, locked (shows the lock note) |
+| Ctrl/Cmd+A | Select visible cards (bug 49: Ctrl+Alt+A too); works when locked | typing, view-only |
+| Ctrl/Cmd+Z; Ctrl/Cmd+Y or Shift+Ctrl/Cmd+Z | Undo; redo | typing, view-only, locked (shows the lock note) |
 | Esc | First of: tag popover, board panel, frame or status menu, annotation, Solo, selection, lane placing | annotation, Solo, lane placing: while typing |
 | Alt (Option) at a card drop | Take cards out of their frame | — |
-| Double-click canvas / frame | New card there / in the frame; on a tile, open it | view-only (opening still works) |
+| Double-click canvas / frame | New card there / in the frame; on a tile, open it | view-only, locked (opening still works; locked shows the lock note) |
 | Enter in a card title | Edit the description | — |
+| Edit / Read switch (top right), or the action list row | Unlock / lock the board for everyone, saved at once; no key | view-only (no switch) |
 
 ## 4. Per-viewer and shared state
 
 To change a board that may be open, write a change document to `boards/<id>/changes` (format §7a): the open app applies its ops on top of the user's work, as one undo step, and marks it `applied` or `rejected`. Create a new board with a whole-document `set`. A whole-document write to an open board is applied live when the user is idle, or parked and merged three ways when they are busy (the user wins conflicts), and is lost if the app never receives it (format §7). Either way every viewer sees the result.
+
+The board lock (`"lock": true`) is shared state the user sets with the Edit/Read switch. While it is on, every change document is rejected with `locked` and no whole-document write may be made: tell the user, and send the change after they switch back to Edit. Never add or remove `lock`.
 
 Neither kind of write can set per-viewer state: lens, filter, minimized frames and tile styles, Solo, view, theme, selection, last board, undo history. The user changes these in the app.
 
@@ -77,7 +80,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 5. **Status looks.** `src/styles/app.css`: `st-focus`, `st-dropped`, `done`, `in-dropped`, `.card-meta`, `.card-state`, `.st-ico`, `.frame-badge`, `faded`, `ghost`. Dark colours are written twice.
 6. **New filter kind.** `matchesFilter`, `filterOptions` in `src/filter/filter.ts`; the chips in `features/filter/filter-ui.ts`. **New search category:** `src/search/search.ts`, and what Enter does in `features/field/results.ts`.
 7. **Change not shown after a remote update.** `applyRemote`, `interacting()`, `maybeApplyPending` in `features/persistence/persistence.ts`; bugs 5, 13, 50.
-8. **Change a board as an agent, or in a test:** a change document (format §7a) for an open board, a whole document (format §7–§9) for a new one; e2e fixtures in `tests/e2e/fixtures.ts`.
+8. **Change a board as an agent, or in a test:** first read the board; if it has `"lock": true`, change nothing and ask the user to switch to Edit. Then a change document (format §7a) for an open board, a whole document (format §7–§9) for a new one; e2e fixtures in `tests/e2e/fixtures.ts`.
 9. **Find a bug.** Its row in `docs/bugs.md`, `rg "bug <n>" src tests`, `rg v1-quirk src`.
 10. **New change op.** `SPECS`, `step`, `targetsOf` in `src/changes/changes.ts`; op table in format §7a and the spec; unit changes.
 11. **Checks.** Copy the commands from CLAUDE.md, Checks.
