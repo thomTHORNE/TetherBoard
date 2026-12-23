@@ -61,9 +61,14 @@ test.describe('the board lock', () => {
     const before = await tb.fake.serverDoc('boards/' + BOARD);
 
     // Dragging a card moves nothing.
-    const at = await tb.card('c2').boundingBox();
+    // Whole pixels: a card can still be ending its entry animation here.
+    const spot = async () => {
+      const b = await tb.card('c2').boundingBox();
+      return b && [Math.round(b.x), Math.round(b.y)];
+    };
+    const at = await spot();
     await tb.dragCard('c2', 120, 80);
-    expect(await tb.card('c2').boundingBox()).toEqual(at);
+    expect(await spot()).toEqual(at);
     // Typing in a title changes nothing.
     await tb.title('c1').click();
     await page.keyboard.type('xyz');
