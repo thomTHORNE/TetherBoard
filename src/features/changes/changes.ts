@@ -221,6 +221,13 @@ function applyOne(e: InboxEntry & { change: Change }): void {
 
 /** After a remote body replaced the board: puts the unacknowledged changes on top again. */
 function reapply(): boolean {
+  // The remote body locked the board: a change not saved yet is not kept, and says so.
+  if (lockedNow()) {
+    inOrder((x) => x.state === 'applied' && !x.acked).forEach((e) =>
+      reject(e, { op: -1, reason: 'locked' }),
+    );
+    return false;
+  }
   for (const e of inOrder((x) => x.state === 'applied' && !x.acked)) {
     const r = applyChange(store.state, store.meta, e.change);
     if (!r.ok) e.state = 'done';

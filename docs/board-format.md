@@ -65,7 +65,7 @@ On load, on every remote change and on every save, the body goes through `clean(
 | `links` | Link[] | The arrows between cards. | Not an array becomes `[]`. See Link for what is dropped. |
 | `laneDir` | `"across"` or `"down"`, optional | Which way the board's top lanes run: across (horizontal lines at a `y`) or down (vertical lines at an `x`). One direction per board. | Written only together with `lanes`. Anything but `"down"` is `"across"`. Dropped when there are no lanes. |
 | `lanes` | Lane[], optional | Titled divider lines (section 6, Lane). | Not an array, or no valid lanes, removes both `lanes` and `laneDir`. |
-| `lock` | `true`, optional | The board is locked: only the user locks and unlocks it, with the Edit/Read switch. While locked, the app changes nothing saved in the board, writes it only to unlock, and rejects change documents with `locked` (section 7a). | Only exactly `true` locks. Anything else (`false`, a string, a list) counts as unlocked and is dropped. Unlocking removes the key. |
+| `lock` | `true`, optional | The board is locked: only the user locks and unlocks it, with the Edit/Read switch. While locked, the app changes nothing saved in the board, writes it only to unlock, and rejects change documents with `locked` (section 7a). Export keeps it, and an imported locked board arrives locked. | Only exactly `true` locks. Anything else (`false`, a string, a list) counts as unlocked and is dropped. Unlocking removes the key. |
 
 Key order: `name, createdAt, cards, seq, frames, links, laneDir, lanes, lock`. A board without lanes has neither lane key, and an unlocked board has no `lock`, exactly as before these existed.
 

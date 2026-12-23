@@ -109,7 +109,7 @@ Only the app listens to `changes`; agents only create documents there.
    - links: the link whose label is being edited;
    - frames: the dragged frame, and the frame whose title has focus.
    Besides, **no change applies at all while a pointer gesture is under way**: from a pointerdown until its pointerup or pointercancel, and while a card, frame, resize, pin or link drag is in progress. A gesture keeps the card or frame object it took at pointerdown, and applying a change replaces every object in `store.state`, so the rest of the gesture would be lost (review of row 9, finding 1).
-   **A locked board** (`"lock": true`, `docs/proposals/board-lock.md`): draining rejects every queued change with `{op: -1, reason: "locked"}` and applies nothing. Locking drains, so a change still queued then is rejected too.
+   **A locked board** (`"lock": true`, `docs/proposals/board-lock.md`): draining rejects every queued change with `{op: -1, reason: "locked"}` and applies nothing. Locking drains, so a change still queued then is rejected too. A remote body that arrives locked rejects, the same way, the changes applied but not yet saved (`reapply`).
    The queue drains again whenever `maybeApplyPending` runs (focusout, drag end and the other existing triggers), when a gesture ends, and after each snapshot.
 5. **Applying one change.**
    - Rejected by `applyChange`: write `rejectedBody`. Nothing else changes.

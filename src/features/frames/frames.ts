@@ -576,6 +576,8 @@ export function initFrames(): void {
     const t = e.target;
     // Only the title inputs in this layer fire input events.
     if (!(t instanceof HTMLInputElement) || !t.classList.contains('frame-title')) return;
+    // A read-only title can still get an input event from the browser's undo.
+    if (!canEdit()) return;
     const fr = frameById(frameIdAround(t));
     if (!fr) return;
     fr.title = t.value;
