@@ -18,7 +18,7 @@ import {
 } from '../../changes/changes';
 import type { Change, ChangeError, Targets } from '../../changes/changes';
 import type { DocumentReference, QuerySnapshot } from '../../types/claude';
-import { currentBody, inboxHooks, store } from '../../store/store';
+import { currentBody, inboxHooks, lockedNow, store } from '../../store/store';
 import type { InboxEntry } from '../../store/store';
 import { syncAll } from '../canvas/canvas';
 import { histCheckpoint, histRemote } from '../history/history-ui';
@@ -149,10 +149,18 @@ function inOrder(pick: (e: InboxEntry) => boolean): (InboxEntry & { change: Chan
   return orderChanges(es.map((e) => ({ id: e.id, at: e.change.at, e }))).map((x) => x.e);
 }
 
-/** Applies the queued changes in order, except those that touch what is held or what an earlier waiting change touches. */
+/**
+ * Applies the queued changes in order, except those that touch what is held or
+ * what an earlier waiting change touches. On a locked board every queued
+ * change is rejected with `locked`: only the user unlocks, and Claude sends it again.
+ */
 function drain(): void {
   const ib = store.inbox;
   if (!ib.boardId || ib.boardId !== store.currentId || store.readOnly) return;
+  if (lockedNow()) {
+    inOrder((e) => e.state === 'queued').forEach((e) => reject(e, { op: -1, reason: 'locked' }));
+    return;
+  }
   // A gesture keeps the objects it took at pointerdown; applying would drop the rest of it.
   const { dragCardId, frameDragId, resizingId, pinDrag, connecting } = store;
   if (ib.down || dragCardId || frameDragId || resizingId || pinDrag || connecting) return;
@@ -213,6 +221,13 @@ function applyOne(e: InboxEntry & { change: Change }): void {
 
 /** After a remote body replaced the board: puts the unacknowledged changes on top again. */
 function reapply(): boolean {
+  // The remote body locked the board: a change not saved yet is not kept, and says so.
+  if (lockedNow()) {
+    inOrder((x) => x.state === 'applied' && !x.acked).forEach((e) =>
+      reject(e, { op: -1, reason: 'locked' }),
+    );
+    return false;
+  }
   for (const e of inOrder((x) => x.state === 'applied' && !x.acked)) {
     const r = applyChange(store.state, store.meta, e.change);
     if (!r.ok) e.state = 'done';

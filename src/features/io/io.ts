@@ -4,7 +4,8 @@
 import type { ExportedBoard, ExportFile } from '../../schema/types';
 import { clean } from '../../schema/clean';
 import { bodyOf, nameOf } from '../../schema/body';
-import { sortedBoards, store } from '../../store/store';
+import { lockedNow, sortedBoards, store } from '../../store/store';
+import { lockOf } from '../../lock/lock';
 import { collectImages, importImages } from '../images/images';
 import { openBoard, renderBoardUI } from '../boards/boards';
 import { handleWriteError, writeBoard } from '../persistence/persistence';
@@ -39,11 +40,15 @@ export function ioNote(text: string, kind?: 'error'): void {
  * from the live state, the others from their stored bodies, each through clean().
  */
 export function snapshotAll(): ExportedBoard[] {
-  return sortedBoards().map((b) =>
-    b.id === store.currentId
+  return sortedBoards().map((b) => {
+    const open = b.id === store.currentId;
+    const out: ExportedBoard = open
       ? { id: b.id, name: store.meta.name, createdAt: store.meta.createdAt, ...clean(store.state) }
-      : { id: b.id, name: b.name, createdAt: b.createdAt, ...clean(b.data || {}) },
-  );
+      : { id: b.id, name: b.name, createdAt: b.createdAt, ...clean(b.data || {}) };
+    // Last, as in a saved body.
+    if (open ? lockedNow() : lockOf(b.data)) out.lock = true;
+    return out;
+  });
 }
 
 async function exportBoards(): Promise<void> {

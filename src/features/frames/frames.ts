@@ -7,7 +7,15 @@ import { CARD_W } from '../../schema/constants';
 import { frameAt, frameRect } from '../../geometry/frames';
 import type { RectOf } from '../../geometry/measure';
 import type { FrameDrop } from '../../store/store';
-import { cardById, frameById, frameOfCard, hasCard, minFrameOf, store } from '../../store/store';
+import {
+  canEdit,
+  cardById,
+  frameById,
+  frameOfCard,
+  hasCard,
+  minFrameOf,
+  store,
+} from '../../store/store';
 import { flyToRects, measuredRectOf, rectOf, toWorld } from '../canvas/canvas';
 import { paintMulti, setSelected, startMarquee } from '../selection/selection';
 import { closeTagPop } from '../tags/tags';
@@ -95,7 +103,7 @@ function createFrameEl(fr: Frame): HTMLElement {
     ICON_MORE +
     '</button></div>' +
     '<div class="tile-body"><div class="tile-bar"></div><div class="tile-line"></div></div>';
-  if (store.readOnly) titleOf(el).readOnly = true;
+  if (!canEdit()) titleOf(el).readOnly = true;
   els().framesLayer.appendChild(el);
   store.frameEls.set(fr.id, el);
   return el;
@@ -397,7 +405,7 @@ export function takeOutOfFrame(ids: readonly string[]): void {
 
 /** Frames the selected cards (or adds an empty frame in the middle of the view), selects it and focuses its title. */
 export function addFrame(): void {
-  if (store.readOnly || !store.loaded) return;
+  if (!canEdit() || !store.loaded) return;
   // v1-quirk: `multi` is not pruned by a remote apply, so ids of cards
   // deleted remotely are stored in the frame until the next clean() (bug 13).
   const ids = store.multi.size
@@ -433,7 +441,7 @@ export function goToFrame(id: string): void {
 
 /** Deletes the frame; its cards stay. */
 export function deleteFrame(id: string): void {
-  if (store.readOnly) return;
+  if (!canEdit()) return;
   store.state.frames = store.state.frames.filter((fr) => fr.id !== id);
   if (store.selected && store.selected.id === id) store.selected = null;
   // A minimized frame's cards come back into view, so their links reroute.
@@ -530,7 +538,7 @@ export function initFrames(): void {
     // Focus is only ever on an HTML or SVG element here, both of which have blur().
     if (a && a !== document.body && (a instanceof HTMLElement || a instanceof SVGElement)) a.blur();
     setSelected({ type: 'frame', id: fr.id });
-    if (!store.readOnly && e.button === 0) startFrameDrag(e, fr, el);
+    if (canEdit() && e.button === 0) startFrameDrag(e, fr, el);
   });
   framesLayer.addEventListener('dblclick', (e) => {
     if (!(e.target instanceof Element)) return;
@@ -548,7 +556,7 @@ export function initFrames(): void {
     if (
       !(el instanceof HTMLElement) ||
       e.target.closest('input, button') ||
-      store.readOnly ||
+      !canEdit() ||
       !store.loaded
     )
       return;
@@ -568,6 +576,8 @@ export function initFrames(): void {
     const t = e.target;
     // Only the title inputs in this layer fire input events.
     if (!(t instanceof HTMLInputElement) || !t.classList.contains('frame-title')) return;
+    // A read-only title can still get an input event from the browser's undo.
+    if (!canEdit()) return;
     const fr = frameById(frameIdAround(t));
     if (!fr) return;
     fr.title = t.value;

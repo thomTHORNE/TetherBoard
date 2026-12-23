@@ -102,5 +102,7 @@ export function mergeBoards(
   };
   const dir = pick(b?.laneDir, l.laneDir, r.laneDir, prefer);
   if (dir !== undefined) res.laneDir = dir;
+  // One value, like the name; written only when locked.
+  if (pick(b?.lock === true, l.lock === true, r.lock === true, prefer)) res.lock = true;
   return res as unknown as BoardDoc;
 }

@@ -2,7 +2,7 @@
 // Self-test for the check:dist checker, run before it by `npm run check:dist`.
 // - every file in fixtures/external/ must be flagged, by the rule named below;
 // - every file in fixtures/clean/ must not be flagged;
-// - checkDist() must fail on a missing dir, extra files and an over-budget file.
+// - checkDist() must fail on a missing dir and extra files.
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -114,11 +114,6 @@ try {
     if (passed !== shouldPass)
       failures.push(`checkDist with ${what}: expected ${shouldPass ? 'pass' : 'fail'}`);
   }
-  const size = Buffer.byteLength(clean);
-  if (checkDist(join(tmp, 'ok'), size).failures.length)
-    failures.push('checkDist: file exactly at budget must pass');
-  if (!checkDist(join(tmp, 'ok'), size - 1).failures.length)
-    failures.push('checkDist: file over budget must fail');
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

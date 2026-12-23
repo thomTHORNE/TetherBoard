@@ -6,7 +6,7 @@
 import type { Card, Point } from '../../schema/types';
 import { IMG_W } from '../../schema/constants';
 import { IMG_KEY } from '../../schema/keys';
-import { currentBody, store } from '../../store/store';
+import { canEdit, currentBody, store } from '../../store/store';
 import { syncAll, toWorld } from '../canvas/canvas';
 import { hideToast, showToast } from '../shell/shell';
 import { ioNote } from '../io/io';
@@ -176,7 +176,7 @@ export function addImageCard(asset: string, w: number, h: number, x: number, y: 
  * stored one after another; the first failure shows its toast and stops.
  */
 export async function addImageFiles(files: Iterable<File>, at?: Point | null): Promise<void> {
-  if (store.readOnly || !store.loaded) return;
+  if (!canEdit() || !store.loaded) return;
   const list = [...files].filter((f) => f && /^image\//.test(f.type));
   if (!list.length) {
     showToast('That file isn\u2019t an image.', false);
@@ -400,7 +400,7 @@ export function initImages(): void {
       .filter((i) => i.kind === 'file' && /^image\//.test(i.type))
       .map((i) => i.getAsFile())
       .filter((f): f is File => !!f);
-    if (!files.length || store.readOnly || !store.loaded) return;
+    if (!files.length || !canEdit() || !store.loaded) return;
     e.preventDefault();
     const r = vp.getBoundingClientRect();
     const last = store.lastClient;
@@ -409,7 +409,7 @@ export function initImages(): void {
     void addImageFiles(files, inside && last ? toWorld(last.x, last.y) : null);
   });
   vp.addEventListener('dragover', (e) => {
-    if (!hasFiles(e) || store.readOnly) return;
+    if (!hasFiles(e) || !canEdit()) return;
     e.preventDefault();
     vp.classList.add('drop-image');
   });
@@ -418,7 +418,7 @@ export function initImages(): void {
   });
   vp.addEventListener('drop', (e) => {
     vp.classList.remove('drop-image');
-    if (!hasFiles(e) || store.readOnly) return;
+    if (!hasFiles(e) || !canEdit()) return;
     e.preventDefault();
     void addImageFiles(e.dataTransfer.files, toWorld(e.clientX, e.clientY));
   });

@@ -7,7 +7,7 @@ import { CARD_W } from '../../schema/constants';
 import { VIEW_KEY } from '../../schema/keys';
 import { fitViewToRects, screenToWorld, zoomViewAt } from '../../geometry/view';
 import type { RectOf } from '../../geometry/measure';
-import { cardById, store } from '../../store/store';
+import { canEdit, cardById, store } from '../../store/store';
 import { renderFilter } from '../filter/filter-ui';
 import { placePop } from '../tags/tags';
 import { setSelected, startMarquee } from '../selection/selection';
@@ -389,7 +389,7 @@ export function initCanvas(): void {
   viewport.addEventListener('pointerup', endPointer);
   viewport.addEventListener('pointercancel', endPointer);
   viewport.addEventListener('dblclick', (e) => {
-    if (!isBackground(e.target) || store.readOnly || !store.loaded) return;
+    if (!isBackground(e.target) || !canEdit() || !store.loaded) return;
     const p = toWorld(e.clientX, e.clientY);
     addCard(p.x - CARD_W / 2, p.y - 24);
   });

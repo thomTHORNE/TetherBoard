@@ -3,7 +3,7 @@
 // take-out code also animates cards through animateCards.
 import type { Point, Size } from '../../schema/types';
 import { easeOutCubic, layoutLinks, restoreTidy, tidySnapshot } from '../../tidy/tidy';
-import { hasCard, store } from '../../store/store';
+import { canEdit, hasCard, store } from '../../store/store';
 import { fitAll, rectOf } from '../canvas/canvas';
 import { hideToast, showToast } from '../shell/shell';
 import { closeTagPop } from '../tags/tags';
@@ -14,7 +14,7 @@ import { query } from '../../util/dom';
 
 /** Arranges the board's cards (sides of linked cards included) and offers an undo in the toast. */
 export function tidyBoard(): void {
-  if (store.readOnly || !store.loaded || store.state.cards.length < 2) return;
+  if (!canEdit() || !store.loaded || store.state.cards.length < 2) return;
   closeTagPop(true);
   const before = tidySnapshot(store.state.cards, store.state.links);
   const ids = store.state.cards.map((c) => c.id);
@@ -83,7 +83,7 @@ export function animateCards(target: ReadonlyMap<string, Point>, done: () => voi
 
 /** Animates the cards back to where they were before the last tidy and restores its links. */
 export function undoTidy(): void {
-  if (!store.tidyUndo || store.readOnly) return;
+  if (!store.tidyUndo || !canEdit()) return;
   const snap = store.tidyUndo;
   store.tidyUndo = null;
   const restored = restoreTidy(snap, store.state.links, hasCard);

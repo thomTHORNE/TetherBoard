@@ -352,11 +352,18 @@ export function laneStop(segs, id: string): string | null; // the lane where a s
 ```
 - A sub-lane starts on its parent (clamped to the parent's span) and stops at the nearest crossing lane of smaller depth.
 
+### 3.12 `lock`
+- Added after v1 (docs/workflow-map.md row 13A, `docs/proposals/board-lock.md`). Pure, no state. `lockOf(doc)`: only `"lock": true` locks. `schema/body.ts` uses it (`bodyOf`'s default `lock`, `metaOf`). Tests: `tests/unit/lock/`, e2e `lock`.
+```ts
+export function lockOf(doc: unknown): boolean;
+```
+
 ## 4. Store
 
 - **Purpose:** the one home of shared mutable state (all of v1-map §1.1 that more than one module reads), plus selectors over it. One file, `src/store/store.ts`; the selectors are in it.
 - **v1 functions:** `cardById` 702, `frameById` 1426, `frameOfCard` 1427, `pinOf` 990, `currentBody` 775, `hasCard` (new, no v1 function; shared by `features/frames` and `features/tidy`, which each had a private `id => !!cardById(id)` adapter), `sortedBoards` 777, `cardCount` 2570.
 - **Pure:** no (holds state); no DOM access, but it holds element maps. Imports only pure modules (`schema/body`, `sync/sync` for `compareBoards`) and types.
+- **The lock (row 13A):** `meta.lock` is the open board's lock. `lockedNow()` is `meta.lock === true`; `canEdit()` is `!readOnly && !lockedNow()`, the question every guard that stops a board edit asks. `currentBody()` writes the lock.
 - Field order in `Store` and in the `store` literal is v1's declaration order; the initial values are v1's.
 
 ```ts
@@ -438,6 +445,8 @@ export function flush(): Promise<void>;
 export function flushNow(): Promise<void>;
 export function handleWriteError(err: unknown, retry: () => void): void;
 export function setReadOnly(on: boolean): void;
+export function setLocked(on: boolean): void;   // the switch (row 13B): sets meta.lock, saves
+export function applyEditable(): void;          // canEdit() onto the controls; setReadOnly, setLocked, openBoard and remote bodies call it
 export function interacting(): boolean;
 export function maybeApplyPending(): void;
 export function applyRemote(data: unknown): void;

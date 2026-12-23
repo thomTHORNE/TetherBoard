@@ -3,7 +3,7 @@
 // section 5.22). Those four change only what this viewer sees, so the menu
 // works on a view-only board too; its Status group and Delete frame edit the
 // board and are left out there.
-import { frameById, store } from '../../store/store';
+import { canEdit, frameById, store } from '../../store/store';
 import { STATUSES, frameStatus, setFrameStatus, statusLabel } from '../../status/status';
 import type { Status } from '../../status/status';
 import { renderLinks } from '../links/links';
@@ -69,7 +69,7 @@ function menuEl(): HTMLElement {
 /** Sets a frame's status: one edit, saved and undoable. */
 function setStatusOf(id: string, s: Status): void {
   const fr = frameById(id);
-  if (!fr || store.readOnly || frameStatus(fr) === s) return;
+  if (!fr || !canEdit() || frameStatus(fr) === s) return;
   setFrameStatus(fr, s);
   // The full redraw paints the frame, its tile and its cards' in-dropped look.
   renderLinks();
@@ -123,7 +123,7 @@ export function openFrameMenu(id: string, button: HTMLElement, del?: (id: string
     m.appendChild(d);
   };
   // Status and Delete edit the board, so a viewer who can't edit doesn't get them.
-  if (!store.readOnly) {
+  if (canEdit()) {
     const now = frameStatus(frame);
     sep();
     const head = document.createElement('div');

@@ -120,6 +120,10 @@ function schemaOfType(node) {
   if (ts.isLiteralTypeNode(node) && ts.isStringLiteral(node.literal)) {
     return { const: node.literal.text };
   }
+  // The board lock is the literal `true`.
+  if (ts.isLiteralTypeNode(node) && node.literal.kind === ts.SyntaxKind.TrueKeyword) {
+    return { const: true };
+  }
   // Number literals, negative ones included (a lane's side is `1 | -1`).
   if (ts.isLiteralTypeNode(node) && ts.isNumericLiteral(node.literal)) {
     return { const: Number(node.literal.text) };

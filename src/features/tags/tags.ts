@@ -4,7 +4,7 @@
 import type { Card, Tag, TagProp } from '../../schema/types';
 import { PALETTE, TYPES } from '../../schema/constants';
 import { typeOf } from '../../schema/tags';
-import { cardById, store } from '../../store/store';
+import { canEdit, cardById, store } from '../../store/store';
 import { renderFilter } from '../filter/filter-ui';
 import { renderLinks } from '../links/links';
 import { updateCardEl } from '../cards/cards';
@@ -112,7 +112,7 @@ function focusLabel(): void {
 
 /** Opens the popover for the card's tag; does nothing in view-only mode or if the tag is gone. */
 export function openTagPop(cardId: string, tagId: string): void {
-  if (store.readOnly) return;
+  if (!canEdit()) return;
   // v1-quirk: replaces a tag being edited without closing it, so a blank new
   // tag is not removed when another chip is clicked (bugs.md, bug 6).
   store.editingTag = { cardId, tagId };

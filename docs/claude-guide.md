@@ -41,6 +41,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Theme | `#theme-btn`: System, Light, Dark | localStorage `tether-theme` | no | `features/theme` | e2e theme | modules §5.20 |
 | Desktop app | `#install-app`, `use('desktop')` | none | — | `features/desktop` | e2e desktop | `docs/runtime/` |
 | Change inbox | Agents add documents to `boards/<id>/changes`; the open board applies them (ops, all or nothing), waits while the user holds a touched card, one undo step; `Claude: <note>` toast | db `boards/<id>/changes` (app marks `applied`/`rejected`, deletes later) | yes | `changes`, `features/changes` | e2e changes; unit changes | format §7a, `docs/specs/changes.md` |
+| Board lock | Edit/Read switch `#mode` (row 13B); while locked nothing saved in the board changes: gestures, keys, undo and redo are off, Rename and Delete are hidden, the inbox rejects changes with `locked`. Looking still works: select, Show, filter, minimize, Solo | board `lock` (`true` only) in `store.meta`, never in `state` | yes | `lock`, `store` (`lockedNow`, `canEdit`), `features/persistence` (`applyEditable`, `setLocked`) | e2e lock; unit lock | format §4, `docs/proposals/board-lock.md` |
 | Save and sync | `#status`: Saving…, Saved, Saved in this browser, View only, Not saved, retrying, Board is too large to save, Live sync stopped | memory `sync`, `dirty` | — | `features/persistence`, `sync` (`sync/merge.ts`: parked remote bodies merge three ways) | e2e persistence, sync; unit sync | format §7 |
 | Shell, keys | Toasts, status line, window keys, outside press | none | — | `features/shell`, `features/global` | e2e boot, smoke | modules §5.17 |
 
@@ -89,6 +90,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 - column, swimlane, divider → lane
 - number, ref → `num`, Copy reference; arrow, connection → link
 - type, colour → first tag; auto-layout, arrange → Tidy
+- lock, freeze, protect, read only → the board lock (Read on the switch); not View only, which is the app unable to save
 
 ## 7. Traps
 
@@ -102,6 +104,9 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 - The change inbox is a second db listener (`boards/<id>/changes`), only in db mode, not view-only; tests that count listeners expect it.
 - A parked remote body is merged against `pendingRemote.base` (the board as saved when it was parked), not `lastSavedJson`; the user's side wins conflicts (`sync/merge.ts`).
 - View-only still allows minimize, Solo, lens, filter, theme.
+- Guards that stop a board edit ask `canEdit()` (not view-only, not locked); saving and the inbox listener ask `store.readOnly`, so the lock itself still saves.
+- The lock is in `store.meta`, so undo and redo never change it. Every `bodyOf()` caller keeps it: the open board passes `lockedNow()`, a stored body defaults to its own `lock`.
+- Only the user locks and unlocks. Claude never adds or removes `lock`; a change to a locked board is rejected with `locked`.
 
 ## 8. Maintenance
 
