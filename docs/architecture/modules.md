@@ -299,6 +299,8 @@ export function entriesFromLocal(store: LocalStore): Map<string, BoardEntry>;
 // merge.ts (row 10, docs/specs/merge.md): three-way merge of a parked remote body
 export type Prefer = 'local' | 'remote';
 export function mergeBoards(base: BoardDoc | null, local: BoardDoc, remote: BoardDoc, prefer: Prefer): BoardDoc; // caller runs clean()
+// contributed.ts (row 15A, docs/proposals/contributed-cards.md)
+export function keepMarks<T extends Markable>(cards: T[], from: readonly Markable[]): T[]; // a card marked in `from` is marked; used by mergeBoards and applyRemote
 ```
 
 - **Risks:** `hasPendingWrites` skips the whole snapshot for the current board; unsaved boards survive snapshots; `!loaded && fromCache && empty` is ignored but a cached non-empty snapshot loads; `typeof store.boards !== 'object'` accepts arrays and `null` (bug 9: v1 then throws; preserve unless the user decides otherwise); `_prev` (2989–2992) was dead and was dropped; the migration only runs for ≥ 1 card and is not written until the next save.

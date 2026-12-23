@@ -39,6 +39,8 @@ export interface Card {
   done: boolean;
   /** Absent unless focus or dropped; done stays `done` (docs/specs/status.md). */
   status?: 'focus' | 'dropped';
+  /** An AI agent added this card. Absent means the user made it. */
+  contributed?: true;
   tags: Tag[];
   w?: number;
   h?: number;

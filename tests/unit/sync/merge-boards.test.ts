@@ -291,6 +291,22 @@ describe('rule 2: the top level', () => {
     expect(Array.isArray(r3.cards)).toBe(true);
   });
 
+  it.each(PREFERS)('a card marked contributed on either side stays marked (prefer %s)', (p) => {
+    const plain = doc({ cards: [card('c1'), card('c2')] });
+    const marked = doc({ cards: [card('c1', { contributed: true }), card('c2')] });
+    // The other side dropped the mark (an agent rebuilt the board), or never had it.
+    for (const [b, l, r] of [
+      [marked, marked, plain],
+      [marked, plain, marked],
+      [null, marked, plain],
+      [null, plain, marked],
+      [plain, plain, marked],
+    ] as const) {
+      const res = run(b, l, r, p);
+      expect(res.cards.map((c) => c.contributed)).toEqual([true, undefined]);
+    }
+  });
+
   it.each(PREFERS)('other top-level keys are dropped (prefer %s)', (p) => {
     const l = doc({ extra: 1, views: { x: 1 } });
     const r = doc({ extra: 2, other: true });

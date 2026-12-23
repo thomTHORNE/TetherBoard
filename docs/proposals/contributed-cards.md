@@ -1,6 +1,6 @@
 # Proposal: contributed cards
 
-Status: **design approved 2026-12-23**, not built. The user approved the saved format (section 3), the toast and rows 15A and 15B in `docs/workflow-map.md` the same day.
+Status: **design approved 2026-12-23**; saving is built (row 15A), the look is not (row 15B). The user approved the saved format (section 3), the toast and rows 15A and 15B in `docs/workflow-map.md` the same day.
 
 A card an AI agent adds to the board looks different from a card the user writes. Mockups: the design canvas "TetherBoard toolbar options" (https://claude.ai/artifact/JyPDvycGgjhTWnFxQv5ctd), row "Contributed cards: letterhead, every state", artboards Letterhead 1–7. They were drawn from the app's own markup and CSS, so their values can be copied.
 

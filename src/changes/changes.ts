@@ -233,7 +233,8 @@ function step(w: Board, op: ChangeOp, ctx: { name: string }): string | undefined
       const want = Math.floor(Number(op.card.num));
       const top = Math.max(w.seq, ...w.cards.map((c) => c.num));
       const num = want > 0 && !w.cards.some((c) => c.num === want) ? want : top + 1;
-      w.cards.push({ ...op.card, num } as unknown as Card);
+      // Only agents write changes, so the app marks the card itself, whatever the op says.
+      w.cards.push({ ...op.card, contributed: true, num } as unknown as Card);
       w.seq = Math.max(w.seq, num);
       return;
     }

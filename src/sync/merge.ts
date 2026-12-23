@@ -1,6 +1,7 @@
 // Three-way merge of whole board bodies (docs/specs/merge.md section 1). Pure:
 // no DOM, no state, inputs are never mutated.
 import type { BoardDoc } from '../schema/types';
+import { keepMarks } from './contributed';
 
 export type Prefer = 'local' | 'remote';
 
@@ -95,7 +96,7 @@ export function mergeBoards(
     name: pick(b?.name, l.name, r.name, prefer),
     createdAt: pick(b?.createdAt, l.createdAt, r.createdAt, prefer),
     seq: Math.max(Number(l.seq) || 0, Number(r.seq) || 0),
-    cards,
+    cards: keepMarks(cards, [...listOf(l.cards), ...remoteCards]),
     links: list('links'),
     frames: list('frames'),
     lanes: list('lanes'),

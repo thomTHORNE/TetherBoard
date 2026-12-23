@@ -81,6 +81,7 @@ Key order: `name, createdAt, cards, seq, frames, links, laneDir, lanes, lock`. A
 | `desc` | string | Body text, shown as markdown (below). Newlines are kept. | `String(v \|\| '')`. No length limit of its own. |
 | `done` | boolean | The card's checkbox. | `!!v`. |
 | `status` | `"focus"` or `"dropped"`, optional | The card's status besides done (below). Absent means neither. | Kept only if exactly `"focus"` or `"dropped"`. Any other value (`"active"`, `"done"`, other text, non-strings) is dropped silently. |
+| `contributed` | `true`, optional | An AI agent added this card. Absent means the user made it. The app marks every card a change adds (section 7a); on a board you write whole, set it yourself on each card you add. Never remove it, and never set it on a card the user made. | Kept only if exactly `true`. Anything else is dropped. The app puts back a mark that an open board had and your write lost. |
 | `tags` | Tag[] | Tags (section 5, Tag). | Not an array becomes `[]`. Items without a string `id` are dropped. |
 | `w` | integer, optional | Card width. Absent means 264. | Only kept if `+w > 0`. Then `round(min(cap, max(200, w)))` with cap 720, or 1400 when the card's raw `image` value is truthy (tested before the image is checked, so it applies even if the image is later dropped; `image: null` with `w: 1000` gives 720). |
 | `h` | integer, optional | Minimum height. Absent means the height follows the content. | Only kept if `+h > 0`, then `round(h)`. No minimum or maximum. A value below 0.5 is kept as 0 and dropped on the next pass. |
@@ -89,7 +90,7 @@ Key order: `name, createdAt, cards, seq, frames, links, laneDir, lanes, lock`. A
 | `marks` | Pin[], with `image` | Pins on the picture. | Only exists with a valid `image`. Not an array becomes `[]`. Items without a string `id` are dropped. |
 | `mseq` | integer, with `image` | Counter for pin numbers. | `max(0, floor(+mseq \|\| 0))`, raised to the highest pin `n`. |
 
-Key order the app writes: `id, x, y, title, desc, done, status, tags, w, h, num, image, marks, mseq`. `status`, `w`, `h`, and the image keys are absent when unused.
+Key order the app writes: `id, x, y, title, desc, done, status, contributed, tags, w, h, num, image, marks, mseq`. `status`, `contributed`, `w`, `h`, and the image keys are absent when unused.
 
 New cards the app creates get `num = max(seq, highest num) + 1` and `seq = num`.
 
@@ -243,6 +244,7 @@ Prefer the change inbox (section 7a) for any board that may be open. The rest of
 
 - `set(body)` replaces the whole document. The db has no transactions and no merge for arrays. The last write wins, whoever made it.
 - `update(fields)` merges top-level fields, rejects with `invalid_argument` when the document doesn't exist (it works only on an existing document), and replaces `cards`, `frames` and `links` as whole arrays. If you use it, always send `cards` and `seq` together. Prefer `set` with a full body.
+- Set `"contributed": true` on every card you add, on a new board too, and keep it on the cards that have it.
 - Read the current document right before you change it, keep every field you don't touch, and write once. Do not build a board from an older copy of it.
 - Write one document at a time and wait for each write to finish before the next write to the same document.
 - The user's app saves 450 ms after each edit, and it writes the whole board from its own memory. Until the user's app has received your write, every edit the user makes on that board is saved over it; if the app then never receives your version (polling delivers only the latest), your change is lost. Delivery is usually immediate but can take about 30 seconds when the platform falls back to polling.
@@ -252,6 +254,7 @@ Prefer the change inbox (section 7a) for any board that may be open. The rest of
 ### What the app does when your write arrives
 
 - It compares your document (after `clean()`) with the last body it saved. If they match, nothing happens.
+- If a card marked `contributed` on the open board arrives without the mark, the app puts the mark back and saves it.
 - If the user is idle, the app replaces the open board with your version. The user can undo this with Ctrl+Z, and the undo is then saved over your write.
 - If the user is busy (an unsaved edit, a save in flight, a drag, resize, connect, an open tag editor, the cursor in a card field or the link label), the app parks your version and applies it when that ends. It merges field by field: your body, the user's board and what was last saved. Where you both changed the same field, the user wins. Something you deleted that the user edited stays; something the user deleted that you edited stays gone. Later parked bodies are folded in. The merge is one undo step.
 - A frame title being typed is not protected: your update can replace it.
@@ -291,7 +294,7 @@ Ops. Objects hold the fields of sections 5 and 6, cleaned like any body. "No-op"
 
 | op | Fields | Effect; no-op when |
 |---|---|---|
-| `addCard` | `card` (needs `id`) | Appends. `num` kept if free, else `max(seq, highest num)+1`; `seq` follows. No-op: id exists |
+| `addCard` | `card` (needs `id`) | Appends. `num` kept if free, else `max(seq, highest num)+1`; `seq` follows. The app marks the card `contributed`. No-op: id exists |
 | `patchCard` | `id`, `set`, `unset` | `set`: `x y title desc w h`. `unset`: `w h`. Missing card rejects |
 | `setStatus` | `id`, `status` | `active focus done dropped`. Missing card rejects |
 | `editText` | `card`, `field` (`title`/`desc`), `old`, `new`, `all`? | Literal replace. `old` must occur once (`all: true`: every time), else rejected. No-op: `old` absent and `new` is `""` or already there |

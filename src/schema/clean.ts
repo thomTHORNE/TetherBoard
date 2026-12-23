@@ -43,6 +43,7 @@ export function clean(src: unknown): Board {
       done: !!c.done,
       // Right after done, so the saved text keeps it next to done.
       ...(c.status === 'focus' || c.status === 'dropped' ? { status: c.status } : {}),
+      ...(c.contributed === true ? { contributed: true } : {}),
       tags: [],
     };
     let typed = false;

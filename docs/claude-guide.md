@@ -41,6 +41,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Theme | `#theme-btn`: System, Light, Dark | localStorage `tether-theme` | no | `features/theme` | e2e theme | modules §5.20 |
 | Desktop app | `#install-app`, `use('desktop')` | none | — | `features/desktop` | e2e desktop | `docs/runtime/` |
 | Change inbox | Agents add documents to `boards/<id>/changes`; the open board applies them (ops, all or nothing), waits while the user holds a touched card, one undo step; `Claude: <note>` toast | db `boards/<id>/changes` (app marks `applied`/`rejected`, deletes later) | yes | `changes`, `features/changes` | e2e changes; unit changes | format §7a, `docs/specs/changes.md` |
+| Contributed cards | A card an AI agent added is saved as such and never becomes the user's; no look yet (row 15B) | board card `contributed` | yes | `changes` (`addCard`), `sync/contributed.ts` | e2e contributed; unit schema, sync contributed | `docs/proposals/contributed-cards.md` |
 | Board lock | Edit/Read switch `#mode` and the action list row `#lock-toggle` (no key); `#lock-chip` "Locked for everyone" takes the saved status's place; a refused gesture or key shows `#lock-note` with Switch to Edit; the board list marks locked boards `.row-lock`. While locked nothing saved in the board changes: gestures, keys, undo and redo are off, Rename and Delete are hidden, the inbox rejects changes with `locked`. Looking still works: select, Show, filter, minimize, Solo | board `lock` (`true` only) in `store.meta`, never in `state` | yes | `lock`, `store` (`lockedNow`, `canEdit`), `features/persistence` (`applyEditable`, `setLocked`), `features/lock` | e2e lock, lock-ui; unit lock | format §4, `docs/proposals/board-lock.md` |
 | Save and sync | `#status`: Saving…, Saved, Saved in this browser, View only, Not saved, retrying, Board is too large to save, Live sync stopped | memory `sync`, `dirty` | — | `features/persistence`, `sync` (`sync/merge.ts`: parked remote bodies merge three ways) | e2e persistence, sync; unit sync | format §7 |
 | Shell, keys | Toasts, status line, window keys, outside press | none | — | `features/shell`, `features/global` | e2e boot, smoke | modules §5.17 |
@@ -69,6 +70,8 @@ To change a board that may be open, write a change document to `boards/<id>/chan
 
 The board lock (`"lock": true`) is shared state the user sets with the Edit/Read switch. While it is on, every change document is rejected with `locked` and no whole-document write may be made: tell the user, and send the change after they switch back to Edit. Never add or remove `lock`.
 
+A card an agent adds has `"contributed": true`. The app sets it on every `addCard`; in a whole document set it yourself on each card you add. Never remove it, and never set it on a card the user made.
+
 Neither kind of write can set per-viewer state: lens, filter, minimized frames and tile styles, Solo, view, theme, selection, last board, undo history. The user changes these in the app.
 
 ## 5. Task recipes
@@ -80,7 +83,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 5. **Status looks.** `src/styles/app.css`: `st-focus`, `st-dropped`, `done`, `in-dropped`, `.card-meta`, `.card-state`, `.st-ico`, `.frame-badge`, `faded`, `ghost`. Dark colours are written twice.
 6. **New filter kind.** `matchesFilter`, `filterOptions` in `src/filter/filter.ts`; the chips in `features/filter/filter-ui.ts`. **New search category:** `src/search/search.ts`, and what Enter does in `features/field/results.ts`.
 7. **Change not shown after a remote update.** `applyRemote`, `interacting()`, `maybeApplyPending` in `features/persistence/persistence.ts`; bugs 5, 13, 50.
-8. **Change a board as an agent, or in a test:** first read the board; if it has `"lock": true`, change nothing and ask the user to switch to Edit. Then a change document (format §7a) for an open board, a whole document (format §7–§9) for a new one; e2e fixtures in `tests/e2e/fixtures.ts`.
+8. **Change a board as an agent, or in a test:** first read the board; if it has `"lock": true`, change nothing and ask the user to switch to Edit. Then a change document (format §7a) for an open board, a whole document (format §7–§9) for a new one, with `"contributed": true` on the cards you add; e2e fixtures in `tests/e2e/fixtures.ts`.
 9. **Find a bug.** Its row in `docs/bugs.md`, `rg "bug <n>" src tests`, `rg v1-quirk src`.
 10. **New change op.** `SPECS`, `step`, `targetsOf` in `src/changes/changes.ts`; op table in format §7a and the spec; unit changes.
 11. **Checks.** Copy the commands from CLAUDE.md, Checks.

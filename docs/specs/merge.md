@@ -38,7 +38,8 @@ Rules. "Same" is deep equality that ignores key order; a missing key is `undefin
 4. **Set merge** of id lists (`frames[].cards`): an id stays if it is on both sides, or on one side and not in base (added). An id in base and missing from either side is gone (removed). With base `null`, every id on either side stays.
 5. **Order:** the preferred side's order of the kept elements, then the elements only the other side has, in its order. The same for the set merge.
 6. **Card numbers:** a card the local side has and base lacks (whether or not the remote side also has it) loses `num` when a different card on the remote side has the same `num`; `clean()` gives it the next number. So a number already saved by another viewer (and maybe mentioned by an agent, `#5`) stays with that card **(O)**.
-7. What `clean()` repairs after the merge needs no rule here: links to a card that is gone, a card listed by two frames (the first keeps it), duplicate pin `n`, lanes whose parent is gone.
+7. **The contributed mark:** a card that has `contributed: true` on the local or the remote side has it in the result, whatever rule 1 gives (`docs/proposals/contributed-cards.md`, row 15A).
+8. What `clean()` repairs after the merge needs no rule here: links to a card that is gone, a card listed by two frames (the first keeps it), duplicate pin `n`, lanes whose parent is gone.
 
 ## 2. App behaviour: `src/features/persistence/persistence.ts` (and `store.ts`)
 

@@ -40,7 +40,7 @@ The board is worked on as a copy of the cleaned board; ops run in order, each se
 
 | op | Fields (all required unless marked ?) | Effect | Repeat / missing |
 |---|---|---|---|
-| `addCard` | `card`: object with string `id` | Appends `{...card}`. `num`: kept if `floor(+num) > 0` and no other card has it; otherwise `max(seq, highest num) + 1`. `seq` becomes `max(seq, num)`. Fields not given take `clean()` defaults (position 0, 0). | id exists: no-op |
+| `addCard` | `card`: object with string `id` | Appends `{...card}`. `num`: kept if `floor(+num) > 0` and no other card has it; otherwise `max(seq, highest num) + 1`. `seq` becomes `max(seq, num)`. The card gets `contributed: true`, whatever the op says (row 15A). Fields not given take `clean()` defaults (position 0, 0). | id exists: no-op |
 | `patchCard` | `id`; `set`? object; `unset`? string array; at least one of the two | `set` keys allowed: `x y title desc w h`. `unset` keys allowed: `w h`. Any other key: reject (`field not allowed: <key>`). | missing id: reject |
 | `setStatus` | `id`; `status` one of `active focus done dropped` | `setCardStatus` (`src/status/status.ts`). | missing id: reject |
 | `editText` | `card`; `field` `title` or `desc`; `old` non-empty string; `new` string; `all`? boolean | Literal replace (no regex). `old` must occur exactly once, or at least once with `all: true` (then every occurrence). | `old` absent and (`new` is `""` or the text contains `new`): no-op. `old` absent otherwise: reject (`text not found`). More than once without `all`: reject (`text occurs <n> times`). Missing card: reject |
