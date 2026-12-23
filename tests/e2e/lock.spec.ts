@@ -61,7 +61,12 @@ test.describe('the board lock', () => {
     const before = await tb.fake.serverDoc('boards/' + BOARD);
 
     // Dragging a card moves nothing.
-    // Whole pixels: a card can still be ending its entry animation here.
+    // A card can still be ending its entry animation here: read its box once that is over.
+    await tb
+      .card('c2')
+      .evaluate((el) =>
+        Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => {}),
+      );
     const spot = async () => {
       const b = await tb.card('c2').boundingBox();
       return b && [Math.round(b.x), Math.round(b.y)];
