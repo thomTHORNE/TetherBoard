@@ -87,3 +87,12 @@ Design: `docs/proposals/toolbar.md`, mockups Desktop 1–3 on the toolbar canvas
 | 14A | Search: cards, filters, frames, lanes, links, image notes and boards in one result list, in today's filter bar (Desktop 3) | Light | Only reads the boards already in memory; pure logic with unit tests | Agreed | [#23](https://github.com/thomTHORNE/TetherBoard/pull/23) |
 | 14B | The field at rest: "Showing" with lens, Solo and filter chips, long values, "+N" (Desktop 1) | Light | Per-viewer display only; filter and lens rules don't change | Agreed | [#27](https://github.com/thomTHORNE/TetherBoard/pull/27) |
 | 14C | Space and the action list: the tools, lens, theme and zoom move into the field, planned rows greyed, the edge cleared (Desktop 1, 2) | Light | Moves controls and calls the same functions; nothing new is saved. About 25 end-to-end files need a helper to reach the moved controls | Agreed | [#28](https://github.com/thomTHORNE/TetherBoard/pull/28) |
+
+## Contributed cards (planned 2026-12-23)
+
+Design: `docs/proposals/contributed-cards.md`, mockups Letterhead 1–7 on the toolbar canvas, approved by the user on 2026-12-23. Cards an AI agent adds carry a grey "Contributed" band. The saved format (`"contributed": true` on a card) still needs the user's approval. Row 15B starts after 15A merges.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 15A | Contributed mark: saving format, `clean()`, marking in the change inbox's `addCard`, kept through merge and remote bodies, board format doc, schema, Claude guide | Medium | An additive format change on the save path: `clean()` drops unknown keys, so one missed place silently loses the mark; one reviewer checks old boards save byte-identical | Proposed | |
+| 15B | Letterhead: the band on cards in every state, the label in the peek list and search rows, a neutral change toast, design pass against Letterhead 1–7 | Light | Visual only: the format and saving are done in 15A | Proposed | |
