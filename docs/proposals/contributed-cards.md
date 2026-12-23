@@ -1,6 +1,6 @@
 # Proposal: contributed cards
 
-Status: **design approved 2026-12-23**, not built. Rows 15A and 15B in `docs/workflow-map.md` wait for the user's agreement, and so does the saved format (section 3).
+Status: **design approved 2026-12-23**, not built. The user approved the saved format (section 3), the toast and rows 15A and 15B in `docs/workflow-map.md` the same day.
 
 A card an AI agent adds to the board looks different from a card the user writes. Mockups: the design canvas "TetherBoard toolbar options" (https://claude.ai/artifact/JyPDvycGgjhTWnFxQv5ctd), row "Contributed cards: letterhead, every state", artboards Letterhead 1–7. They were drawn from the app's own markup and CSS, so their values can be copied.
 
@@ -21,7 +21,7 @@ A card an AI agent adds to the board looks different from a card the user writes
 - **Height:** 16 px more than the same authored card. `h` stays the minimum height and nothing saved changes.
 - **Rows** (Letterhead 7): the peek list of a minimized frame and the card rows in search show a small "Contributed" label.
 
-## 3. Saved format (needs approval: a format change)
+## 3. Saved format (approved 2026-12-23: a format change)
 
 One optional key on a card, after `status`:
 
@@ -64,18 +64,18 @@ Tests: old boards clean to the same text; only `true` is kept; `addCard` marks e
 1. `features/cards/cards.ts`: the band in the card's markup, shown by a class set in `updateCardEl`. The label is static text.
 2. `src/styles/app.css`: the band's tokens (dark is written twice) and rules, copied from the mockups.
 3. The row label in `features/minimize/minimize-ui.ts` (peek) and `features/field/results.ts` (search).
-4. The change toast "Claude: <note>" becomes neutral (decision D2).
+4. The change toast "Claude: <note>" becomes "Contributed: <note>" (decision D2).
 5. `docs/claude-guide.md`: the feature map row and glossary.
 
 Tests: the band shows for marked cards only, and stays after editing, status changes and reload; link ends, frame boxes and Tidy use the taller card; the two row labels; the lock and view-only modes.
 
 **Design pass** (`CLAUDE.md`): every state on Letterhead 1–7 rendered in the built app, light and dark, beside its mockup, with the comparison attached to the PR. Screenshot baselines should not change, since no existing fixture has a marked card.
 
-## 6. Decisions waiting for the user
+## 6. Decisions (agreed by the user, 2026-12-23)
 
-- **D1, format:** `"contributed": true` on the card, as in section 3. Recommended.
-- **D2, toast:** when an agent's change lands, the toast says "Claude: <note>". Recommended: "Contributed: <note>", to match the label and fit any AI service.
-- **D3, workflow:** rows 15A (Medium) and 15B (Light).
+- **D1, format:** `"contributed": true` on the card, as in section 3.
+- **D2, toast:** when an agent's change lands, the toast says "Contributed: <note>" instead of "Claude: <note>", to match the label and fit any AI service.
+- **D3, workflow:** row 15A is Medium and row 15B is Light.
 
 ## 7. Not included
 
