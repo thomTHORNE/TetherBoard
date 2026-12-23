@@ -35,6 +35,7 @@
         <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 5.5l3 3 3-3"/></svg>
       </button>
       <span class="status" id="status" data-kind="idle">Opening boards…</span>
+      <span class="lock-chip" id="lock-chip"><svg viewBox="0 0 14 14" aria-hidden="true"><rect class="lock-body" x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></svg>Locked for everyone</span>
     </div>
     <div class="tag-filter" id="tag-filter" role="search">
       <svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-find"/></svg>
@@ -75,16 +76,17 @@
     <button class="act" id="field-boards" type="button"><svg viewBox="0 0 14 14"><g id="i-board"><rect x="1.5" y="2" width="11" height="10" rx="2"/><path d="M5.5 2v10"/></g></svg><span>Boards, export, import</span><kbd>B</kbd></button>
     <button class="act" id="theme-btn" type="button" data-stay><svg class="ti ti-system" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5"/><path d="M7 2a5 5 0 0 0 0 10z" fill="currentColor"/></svg><svg class="ti ti-light" viewBox="0 0 14 14"><circle cx="7" cy="7" r="2.5"/><path d="M7 1.3v1.4M7 11.3v1.4M1.3 7h1.4M11.3 7h1.4M3 3l1 1M10 10l1 1M3 11l1-1M10 4l1-1"/></svg><svg class="ti ti-dark" viewBox="0 0 14 14"><path d="M11.8 8.7A5 5 0 1 1 5.3 2.2a4 4 0 0 0 6.5 6.5z"/></svg><span id="theme-name"></span><small class="by-click"><svg viewBox="0 0 14 14"><use href="#i-click"/></svg>click</small></button>
     <button class="act" id="install-app" type="button" hidden><svg viewBox="0 0 14 14"><path d="M7 2v7M4 6.5L7 9.5l3-3M2.5 12h9"/></svg><span>Install app</span><small class="by-click"><svg viewBox="0 0 14 14"><use href="#i-click"/></svg>click</small></button>
-    <div class="act" aria-disabled="true"><svg viewBox="0 0 14 14"><g id="i-lock"><rect x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></g></svg><span>Read (lock the board)</span><span class="planned">Planned</span></div>
+    <button class="act" id="lock-toggle" type="button" disabled><svg viewBox="0 0 14 14"><g id="i-lock"><rect x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></g></svg><span id="lock-toggle-text">Read (lock the board)</span><small class="by-click"><svg viewBox="0 0 14 14"><use href="#i-click"/></svg>click</small></button>
     <div class="act" aria-disabled="true"><svg viewBox="0 0 14 14"><path d="M1.5 8h3l1 1.5h3l1-1.5h3"/><path d="M3 2.5h8l1.5 5.5v4h-11v-4z"/></svg><span>Changes from outside</span><span class="planned">Planned</span></div>
     </div>
     </div>
-    <div class="filter-foot">A key runs its row · Space searches · ↑ ↓ Enter also work · Esc closes</div>
+    <div class="filter-foot" id="actions-foot">A key runs its row · Space searches · ↑ ↓ Enter also work · Esc closes</div>
     </div>
     </div>
     </div>
     <div class="bar-right">
-    <div class="mode" id="mode" role="group" aria-label="Edit or read"><span class="on" aria-current="true"><svg viewBox="0 0 14 14"><path d="M2 12l.6-2.6L9.5 2.5l2 2-6.9 6.9z"/></svg>Edit</span><span aria-disabled="true" title="Planned"><svg viewBox="0 0 14 14"><use href="#i-lock"/></svg>Read</span></div>
+    <div class="mode" id="mode" role="group" aria-label="Edit or read" hidden><span class="on" id="mode-edit" role="button" tabindex="0" aria-current="true"><svg viewBox="0 0 14 14"><path d="M2 12l.6-2.6L9.5 2.5l2 2-6.9 6.9z"/></svg>Edit</span><span id="mode-read" role="button" tabindex="0" aria-describedby="mode-tip"><svg viewBox="0 0 14 14"><rect class="lock-body" x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></svg>Read</span></div>
+    <div class="mode-tip" id="mode-tip" role="tooltip"><b>Lock the board for everyone</b><span>Nobody can change it until someone switches back to Edit. Anyone who can edit can unlock.</span></div>
     </div>
     <input type="file" id="image-file" accept="image/*" multiple hidden>
   </header>
@@ -142,6 +144,7 @@
     <button type="button" data-act="delete" class="danger" title="Delete lane (Del)" aria-label="Delete lane"><svg viewBox="0 0 14 14"><path d="M4 4l6 6M10 4l-6 6"/></svg></button>
   </div>
 
+  <div class="lock-note" id="lock-note" role="status" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><rect class="lock-body" x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></svg><span>The board is locked</span><button type="button" id="lock-note-edit">Switch to Edit</button></div>
   <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" class="mini" id="toast-undo">Undo</button></div>
 
   <div class="tag-pop" id="tag-pop" role="dialog" aria-label="Edit tag" hidden>

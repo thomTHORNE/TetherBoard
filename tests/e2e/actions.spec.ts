@@ -101,7 +101,6 @@ test('planned rows and other keys do nothing, and the board does not see them', 
     /^Link selected cards\s*Planned$/,
     /^Siblings and Focus list\s*Planned$/,
     /^Scanner\s*Planned$/,
-    /^Read \(lock the board\)\s*Planned$/,
     /^Changes from outside\s*Planned$/,
   ]);
   await expect(planned.locator('kbd, button')).toHaveCount(0);
@@ -135,9 +134,9 @@ test('arrows walk the rows that can run, and Enter runs one', async ({ tb }) => 
     'zoom-out',
     'field-boards',
     'theme-btn',
-    'theme-btn',
+    'lock-toggle',
   ]);
-  await press(tb, 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowRight');
+  await press(tb, 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowRight');
   expect(await at()).toBe('zoom-in');
   await press(tb, 'Enter');
   await expect(tb.page.locator('#zoom-level')).toHaveText('120%');

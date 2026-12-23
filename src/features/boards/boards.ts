@@ -40,6 +40,8 @@ interface BoardsEls {
   cardsLayer: HTMLElement;
 }
 
+const ICON_LOCK =
+  '<svg viewBox="0 0 14 14" aria-label="Locked"><rect class="lock-body" x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></svg>';
 const ICON_EDIT = '<svg viewBox="0 0 14 14"><path d="M9.5 2.5l2 2L5 11l-2.5.5L3 9z"/></svg>';
 const ICON_DEL =
   '<svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg>';
@@ -158,6 +160,13 @@ export function renderBoardUI(): void {
       s.textContent =
         plural(cardCount(b), 'card', 'cards') + (b.id === store.currentId ? ' \u00b7 open' : '');
       open.append(t, s);
+      if (boardLocked(b)) {
+        const lock = document.createElement('span');
+        lock.className = 'row-lock';
+        lock.title = 'Locked for everyone';
+        lock.innerHTML = ICON_LOCK;
+        s.append(lock);
+      }
       open.addEventListener('click', () => {
         closeBoardPanel();
         openBoard(b.id);

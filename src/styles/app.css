@@ -27,6 +27,9 @@
   --danger: #cf5148;
   --danger-soft: #fce9e7;
   --warn: #cb9434;
+  /* The board lock's amber (mockups L2, Desktop 8). */
+  --lock-ink: #8a5a12;
+  --lock-soft: #fbf1df;
   --ok: #50946e;
   --panel: #ffffff;
   --pop: #ffffff;
@@ -45,7 +48,7 @@
     --canvas: #191919; --grid: #2c2c2b; --card: #202020; --card-hover: #252525; --hover: #ffffff0e; --sunken: #202020;
     --line: #383836; --line-strong: #5f5e59; --fg: #f0efed; --muted: #ada9a3; --faint: #7d7a75;
     --accent: #2783de; --accent-hover: #3b8fe4; --accent-ink: #ffffff; --accent-soft: #233850; --link: #9f7c36; --link-hi: #d5a33e; --done: #2783de;
-    --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525;
+    --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525; --lock-ink: #e0b25a; --lock-soft: #3d311d;
     --lane: #75726c; --lane-pill: #3c3b38; --lane-ink: #d6d3cd; --lane-sub-ink: #c9c6c0; --lane-sub-edge: #6a6762;
     --shadow-card: 0px 0px 0px 1px #383836, 0px 2px 4px 0px #19191914;
     --shadow-card-hover: 0px 0px 0px 1px #4a4945, 0px 4px 12px -2px #19191914;
@@ -58,7 +61,7 @@
   --canvas: #191919; --grid: #2c2c2b; --card: #202020; --card-hover: #252525; --hover: #ffffff0e; --sunken: #202020;
   --line: #383836; --line-strong: #5f5e59; --fg: #f0efed; --muted: #ada9a3; --faint: #7d7a75;
   --accent: #2783de; --accent-hover: #3b8fe4; --accent-ink: #ffffff; --accent-soft: #233850; --link: #9f7c36; --link-hi: #d5a33e; --done: #2783de;
-  --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525;
+  --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525; --lock-ink: #e0b25a; --lock-soft: #3d311d;
   --lane: #75726c; --lane-pill: #3c3b38; --lane-ink: #d6d3cd; --lane-sub-ink: #c9c6c0; --lane-sub-edge: #6a6762;
   --shadow-card: 0px 0px 0px 1px #383836, 0px 2px 4px 0px #19191914;
   --shadow-card-hover: 0px 0px 0px 1px #4a4945, 0px 4px 12px -2px #19191914;
@@ -680,6 +683,39 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .mode .on { background: var(--pop); color: var(--accent); font-weight: 500; box-shadow: var(--shadow-card); }
 /* Its status already says "View only", and Edit would be untrue. */
 .app.readonly .mode { display: none; }
+/* The board lock (row 13B): Read on is amber with a filled padlock (L2). */
+.mode span:not(.on) { cursor: pointer; }
+.mode span:not(.on):hover { color: var(--fg); }
+.mode span:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.app.locked .mode .on { color: var(--lock-ink); }
+.app.locked .mode .on .lock-body, .lock-chip .lock-body, .lock-note .lock-body, .row-lock .lock-body { fill: currentColor; }
+.bar-right { position: relative; }
+.mode-tip {
+  position: absolute; z-index: 290; right: 0; top: calc(100% + 12px); width: 250px; box-sizing: border-box; padding: 8px 10px;
+  border-radius: 8px; background: #2c2c2b; color: #fff; font-size: 12.5px; line-height: 1.45; display: none; pointer-events: none;
+}
+.mode-tip b { display: block; font-weight: 600; }
+.mode-tip span { color: #d6d4d0; }
+.app:not(.locked) .mode:has(#mode-read:is(:hover, :focus-visible)) + .mode-tip { display: block; }
+.lock-chip {
+  display: none; flex: none; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px;
+  background: var(--lock-soft); color: var(--lock-ink); font-size: 12.5px; font-weight: 500; white-space: nowrap;
+}
+.lock-chip svg, .lock-note svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.app.locked .lock-chip { display: inline-flex; }
+/* The chip takes the saved status's place; a warning or an error still shows. */
+.app.locked .status:not([data-kind="warn"], [data-kind="error"]) { display: none; }
+.lock-note {
+  position: fixed; z-index: 281; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 6px 0 12px; border-radius: 10px; background: #2c2c2b; color: #fff;
+  font-size: 13.5px; white-space: nowrap; box-shadow: 0 4px 12px #0000001f; animation: pop-in .14s var(--ease);
+}
+.lock-note button { height: 30px; padding: 0 9px; border: 0; border-radius: 6px; background: #ffffff1f; color: #fff; font: inherit; font-weight: 500; cursor: pointer; }
+.lock-note button:hover { background: #ffffff33; }
+/* Desktop 8: Make and Arrange stay in place, faded. */
+.app.locked .act-cols > div:first-child > .act { color: var(--fg); opacity: .38; }
+.row-lock { display: inline-flex; margin-left: 6px; vertical-align: -2px; color: var(--lock-ink); }
+.row-lock svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .btn {
   height: 32px; padding: 0 10px; border-radius: 6px; border: 0; background: var(--panel); box-shadow: var(--shadow-card);
   display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500; color: var(--fg);
