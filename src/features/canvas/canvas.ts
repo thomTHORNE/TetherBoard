@@ -14,6 +14,7 @@ import { setSelected, startMarquee } from '../selection/selection';
 import { renderLinks } from '../links/links';
 import { addCard, updateCardEl } from '../cards/cards';
 import { renderLanes, selectLane } from '../lanes/lanes-ui';
+import { sideViewSettled, sideWidth } from '../sidebar/sidebar';
 import { query } from '../../util/dom';
 import { lsGet, lsSet } from '../../util/storage';
 
@@ -68,7 +69,10 @@ export function applyView(): void {
   // (bug 56). Once the view is still, the board is redrawn at the zoom shown.
   world.classList.add('moving');
   clearTimeout(settleTimer);
-  settleTimer = setTimeout(() => world.classList.remove('moving'), SETTLE_MS);
+  settleTimer = setTimeout(() => {
+    world.classList.remove('moving');
+    sideViewSettled();
+  }, SETTLE_MS);
   const g = 24 * store.view.k;
   viewport.style.backgroundSize = `${g}px ${g}px`;
   viewport.style.backgroundPosition = `${store.view.x}px ${store.view.y}px`;
@@ -81,6 +85,11 @@ export function applyView(): void {
     const id = store.currentId;
     viewSaveTimer = setTimeout(() => lsSet(VIEW_KEY + id, JSON.stringify(store.view)), 300);
   }
+}
+
+/** The width of the canvas the sidebar leaves free, from its left edge: what the view centres and fits in. */
+export function freeWidth(): number {
+  return els().viewport.clientWidth - sideWidth();
 }
 
 /** Stops a running flyTo where it is. */
@@ -97,7 +106,7 @@ function stopFlight(): void {
 export function flyTo(target: View): void {
   stopFlight();
   const { viewport } = els();
-  const cx = viewport.clientWidth / 2,
+  const cx = freeWidth() / 2,
     cy = viewport.clientHeight / 2;
   const from = { ...store.view };
   const w0 = { x: (cx - from.x) / from.k, y: (cy - from.y) / from.k };
@@ -137,7 +146,7 @@ export function viewOfCard(id: string): View {
 
 function viewOfRects(rects: readonly Rect[]): View {
   const { viewport } = els();
-  return fitViewToRects(rects, viewport.clientWidth, viewport.clientHeight, 1);
+  return fitViewToRects(rects, freeWidth(), viewport.clientHeight, 1);
 }
 
 /** Flies to the view that centres these boxes, at most at 100%. */
@@ -162,10 +171,10 @@ export function zoomAt(cx: number, cy: number, factor: number): void {
   applyView();
 }
 
-/** Zooms by `factor` around the middle of the viewport. */
+/** Zooms by `factor` around the middle of the free canvas. */
 export function zoomCenter(factor: number): void {
   const r = els().viewport.getBoundingClientRect();
-  zoomAt(r.left + r.width / 2, r.top + r.height / 2, factor);
+  zoomAt(r.left + freeWidth() / 2, r.top + r.height / 2, factor);
 }
 
 /** Fits every card into the viewport, zoom at most `maxK`; an empty board gets the default view. */
@@ -174,7 +183,7 @@ export function fitAll(maxK = 1.1): void {
   const { viewport } = els();
   if (!store.state.cards.length) {
     store.view = {
-      x: viewport.clientWidth / 2 - CARD_W / 2,
+      x: freeWidth() / 2 - CARD_W / 2,
       y: viewport.clientHeight / 2 - 60,
       k: 1,
     };
@@ -184,7 +193,7 @@ export function fitAll(maxK = 1.1): void {
   // Replaced, not assigned: the persisted view's key order becomes k,x,y, as in v1.
   store.view = fitViewToRects(
     store.state.cards.map((c) => rectOf(c.id)),
-    viewport.clientWidth,
+    freeWidth(),
     viewport.clientHeight,
     maxK,
   );

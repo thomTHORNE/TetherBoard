@@ -20,6 +20,7 @@ import { measureTiles, paintTiles, renderFrames, tileRect } from '../frames/fram
 import { revealCard } from '../minimize/minimize-ui';
 import { measuredPinRect, pinRect } from '../pins/pins';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
+import { renderSidebar } from '../sidebar/sidebar';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 
@@ -280,6 +281,8 @@ export function initLinks(): void {
 
 /** Whether the link is lit: selected, hovered, on the hovered pin, touching a multi-selected card, or touching the card in focus. */
 export function linkHighlighted(l: Link): boolean {
+  // Alone, or it would not stand out among the selected card's links.
+  if (store.sideHover?.link) return store.sideHover.link === l.id;
   if (store.selected && store.selected.type === 'link' && store.selected.id === l.id) return true;
   if (store.hoverLink === l.id) return true;
   if (hoverJump && hoverJump.link === l.id) return true;
@@ -493,6 +496,7 @@ function showLink(g: LinkEls, on: boolean): void {
 export function chainFocus(): string | null {
   if (
     store.hoverLink ||
+    store.sideHover?.link ||
     hoverJump ||
     store.hoverPin ||
     store.multi.size ||
@@ -509,6 +513,7 @@ export function chainFocus(): string | null {
 /** Repaints the link highlights, the link toolbar and the end handles for the current hover and selection. */
 export function refreshHighlights(): void {
   const { linkTools, endA, endB } = els();
+  renderSidebar();
   // A button removed under the pointer (clearCanvas on a board switch) sends no pointerleave.
   if (hoverJump && !store.linkEls.get(hoverJump.link)?.ja.isConnected) hoverJump = null;
   const focus = chainFocus();

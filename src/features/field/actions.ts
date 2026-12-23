@@ -31,6 +31,7 @@ export const ACTIONS: readonly Action[] = [
   { name: 'Zoom in', control: '#zoom-in' },
   { name: 'Zoom out', control: '#zoom-out' },
   { name: 'Zoom to 100%', control: '#zoom-level' },
+  { name: 'Links and Focus list', key: 's', control: '#side-toggle' },
   { name: 'Boards, export, import', key: 'b', control: '#field-boards' },
   { name: 'Theme', control: '#theme-btn' },
   // No key (user decision, 2026-12-23): the switch at the top right is always at hand.

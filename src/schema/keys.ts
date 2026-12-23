@@ -14,6 +14,8 @@ export const VIEW_KEY = 'tether-view-v2-';
 export const MIN_KEY = 'tether-min-v1-';
 /** localStorage: this viewer's lens, `current` or `focus`; absent means All. One for every board. */
 export const LENS_KEY = 'tether-lens';
+/** localStorage: this viewer's sidebar, `{ open, fold: ['links' | 'focus'] }`. One for every board. */
+export const SIDE_KEY = 'tether-side';
 /** localStorage: id of the board opened last. */
 export const LAST_KEY = 'tether-last-board';
 /** localStorage prefix: `tether-img-<key>` holds the data URL of asset `local:<key>`. */

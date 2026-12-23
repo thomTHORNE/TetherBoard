@@ -1,0 +1,295 @@
+// The links and Focus sidebar (docs/proposals/links-focus-sidebar.md, row 17A;
+// mockups Desktop 5A and 5C): the selected card's links, and the board's Focus
+// cards. It only reads the board, so it works on view-only and locked ones;
+// whether it is open and what is folded is this viewer's, for every board.
+import type { Card } from '../../schema/types';
+import { SIDE_KEY } from '../../schema/keys';
+import { neighbours } from '../../graph/graph';
+import type { Neighbour } from '../../graph/graph';
+import { cardStatus, focusCards, statusLabel } from '../../status/status';
+import { cardById, minFrameOf, store } from '../../store/store';
+import { query } from '../../util/dom';
+import { lsGet, lsSet } from '../../util/storage';
+import { rectOf } from '../canvas/canvas';
+import { jumpTo, refreshHighlights } from '../links/links';
+
+const NS = 'http://www.w3.org/2000/svg';
+const ICON = {
+  out: 'M2 7h10M8.5 3.5L12 7l-3.5 3.5',
+  in: 'M12 7H2M5.5 3.5L2 7l3.5 3.5',
+  both: 'M2 7h10M4.5 4.5L2 7l2.5 2.5M9.5 4.5L12 7l-2.5 2.5',
+  none: 'M2 7h10',
+} as const;
+const PARTS = ['links', 'focus'] as const;
+type Part = (typeof PARTS)[number];
+
+// Private feature state: the card shown, which outlives its selection, and the
+// board it is on; what the rows were last drawn from; the ringed element.
+let shown: string | null = null;
+let board: string | null = null;
+let drawn = '';
+let ringed: Element | null = null;
+
+const side = (): HTMLElement => query('#side', HTMLElement);
+const part = (p: Part): HTMLElement => query('#side-' + p, HTMLElement);
+const narrow = (): boolean => window.matchMedia('(max-width: 759px)').matches;
+
+/** How much of the canvas's right side the sidebar covers. A narrow window's covers all of it, and closes before the view moves. */
+export function sideWidth(): number {
+  const el = side();
+  return el.hidden || narrow() ? 0 : el.offsetWidth;
+}
+
+function save(): void {
+  const fold = PARTS.filter((p) => part(p).classList.contains('folded'));
+  // Open over the whole of a narrow window is not a state to come back to.
+  lsSet(SIDE_KEY, JSON.stringify({ open: !side().hidden && !narrow(), fold }));
+}
+
+function setOpen(open: boolean): void {
+  side().hidden = !open;
+  if (!open) store.sideHover = null;
+  save();
+  refreshHighlights();
+}
+
+export function toggleSidebar(): void {
+  setOpen(!!side().hidden);
+}
+
+function setFolded(p: Part, folded: boolean): void {
+  part(p).classList.toggle('folded', folded);
+  query(`#side-${p} .side-head`, HTMLElement).setAttribute('aria-expanded', String(!folded));
+}
+
+/** An element with a class and, as text only, the board's own words. */
+function make(tag: string, cls: string, text = ''): HTMLElement {
+  const e = document.createElement(tag);
+  e.className = cls;
+  e.textContent = text;
+  return e;
+}
+
+const titleOf = (c: Card): string => c.title.trim() || 'Untitled card';
+
+function rowEl(card: Card, icon?: keyof typeof ICON, link?: Neighbour['link']): HTMLElement {
+  const b = make('button', 'side-row');
+  b.setAttribute('type', 'button');
+  b.dataset.card = card.id;
+  b.title = titleOf(card) + (link?.label ? ' (' + link.label + ')' : '');
+  if (icon) {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 14 14');
+    svg.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', ICON[icon]);
+    svg.appendChild(p);
+    b.appendChild(svg);
+  }
+  const st = cardStatus(card);
+  const dot = make('span', 'side-dot');
+  dot.dataset.status = st;
+  b.append(
+    dot,
+    make('span', 'side-num', '#' + card.num),
+    make('span', 'side-title', titleOf(card)),
+  );
+  b.classList.toggle('dropped', st === 'dropped');
+  if (link) {
+    b.dataset.link = link.id;
+    b.appendChild(link.label ? make('small', '', link.label) : make('small', 'side-off'));
+  }
+  return b;
+}
+
+/** Marks the rows without a label whose card is outside the part of the canvas that shows. */
+function paintOffScreen(): void {
+  const { x, y, k } = store.view;
+  const vp = query('#viewport', HTMLElement);
+  const w = vp.clientWidth - sideWidth(),
+    h = vp.clientHeight;
+  side()
+    .querySelectorAll<HTMLElement>('.side-off')
+    .forEach((el) => {
+      const id = el.closest<HTMLElement>('.side-row')?.dataset.card;
+      // A card behind a tile isn't drawn where it is saved.
+      if (!id || !cardById(id) || minFrameOf(id)) return;
+      const r = rectOf(id);
+      const out =
+        (r.x + r.w) * k + x <= 0 ||
+        r.x * k + x >= w ||
+        (r.y + r.h) * k + y <= 0 ||
+        r.y * k + y >= h;
+      el.textContent = out ? 'off screen' : '';
+    });
+}
+
+/** The view has come to rest. */
+export function sideViewSettled(): void {
+  if (!side().hidden) paintOffScreen();
+}
+
+/** Rings the card of the row under the pointer or the keyboard, or the tile it is behind. */
+function paintRing(): void {
+  const id = store.sideHover?.card;
+  const tile = id && minFrameOf(id);
+  const el = (tile ? store.frameEls.get(tile.id) : id && store.cardEls.get(id)) || null;
+  if (el === ringed) return;
+  ringed?.classList.remove('side-hit');
+  el?.classList.add('side-hit');
+  ringed = el;
+}
+
+/**
+ * Brings the sidebar in line with the selection and the board. Every redraw of
+ * the highlights calls it, so it rebuilds the rows only when what they show
+ * has changed, and never during a drag.
+ */
+export function renderSidebar(): void {
+  if (store.dragCardId || store.resizingId) return;
+  if (board !== store.currentId) {
+    board = store.currentId;
+    shown = null;
+  }
+  // Followed while closed too, so opening it shows the last card.
+  if (store.selected && store.selected.type === 'card') shown = store.selected.id;
+  const card = (shown && cardById(shown)) || null;
+  if (!card) shown = null;
+  if (side().hidden) {
+    drawn = '';
+    paintRing();
+    return;
+  }
+  const near = neighbours(card ? store.state.links : [], card ? card.id : '');
+  const focus = focusCards(store.state.cards);
+  const face = (c: Card | undefined): unknown =>
+    c && [c.id, c.num, c.title, cardStatus(c), c.x, c.y];
+  const rows = (list: Neighbour[]): unknown =>
+    list.map((n) => [n.link.id, n.link.dir, n.link.label, face(cardById(n.card))]);
+  const sig = JSON.stringify([
+    board,
+    card && face(card),
+    rows(near.out),
+    rows(near.in),
+    rows(near.loose),
+    focus.map(face),
+    [...store.minimized],
+  ]);
+  if (sig !== drawn) {
+    drawn = sig;
+    draw(card, near, focus);
+  }
+  paintRing();
+}
+
+function draw(card: Card | null, near: ReturnType<typeof neighbours>, focus: Card[]): void {
+  // Rebuilding drops the focused row; the keyboard goes on from the same card's, or the top.
+  const active = document.activeElement;
+  const from = active instanceof HTMLElement && active.closest('.side-row') ? active : null;
+  // The rows under the pointer are new: it enters them again if it is still there.
+  store.sideHover = null;
+
+  query('#side-none', HTMLElement).hidden = !!card;
+  const top = query('#side-card', HTMLButtonElement);
+  top.hidden = part('links').hidden = !card;
+  const links = query('#side-links .side-body', HTMLElement);
+  if (card) {
+    top.replaceChildren(
+      make('span', 'side-num', '#' + card.num + ' \u00b7 ' + statusLabel(cardStatus(card))),
+      make('b', '', titleOf(card)),
+    );
+    let count = 0;
+    const list: HTMLElement[] = [];
+    const group = (name: string, found: Neighbour[], icon: (n: Neighbour) => keyof typeof ICON) => {
+      const els = found.flatMap((n) => {
+        const c = cardById(n.card);
+        return c ? [rowEl(c, icon(n), n.link)] : [];
+      });
+      if (!els.length) return;
+      count += els.length;
+      list.push(make('h4', '', name + ' ' + els.length), ...els);
+    };
+    group('Out', near.out, () => 'out');
+    group('In', near.in, () => 'in');
+    group('Both ways or no arrow', near.loose, (n) => (n.link.dir === 'both' ? 'both' : 'none'));
+    if (!count) {
+      const p = make('p', 'side-empty', 'No links yet.');
+      p.appendChild(make('span', 'side-how', ' Drag from the edge of the card to make one.'));
+      list.push(p);
+    }
+    links.replaceChildren(...list);
+    query('#side-links .side-count', HTMLElement).textContent = String(count);
+  } else links.replaceChildren();
+
+  query('#side-focus .side-count', HTMLElement).textContent = String(focus.length);
+  const none = make('p', 'side-empty', 'No Focus cards yet.');
+  none.appendChild(make('span', 'side-how', ' Press 1 on a card.'));
+  query('#side-focus .side-body', HTMLElement).replaceChildren(
+    ...(focus.length ? focus.map((c) => rowEl(c)) : [none]),
+  );
+  paintOffScreen();
+  if (from) {
+    const same = [...side().querySelectorAll<HTMLElement>('.side-row')].find(
+      (r) => r.dataset.card === from.dataset.card && !!r.dataset.link === !!from.dataset.link,
+    );
+    (same ?? top).focus({ preventScroll: !same });
+  }
+}
+
+/** The row under the pointer or the keyboard lights its link and card. */
+function setHover(t: EventTarget | null): void {
+  const row = t instanceof Element ? t.closest<HTMLElement>('.side-row') : null;
+  const next = row?.dataset.card
+    ? { card: row.dataset.card, link: row.dataset.link ?? null }
+    : null;
+  if (next?.card === store.sideHover?.card && next?.link === store.sideHover?.link) return;
+  store.sideHover = next;
+  refreshHighlights();
+}
+
+/** What was stored: anything unreadable is closed, with nothing folded. */
+function stored(): { open: boolean; fold: unknown[] } {
+  try {
+    const v: unknown = JSON.parse(lsGet(SIDE_KEY) ?? 'null');
+    if (typeof v === 'object' && v !== null)
+      return {
+        open: 'open' in v && v.open === true,
+        fold: 'fold' in v && Array.isArray(v.fold) ? v.fold : [],
+      };
+  } catch {
+    // Not ours, or cut short.
+  }
+  return { open: false, fold: [] };
+}
+
+export function initSidebar(): void {
+  const el = side();
+  const { open, fold } = stored();
+  PARTS.forEach((p) => {
+    setFolded(p, fold.includes(p));
+    query(`#side-${p} .side-head`, HTMLElement).addEventListener('click', () => {
+      setFolded(p, !part(p).classList.contains('folded'));
+      save();
+    });
+  });
+  el.hidden = !open || narrow();
+  query('#side-toggle', HTMLButtonElement).addEventListener('click', toggleSidebar);
+  query('#side-close', HTMLButtonElement).addEventListener('click', () => setOpen(false));
+  el.addEventListener('pointerover', (e) => {
+    // A finger has no hover: its tap goes straight to the card.
+    if (e.pointerType !== 'touch') setHover(e.target);
+  });
+  el.addEventListener('pointerleave', () => setHover(null));
+  el.addEventListener('focusin', (e) => {
+    if (e.target instanceof Element && e.target.matches(':focus-visible')) setHover(e.target);
+  });
+  el.addEventListener('focusout', () => setHover(null));
+  el.addEventListener('click', (e) => {
+    const row = e.target instanceof Element ? e.target.closest('.side-row, #side-card') : null;
+    const id = row instanceof HTMLElement && (row.dataset.card ?? shown);
+    if (!id) return;
+    if (narrow()) setOpen(false);
+    jumpTo(id);
+  });
+  window.addEventListener('resize', sideViewSettled);
+}

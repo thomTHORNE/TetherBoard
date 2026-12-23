@@ -70,7 +70,7 @@
     <div class="act-row" data-stay><button class="act" id="lens-step" type="button" title="Show the next: All, Current, Focus"><svg viewBox="0 0 14 14"><g id="i-eye"><path d="M1.5 7s2-4 5.5-4 5.5 4 5.5 4-2 4-5.5 4-5.5-4-5.5-4z"/><circle cx="7" cy="7" r="1.6"/></g></svg><span>Show</span></button><div class="lens act-more" id="lens" role="radiogroup" aria-label="Show" title="Show everything, only what is current, or what is in focus"><button type="button" role="radio" data-lens="all" aria-checked="true">All</button><button type="button" role="radio" data-lens="current" aria-checked="false">Current</button><button type="button" role="radio" data-lens="focus" aria-checked="false">Focus</button></div><kbd>V</kbd></div>
     <button class="act" id="zoom-fit" type="button"><svg viewBox="0 0 14 14"><path d="M1.5 4.5v-3h3M9.5 1.5h3v3M12.5 9.5v3h-3M4.5 12.5h-3v-3"/></svg><span>Fit the board</span><kbd>0</kbd></button>
     <div class="act-row" data-stay><div class="act"><svg viewBox="0 0 14 14"><use href="#i-find"/></svg><span>Zoom</span></div><span class="act-more zoom" role="group" aria-label="Zoom"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-level" aria-label="Reset zoom to 100%" title="Back to 100%">100%</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button></span></div>
-    <div class="act" aria-disabled="true"><svg viewBox="0 0 14 14"><rect x="1.5" y="2" width="11" height="10" rx="2"/><path d="M8.5 2v10"/></svg><span>Siblings and Focus list</span><span class="planned">Planned</span></div>
+    <button class="act" id="side-toggle" type="button" title="The selected card\'s links and the Focus cards (S)"><svg viewBox="0 0 14 14"><rect x="1.5" y="2" width="11" height="10" rx="2"/><path d="M8.5 2v10"/></svg><span>Links and Focus list</span><kbd>S</kbd></button>
     <div class="act" aria-disabled="true"><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="2.5"/><path d="M7 1v3M7 10v3M1 7h3M10 7h3"/></svg><span>Scanner</span><span class="planned">Planned</span></div>
     <h3>Board</h3>
     <button class="act" id="field-boards" type="button"><svg viewBox="0 0 14 14"><g id="i-board"><rect x="1.5" y="2" width="11" height="10" rx="2"/><path d="M5.5 2v10"/></g></svg><span>Boards, export, import</span><kbd>B</kbd></button>
@@ -132,6 +132,21 @@
     <span><kbd>Ctrl</kbd> + <kbd>V</kbd> pastes an image; double-click it to mark it up</span>
     <span><kbd>Ctrl</kbd> + scroll to zoom</span>
   </div>
+
+  <aside class="side" id="side" aria-label="Links and Focus list" hidden>
+    <button class="side-close" id="side-close" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 4l6 6M10 4l-6 6"/></svg>Close</button>
+    <p class="side-empty" id="side-none">Select a card to see its links.</p>
+    <button class="side-card" id="side-card" type="button" title="Go to this card" hidden></button>
+    <section id="side-links" hidden>
+      <h3><button class="side-head" type="button" aria-expanded="true" aria-controls="side-links-body"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 5.5l3.5 3 3.5-3"/></svg><span>Links</span><span class="side-count"></span></button></h3>
+      <div class="side-body" id="side-links-body"></div>
+    </section>
+    <section id="side-focus">
+      <h3><button class="side-head" type="button" aria-expanded="true" aria-controls="side-focus-body"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 5.5l3.5 3 3.5-3"/></svg><span>Focus</span><span class="side-count"></span></button></h3>
+      <div class="side-body" id="side-focus-body"></div>
+    </section>
+    <div class="side-foot">Hover lights the link · click flies there · <kbd>S</kbd> closes</div>
+  </aside>
 
   <div class="lane-hint" id="lane-hint" role="status" hidden></div>
   <div class="lane-run" id="lane-run" role="status" hidden></div>
