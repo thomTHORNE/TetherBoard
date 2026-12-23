@@ -1,6 +1,6 @@
 # Proposal: board lock, advanced (per-switch locks)
 
-Status: **deferred 2026-12-13.** The first version is the simpler whole-board lock in `docs/proposals/board-lock.md` (rows 13A, 13B), which saves the same `lock` key with every switch name from section 1, so this proposal can follow it without a second format change. This one is workflow map row 13C, and starts only after 13A and 13B merge. Where it differs from the first version, the first version's decisions hold until this is taken up again; sections 3 and 6 below must then be re-read against what was built.
+Status: **deferred 2026-12-13.** The first version is the simpler whole-board lock in `docs/proposals/board-lock.md` (rows 13A, 13B, built 2026-12-23 in #30 and #31). It saves the same `lock` key, but as `"lock": true` (decision D1 there), not as the list of switch names in section 3. So this proposal **is** a format change: `true` has to keep loading, as "every switch on"; the list form needs the user's approval; and today's build keeps `lock` only when it is exactly `true`, so it would drop a list on its next save. This one is workflow map row 13C, and can start now that 13A and 13B are merged. Where it differs from the first version, the first version's decisions hold until this is taken up again; sections 3 and 6 below must then be re-read against what was built.
 
 ## 1. What a lock is
 
