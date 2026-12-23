@@ -30,6 +30,8 @@
   /* The board lock's amber (mockups L2, Desktop 8). */
   --lock-ink: #8a5a12;
   --lock-soft: #fbf1df;
+  /* A contributed card's band and its row label (mockups Letterhead 1, 7). */
+  --from: #d9d6d0; --from-ink: #4a4845; --from-focus: #15508c; --from-hover: #c9c5bd;
   --ok: #50946e;
   --panel: #ffffff;
   --pop: #ffffff;
@@ -49,6 +51,7 @@
     --line: #383836; --line-strong: #5f5e59; --fg: #f0efed; --muted: #ada9a3; --faint: #7d7a75;
     --accent: #2783de; --accent-hover: #3b8fe4; --accent-ink: #ffffff; --accent-soft: #233850; --link: #9f7c36; --link-hi: #d5a33e; --done: #2783de;
     --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525; --lock-ink: #e0b25a; --lock-soft: #3d311d;
+    --from: #4a4945; --from-ink: #f0efed; --from-focus: #a5d0f8; --from-hover: #5f5e59;
     --lane: #75726c; --lane-pill: #3c3b38; --lane-ink: #d6d3cd; --lane-sub-ink: #c9c6c0; --lane-sub-edge: #6a6762;
     --shadow-card: 0px 0px 0px 1px #383836, 0px 2px 4px 0px #19191914;
     --shadow-card-hover: 0px 0px 0px 1px #4a4945, 0px 4px 12px -2px #19191914;
@@ -62,6 +65,7 @@
   --line: #383836; --line-strong: #5f5e59; --fg: #f0efed; --muted: #ada9a3; --faint: #7d7a75;
   --accent: #2783de; --accent-hover: #3b8fe4; --accent-ink: #ffffff; --accent-soft: #233850; --link: #9f7c36; --link-hi: #d5a33e; --done: #2783de;
   --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525; --lock-ink: #e0b25a; --lock-soft: #3d311d;
+  --from: #4a4945; --from-ink: #f0efed; --from-focus: #a5d0f8; --from-hover: #5f5e59;
   --lane: #75726c; --lane-pill: #3c3b38; --lane-ink: #d6d3cd; --lane-sub-ink: #c9c6c0; --lane-sub-edge: #6a6762;
   --shadow-card: 0px 0px 0px 1px #383836, 0px 2px 4px 0px #19191914;
   --shadow-card-hover: 0px 0px 0px 1px #4a4945, 0px 4px 12px -2px #19191914;
@@ -447,6 +451,15 @@ textarea:focus { outline: none; background: var(--hover); box-shadow: 0 0 0 3px 
   transition: color .12s, background-color .12s;
 }
 .card-num:hover { color: var(--fg); background: var(--hover); }
+/* The letterhead: a card an AI agent added has a band across its top; the state, the number and the grip sit on it. */
+.from { display: flex; align-items: center; gap: 6px; flex: none; height: 28px; margin: -10px -12px 4px; padding: 0 12px; border-radius: 8px 8px 0 0; background: var(--from); color: var(--from-ink); font-size: 11.5px; font-weight: 600; line-height: 18px; }
+.from svg, .from-tag svg { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.card.contributed .grip { position: absolute; left: 50%; top: 12px; margin: 0 0 0 -12px; background: color-mix(in srgb, var(--from-ink) 40%, transparent); }
+.card.contributed .card-num, .card.contributed .card-state { color: var(--from-ink); }
+.card.contributed.st-focus .card-num, .card.contributed.st-focus .card-state { color: var(--from-focus); }
+.card.contributed .card-num:hover { background: var(--from-hover); color: var(--from-ink); }
+.from-tag { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 18px; margin-left: auto; padding: 0 6px; border-radius: 4px; background: var(--from); color: var(--from-ink); font-size: 11px; font-weight: 600; }
+.filter-opt .from-tag + .filter-verb { margin-left: 0; }
 .card-del {
   flex: none; width: 22px; height: 22px; margin: -1px -4px 0 0; border: 0; background: transparent; border-radius: 4px;
   display: grid; place-items: center; color: var(--faint); cursor: pointer; opacity: 0; transition: opacity .15s, color .15s, background-color .15s;

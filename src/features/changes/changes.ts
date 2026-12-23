@@ -216,7 +216,7 @@ function applyOne(e: InboxEntry & { change: Change }): void {
   renderBoardUI();
   histRemote();
   scheduleSave();
-  if (change.note) showToast('Claude: ' + change.note, false);
+  if (change.note) showToast('Contributed: ' + change.note, false);
 }
 
 /** After a remote body replaced the board: puts the unacknowledged changes on top again. */

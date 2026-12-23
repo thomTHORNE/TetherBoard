@@ -40,8 +40,8 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Import, export | Panel: Export all boards, Import file | none (writes boards) | — | `features/io` | e2e io | format §10 |
 | Theme | `#theme-btn`: System, Light, Dark | localStorage `tether-theme` | no | `features/theme` | e2e theme | modules §5.20 |
 | Desktop app | `#install-app`, `use('desktop')` | none | — | `features/desktop` | e2e desktop | `docs/runtime/` |
-| Change inbox | Agents add documents to `boards/<id>/changes`; the open board applies them (ops, all or nothing), waits while the user holds a touched card, one undo step; `Claude: <note>` toast | db `boards/<id>/changes` (app marks `applied`/`rejected`, deletes later) | yes | `changes`, `features/changes` | e2e changes; unit changes | format §7a, `docs/specs/changes.md` |
-| Contributed cards | A card an AI agent added is saved as such and never becomes the user's; no look yet (row 15B) | board card `contributed` | yes | `changes` (`addCard`), `sync/contributed.ts` | e2e contributed; unit schema, sync contributed | `docs/proposals/contributed-cards.md` |
+| Change inbox | Agents add documents to `boards/<id>/changes`; the open board applies them (ops, all or nothing), waits while the user holds a touched card, one undo step; `Contributed: <note>` toast | db `boards/<id>/changes` (app marks `applied`/`rejected`, deletes later) | yes | `changes`, `features/changes` | e2e changes; unit changes | format §7a, `docs/specs/changes.md` |
+| Contributed cards | A card an AI agent added never becomes the user's: a grey "Contributed" band (`.from`) across its top in every state, and a `.from-tag` label on its peek and search rows. Nothing in the app sets or removes it | board card `contributed` | yes | `changes` (`addCard`), `sync/contributed.ts`, `features/cards/contributed.ts` | e2e contributed; unit schema, sync contributed | `docs/proposals/contributed-cards.md` |
 | Board lock | Edit/Read switch `#mode` and the action list row `#lock-toggle` (no key); `#lock-chip` "Locked for everyone" takes the saved status's place; a refused gesture or key shows `#lock-note` with Switch to Edit; the board list marks locked boards `.row-lock`. While locked nothing saved in the board changes: gestures, keys, undo and redo are off, Rename and Delete are hidden, the inbox rejects changes with `locked`. Looking still works: select, Show, filter, minimize, Solo | board `lock` (`true` only) in `store.meta`, never in `state` | yes | `lock`, `store` (`lockedNow`, `canEdit`), `features/persistence` (`applyEditable`, `setLocked`), `features/lock` | e2e lock, lock-ui; unit lock | format §4, `docs/proposals/board-lock.md` |
 | Save and sync | `#status`: Saving…, Saved, Saved in this browser, View only, Not saved, retrying, Board is too large to save, Live sync stopped | memory `sync`, `dirty` | — | `features/persistence`, `sync` (`sync/merge.ts`: parked remote bodies merge three ways) | e2e persistence, sync; unit sync | format §7 |
 | Shell, keys | Toasts, status line, window keys, outside press | none | — | `features/shell`, `features/global` | e2e boot, smoke | modules §5.17 |
@@ -94,6 +94,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 - hide done → Current lens (fades) or an `is:` filter (rings)
 - group, box → frame; collapse → minimize; isolate → Solo
 - column, swimlane, divider → lane
+- AI card, agent card, not mine, letterhead → contributed card
 - number, ref → `num`, Copy reference; arrow, connection → link
 - type, colour → first tag; auto-layout, arrange → Tidy
 - lock, freeze, protect, read only → the board lock (Read on the switch); not View only, which is the app unable to save

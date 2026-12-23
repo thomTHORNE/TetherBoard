@@ -21,6 +21,7 @@ import { textWidth } from '../../util/text-width';
 import { renderLinks } from '../links/links';
 import { paintMulti, setSelected } from '../selection/selection';
 import { goToCard } from '../cards/cards';
+import { contributedTag } from '../cards/contributed';
 
 /** A card with no title, in the peek and on a tile's matches line. */
 const UNTITLED = 'Untitled card';
@@ -340,6 +341,7 @@ function fillPeek(p: HTMLElement, fr: Frame): void {
     t.textContent = c.title.trim() || UNTITLED;
     b.classList.toggle('done', c.done);
     b.append(num, dot, t);
+    if (c.contributed) b.append(contributedTag());
     p.appendChild(b);
   });
   const more = list.length - PEEK_MAX;
