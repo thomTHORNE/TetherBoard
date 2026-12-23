@@ -38,6 +38,7 @@ import {
   wrapSelection,
 } from '../../markdown/edit';
 import type { TextEdit } from '../../markdown/edit';
+import { CONTRIBUTED_HTML } from './contributed';
 import { renderMarkdown } from './markdown-view';
 
 interface CardsEls {
@@ -140,6 +141,9 @@ export function createCardEl(card: Card): HTMLElement {
   el.className = 'card enter';
   el.dataset.id = card.id;
   el.innerHTML =
+    '<div class="from" title="Added by an AI agent" hidden>' +
+    CONTRIBUTED_HTML +
+    '</div>' +
     '<div class="grip" aria-hidden="true"></div>' +
     // The state sits right before the number: "● Focus · #3" (row 11C).
     '<div class="card-meta"><span class="card-state" hidden></span>' +
@@ -249,6 +253,8 @@ export function updateCardEl(card: Card): HTMLElement {
   // A focused field keeps what is being typed.
   if (document.activeElement !== title && title.value !== card.title) title.value = card.title;
   if (document.activeElement !== desc && desc.value !== card.desc) desc.value = card.desc;
+  el.classList.toggle('contributed', card.contributed === true);
+  (el.querySelector('.from') as HTMLElement).hidden = card.contributed !== true;
   autosize(title);
   autosize(desc);
   renderDesc(el, card);

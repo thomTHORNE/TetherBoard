@@ -292,7 +292,7 @@ test.describe('the change inbox', () => {
         change('2026-12-11T17:40:00Z', [retitle('c1', 'One!')], note),
       );
       await tb.tick(1);
-      await expect(page.locator('#toast-text')).toHaveText('Claude: ' + note);
+      await expect(page.locator('#toast-text')).toHaveText('Contributed: ' + note);
       await expect(page.locator('#toast-text > *')).toHaveCount(0);
       await expect(page.locator('#toast-undo')).toBeHidden();
     });
@@ -305,7 +305,7 @@ test.describe('the change inbox', () => {
         change('2026-12-11T17:40:00Z', [retitle('c1', 'One!')], note),
       );
       await tb.tick(1);
-      await expect(page.locator('#toast-text')).toHaveText('Claude: ' + note.slice(0, 120));
+      await expect(page.locator('#toast-text')).toHaveText('Contributed: ' + note.slice(0, 120));
     });
   });
 

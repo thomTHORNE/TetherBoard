@@ -95,4 +95,4 @@ Design: `docs/proposals/contributed-cards.md`, mockups Letterhead 1–7 on the t
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
 | 15A | Contributed mark: saving format, `clean()`, marking in the change inbox's `addCard`, kept through merge and remote bodies, board format doc, schema, Claude guide | Medium | An additive format change on the save path: `clean()` drops unknown keys, so one missed place silently loses the mark; one reviewer checks old boards save byte-identical | Agreed | [#34](https://github.com/thomTHORNE/TetherBoard/pull/34) |
-| 15B | Letterhead: the band on cards in every state, the label in the peek list and search rows, a neutral change toast, design pass against Letterhead 1–7 | Light | Visual only: the format and saving are done in 15A | Agreed | |
+| 15B | Letterhead: the band on cards in every state, the label in the peek list and search rows, a neutral change toast, design pass against Letterhead 1–7 | Light | Visual only: the format and saving are done in 15A | Agreed | [#35](https://github.com/thomTHORNE/TetherBoard/pull/35) |

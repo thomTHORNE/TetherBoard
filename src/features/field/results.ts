@@ -8,6 +8,7 @@ import { cardById, store } from '../../store/store';
 import { query } from '../../util/dom';
 import { openBoard } from '../boards/boards';
 import { goToCard } from '../cards/cards';
+import { contributedTag } from '../cards/contributed';
 import { addFilter, removeFilter } from '../filter/filter-ui';
 import { goToFrame } from '../frames/frames';
 import { goToLane } from '../lanes/lanes-ui';
@@ -95,7 +96,9 @@ function hitEl(h: Hit): HTMLButtonElement {
   b.innerHTML = `<svg viewBox="0 0 14 14" aria-hidden="true">${ICONS[h.kind]}</svg>`;
   const sub = document.createElement('small');
   sub.append(...span('', h.sub, h.subAt).childNodes);
-  b.append(span('tag-label', h.label, h.at), sub, span('filter-verb', VERBS[h.kind] ?? 'go to'));
+  b.append(span('tag-label', h.label, h.at), sub);
+  if (h.kind === 'card' && cardById(h.target)?.contributed) b.append(contributedTag());
+  b.append(span('filter-verb', VERBS[h.kind] ?? 'go to'));
   return b;
 }
 
