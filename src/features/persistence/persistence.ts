@@ -288,9 +288,16 @@ export function maybeApplyPending(): void {
   store.meta = metaOf(merged);
   // Nothing to save when no write started since parking and the merge gave the
   // remote body back; otherwise the store lacks something the merge kept.
-  const nothingNew =
-    store.inbox.writes === parked.writes && currentBody() === remoteBody(parked.last);
-  if (nothingNew) store.lastSavedJson = currentBody();
+  // On a locked board, marks put back are no reason to write either; they go
+  // out with the save that unlocks it (as in applyRemote).
+  // Only then: cleaning a body twice can change its text (bugs.md bug 8).
+  let last = parked.last;
+  if (!canEdit()) {
+    const doc = docOf(last);
+    last = { ...doc, cards: keepMarks(doc.cards, store.state.cards) };
+  }
+  const nothingNew = store.inbox.writes === parked.writes && currentBody() === remoteBody(last);
+  if (nothingNew) store.lastSavedJson = remoteBody(parked.last);
   const reapplied = settle();
   if (reapplied || !nothingNew) scheduleSave();
 }

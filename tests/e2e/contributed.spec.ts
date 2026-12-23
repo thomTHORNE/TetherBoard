@@ -96,6 +96,23 @@ test.describe('contributed cards', () => {
     tb.expectDoc(await tb.fake.serverDoc(PATH), plan(true, { name: 'Plan B' }));
   });
 
+  test('a locked board is not written either when the body was parked under a focused card', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, plan(true, { lock: true }), { clock: 'manual' });
+    await tb.title('c1').focus();
+    await tb.fake.remoteSet(PATH, plan(false, { name: 'Plan B', lock: true }));
+    await tb.tick(50);
+    await tb.leaveField();
+    await settle(tb);
+    await expect(page.locator('#board-name')).toHaveText('Plan B');
+    expect(await boardWrites(tb)).toEqual([]);
+    await page.locator('#mode-edit').click();
+    await settle(tb);
+    tb.expectDoc(await tb.fake.serverDoc(PATH), plan(true, { name: 'Plan B' }));
+  });
+
   test('a body that lost a mark while the user was typing gets it back in the merge', async ({
     tb,
   }) => {

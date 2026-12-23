@@ -12,6 +12,7 @@ Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `co
 - To change an existing board that may be open, write a change document (section 7a, the change inbox). Whole-document `set` or `update` on such a board is discouraged: the app may merge it with the user's work, but a write the app never sees can be overwritten by the user's next save. To create a new board, `set` the whole body with `db.collection('boards').doc(id).set(body)`.
 - The app never rejects a document. It repairs it on load (`clean()`) and silently drops what it can't use. Check section 8 for what gets dropped.
 - A board with `"lock": true` is locked by the user (section 4). Change nothing on it: tell the user and wait until they switch it to Edit. Never add or remove `lock` yourself.
+- Put `"contributed": true` on every card you add when you write a whole board (section 5, Card). The change inbox does it for you.
 - Keep every card's `num` unique and `seq` at least as large as the biggest `num`.
 - Keep the document well under 256 KiB.
 - Text fields are data, never markup. HTML in a title or description shows as literal text.

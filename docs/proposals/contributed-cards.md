@@ -48,6 +48,8 @@ One optional key on a card, after `status`:
 
 **The mark doesn't get lost.** When a remote body arrives, a card that is marked on either side stays marked, both when the body replaces the state (`applyRemote`) and when it is merged (`src/sync/merge.ts`). An agent that rebuilds a board and forgets the key then can't turn its cards into the user's in a tab that has the board open.
 
+Two limits. Putting a mark back never writes a locked board by itself, so the mark stays in memory until the user unlocks it; reloading or switching boards before that loses it. And undoing a whole-document write that itself marked an existing card takes that mark away again.
+
 ## 5. Implementation
 
 ### Row 15A: format and saving
