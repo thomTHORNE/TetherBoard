@@ -71,7 +71,7 @@
     <button class="act" id="zoom-fit" type="button"><svg viewBox="0 0 14 14"><path d="M1.5 4.5v-3h3M9.5 1.5h3v3M12.5 9.5v3h-3M4.5 12.5h-3v-3"/></svg><span>Fit the board</span><kbd>0</kbd></button>
     <div class="act-row" data-stay><div class="act"><svg viewBox="0 0 14 14"><use href="#i-find"/></svg><span>Zoom</span></div><span class="act-more zoom" role="group" aria-label="Zoom"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-level" aria-label="Reset zoom to 100%" title="Back to 100%">100%</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button></span></div>
     <div class="act" aria-disabled="true"><svg viewBox="0 0 14 14"><rect x="1.5" y="2" width="11" height="10" rx="2"/><path d="M8.5 2v10"/></svg><span>Siblings and Focus list</span><span class="planned">Planned</span></div>
-    <div class="act" aria-disabled="true"><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="2.5"/><path d="M7 1v3M7 10v3M1 7h3M10 7h3"/></svg><span>Scanner</span><span class="planned">Planned</span></div>
+    <button class="act" id="scanner" type="button" disabled title="Travel the board with a crosshair, and see where the cards are"><svg viewBox="0 0 14 14"><g id="i-scan"><circle cx="7" cy="7" r="2.5"/><path d="M7 1v3M7 10v3M1 7h3M10 7h3"/></g></svg><span>Scanner</span><kbd>X</kbd></button>
     <h3>Board</h3>
     <button class="act" id="field-boards" type="button"><svg viewBox="0 0 14 14"><g id="i-board"><rect x="1.5" y="2" width="11" height="10" rx="2"/><path d="M5.5 2v10"/></g></svg><span>Boards, export, import</span><kbd>B</kbd></button>
     <button class="act" id="theme-btn" type="button" data-stay><svg class="ti ti-system" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5"/><path d="M7 2a5 5 0 0 0 0 10z" fill="currentColor"/></svg><svg class="ti ti-light" viewBox="0 0 14 14"><circle cx="7" cy="7" r="2.5"/><path d="M7 1.3v1.4M7 11.3v1.4M1.3 7h1.4M11.3 7h1.4M3 3l1 1M10 10l1 1M3 11l1-1M10 4l1-1"/></svg><svg class="ti ti-dark" viewBox="0 0 14 14"><path d="M11.8 8.7A5 5 0 1 1 5.3 2.2a4 4 0 0 0 6.5 6.5z"/></svg><span id="theme-name"></span><small class="by-click"><svg viewBox="0 0 14 14"><use href="#i-click"/></svg>click</small></button>
@@ -90,6 +90,16 @@
     </div>
     <input type="file" id="image-file" accept="image/*" multiple hidden>
   </header>
+
+  <div id="scan-view" aria-hidden="true" hidden>
+    <svg><path class="scan-lines"/><path class="scan-ticks"/><path class="scan-plus"/></svg>
+    <div id="scan-x"><canvas></canvas></div>
+    <div id="scan-y"><canvas></canvas></div>
+  </div>
+  <div id="scan-layer" hidden>
+    <div class="scan-msg" id="scan-msg"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-scan"/></svg><span id="scan-hint" role="status"></span><b>Click or Esc ends</b></div>
+    <span id="scan-say" role="status"></span>
+  </div>
 
   <div class="board-panel" id="board-panel" role="dialog" aria-label="Boards" hidden>
     <header><h2>Boards</h2><span id="board-count"></span></header>

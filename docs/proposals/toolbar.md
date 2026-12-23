@@ -46,10 +46,11 @@ Space opens it; the next key runs a row and closes it. V steps the lens and keep
 |               | Show: All, Current, Focus                                  | V                         | `#lens`                               |
 |               | Fit the board                                              | 0                         | `#zoom-fit`                           |
 |               | Zoom                                                       | click                     | `#zoom-out`, `#zoom-level`, `#zoom-in` |
+|               | Scanner                                                    | X                         | `#scanner`                            |
 | Board         | Boards, export, import                                     | B                         | `#board-btn` and its panel            |
 |               | Theme                                                      | click                     | `#theme-btn`                          |
 |               | Install app (only when offered)                            | click                     | `#install-app`                        |
-| Planned       | Link selected cards, Siblings and Focus list, Scanner, Read, Changes from outside | none until built | —                    |
+| Planned       | Link selected cards, Siblings and Focus list, Read, Changes from outside | none until built | —                    |
 
 - **Planned rows** are grey, say "Planned", show no key, don't react to hover or arrows, and are `aria-disabled`. Pressing their future letter does nothing. Each comes alive in the pull request that builds its feature. Search doesn't offer them.
 - **Not available now** (nothing to undo, a view-only board) is also grey but keeps its key, so the two can be told apart.

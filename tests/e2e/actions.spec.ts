@@ -100,7 +100,6 @@ test('planned rows and other keys do nothing, and the board does not see them', 
   await expect(planned).toHaveText([
     /^Link selected cards\s*Planned$/,
     /^Siblings and Focus list\s*Planned$/,
-    /^Scanner\s*Planned$/,
     /^Changes from outside\s*Planned$/,
   ]);
   await expect(planned.locator('kbd, button')).toHaveCount(0);
@@ -117,7 +116,7 @@ test('arrows walk the rows that can run, and Enter runs one', async ({ tb }) => 
   await press(tb, 'Space', 'ArrowDown');
   const at = () => tb.page.evaluate(() => document.activeElement?.id);
   const seen = [await at()];
-  for (let i = 0; i < 11; i++) {
+  for (let i = 0; i < 12; i++) {
     await press(tb, 'ArrowDown');
     seen.push(await at());
   }
@@ -132,11 +131,12 @@ test('arrows walk the rows that can run, and Enter runs one', async ({ tb }) => 
     'lens-step',
     'zoom-fit',
     'zoom-out',
+    'scanner',
     'field-boards',
     'theme-btn',
     'lock-toggle',
   ]);
-  await press(tb, 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowRight');
+  await press(tb, 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowRight');
   expect(await at()).toBe('zoom-in');
   await press(tb, 'Enter');
   await expect(tb.page.locator('#zoom-level')).toHaveText('120%');
@@ -232,7 +232,7 @@ test('search finds actions last, and Enter runs one', async ({ tb }) => {
   await press(tb, 'Escape', 'Escape');
   await board0(tb);
   await press(tb, 'Space', 'Space');
-  await tb.page.keyboard.type('scan');
+  await tb.page.keyboard.type('siblings');
   await expect(menu(tb)).toContainText('Nothing matches');
 });
 

@@ -30,6 +30,7 @@ src/
   filter/filter.ts           matchesFilter, boardTags, filterOptions, numQuery
   search/search.ts           search over the board and the board list (pure; added after v1, §5.11)
   history/history.ts         stack rules (pure)
+  scanner/                   travel.ts, heat.ts, jump.ts: the Scanner's maths (pure; added after v1, §3.13)
   tidy/tidy.ts               layout, snapshot, restore, easing (pure)
   sync/sync.ts               write-error, snapshot, local-store and board-order decisions (pure)
   store/store.ts             the one `store` object, its types and the selectors (`cardById`, `hasCard`, ...)
@@ -359,6 +360,10 @@ export function laneStop(segs, id: string): string | null; // the lane where a s
 ```ts
 export function lockOf(doc: unknown): boolean;
 ```
+
+### 3.13 `scanner`
+- Added after v1 (docs/workflow-map.md row 16, `docs/proposals/scanner.md`). Pure, no state. `travel.ts`: speed, limits, glide. `heat.ts`: a heatmap's scale and curve, what the crosshair's line lights and crosses, and the item under a point. `jump.ts`: the next item for an arrow key, and the one a press on a heatmap means. An item (`ScanItem`) is a card, or a tile standing for `n` cards. Tests: `tests/unit/scanner/`.
+- `crossed()` is solid under the mark exactly when `itemAt()` finds an item under the crosshair; a unit test checks it over the whole board.
 
 ## 4. Store
 
@@ -893,6 +898,16 @@ export function initLanes(): void;
 export function initLockUI(): void;
 export function showLockNote(): void;   // only when locked, not view-only
 export function hideLockNote(): void;
+```
+
+### 5.27 `features/scanner` (`scanner.ts`, `heatmap.ts`)
+- Added after v1 (docs/workflow-map.md row 16, `docs/proposals/scanner.md`, mockups Desktop 6 and 6b). The action list row `#scanner`; `#scan-view` (crosshair, heatmaps) and `#scan-layer` (takes the pointer, message `#scan-msg`). The running scan is private module state. Never writes the board; the view moves through canvas.ts's `centreView`.
+- Pointer capture: `free` is set only when the browser refuses, and only then does the pointer's place on the screen steer. Losing a granted capture ends the scan, as the browser keeps that Esc.
+- `renderLinks` calls `refreshScan` (row on or off, measure again on the next frame); `clearCanvas` calls `endScan`. `heatmap.ts` computes the grey curve in `setUp` and only slides it in `draw`.
+```ts
+export function initScanner(): void;
+export function refreshScan(): void;
+export function endScan(): void;
 ```
 
 ## 6. Cross-cutting risks

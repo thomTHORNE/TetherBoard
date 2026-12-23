@@ -10,7 +10,7 @@ describe('ACTIONS', () => {
   test('every key and every name is used once', () => {
     for (const all of [keyed.map((a) => a.key), ACTIONS.map((a) => a.name)])
       expect(new Set(all).size).toBe(all.length);
-    expect(keyed.map((a) => a.key).join('')).toBe('nfli v0b');
+    expect(keyed.map((a) => a.key).join('')).toBe('nfli v0xb');
   });
 
   test('each key is the one its row shows', () => {
@@ -25,7 +25,7 @@ describe('ACTIONS', () => {
     const planned = [...html.matchAll(/aria-disabled="true">.*?<span>([^<]*)<\/span>/g)].map(
       (m) => m[1],
     );
-    expect(planned).toHaveLength(4);
+    expect(planned).toHaveLength(3);
     for (const p of planned) expect(ACTIONS.map((a) => a.name)).not.toContain(p);
   });
 });
