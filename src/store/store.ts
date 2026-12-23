@@ -158,6 +158,8 @@ export interface Store {
   selectedLane: string | null;
   hoverCard: string | null;
   hoverLink: string | null;
+  /** The sidebar row under the pointer or the keyboard: its card and, for a link row, the link. */
+  sideHover: { card: string; link: string | null } | null;
   dragCardId: string | null;
   resizingId: string | null;
   connecting: Connecting | null;
@@ -230,6 +232,7 @@ export const store: Store = {
   selectedLane: null,
   hoverCard: null,
   hoverLink: null,
+  sideHover: null,
   dragCardId: null,
   resizingId: null,
   connecting: null,

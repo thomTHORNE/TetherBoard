@@ -19,6 +19,7 @@ import { deletePin, setAnnotating } from '../pins/pins';
 import { addCardAtCenter, deleteCard } from '../cards/cards';
 import { STATUSES } from '../../status/status';
 import { closeStatusMenu, setCardsStatus } from '../status/status-ui';
+import { toggleSidebar } from '../sidebar/sidebar';
 import { openActions } from '../field/action-list';
 import { deleteLane, laneEscape, startPlacing } from '../lanes/lanes-ui';
 import { query } from '../../util/dom';
@@ -103,6 +104,19 @@ export function initGlobal(): void {
       // Shift+M is Solo; M alone minimizes or opens.
       if (e.shiftKey) toggleSolo(store.selected.id);
       else toggleMinimized(store.selected.id);
+      return;
+    }
+    // S opens or closes the sidebar; it only reads the board, so viewers can too.
+    if (
+      (e.key === 's' || e.key === 'S') &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !typing &&
+      store.loaded
+    ) {
+      e.preventDefault();
+      if (!e.repeat) toggleSidebar();
       return;
     }
     if (typing || store.readOnly || !store.loaded) return;

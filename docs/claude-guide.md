@@ -36,6 +36,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Search | The same box, clicked or Space twice: cards (title, description), filters, frames, lanes, link labels, image notes, other boards, actions, `#n`, `#n.p`; Enter goes there, rings, opens or runs | none | no | `search`, `features/field` | e2e filter; unit search | `docs/proposals/toolbar.md` §5 |
 | Scanner | Space, X (`#scanner`): a crosshair fixed at the centre, the board glides under it as the captured pointer moves; heatmaps `#scan-x`, `#scan-y` show every card in grey, those near the crosshair's line in blue, those it crosses as a solid edge. Arrows jump to the next card; a click, Esc or X ends it. With a filter only matching cards count; a minimized frame counts as its tile. Mouse or trackpad only | none (moves the view) | no | `features/scanner`, `scanner` | e2e scanner; unit scanner | `docs/proposals/scanner.md` |
 | Lens | `#lens`, in the action list, Show: All, Current, Focus. Fades (`.ghost`), never hides; empty Focus shows `#lens-hint` "No Focus cards yet" | localStorage `tether-lens`, all boards | no | `features/status/lens-ui.ts` | e2e lens; unit status | modules §5.24 |
+| Links and Focus sidebar | S, or Space then S: `#side` lists the selected card's links (out, in, both ways or no arrow) and the board's Focus cards; hover lights the link and rings the card, a click flies there; the headings fold; keeps the last card when nothing is selected | localStorage `tether-side` (`open`, `fold`), all boards | no | `features/sidebar`, `graph` (`neighbours`) | e2e sidebar; unit graph, status | `docs/proposals/links-focus-sidebar.md` |
 | Tidy | `#tidy` lays cards out in columns; toast Undo | memory `tidyUndo` | no | `tidy`, `features/tidy` | e2e tidy; unit tidy | modules §5.13 |
 | Undo, redo | `#undo`, `#redo` and keys | memory `history` | no | `history`, `features/history` | e2e history; unit history | modules §5.12 |
 | Import, export | Panel: Export all boards, Import file | none (writes boards) | — | `features/io` | e2e io | format §10 |
@@ -57,6 +58,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | N / F / L | New card / new frame / place a lane (Tab picks the first lane's direction) | typing, view-only, locked (shows the lock note) |
 | M | Selected frame: minimize or open. Image card: annotate | typing; image cards also view-only, locked |
 | Shift+M | Solo the selected frame | typing |
+| S | Open or close the links and Focus sidebar | typing |
 | Delete, Backspace | Delete selected pin, lane, cards, frame or link | typing, view-only, locked (shows the lock note) |
 | Ctrl/Cmd+A | Select visible cards (bug 49: Ctrl+Alt+A too); works when locked | typing, view-only |
 | Ctrl/Cmd+Z; Ctrl/Cmd+Y or Shift+Ctrl/Cmd+Z | Undo; redo | typing, view-only, locked (shows the lock note) |
@@ -74,7 +76,7 @@ The board lock (`"lock": true`) is shared state the user sets with the Edit/Read
 
 A card an agent adds has `"contributed": true`. The app sets it on every `addCard`; in a whole document set it yourself on each card you add. Never remove it, and never set it on a card the user made.
 
-Neither kind of write can set per-viewer state: lens, filter, minimized frames and tile styles, Solo, view, theme, selection, last board, undo history. The user changes these in the app.
+Neither kind of write can set per-viewer state: lens, filter, minimized frames and tile styles, Solo, view, the sidebar, theme, selection, last board, undo history. The user changes these in the app.
 
 ## 5. Task recipes
 
@@ -115,7 +117,8 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 - The change inbox is a second db listener (`boards/<id>/changes`), only in db mode, not view-only; tests that count listeners expect it.
 - A parked remote body is merged against `pendingRemote.base` (the board as saved when it was parked), not `lastSavedJson`; the user's side wins conflicts (`sync/merge.ts`).
 - A remote body can't take away `contributed`: `keepMarks` (`sync/contributed.ts`) puts a lost mark back and saves it once. On a locked board it stays in memory until the save that unlocks it, so a reload before that loses it.
-- View-only still allows minimize, Solo, lens, filter, theme.
+- An open sidebar covers part of the canvas: centre and fit in `freeWidth()` (`features/canvas`), not the viewport's width.
+- View-only still allows the sidebar, minimize, Solo, lens, filter, theme.
 - Guards that stop a board edit ask `canEdit()` (not view-only, not locked); saving and the inbox listener ask `store.readOnly`, so the lock itself still saves.
 - The lock is in `store.meta`, so undo and redo never change it. Every `bodyOf()` caller keeps it: the open board passes `lockedNow()`, a stored body defaults to its own `lock`.
 - Only the user locks and unlocks. Claude never adds or removes `lock`; a change to a locked board is rejected with `locked`.

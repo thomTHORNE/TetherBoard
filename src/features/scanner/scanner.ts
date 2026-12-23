@@ -11,7 +11,7 @@ import { itemNear, nextItem } from '../../scanner/jump';
 import { boundsOf, clampPoint, glide, speedUp, type Bounds } from '../../scanner/travel';
 import { cardById, minFrameOf, store } from '../../store/store';
 import { query } from '../../util/dom';
-import { centreView, measuredRectOf, viewCentre, zoomCenter } from '../canvas/canvas';
+import { centreView, measuredRectOf, viewCentre, zoomAt } from '../canvas/canvas';
 import { tileRect } from '../frames/frames';
 import { isPlacing, laneEscape } from '../lanes/lanes-ui';
 import { heatmap, type Heatmap } from './heatmap';
@@ -264,7 +264,9 @@ function onWheel(e: WheelEvent): void {
   if (!scan) return;
   e.preventDefault();
   if (e.ctrlKey || e.metaKey) {
-    zoomCenter(Math.exp(-e.deltaY * 0.0045));
+    // Not zoomCenter: that is the middle of the room the sidebar leaves.
+    const { clientWidth, clientHeight } = els().view;
+    zoomAt(clientWidth / 2, clientHeight / 2, Math.exp(-e.deltaY * 0.0045));
     paint();
   } else
     head({

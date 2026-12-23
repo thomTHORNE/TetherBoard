@@ -9,7 +9,7 @@ import { cardType } from '../../schema/tags';
 import { matchesFilter } from '../../filter/filter';
 import { cardStatus, setCardStatus } from '../../status/status';
 import { canEdit, cardById, pinOf, store } from '../../store/store';
-import { applyView, syncAll, toWorld } from '../canvas/canvas';
+import { applyView, freeWidth, syncAll, toWorld } from '../canvas/canvas';
 import { refreshHighlights, renderLinks, startConnect } from '../links/links';
 import { beginFrameDrop, endFrameDrop, takeOutOfFrame, trackFrameDrop } from '../frames/frames';
 import { revealCard } from '../minimize/minimize-ui';
@@ -313,7 +313,7 @@ export function addCard(x: number, y: number): void {
 export function addCardAtCenter(): void {
   const r = els().viewport.getBoundingClientRect();
   const n = store.state.cards.length % 6;
-  const p = toWorld(r.left + r.width / 2, r.top + r.height / 2);
+  const p = toWorld(r.left + freeWidth() / 2, r.top + r.height / 2);
   addCard(p.x - CARD_W / 2 + n * 18, p.y - 50 + n * 18);
 }
 
@@ -575,7 +575,7 @@ export function goToCard(card: Card): void {
   // A card behind a tile comes into view: its frame opens.
   revealCard(card.id);
   const vr = els().viewport.getBoundingClientRect();
-  store.view.x = vr.width / 2 - (card.x + el.offsetWidth / 2) * store.view.k;
+  store.view.x = freeWidth() / 2 - (card.x + el.offsetWidth / 2) * store.view.k;
   store.view.y = vr.height / 2 - (card.y + el.offsetHeight / 2) * store.view.k;
   applyView();
   setSelected({ type: 'card', id: card.id });

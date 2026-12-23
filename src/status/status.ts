@@ -41,6 +41,11 @@ export function setFrameStatus(fr: Frame, s: Status): void {
   else fr.status = s;
 }
 
+/** The cards whose own status is Focus (the set `is:focus` matches), by number. */
+export function focusCards(cards: readonly Card[]): Card[] {
+  return cards.filter((c) => cardStatus(c) === 'focus').sort((a, b) => a.num - b.num);
+}
+
 export function statusLabel(s: Status): string {
   return LABELS[s];
 }

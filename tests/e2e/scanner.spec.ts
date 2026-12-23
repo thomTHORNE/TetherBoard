@@ -197,6 +197,26 @@ test.describe('travelling', () => {
     await expect(layer(tb)).toBeVisible();
   });
 
+  test('an open sidebar gives way while scanning, and the crosshair stays central', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, doc());
+    await page.keyboard.press('s');
+    await expect(page.locator('#side')).toBeVisible();
+    const from = await centre(tb);
+    await start(tb);
+    await expect(page.locator('#side')).toBeHidden();
+    await page.keyboard.down('Control');
+    await page.mouse.wheel(0, 100);
+    await page.keyboard.up('Control');
+    await expect.poll(async () => (await centre(tb)).k).toBeLessThan(0.7);
+    await centreIs(tb, from.x, from.y);
+    await page.keyboard.press('x');
+    await ended(tb);
+    await expect(page.locator('#side')).toBeVisible();
+  });
+
   test('stays within reach of the cards', async ({ tb, page }) => {
     await bootBoard(tb, doc());
     await start(tb);
