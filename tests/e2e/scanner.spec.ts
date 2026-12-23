@@ -1,6 +1,7 @@
 // The Scanner (docs/proposals/scanner.md, workflow-map row 16): Space, X puts a
 // crosshair at the centre and the board glides under it. It changes only the
 // viewer's view, and nothing meant for it may reach the board.
+import type { Page } from '@playwright/test';
 import { boardDoc, cardDoc, expect, KEYS, test, type JsonObject, type Tether } from './fixtures';
 import { BOARD, bootBoard } from './helpers/editing';
 
@@ -81,31 +82,26 @@ const bluePixels = (tb: Tether, map: string) =>
   });
 
 test.describe('starting and ending', () => {
-  test('Space, X starts it with the pointer captured; X, Esc, a click and leaving end it', async ({
-    tb,
-    page,
-  }) => {
-    await bootBoard(tb, doc());
-    const ends: Array<[string, () => Promise<unknown>]> = [
-      ['X', () => page.keyboard.press('x')],
-      ['a click', () => page.mouse.click(700, 500)],
-      // With the pointer captured a browser takes Esc itself and only frees the pointer.
-      ['Esc, captured', () => page.evaluate(() => document.exitPointerLock())],
-      ['Esc', () => page.keyboard.press('Escape')],
-      ['leaving', () => page.evaluate(() => window.dispatchEvent(new Event('blur')))],
-    ];
-    for (const [name, end] of ends) {
-      await test.step(name, async () => {
-        await start(tb);
-        await isCaptured(tb);
-        await expect(tb.page.locator('#field-actions')).toBeHidden();
-        await end();
-        await ended(tb);
-      });
-    }
-    await expect(tb.cards).toHaveCount(4);
-    expect(await tb.fake.writes()).toEqual([]);
-  });
+  // Each on its own page: Chromium refuses to capture the pointer again and again in a short time.
+  const ends: Array<[string, (page: Page) => Promise<unknown>]> = [
+    ['X', (page) => page.keyboard.press('x')],
+    ['a click', (page) => page.mouse.click(700, 500)],
+    // With the pointer captured a browser takes Esc itself and only frees the pointer.
+    ['Esc, captured', (page) => page.evaluate(() => document.exitPointerLock())],
+    ['Esc', (page) => page.keyboard.press('Escape')],
+    ['leaving', (page) => page.evaluate(() => window.dispatchEvent(new Event('blur')))],
+  ];
+  for (const [name, end] of ends)
+    test(`Space, X starts it with the pointer captured; ${name} ends it`, async ({ tb, page }) => {
+      await bootBoard(tb, doc());
+      await start(tb);
+      await isCaptured(tb);
+      await expect(page.locator('#field-actions')).toBeHidden();
+      await end(page);
+      await ended(tb);
+      await expect(tb.cards).toHaveCount(4);
+      expect(await tb.fake.writes()).toEqual([]);
+    });
 
   test('X held down from starting it does not end it', async ({ tb, page }) => {
     await bootBoard(tb, doc());
