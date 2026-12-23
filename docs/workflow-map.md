@@ -74,7 +74,7 @@ Design: `docs/proposals/board-lock.md`, the first version: the Edit/Read switch 
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
-| 13A | Board lock: saving format (`"lock": true`), pure `src/lock/`, the lock in `store.meta` and every `bodyOf()` caller, merge, `canEdit()` across the guards, `setLocked()`, change inbox rejecting while locked, export and import, board format doc, schema, Claude guide | Medium | An additive format change on the save path: one missed `bodyOf()` or `store.meta` caller silently drops the lock; one reviewer checks old boards save byte-identical and that undo never changes the lock | Agreed | |
+| 13A | Board lock: saving format (`"lock": true`), pure `src/lock/`, the lock in `store.meta` and every `bodyOf()` caller, merge, `canEdit()` across the guards, `setLocked()`, change inbox rejecting while locked, export and import, board format doc, schema, Claude guide | Medium | An additive format change on the save path: one missed `bodyOf()` or `store.meta` caller silently drops the lock; one reviewer checks old boards save byte-identical and that undo never changes the lock | Agreed | [#30](https://github.com/thomTHORNE/TetherBoard/pull/30) |
 | 13B | Lock interface: Edit/Read switch, "Locked for everyone" chip, refusal note, the action list while locked, board list padlock, design pass against mockups L1–L3 and Desktop 8 | Light | Interaction and visuals only; the format and the guards are done in 13A, the switch only calls `setLocked()` | Agreed | |
 | 13C | Per-switch lock (`board-lock-advanced.md`): the switches menu (mockup L4), side effects, `needs()` and `violations()` | Medium | Writes into saved boards and changes what each gesture may do; needs its own format change | Deferred | |
 
