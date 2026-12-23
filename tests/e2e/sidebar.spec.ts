@@ -271,3 +271,45 @@ test.describe('on a narrow window', () => {
     await expect.poll(() => centreX(tb, 'B')).toBeCloseTo(195, 0);
   });
 });
+
+test('a row reaches a card far off screen and zooms back in to it', async ({ tb, page }) => {
+  const far = boardDoc('Far', 1, [cardDoc('A', 1, 80, 150, 'Alpha'), cardDoc('F', 2, 6000, 4200)], {
+    links: [linkDoc('l1', 'A', 'F')],
+  });
+  await bootBoard(tb, far);
+  await page.mouse.click(85, 155);
+  await press(tb, 's');
+  await tb.act('#zoom-out');
+  await tb.act('#zoom-out');
+  await expect(page.locator('#zoom-level')).not.toHaveText('100%');
+  await row(tb, 'F').click();
+  await expect.poll(() => centreX(tb, 'F')).toBeCloseTo(470, 0);
+  await expect(page.locator('#zoom-level')).toHaveText('100%');
+  await expect(tb.card('F')).toHaveClass(/\bselected\b/);
+});
+
+// The arrows that used to sit on the line ends are gone (row 17B): the line is free there.
+test('a click on a line right beside its selected card selects the link', async ({ tb, page }) => {
+  const two = boardDoc(
+    'Two',
+    1,
+    [cardDoc('A', 1, 80, 150, 'Alpha'), cardDoc('B', 2, 520, 150, 'Beta')],
+    { links: [linkDoc('l1', 'A', 'B', 'forward', { as: 'right', bs: 'left' })] },
+  );
+  await bootBoard(tb, two);
+  await page.mouse.click(85, 155);
+  await expect(tb.card('A')).toHaveClass(/\bselected\b/);
+  const a = await tb.card('A').boundingBox();
+  if (!a) throw new Error('no card');
+  const x = a.x + a.width + 27,
+    y = a.y + a.height / 2;
+  // Out of the card along the line, as a hand does.
+  await page.mouse.move(a.x + a.width - 4, y);
+  await page.mouse.move(x, y, { steps: 10 });
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(tb.card('A')).not.toHaveClass(/\bselected\b/);
+  await expect(tb.card('B')).not.toHaveClass(/\bselected\b/);
+  await expect(page.locator('#link-tools')).toHaveAttribute('data-link', 'l1');
+  await expect(page.locator('#end-a')).toHaveClass(/\bshow\b/);
+});

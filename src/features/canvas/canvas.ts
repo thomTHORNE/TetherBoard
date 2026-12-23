@@ -249,8 +249,6 @@ export function clearCanvas(): void {
     g.back.remove();
     g.front.remove();
     g.lab.remove();
-    g.ja.remove();
-    g.jb.remove();
   });
   store.linkEls.clear();
   store.frameEls.forEach((el) => el.remove());

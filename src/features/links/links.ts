@@ -2,13 +2,13 @@
 // the link toolbar, label editing, the end handles and dragging out a new
 // connection (docs/architecture/modules.md section 5.6). The geometry is in
 // src/geometry/links.ts, the lineage walk in src/graph/graph.ts.
-import type { Anchor, Curve, Link, LinkDir, Point, Side } from '../../schema/types';
+import type { Curve, Link, LinkDir, Point, Side } from '../../schema/types';
 import { ensureSides, linkGeom } from '../../geometry/links';
 import { facing, nearestSide, pinAnchor, SIDES, sidePoint } from '../../geometry/sides';
-import { curve, pointNearEnd } from '../../geometry/curve';
+import { curve } from '../../geometry/curve';
 import { lineageLinks, sameEnds } from '../../graph/graph';
-import type { Connecting, JumpAt, LinkEls } from '../../store/store';
-import { canEdit, cardById, frameById, store } from '../../store/store';
+import type { Connecting, LinkEls } from '../../store/store';
+import { canEdit, frameById, store } from '../../store/store';
 import type { Route } from '../../minimize/minimize';
 import { routeLinks } from '../../minimize/minimize';
 import { droppedCardIds } from '../../status/status';
@@ -32,10 +32,7 @@ interface LinksEls {
   endB: HTMLElement;
   labelsLayer: HTMLElement;
   labelInput: HTMLInputElement;
-  jumpsLayer: HTMLElement;
 }
-
-type End = 'a' | 'b';
 
 const NS = 'http://www.w3.org/2000/svg';
 const STYLE_ICON: Record<LinkDir, string> = {
@@ -56,18 +53,6 @@ let cached: LinksEls | null = null;
 // shared by every link's hit path and the toolbar, so moving from a link onto
 // its toolbar (or back) cancels the hide that leaving started.
 let hoverOutTimer: ReturnType<typeof setTimeout> | undefined;
-// The jump button under the pointer. It keeps itself shown (and its link lit)
-// after the card or link that revealed it loses the hover to it.
-let hoverJump: { link: string; end: End } | null = null;
-// The card the pointer last hovered, while it may be on its way to one of that
-// card's jump buttons, and the timer that lets it go (see followTrail).
-let trail: string | null = null;
-let trailTimer: ReturnType<typeof setTimeout> | undefined;
-// How far along the line from its end a jump button's centre sits: clear of
-// the end handle and of an arrowhead (15 px) with the button's radius (10 px).
-const JUMP_GAP = 27;
-// The jump icon: an arrow pointing right, turned to run along the line.
-const JUMP_ICON = 'M2.5 7h8M7.5 4l3 3-3 3';
 
 function els(): LinksEls {
   cached ??= {
@@ -78,7 +63,6 @@ function els(): LinksEls {
     endB: query('#end-b', HTMLElement),
     labelsLayer: query('#link-labels', HTMLElement),
     labelInput: query('#link-label-input', HTMLInputElement),
-    jumpsLayer: query('#link-jumps', HTMLElement),
   };
   return cached;
 }
@@ -145,7 +129,7 @@ function connectingNow(): Connecting {
  * these listeners.
  */
 export function initLinks(): void {
-  const { backSvg, frontSvg, linkTools, endA, endB, labelsLayer, labelInput, jumpsLayer } = els();
+  const { backSvg, frontSvg, linkTools, endA, endB, labelsLayer, labelInput } = els();
   makeMarker(backSvg, 'tb-arrow-base', 'arrow-base');
   makeMarker(frontSvg, 'tb-arrow-front', 'arrow-front');
 
@@ -220,18 +204,6 @@ export function initLinks(): void {
     editLinkLabel(lab.dataset.link ?? '');
   });
 
-  // The jump buttons, made by renderLinks, each carry data-link and data-end.
-  jumpsLayer.addEventListener('pointerdown', (e) => e.stopPropagation());
-  jumpsLayer.addEventListener('dblclick', (e) => e.stopPropagation());
-  jumpsLayer.addEventListener('click', (e) => {
-    if (!(e.target instanceof Element)) return;
-    const btn = e.target.closest('.link-jump');
-    if (!(btn instanceof HTMLElement)) return;
-    const l = store.state.links.find((x) => x.id === btn.dataset.link);
-    if (!l) return;
-    jumpTo(btn.dataset.end === 'a' ? l.b : l.a);
-  });
-
   [endA, endB].forEach((h) =>
     h.addEventListener('pointerdown', (e) => {
       if (!canEdit() || e.button !== 0 || !store.selected || store.selected.type !== 'link') return;
@@ -285,7 +257,6 @@ export function linkHighlighted(l: Link): boolean {
   if (store.sideHover?.link) return store.sideHover.link === l.id;
   if (store.selected && store.selected.type === 'link' && store.selected.id === l.id) return true;
   if (store.hoverLink === l.id) return true;
-  if (hoverJump && hoverJump.link === l.id) return true;
   if (store.hoverPin && store.hoverCard === store.hoverPin.card)
     return (
       (l.a === store.hoverPin.card && l.am === store.hoverPin.pin) ||
@@ -322,17 +293,12 @@ export function renderLinks(changed?: ReadonlySet<string>): void {
   // The lens fades cards and frames too; a link fades with either end.
   const ghosts = paintLens();
   const ids = new Set(store.state.links.map((l) => l.id));
-  // Jump buttons already placed this render, by the anchor point their line leaves.
-  const placed = new Map<string, Point[]>();
   store.linkEls.forEach((g, id) => {
     if (!ids.has(id)) {
       g.back.remove();
       g.front.remove();
       g.lab.remove();
-      g.ja.remove();
-      g.jb.remove();
       store.linkEls.delete(id);
-      if (hoverJump && hoverJump.link === id) hoverJump = null;
     }
   });
   store.state.links.forEach((l) => {
@@ -353,9 +319,7 @@ export function renderLinks(changed?: ReadonlySet<string>): void {
       lab.className = 'link-label';
       lab.dataset.link = l.id;
       labelsLayer.appendChild(lab);
-      const ja = jumpButton(l.id, 'a'),
-        jb = jumpButton(l.id, 'b');
-      g = { back, front, base, hit, ea, eb, top, fa, fb, lab, ja, jb };
+      g = { back, front, base, hit, ea, eb, top, fa, fb, lab };
       g.hit.dataset.link = l.id;
       // The hover-out is delayed so the pointer can reach the toolbar; it
       // clears the hover only if this link still has it when it fires.
@@ -386,17 +350,8 @@ export function renderLinks(changed?: ReadonlySet<string>): void {
     [g.back, g.front, g.lab].forEach((x) => x.classList.toggle('faded', faded));
     const ghost = ghosts.has(l.a) || ghosts.has(l.b);
     [g.back, g.front, g.lab].forEach((x) => x.classList.toggle('ghost', ghost));
-    if (changed && g.geo && g.jumps && !changed.has(l.a) && !changed.has(l.b)) {
-      // Jump buttons sharing an anchor point push each other along their lines,
-      // so every link still takes its turn; one is moved only if its spot changed.
-      const { pa, pb } = g.geo;
-      const was = g.jumps;
-      const at: [JumpAt, JumpAt] = [jumpPoint(pa, pb, 'a', placed), jumpPoint(pa, pb, 'b', placed)];
-      if (!sameJump(at[0], was[0])) placeJump(g.ja, at[0], l.b);
-      if (!sameJump(at[1], was[1])) placeJump(g.jb, at[1], l.a);
-      g.jumps = at;
-      return;
-    }
+    // A link's geometry depends on its two cards alone, so this one still stands.
+    if (changed && g.geo && !changed.has(l.a) && !changed.has(l.b)) return;
     const geo =
       route && routed ? linkGeom(toTiles(l, route), tileRectOf(rect), pin) : linkGeom(l, rect, pin);
     g.geo = geo;
@@ -429,11 +384,6 @@ export function renderLinks(changed?: ReadonlySet<string>): void {
       c.setAttribute('cy', String(p.y));
       c.setAttribute('r', hidden ? '0' : '3');
     });
-    const ja = jumpPoint(geo.pa, geo.pb, 'a', placed),
-      jb = jumpPoint(geo.pa, geo.pb, 'b', placed);
-    placeJump(g.ja, ja, l.b);
-    placeJump(g.jb, jb, l.a);
-    g.jumps = [ja, jb];
   });
   // Frames size themselves around their cards, so they follow the links;
   // highlights come last, once every link has its geometry.
@@ -488,8 +438,6 @@ function showLink(g: LinkEls, on: boolean): void {
   g.back.toggleAttribute('hidden', !on);
   g.front.toggleAttribute('hidden', !on);
   if (!on) g.lab.hidden = true;
-  g.ja.hidden = !on;
-  g.jb.hidden = !on;
 }
 
 /** The card whose lineage is shown faintly: the hovered or selected card, unless something else has the pointer's attention. */
@@ -497,7 +445,6 @@ export function chainFocus(): string | null {
   if (
     store.hoverLink ||
     store.sideHover?.link ||
-    hoverJump ||
     store.hoverPin ||
     store.multi.size ||
     store.connecting ||
@@ -514,8 +461,6 @@ export function chainFocus(): string | null {
 export function refreshHighlights(): void {
   const { linkTools, endA, endB } = els();
   renderSidebar();
-  // A button removed under the pointer (clearCanvas on a board switch) sends no pointerleave.
-  if (hoverJump && !store.linkEls.get(hoverJump.link)?.ja.isConnected) hoverJump = null;
   const focus = chainFocus();
   const lineage = focus ? lineageLinks(store.state.links, focus) : null;
   store.state.links.forEach((l) => {
@@ -535,13 +480,6 @@ export function refreshHighlights(): void {
     g.lab.classList.toggle('on', on);
   });
   const busy = !!(store.connecting || store.dragCardId || store.resizingId);
-  followTrail();
-  store.state.links.forEach((l) => {
-    const g = store.linkEls.get(l.id);
-    if (!g) return;
-    g.ja.classList.toggle('show', !busy && jumpShown(l, 'a'));
-    g.jb.classList.toggle('show', !busy && jumpShown(l, 'b'));
-  });
   const showId =
     canEdit() &&
     !busy &&
@@ -583,135 +521,11 @@ export function refreshHighlights(): void {
   }
 }
 
-/**
- * Where an end's jump button goes: JUMP_GAP along its line, or further along
- * it while that is within reach of a button placed for another line leaving
- * the same anchor (links fanning out of one side would stack theirs).
- */
-function jumpPoint(pa: Anchor, pb: Anchor, end: End, placed: Map<string, Point[]>) {
-  const from = end === 'a' ? pa : pb;
-  const key = Math.round(from.x) + ',' + Math.round(from.y);
-  const others = placed.get(key) ?? [];
-  let dist = JUMP_GAP;
-  let at = pointNearEnd(pa, pb, end, dist);
-  while (dist < 150 && others.some((o) => Math.hypot(o.x - at.x, o.y - at.y) < 22)) {
-    dist += 4;
-    at = pointNearEnd(pa, pb, end, dist);
-  }
-  others.push(at);
-  placed.set(key, others);
-  return at;
-}
-
-/** A link end's jump button, in the jump layer, with its hover handoff. */
-function jumpButton(linkId: string, end: End): HTMLButtonElement {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'link-jump';
-  b.dataset.link = linkId;
-  b.dataset.end = end;
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 14 14');
-  svg.setAttribute('aria-hidden', 'true');
-  const p = document.createElementNS(NS, 'path');
-  p.setAttribute('d', JUMP_ICON);
-  svg.appendChild(p);
-  b.appendChild(svg);
-  b.addEventListener('pointerenter', () => {
-    clearTimeout(hoverOutTimer);
-    hoverJump = { link: linkId, end };
-    // Renamed now too: a title typed since the last render shows in the tooltip.
-    const l = store.state.links.find((x) => x.id === linkId);
-    if (l) nameJump(b, end === 'a' ? l.b : l.a);
-    refreshHighlights();
-  });
-  b.addEventListener('pointerleave', () => {
-    if (hoverJump && hoverJump.link === linkId && hoverJump.end === end) {
-      hoverJump = null;
-      refreshHighlights();
-    }
-  });
-  els().jumpsLayer.appendChild(b);
-  return b;
-}
-
-/** Puts a jump button on the line, its arrow along it, named for the card it goes to. */
-function sameJump(p: JumpAt, q: JumpAt): boolean {
-  return p.x === q.x && p.y === q.y && p.angle === q.angle;
-}
-
-function placeJump(
-  b: HTMLButtonElement,
-  at: { x: number; y: number; angle: number },
-  to: string,
-): void {
-  b.style.left = at.x + 'px';
-  b.style.top = at.y + 'px';
-  b.style.setProperty('--jump-angle', at.angle + 'rad');
-  nameJump(b, to);
-}
-
-/** Names a jump button for the card it goes to. */
-function nameJump(b: HTMLButtonElement, to: string): void {
-  const card = cardById(to);
-  // A property, not markup: the title is the user's text.
-  const name = card ? card.title.trim() || 'Untitled card' : 'card';
-  b.title = 'Go to \u201c' + name + '\u201d';
-  b.setAttribute('aria-label', b.title);
-}
-
-/**
- * Follows the card the pointer last hovered (`trail`). Leaving a card for
- * one of its own links or jump buttons keeps it, so its button stays while
- * the pointer runs along the line to it; leaving for anything else lets it go
- * after the same 260 ms grace the link hover has.
- */
-function followTrail(): void {
-  if (store.hoverCard) {
-    clearTimeout(trailTimer);
-    trailTimer = undefined;
-    trail = store.hoverCard;
-    return;
-  }
-  if (!trail || hoverJump || trailOnHoveredLink() || trailTimer !== undefined) return;
-  trailTimer = setTimeout(() => {
-    trailTimer = undefined;
-    if (store.hoverCard || hoverJump || trailOnHoveredLink()) return;
-    trail = null;
-    refreshHighlights();
-  }, 260);
-}
-
-/** Whether the hovered link touches the trail card. */
-function trailOnHoveredLink(): boolean {
-  const l = store.hoverLink && store.state.links.find((x) => x.id === store.hoverLink);
-  return !!l && !!trail && (l.a === trail || l.b === trail);
-}
-
-/**
- * Whether a link end shows its jump button: it is the one under the pointer,
- * or its card has the focus (hovered, or reached along the hovered link from
- * it, or the hovered pin is this end's, or the card is selected or in the
- * multi-selection). A link hovered from elsewhere shows none, so a click near
- * its ends still selects it.
- */
-function jumpShown(l: Link, end: End): boolean {
-  if (hoverJump) return hoverJump.link === l.id && hoverJump.end === end;
-  const card = end === 'a' ? l.a : l.b;
-  if (store.hoverPin && store.hoverCard === store.hoverPin.card)
-    return card === store.hoverPin.card && (end === 'a' ? l.am : l.bm) === store.hoverPin.pin;
-  if (store.hoverCard) return store.hoverCard === card;
-  if (trailOnHoveredLink()) return l.id === store.hoverLink && card === trail;
-  if (store.multi.size) return store.multi.has(card);
-  return !!store.selected && store.selected.type === 'card' && store.selected.id === card;
-}
-
-/** Flies the view to the card and selects it, so its own jump buttons show next. */
+/** Flies the view to the card and selects it. */
 export function jumpTo(id: string): void {
   const el = store.cardEls.get(id);
   if (!el) return;
   revealCard(id);
-  hoverJump = null;
   flyTo(viewOfCard(id));
   setSelected({ type: 'card', id });
   el.style.zIndex = String(++store.zTop);

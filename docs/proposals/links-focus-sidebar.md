@@ -8,7 +8,7 @@ Nothing here changes a saved board. The sidebar is this viewer's, like the lens.
 
 ## 1. Why
 
-A card's links are followed today with the `.link-jump` arrows at the link ends. They are small, crowd together when a card has many links, and name the other card only in a tooltip. A list shows every linked card at once, by name, and is easy to hit.
+Until row 17B, a card's links were followed with the `.link-jump` arrows at the link ends. They were small, crowded together when a card had many links, and named the other card only in a tooltip. A list shows every linked card at once, by name, and is easy to hit.
 
 Both lists share one sidebar because they are used together: a click on a Focus card selects it, and its links appear above. Tabs would hide them; two sidebars cover half of a 1280 px window. On 2026-12-23 32 of the user's 45 cards had no links, so a sidebar for links alone would usually be empty.
 
