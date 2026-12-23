@@ -38,6 +38,7 @@ import {
 import { initLockUI } from './features/lock/lock-ui';
 import { initTheme } from './features/theme/theme';
 import { initLens } from './features/status/lens-ui';
+import { initSidebar } from './features/sidebar/sidebar';
 import { initLanes } from './features/lanes/lanes-ui';
 import { initChanges } from './features/changes/changes';
 import { query } from './util/dom';
@@ -78,6 +79,11 @@ initViewChips();
 /* ---------- lens ---------- */
 // New since v1; read before the first board renders, so it opens already faded.
 initLens();
+
+/* ---------- sidebar ---------- */
+// New since v1; read before the first board renders, so the view it restores
+// or fits already leaves room for an open one.
+initSidebar();
 
 /* ---------- lanes ---------- */
 // New since v1; its listeners are on lane elements and its own controls, plus

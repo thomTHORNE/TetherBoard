@@ -1,6 +1,6 @@
 # Proposal: links and Focus sidebar
 
-Status: **layout approved 2026-12-23** (5A, one sidebar with both lists). Rows 17A and 17B in `docs/workflow-map.md` wait for the user's agreement.
+Status: **agreed 2026-12-23**: the layout (5A, one sidebar with both lists) and rows 17A and 17B in `docs/workflow-map.md`.
 
 Mockups: the design canvas "TetherBoard toolbar options" (https://claude.ai/artifact/JyPDvycGgjhTWnFxQv5ctd), artboards Desktop 5A (the sidebar on a board) and Desktop 5C (its states). Desktop 5 (tabs) and 5B (two sidebars) were the alternatives.
 
@@ -41,6 +41,12 @@ Titles and labels are written with `textContent`. The sidebar redraws after a ca
 
 1. **17A · The sidebar.** Everything in section 2, with the arrows still there. Design pass against 5A and 5C, light and dark.
 2. **17B · The arrows go.** Removes `#link-jumps`, `.link-jump` and their code. This drops DOM names that count as behaviour, and `tests/e2e/link-jump.spec.ts` with them; agreeing to the row approves both. What that file checks about flying is covered by 17A's tests first.
+
+Built differently from the mockups, on purpose:
+
+- A lit link keeps the app's own moving dashes; the mockup drew a plain blue line.
+- The app has no "no status": every dot without another status is Active's grey, where the mockups had two greys.
+- The state artboards (5C) leave out the edge controls and the closing line of text, which are always there.
 
 ## 5. Tests
 

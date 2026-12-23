@@ -39,6 +39,31 @@ export function lineageLinks(links: readonly Link[], start: string): Set<string>
   return found;
 }
 
+/** A link as one of its cards sees it: the card at the other end. */
+export interface Neighbour {
+  link: Link;
+  card: string;
+}
+
+/**
+ * The links touching card `id`, in the board's order: leading out of it, into
+ * it, and those without one direction (`both`, `none`). Any other dir is one-way.
+ */
+export function neighbours(
+  links: readonly Link[],
+  id: string,
+): { out: Neighbour[]; in: Neighbour[]; loose: Neighbour[] } {
+  const found = { out: [] as Neighbour[], in: [] as Neighbour[], loose: [] as Neighbour[] };
+  links.forEach((link) => {
+    if (link.a !== id && link.b !== id) return;
+    const out = link.a === id;
+    const to =
+      link.dir === 'both' || link.dir === 'none' ? found.loose : out ? found.out : found.in;
+    to.push({ link, card: out ? link.b : link.a });
+  });
+  return found;
+}
+
 /** Whether `l` joins the same two ends (cards and pins) in either direction. */
 export function sameEnds(
   l: Link,

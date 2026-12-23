@@ -105,11 +105,11 @@ Design: `docs/proposals/scanner.md`, mockups Desktop 6 and 6b on the toolbar can
 |---|---|---|---|---|---|
 | 16 | Scanner: Space, X; captured pointer with adaptive glide, crosshair, two contour heatmaps lit by the crosshair, arrow-key jumps, filter, design pass against Desktop 6 and 6b | Light | Changes only the viewer's own view: no format, saving or sync change, and tests check that it never writes the board | Proposed | |
 
-## Links and Focus sidebar (proposed 2026-12-23)
+## Links and Focus sidebar (agreed 2026-12-23)
 
 Design: `docs/proposals/links-focus-sidebar.md`, mockups Desktop 5A and 5C on the toolbar canvas. The user chose the layout (5A, one sidebar with both lists) on 2026-12-23. Row 17B starts after 17A merges.
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
-| 17A | Sidebar: the selected card's links and the Focus list, S key and action row, hover and click to fly, folding, touch, design pass against 5A and 5C | Light | Per viewer and read-only: no format, saving or sync change | Proposed | |
-| 17B | Remove the `.link-jump` arrows, their code and `link-jump.spec.ts` | Light | Only removes a control the sidebar replaces; nothing saved changes | Proposed | |
+| 17A | Sidebar: the selected card's links and the Focus list, S key and action row, hover and click to fly, folding, touch, design pass against 5A and 5C | Light | Per viewer and read-only: no format, saving or sync change | Agreed | [#39](https://github.com/thomTHORNE/TetherBoard/pull/39) |
+| 17B | Remove the `.link-jump` arrows, their code and `link-jump.spec.ts` | Light | Only removes a control the sidebar replaces; nothing saved changes | Agreed | |
