@@ -205,6 +205,18 @@ test.describe('travelling', () => {
     await expect.poll(async () => Math.round((await centre(tb)).x)).toBe(308);
   });
 
+  test('a glide takes as long when the browser draws few frames', async ({ tb, page }) => {
+    await bootBoard(tb, doc());
+    await page.evaluate(() => {
+      window.requestAnimationFrame = (f) => window.setTimeout(() => f(performance.now()), 300);
+    });
+    await start(tb);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(1800);
+    const [at, to] = [await centre(tb), await middleOf(tb, 'c2')];
+    expect(Math.abs(at.x - to.x)).toBeLessThanOrEqual(1);
+  });
+
   test('under reduced motion the board moves at once', async ({ tb, page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await bootBoard(tb, doc());

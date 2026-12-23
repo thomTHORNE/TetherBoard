@@ -166,12 +166,13 @@ function edges(): Point {
 function step(now: number): void {
   frame = 0;
   if (!scan) return;
-  const s = Math.min(50, now - lastFrame) / 1000;
+  const s = Math.max(0, now - lastFrame) / 1000;
   lastFrame = now;
   const e = edges();
   const pushing = e.x !== 0 || e.y !== 0;
   if (pushing) {
-    const by = (EDGE_SPEED * s) / store.view.k;
+    // Capped, so the board doesn't leap after a stall. The glide needs no cap: it can't overshoot.
+    const by = (EDGE_SPEED * Math.min(0.05, s)) / store.view.k;
     head({ x: scan.target.x + e.x * by, y: scan.target.y + e.y * by });
   }
   const at = viewCentre(),
