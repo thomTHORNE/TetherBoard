@@ -126,7 +126,7 @@ Each row is one pull request, leaves the app complete, and has its own design pa
 2. **14B · The field at rest.** Section 2: no icon, "Showing", lens and Solo chips, long values, "+N". Until 14C the words are "Find or show".
 3. **14C · Space and the action list.** Sections 3 and 4: the tools, lens, theme and zoom move into the field, the edge is cleared (Desktop 1 and 2). The tips line shows only on an empty board.
 
-The lock (13A, 13B) is independent and can come before or after. Until 13B merges, the switch shows Edit as on and Read as planned; a view-only board, whose status says so, shows no switch.
+The lock (13A, 13B) is independent and can come before or after. Until 13B merges, the switch shows Edit as on and Read as planned; a view-only board, whose status says so, shows no switch. (13B merged in #31: Read and its action list row now work.)
 
 Below 760 px the field takes its own second row, full width. A tap opens search with the action list under it while the text is empty, there and on any touch screen, so touch loses nothing before the mobile redesign.
 

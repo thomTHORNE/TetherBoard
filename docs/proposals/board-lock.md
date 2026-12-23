@@ -1,6 +1,6 @@
 # Proposal: board lock (first version: Read is the lock)
 
-Status: **decided 2026-12-23** (section 10). Workflow map rows 13A and 13B are Agreed. Development starts with 13A, after the size limit is removed (section 7).
+Status: **built 2026-12-23.** Decided 2026-12-23 (section 10); row 13A merged in #30, row 13B in #31. The design differences kept in 13B are at the end of section 7.
 
 This is the simplest lock that fits the toolbar direction "D3 · C and D together": its Edit/Read switch *is* the lock. Mockups: artboards L1–L4 on the design canvas "TetherBoard toolbar options" (https://claude.ai/artifact/JyPDvycGgjhTWnFxQv5ctd), row "Board lock v1, inside D3". The per-switch lock is deferred to `docs/proposals/board-lock-advanced.md` (row 13C). This version saves the same `lock` key that proposal defines, so it can follow without a second format change.
 
@@ -111,7 +111,12 @@ Mockups L1–L3 and Desktop 8 are the design (see Mockups below). L4 shows the l
 - **The action list row.** The planned row "Read (lock the board)" becomes live and reads "Edit (unlock the board)" while locked. It has **no key**, unlike Desktop 8's R (user decision, 2026-12-23): the switch is always at hand. Desktop 8's footer "Locked for everyone: Make and Arrange are off until Edit" is kept.
 - **Mockups.** L1–L3 were drawn on the D3 layout (icon dock, Show menu, zoom box), which the redesign replaced. From them, only the switch, its tooltip, the chip and the refusal note are the design. Desktop 8 is the design for the action list while locked.
 - **Design pass** (`CLAUDE.md`). Render the switch, chip and note (L1–L3) and the locked action list (Desktop 8) in the built app at the mockups' size, light and dark, next to their mockups.
-- **Size.** The size limit is removed before 13A (user decision, 2026-12-23): `check:dist` stops failing on size, and every PR reports the build's size and its change. The lock is expected to cost 2–3 KB minified.
+- **Size.** The size limit is removed before 13A (user decision, 2026-12-23): `check:dist` stops failing on size, and every PR reports the build's size and its change. The lock was expected to cost 2–3 KB minified; it cost about 9 KB (13A about 3 KB, 13B about 6 KB, mostly the markup and CSS of the switch, chip, tooltip and note).
+- **As built: differences from the mockups, kept by the user (2026-12-23).** The comparison is the private page "Board lock 13B design pass" (https://claude.ai/artifact/RqzmVoXADeNdp7cvZy8Hqe).
+  - The chip is 28 px high, as on Desktop 8 and as the status it replaces; L2 draws it 24 px.
+  - The action list row shows "click", as the other rows without a key, where Desktop 8 shows R.
+  - Dark has no mockup: its amber is `#e0b25a` on `#3d311d` (`--lock-ink`, `--lock-soft`).
+  - L3's caption also names a note "Another viewer locked the board"; it is not in this section and is not built. A lock from another tab shows through the switch and the chip.
 
 ## 8. Docs and checks
 

@@ -7,6 +7,7 @@ An infinite-canvas thinking board (cards, links, frames, image pins, tags, multi
 - The lens (Space, then V) shows All, only what is Current (Done and Dropped fade back), or Focus (Focus cards, Focus frames and their direct neighbours). It is your own view: it is remembered in your browser and never saved into the board.
 - Space opens the action list, where one key runs a row (N card, F frame, L lane, I image, V lens, 0 fit, B boards). Space again, or a click on the box at the top, searches the board and its actions.
 - Lanes divide the board with titled lines, all across or all down. Add one with Lane (or L); drag the + that appears on a lane off one side to start a sub-lane there. Click a title to rename, select a lane and drag it to move it, and press Delete to remove it with its sub-lanes.
+- Read, on the switch at the top right, locks the board for everyone: nothing saved in it changes and Claude's changes are refused until someone switches back to Edit. Looking still works (select, Show, filter, minimize). The lock is saved in the board (`"lock": true`).
 - Claude collaborates by reading those board documents and changing them: an open board through small change documents in `boards/<id>/changes` (the change inbox), a new board by writing it whole. Both are in [`docs/board-format.md`](docs/board-format.md).
 
 Status: v1 (tag `v1`) has been refactored into typed modules with the same behaviour. Work now is bug fixes and features; known bugs are in [`docs/bugs.md`](docs/bugs.md).
