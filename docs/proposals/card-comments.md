@@ -13,8 +13,9 @@ Mockups: the design canvas "TetherBoard card comments" (https://claude.ai/artifa
 | Sides, SidesDark, column S1 | How the two voices look |
 | States, StatesDark | First comment, waiting, resolved, locked |
 | G1, Both (left sidebar) | The sidebar |
+| Plain, PlainDark (K6) | Edit, delete, cancel and save, on a computer and a phone |
 
-Not drawn yet: edit and delete on a comment, a comment with formatting, and the phone sheet. They are drawn and approved before row 24B starts.
+Drawn, waiting for the user (decision D4): Format, FormatDark (comment width, formatting, card numbers) and Phone, PhoneDark. They are approved before row 24B starts. Edit, Below and Pill are earlier versions of K6 and aren't built.
 
 ## 1. Settled by the user (2026-12-24)
 
@@ -27,7 +28,9 @@ Not drawn yet: edit and delete on a comment, a comment with formatting, and the 
 | Sidebar | G1: the selected card with Links and Comments, then Open comments and Focus |
 | Threads | One conversation per card, which can be resolved and reopened |
 | Resolving | Only the user. The button says "Resolve comments" and sits with the comments, never with the card |
-| Editing | Each side edits its own comments. The user can delete any; the agent deletes none |
+| Editing | Each side edits its own comments, however old. The user can delete any; the agent deletes none |
+| Edit and delete buttons | K6: plain words below the comment, no icons, the same size on a computer and a phone. Blue border only while editing |
+| After an edit | Nothing marks the comment as edited |
 | Locked board | Comments can be read, not written |
 | New | The agent's comments are new until opened, remembered per browser |
 | Finding them | The sidebar list, and a filter |
@@ -43,6 +46,8 @@ Not drawn yet: edit and delete on a comment, a comment with formatting, and the 
 - **The popover.** A click on the tab, or C with a card selected, opens it. Enter sends, Shift+Enter makes a new line, Esc closes. It closes when another card is selected. One conversation shows in one place: while the sidebar shows Comments, the tab updates the sidebar instead.
 - **Conversation.** Name and time once per turn, day separators, newest at the bottom.
 - **Formatting** follows `docs/board-format.md`, "Markdown in descriptions". Checklist boxes in comments are shown but can't be ticked, since ticking would edit the comment. As in descriptions, `#14` stays plain text (decision D2).
+- **Edit and delete.** A click or tap on a comment shows Edit and Delete below it (Delete only on the Contributor's), and the comments below move down. Pointing alone shows nothing, so the conversation doesn't jump. Another click, a click elsewhere or Esc hides them. A click on a link opens the link instead. With the keyboard, Tab reaches a comment and Enter shows its buttons. Neither shows on a locked or view-only board.
+- **Editing** happens in place, as typed. Cancel and Save replace the two buttons; Enter saves and Esc cancels, but on a phone Enter makes a new line. A blank text can't be saved. Editing doesn't reopen a resolved conversation. Deleting asks nothing first: "Comment deleted", with Undo.
 - **Waiting.** While the last comment is the Author's: "No answer yet. Your agent sees this when it next reads the board." and the copy link. The text it copies is fixed:
 
   > On my TetherBoard board "{board name}" (boards/{board id}), read the comments on card #{number} "{card title}" and reply there as a comment. Don't change the card itself.
@@ -61,7 +66,7 @@ Two optional keys on a card, after `tags`:
 { "id": "k3f9qa01", "x": 0, "y": 0, "title": "Free trial length", "desc": "", "done": false, "tags": [],
   "comments": [
     { "id": "cm4x81qz02", "by": "author", "at": 1798106520000, "text": "Is 14 days enough?" },
-    { "id": "cm9d02wk77", "by": "contributor", "at": 1798106700000, "text": "Probably **not** for teams.", "edited": true }
+    { "id": "cm9d02wk77", "by": "contributor", "at": 1798106700000, "text": "Probably **not** for teams." }
   ],
   "commentsResolved": true, "num": 14 }
 ```
@@ -73,7 +78,6 @@ Two optional keys on a card, after `tags`:
 | `by` | `"author"` or `"contributor"`. Anything else becomes `"contributor"`: a mistake must never put words in the user's mouth. |
 | `at` | Milliseconds, like `createdAt`. A bad value becomes 0 and shows no time. |
 | `text` | Markdown as plain text, at most 4,000 characters. A blank comment is dropped. |
-| `edited` | Only `true`, else absent. |
 | `commentsResolved` | Only `true`, and only with comments. Not `resolved`, which would read as the card's state. |
 
 - A card without comments cleans to the same text as today, so every old board loads and saves unchanged.
@@ -86,7 +90,7 @@ Two optional keys on a card, after `tags`:
 |---|---|
 | Written in the app | `by: "author"`. Sending saves at once instead of after 450 ms, so closing the tab right after doesn't lose it (bugs 58 and 59 in #45) |
 | New op `addComment`: `card`, `comment` (`id`, `text`) | The app sets `by: "contributor"` and `at`, whatever the op says. `at` is the change's own time, but never later than now or earlier than the card's last comment. No-op: id exists. Missing card or blank text rejects. |
-| New op `editComment`: `card`, `id`, `text` | Only a Contributor comment, else rejected with `not yours`. Sets `edited`. |
+| New op `editComment`: `card`, `id`, `text` | Only a Contributor comment, else rejected with `not yours`. `at` stays. The comment counts as new again. |
 | `addCard` with `comments` in it | The two keys are ignored. The agent sends `addComment` in the same change, so it can't write as the Author. |
 | `patchCard` | Rejects both keys, as it does any key that isn't allowed |
 | Resolve, reopen or delete by an agent | No op exists, so the change is rejected |
@@ -105,7 +109,7 @@ Two optional keys on a card, after `tags`:
 
 **The Undo in the notice** remembers its board and does nothing on another one (bugs 2 and 63 are that mistake elsewhere).
 
-**Per viewer.** New key `tether-seen-v1-<boardId>`: per card, the `at` of the last Contributor comment seen. The `tether-side` key's `fold` list gains `comments` and `open`.
+**Per viewer.** New key `tether-seen-v1-<boardId>`: per card, the ids of the Contributor comments seen, each with a short hash of its text, so a comment the agent edits counts as new again. The `tether-side` key's `fold` list gains `comments` and `open`.
 
 ## 5. Rows
 
@@ -129,7 +133,7 @@ Tests: old boards clean to the same text; every rule in section 3; an agent can'
 
 Check at build: the tab must not cover the right link handle or the resize corner on a title-only card, nor the text under it.
 
-Tests: write, edit, delete and its Undo, resolve and reopen; new until opened, after a reload too; a reply arriving while writing; markup in a comment shows as text; locked and view-only; board switch with a notice open; keyboard only; 390 px.
+Tests: write, edit (an older comment too), cancel, delete and its Undo; the agent editing a comment already seen; resolve and reopen; new until opened, after a reload too; a reply arriving while writing; markup in a comment shows as text; locked and view-only; board switch with a notice open; keyboard only; 390 px.
 
 ### Row 24C: the sidebar and the filter
 
@@ -150,5 +154,6 @@ Rows 24B and 24C each get the design pass (`CLAUDE.md`) against their artboards,
 ## 7. Decisions for the user
 
 - **D1, format:** the two keys in section 3.
-- **D2, card numbers:** `#14` in a comment stays plain text, as in descriptions. The mockups drew it as a link. Making it a link in comments only would be a small addition to row 24B.
+- **D2, card numbers:** `#14` in a comment stays plain text, as in descriptions. Making it a link in comments only (N2, recommended) would be a small addition to row 24B.
 - **D3, workflow:** 24A Full, 24B Light, 24C Light.
+- **D4, mockups:** comment width, W1 the same for all (recommended) or W2 wide for long answers; and the phone design.
