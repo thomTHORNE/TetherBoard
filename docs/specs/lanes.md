@@ -49,7 +49,7 @@ Each lane resolves to a segment: an orientation (`h` or `v`), a constant coordin
 ## 4. Drawing
 
 - A layer `#lanes` inside `#viewport`, before `#world`, so lanes sit behind frames, links and cards. It is drawn in screen coordinates on every view change: lines stay 2 px at any zoom, and endless lines run to the screen's edges.
-- Each lane is a `.lane` element (`data-lane=<id>`) holding the line and a `.lane-title` pill; sub-lanes add `.sub`. A top lane's title is pinned to the visible start of its line (left edge for across, top for down, below the toolbar). A sub-lane's title sits just past its start.
+- Each lane is a `.lane` element (`data-lane=<id>`) holding the line and a `.lane-title` pill; sub-lanes add `.sub`. A top lane's title is pinned to the visible start of its line (left edge for across, top for down, below the toolbar). A sub-lane's title sits just past its start; when the start is off screen, the title stays at the visible edge nearest it (top, below the toolbar, for one running down; bottom, left or right for the others) for as long as the line is on screen, and never runs past the sub-lane's end.
 - The empty-board prompt is hidden when the board has lanes.
 
 ## 5. Editing (none on a view-only board)

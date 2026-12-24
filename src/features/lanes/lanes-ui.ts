@@ -85,8 +85,11 @@ function makeEls(id: string): LaneEls {
   return { root, line, hit, title };
 }
 
-/** Where a lane's title goes on screen, as left/top and an optional shift left. */
-function titleSpot(seg: LaneSegment, a: number, side: number): string {
+/**
+ * Where a lane's title goes on screen, as left/top and an optional shift. `a` is the line's
+ * first point on screen, `span` the viewport's size along the line.
+ */
+function titleSpot(seg: LaneSegment, a: number, side: number, span: number): string {
   const c = toScreen(seg.c, seg.o === 'h' ? 'y' : 'x');
   if (seg.depth === 0) {
     // Pinned to the visible start of the line.
@@ -94,14 +97,29 @@ function titleSpot(seg: LaneSegment, a: number, side: number): string {
       ? `left: ${Math.max(a, 0) + 16}px; top: ${c - 12}px`
       : `left: ${c + 8}px; top: ${Math.max(a, 0) + TITLE_TOP}px`;
   }
+  // Just past the start of the sub-lane. Once that is off screen the title keeps to
+  // the visible part of the line, like a top lane's, but never runs past its end.
   const start = toScreen(seg.from, seg.o === 'h' ? 'x' : 'y');
-  if (seg.o === 'v')
-    return side > 0
-      ? `left: ${c + 8}px; top: ${start + 10}px`
-      : `left: ${c + 8}px; top: ${start - 32}px`;
+  const end = toScreen(seg.to, seg.o === 'h' ? 'x' : 'y');
+  if (seg.o === 'v') {
+    const rest = side > 0 ? start + 10 : start - 32;
+    const top =
+      side > 0
+        ? Math.max(rest, Math.min(TITLE_TOP, end - 32))
+        : Math.min(rest, Math.max(span - 32, end + 10));
+    return `left: ${c + 8}px; top: ${top}px`;
+  }
+  // The end depends on the title's width: CSS works it out (100% is that width), so a pan
+  // step never measures.
+  const rest = start + side * 12;
+  const x = side > 0 ? Math.max(rest, 16) : Math.min(rest, span - 16);
+  const room = Number.isFinite(end) ? (end - x) * side - 12 : null;
+  const back = Math.abs(x - rest);
+  // How far the title gives way at the end: at most back to where it rests.
+  const give = room === null || !back ? '0px' : `min(${back}px, max(0px, 100% - ${room}px))`;
   return side > 0
-    ? `left: ${start + 12}px; top: ${c + 8}px`
-    : `left: ${start - 12}px; top: ${c + 8}px; transform: translateX(-100%)`;
+    ? `left: ${x}px; top: ${c + 8}px; transform: translateX(calc(-1 * ${give}))`
+    : `left: ${x}px; top: ${c + 8}px; transform: translateX(calc(${give} - 100%))`;
 }
 
 /** Draws every lane for the current view; cheap enough for every pan step. */
@@ -148,7 +166,7 @@ export function renderLanes(): void {
     els.hit.style.cssText = h
       ? `left: ${a}px; top: ${c - 6}px; width: ${b - a}px; height: 12px`
       : `left: ${c - 6}px; top: ${a}px; width: 12px; height: ${b - a}px`;
-    els.title.style.cssText = titleSpot(seg, a, lane.side ?? 1);
+    els.title.style.cssText = titleSpot(seg, a, lane.side ?? 1, span);
   });
   placeTools();
   placeInput();
@@ -335,13 +353,14 @@ function placeInput(): void {
 
 function placeField(): void {
   if (!editing) return;
-  const { input } = ui();
+  const { input, viewport } = ui();
   if (editing.id === null && editing.draft.parent !== undefined) {
     // Where the new sub-lane's title will sit.
     const seg = draftSegs(editing.draft).seg;
     if (!seg) return;
     const a = toScreen(Math.min(seg.from, seg.to), seg.o === 'h' ? 'x' : 'y');
-    input.style.cssText = titleSpot(seg, a, editing.draft.side ?? 1);
+    const span = seg.o === 'h' ? viewport.clientWidth : viewport.clientHeight;
+    input.style.cssText = titleSpot(seg, a, editing.draft.side ?? 1, span);
     return;
   }
   if (editing.id === null) {
