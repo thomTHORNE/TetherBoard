@@ -17,7 +17,7 @@ export const SEEN_KEY = 'tether-seen-v1-';           // keys.ts, prefix + board 
 
 1. `comments` that is not an array counts as empty. For each item, in order:
    - no string `id`: dropped;
-   - `text` not a string, or blank after `trim()`: dropped. Otherwise kept as it is (not trimmed), cut to `COMMENT_MAX`;
+   - `text` not a string: dropped. Otherwise cut to `COMMENT_MAX` first, then dropped if what is left is blank after `trim()`, else kept as it is (not trimmed). The functions of section 2 judge blank text the same way, after the cut;
    - an id already **kept** on this card: dropped (the first valid one stays). The same id on two cards is fine;
    - `by`: `'author'` only if exactly that, else `'contributor'`;
    - `at`: a finite number above 0, rounded; anything else is `0`;
@@ -69,7 +69,7 @@ export function keepComments(board: Board, current: readonly Card[]): Board;
 | op | Fields | Effect | Repeat / missing |
 |---|---|---|---|
 | `addComment` | `card`; `comment`: object with string `id` and string `text` | `addComment` with `by: 'contributor'`, whatever the op says about `by` or `at`. `now` is the change's own `at` (`Date.parse`), at most the current time; unreadable gives the current time | id on the card: no-op (nothing changes, not reopened either). Missing card: reject `no such card` |
-| `editComment` | `card`; `id`; `text` string | Changes the text of a Contributor comment | the same text: no-op. Missing card: `no such card`. Missing comment: `no such comment`. An Author comment: `not yours` |
+| `editComment` | `card`; `id`; `text` string | Changes the text of a Contributor comment | the same text: no-op. Missing card: `no such card`. Missing comment: `no such comment`. An Author comment: `not yours`, whatever the text |
 
 - Checked while parsing: a missing or wrong field is `bad field: <name>`; blank text is `bad field: text`; text over `COMMENT_MAX` is `comment too long` (never cut silently, so the agent can shorten it) **(O)**.
 - `addCard`: `comments` and `commentsResolved` in the card are ignored, so an agent can't write as the Author.
@@ -80,12 +80,12 @@ export function keepComments(board: Board, current: readonly Card[]): Board;
 ## 4. Merge: `src/sync/merge.ts`
 
 1. A card's `comments` merge as a keyed list (merge.md, rule 3), then sort by `at`, stable. An empty result leaves the key out.
-2. `commentsResolved` by `pick`. Then, if the result is resolved, it stays so only if at least one side that is resolved already holds every comment in the result. Otherwise the key is left out: someone commented without knowing it was resolved, and a new comment reopens **(O)**.
+2. `commentsResolved` by `pick`. Then, if the result is resolved, it stays so only if at least one side that is resolved already holds every comment in the result, by id (an edited text doesn't reopen). Otherwise the key is left out: someone commented without knowing it was resolved, and a new comment reopens **(O)**.
 3. Cards without comments merge exactly as before.
 
 ## 5. Undo: `src/history/history.ts`, `features/history`
 
-1. `commit(h, cur)`: when `cur` and `h.snap` are the same board apart from comments, only `h.snap` becomes `cur`: no undo step, and redo stays. Compare the raw strings first; parse only when they differ.
+1. `commit(h, cur)`: when `cur` and `h.snap` are the same board apart from comments, only `h.snap` becomes `cur`: no undo step, and redo stays. Compare the raw strings first; parse only when they differ. Text that isn't a board (existing tests use some) must not throw and pushes as before.
 2. `histApply`: the snapshot is applied through `keepComments(snapshot, store.state.cards)` and then `clean()`. So undo and redo never change the comments of a card that exists now, and a card that comes back has the comments its snapshot holds.
 3. A comment written and the card deleted within the same 500 ms would lose the comment on undo. So whoever changes comments calls `histCheckpoint()` right after the change (section 6 here; the popover in row 24B).
 4. No change to the stack's cap, the timer, or `snapState` (snapshots keep holding the comments).

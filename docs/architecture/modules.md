@@ -240,7 +240,7 @@ export interface HistoryState { undo: string[]; redo: string[]; snap: string | n
 export function snapState(board: unknown): string;                 // JSON.stringify(clean(board))
 export function resetHistory(snap: string): HistoryState;
 export function histPush(h: HistoryState, prev: string): void;     // push, shift past 100, clear redo
-export function commit(h: HistoryState, cur: string): void;        // push snap if it differs, snap = cur
+export function commit(h: HistoryState, cur: string): void;        // push snap if it differs apart from comments, snap = cur
 export function undoStep(h: HistoryState): string | null;          // redo.push(snap); return undo.pop() (null if empty)
 export function redoStep(h: HistoryState): string | null;          // undo.push(snap); return redo.pop()
 ```
@@ -364,6 +364,12 @@ export function lockOf(doc: unknown): boolean;
 ### 3.13 `scanner`
 - Added after v1 (docs/workflow-map.md row 16, `docs/proposals/scanner.md`). Pure, no state. `travel.ts`: speed, limits, glide. `heat.ts`: a heatmap's scale and curve, what the crosshair's line lights and crosses, and the item under a point. `jump.ts`: the next item for an arrow key, and the one a press on a heatmap means. An item (`ScanItem`) is a card, or a tile standing for `n` cards. Tests: `tests/unit/scanner/`.
 - `crossed()` is solid under the mark exactly when `itemAt()` finds an item under the crosshair; a unit test checks it over the whole board.
+
+### 3.14 `comments`
+
+- **Purpose:** the rules of card comments (`docs/specs/comments.md`): add, edit, delete, resolve, what is new or waiting, comments a remote body lost, and keeping comments out of undo.
+- **Pure:** yes; the functions that change a card mutate the card passed in, like `setCardStatus`. Signatures: section 2 of the spec.
+- **Used by:** `changes` (the two ops), `history` (`withoutComments`), `features/history` (`keepComments`), `features/comments`.
 
 ## 4. Store
 
@@ -920,6 +926,11 @@ export function initScanner(): void;
 export function refreshScan(): void;
 export function endScan(): void;
 ```
+
+### 5.29 `features/comments` (`removed.ts`)
+
+- `noticeRemoved(before)`: after persistence applied a remote body, a toast with Undo when cards that are still there lost comments. `initComments()` registers the Undo listener on the shared `#toast-undo`; showing the notice clears `store.tidyUndo`, so one click never does both.
+- Private: the last notice (board id, text, what was lost).
 
 ## 6. Cross-cutting risks
 
