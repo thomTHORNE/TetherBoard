@@ -202,7 +202,7 @@ svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overfl
 .frame.st-focus .frame-badge { background: var(--accent-soft); color: var(--accent-hover); }
 .frame.st-done .frame-badge { background: color-mix(in srgb, var(--ok) 15%, var(--canvas)); color: var(--ok); }
 .frame.min.chip.st-done .frame-badge, .frame.min.chip.st-dropped .frame-badge { display: none; }
-.app.readonly .frame, .app.locked .frame { cursor: default; }
+.app.readonly .frame { cursor: default; }
 .frame-min, .frame-style {
   flex: none; width: 22px; height: 22px; border: 0; border-radius: 4px; background: transparent; padding: 0;
   display: grid; place-items: center; color: var(--muted); cursor: pointer; transition: color .15s, background-color .15s;
@@ -660,7 +660,10 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .anchor.hot { background: var(--accent); transform: scale(1.3) !important; }
 .app.readonly .anchor, .app.locked .anchor { opacity: 0 !important; pointer-events: none !important; }
 
-.app.readonly .card, .app.locked .card { cursor: default; }
+.app.readonly .card { cursor: default; }
+/* On a locked board a drag from anything moves the board (lock-ui.ts), by finger too. */
+.app.locked :is(.card, .frame, .card textarea, .frame-title) { cursor: inherit; }
+.app.locked :is(.card textarea, .frame-title) { touch-action: none; }
 .app.readonly .card-del, .app.readonly .tag-add, .app.readonly .resize,
 .app.locked .card-del, .app.locked .tag-add, .app.locked .resize { display: none; }
 

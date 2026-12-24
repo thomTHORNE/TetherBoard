@@ -3,7 +3,7 @@
 // "Locked for everyone" chip, the refusal note and the board list's padlock.
 // What a lock stops is row 13A's (lock.spec.ts); here the user sets it.
 import { boardDoc, cardDoc, expect, test, type JsonObject, type Tether } from './fixtures';
-import { BOARD, bootBoard } from './helpers/editing';
+import { BOARD, bootBoard, frameEl, linkPoint, type Point } from './helpers/editing';
 
 const open = (): JsonObject =>
   boardDoc('Plan', 1, [cardDoc('c1', 1, 100, 200, 'One'), cardDoc('c2', 2, 500, 200, 'Two')]);
@@ -156,5 +156,153 @@ test.describe('the lock switch', () => {
     await tb.expectViewOnly();
     await expect(tb.page.locator('#mode')).toBeHidden();
     await expect(row(tb)).toBeDisabled();
+  });
+});
+
+test.describe('dragging a locked board', () => {
+  const busy = (): JsonObject => ({
+    ...boardDoc(
+      'Plan',
+      1,
+      [
+        cardDoc('c1', 1, 100, 200, 'One', {
+          desc: 'Some *words* and [the plan](https://example.com/plan) to read',
+        }),
+        cardDoc('c2', 2, 640, 200, 'Two'),
+        cardDoc('c3', 3, 700, 480, 'Three'),
+      ],
+      {
+        seq: 3,
+        frames: [{ id: 'f1', title: 'Group', x: 660, y: 420, w: 340, h: 200, cards: ['c3'] }],
+        links: [{ id: 'l1', a: 'c1', b: 'c2', label: 'then' }],
+      },
+    ),
+    lock: true,
+  });
+  const view = (tb: Tether) =>
+    tb.page.locator('#world').evaluate((el) => {
+      const m = new DOMMatrix(getComputedStyle(el).transform);
+      return { x: Math.round(m.e), y: Math.round(m.f), k: Math.round(m.a * 100) / 100 };
+    });
+  const middle = async (tb: Tether, selector: string): Promise<Point> => {
+    const b = await tb.page.locator(selector).first().boundingBox();
+    if (!b) throw new Error('no box: ' + selector);
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  const corner = async (tb: Tether, selector: string): Promise<Point> => {
+    const b = await tb.page.locator(selector).first().boundingBox();
+    if (!b) throw new Error('no box: ' + selector);
+    return { x: b.x + 6, y: b.y + b.height - 6 };
+  };
+
+  const places: Record<string, (tb: Tether) => Promise<Point>> = {
+    'the background': () => Promise.resolve({ x: 500, y: 600 }),
+    'a card': (tb) => corner(tb, '[data-id="c1"]'),
+    'a card title': (tb) => middle(tb, '[data-id="c2"] .title'),
+    'a description': (tb) => corner(tb, '[data-id="c1"] .desc-view'),
+    'a web link in a description': (tb) => middle(tb, '[data-id="c1"] .desc-view a'),
+    'a card number': (tb) => middle(tb, '[data-id="c2"] .card-meta button'),
+    'a frame': (tb) => corner(tb, '#frames .frame'),
+    'a frame title': (tb) => middle(tb, '#frames .frame-title'),
+    'a frame button': (tb) => middle(tb, '#frames .frame-min'),
+    'a link': (tb) => linkPoint(tb, 'l1'),
+    'a link label': (tb) => middle(tb, '.link-label'),
+  };
+  for (const [name, at] of Object.entries(places)) {
+    test(`from ${name} moves the board and nothing on it`, async ({ tb, page }) => {
+      await bootBoard(tb, busy(), { clock: 'manual' });
+      const before = await saved(tb);
+      const from = await at(tb);
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x + 60, from.y + 30, { steps: 4 });
+      await page.mouse.move(from.x + 120, from.y - 80, { steps: 4 });
+      // The spot pressed stays under the pointer.
+      expect(await view(tb)).toEqual({ x: 120, y: -80, k: 1 });
+      await expect(page.locator('#viewport')).toHaveClass(/\bpanning\b/);
+      await page.mouse.up();
+      await expect(page.locator('#viewport')).not.toHaveClass(/\bpanning\b/);
+      await page.mouse.move(from.x, from.y);
+      expect(await view(tb)).toEqual({ x: 120, y: -80, k: 1 });
+
+      // The release is not a click, and no text was picked up on the way.
+      await expect(page.locator('.status-menu:visible, .frame-menu:visible')).toHaveCount(0);
+      await expect(frameEl(tb, 'f1')).not.toHaveClass(/\bmin\b/);
+      expect(
+        await page.evaluate(() => {
+          const a = document.activeElement;
+          const field = a instanceof HTMLTextAreaElement || a instanceof HTMLInputElement;
+          return (
+            String(getSelection()) +
+            (field ? a.value.slice(a.selectionStart ?? 0, a.selectionEnd ?? 0) : '')
+          );
+        }),
+      ).toBe('');
+      expect(page.context().pages()).toHaveLength(1);
+      await tb.tick(1000);
+      expect(await saved(tb)).toEqual(before);
+      if (name === 'the background') await expect(note(tb)).toBeHidden();
+      else await expect(note(tb)).toBeVisible();
+    });
+  }
+
+  test('a click, or a press that barely moves, still selects and moves nothing', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, busy(), { clock: 'manual' });
+    const p = await corner(tb, '[data-id="c1"]');
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.down();
+    await page.mouse.move(p.x + 2, p.y + 1);
+    await page.mouse.up();
+    await expect(tb.card('c1')).toHaveClass(/\bselected\b/);
+    expect(await view(tb)).toEqual({ x: 0, y: 0, k: 1 });
+    await expect(note(tb)).toBeHidden();
+    await page.locator('#frames .frame-min').click();
+    await expect(frameEl(tb, 'f1')).toHaveClass(/\bmin\b/);
+  });
+
+  test('two fingers on cards pinch the board', async ({ tb, page }) => {
+    await bootBoard(tb, busy(), { clock: 'manual' });
+    const a = await corner(tb, '[data-id="c1"]');
+    const b = await corner(tb, '[data-id="c2"]');
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: Point[]) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: points.map((q, id) => ({ ...q, id })),
+      });
+    await touch('touchStart', [a]);
+    await touch('touchStart', [a, b]);
+    await touch('touchMove', [a, { x: b.x + 100, y: b.y }]);
+    await touch('touchMove', [a, { x: b.x + 200, y: b.y }]);
+    // A touch move reaches the page with the next frame.
+    await expect.poll(async () => (await view(tb)).k).toBeGreaterThan(1.2);
+    await touch('touchEnd', []);
+    await expect(page.locator('#viewport')).not.toHaveClass(/\bpanning\b/);
+  });
+
+  test('one finger on a card title moves the board', async ({ tb, page }) => {
+    await bootBoard(tb, busy(), { clock: 'manual' });
+    const a = await middle(tb, '[data-id="c2"] .title');
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: Point[]) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    await touch('touchStart', [a]);
+    for (const d of [20, 40, 60, 80]) await touch('touchMove', [{ x: a.x, y: a.y + d }]);
+    await expect.poll(() => view(tb)).toEqual({ x: 0, y: 80, k: 1 });
+    await touch('touchEnd', []);
+  });
+
+  test('after Switch to Edit a drag moves the card again', async ({ tb }) => {
+    await bootBoard(tb, busy(), { clock: 'manual' });
+    await edit(tb).click();
+    await tb.dragCard('c2', 60, 40);
+    expect(await view(tb)).toEqual({ x: 0, y: 0, k: 1 });
+    await tb.tick(1000);
+    expect((await saved(tb))?.cards).toContainEqual(
+      expect.objectContaining({ id: 'c2', x: 700, y: 240 }),
+    );
   });
 });

@@ -892,7 +892,8 @@ export function initLanes(): void;
 
 ### 5.26 `features/lock` (`lock-ui.ts`)
 - Added after v1 (docs/workflow-map.md row 13B, `docs/proposals/board-lock.md` section 7, mockups L1–L3 and Desktop 8). The Edit/Read switch (`#mode-edit`, `#mode-read`, tooltip `#mode-tip`), the action list row `#lock-toggle` and the refusal note `#lock-note` (3 s, Switch to Edit). Both controls call `setLocked()`; `applyEditable()` paints them, the chip `#lock-chip` (CSS shows it on `.app.locked`) and the row's and footer's wording, so a lock from another tab shows too.
-- Refusals: global.ts's locked branch calls `showLockNote()` for N, F, L, I, Delete with a selection, Ctrl/Cmd+Z/Y; lock-ui itself catches double-click on `#viewport`, a press on a card, frame or lane that moves 4 px, and typing into a field the lock made read-only. Selection, Show and the other looking keys never show it.
+- Refusals: global.ts's locked branch calls `showLockNote()` for N, F, L, I, Delete with a selection, Ctrl/Cmd+Z/Y; lock-ui itself catches double-click on `#viewport`, a press on a card, a frame or anything else on the board that moves 4 px, and typing into a field the lock made read-only. Selection, Show and the other looking keys never show it.
+- Dragging: that press is handed to the canvas (`grabBoard` in canvas.ts), so on a locked board a drag from anything pans, and a second finger pinches. Not from the tile peek; Shift on a frame still draws the marquee.
 ```ts
 export function initLockUI(): void;
 export function showLockNote(): void;   // only when locked, not view-only

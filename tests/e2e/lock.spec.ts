@@ -60,20 +60,20 @@ test.describe('the board lock', () => {
     await expectLocked(tb);
     const before = await tb.fake.serverDoc('boards/' + BOARD);
 
-    // Dragging a card moves nothing.
-    // A card can still be ending its entry animation here: read its box once that is over.
-    await tb
-      .card('c2')
-      .evaluate((el) =>
-        Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => {}),
-      );
-    const spot = async () => {
-      const b = await tb.card('c2').boundingBox();
-      return b && [Math.round(b.x), Math.round(b.y)];
+    // Dragging a card moves the board (lock-ui.spec.ts), not the card on it.
+    // A card can still be ending its entry animation here: read the boxes once that is over.
+    await tb.cards.evaluateAll((els) =>
+      Promise.all(
+        els.flatMap((el) => el.getAnimations({ subtree: true }).map((a) => a.finished)),
+      ).then(() => {}),
+    );
+    const apart = async () => {
+      const [a, b] = [await tb.card('c1').boundingBox(), await tb.card('c2').boundingBox()];
+      return a && b && [Math.round(b.x - a.x), Math.round(b.y - a.y)];
     };
-    const at = await spot();
+    const at = await apart();
     await tb.dragCard('c2', 120, 80);
-    expect(await spot()).toEqual(at);
+    expect(await apart()).toEqual(at);
     // Typing in a title changes nothing.
     await tb.title('c1').click();
     await page.keyboard.type('xyz');
