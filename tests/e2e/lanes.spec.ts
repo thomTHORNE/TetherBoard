@@ -171,6 +171,70 @@ test.describe('drawing saved lanes', () => {
       .toBeLessThan(150);
   });
 
+  test('a sub-lane keeps its title in view when the board pans, up to its end', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, seeded);
+    const box = async () => (await titleOf(tb, 's').boundingBox())!;
+    const top = async () => Math.round((await box()).y);
+    expect(await top()).toBe(160);
+    await page.mouse.move(400, 600);
+    // The start (y 150) is now above the screen: the title waits below the toolbar.
+    await page.mouse.wheel(0, 200);
+    await expect.poll(top).toBe(60);
+    // The end (y 380) is now at 60: the title stops there instead of passing it.
+    await page.mouse.wheel(0, 120);
+    await expect.poll(top).toBe(28);
+    expect(Math.round((await line(tb, 's').boundingBox())!.x)).toBe(899);
+    // Back at the start it sits where it did.
+    await page.mouse.wheel(0, -320);
+    await expect.poll(top).toBe(160);
+  });
+
+  test('a sub-lane running up keeps its title at the bottom edge', async ({ tb, page }) => {
+    await bootBoard(tb, lanesBoard([build, { ...pricing, parent: 'b', side: -1 }]));
+    const vh = page.viewportSize()!.height;
+    const top = async () => Math.round((await titleOf(tb, 's').boundingBox())!.y);
+    expect(await top()).toBe(348);
+    await page.mouse.move(400, 600);
+    await page.mouse.wheel(0, -vh);
+    await expect.poll(top).toBe(vh - 32);
+  });
+
+  for (const side of [1, -1]) {
+    test(`a sub-lane running ${side > 0 ? 'right' : 'left'} keeps its title in view, up to its end`, async ({
+      tb,
+      page,
+    }) => {
+      const vw = page.viewportSize()!.width;
+      const left = { id: 'a', title: 'Discovery', at: 200 };
+      const right = { id: 'b', title: 'Build', at: 700 };
+      const sub = { id: 's', title: 'Pricing', at: 300, parent: side > 0 ? 'a' : 'b', side };
+      await bootBoard(tb, lanesBoard([left, right, sub], 'down'));
+      // The title's edge nearest the sub-lane's start, and the one nearest its end.
+      const edges = async () => {
+        const b = (await titleOf(tb, 's').boundingBox())!;
+        const [l, r] = [Math.round(b.x), Math.round(b.x + b.width)];
+        return side > 0 ? { near: l, far: r } : { near: r, far: l };
+      };
+      const near = async () => (await edges()).near;
+      const far = async () => (await edges()).far;
+      expect(await near()).toBe(side > 0 ? 212 : 688);
+      await page.mouse.move(400, 600);
+      // The start goes 100 px off screen.
+      const pan = side > 0 ? 300 : 700 - vw - 100;
+      await page.mouse.wheel(pan, 0);
+      await expect.poll(near).toBe(side > 0 ? 16 : vw - 16);
+      // The end comes to 40 px from the edge, less than the title needs.
+      await page.mouse.wheel(side * 360, 0);
+      await expect.poll(far).toBe(side > 0 ? 28 : vw - 28);
+      // With only 5 px of the line left, the title goes on leaving with it.
+      await page.mouse.wheel(side * 35, 0);
+      await expect.poll(far).toBe(side > 0 ? -7 : vw + 7);
+    });
+  }
+
   test('a board with lanes and no cards shows no empty-board prompt', async ({ tb }) => {
     await bootBoard(tb, lanesBoard([discovery], 'across', []));
     await expect(lane(tb, 'a')).toBeVisible();
