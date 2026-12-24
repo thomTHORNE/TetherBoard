@@ -1,6 +1,6 @@
 // The field's action list and the Space key (docs/proposals/toolbar.md
 // sections 3 and 4, row 14C): Space opens the list, the next key runs a row,
-// a second Space searches; planned rows do nothing.
+// a second Space searches; other keys do nothing.
 import { boardDoc, cardDoc, expect, test, type Tether } from './fixtures';
 import { bootBoard } from './helpers/editing';
 
@@ -92,17 +92,11 @@ test('V steps the lens and keeps the list open', async ({ tb }) => {
   }
 });
 
-test('planned rows and other keys do nothing, and the board does not see them', async ({ tb }) => {
+test('other keys do nothing, and the board does not see them', async ({ tb }) => {
   await bootBoard(tb, board);
   await tb.card('c1').click({ position: { x: 5, y: 5 } });
   await press(tb, 'Space');
-  const planned = list(tb).locator('[aria-disabled="true"]');
-  await expect(planned).toHaveText([
-    /^Link selected cards\s*Planned$/,
-    /^Changes from outside\s*Planned$/,
-  ]);
-  await expect(planned.locator('kbd, button')).toHaveCount(0);
-  await planned.first().click({ force: true });
+  await expect(list(tb)).not.toContainText('Planned');
   await press(tb, 'c', 'j', 'r', 'Delete', '3');
   await expect(list(tb)).toBeVisible();
   await expect(tb.cards).toHaveCount(2);

@@ -1,8 +1,7 @@
 // What the app can do (docs/proposals/toolbar.md section 3): one table that
 // the action list's keys and the search read. Each action is a control of
 // index.html, so its own listener runs it and its `disabled` says whether it
-// can run now. Planned rows are only markup: they are not here, so nothing can
-// run or find them until the feature that builds one adds it.
+// can run now.
 
 export interface Action {
   name: string;

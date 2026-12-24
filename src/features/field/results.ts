@@ -24,7 +24,7 @@ const ICONS: Readonly<Record<HitKind, string>> = {
   filter: '<path d="M1.5 7.5V2h5.5l5.5 5.5-5.5 5.5z"/><circle cx="4.5" cy="4.8" r=".9"/>',
   frame: '<use href="#i-frame"/>',
   lane: '<use href="#i-lane"/>',
-  link: '<use href="#i-link"/>',
+  link: '<path d="M6 8a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 8 2.5l-.8.8"/><path d="M8 6a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 6 11.5l.8-.8"/>',
   note: '<path d="M7 12.5S2.8 8.6 2.8 5.7a4.2 4.2 0 0 1 8.4 0C11.2 8.6 7 12.5 7 12.5z"/><circle cx="7" cy="5.7" r="1.2"/>',
   board: '<use href="#i-board"/>',
   action: '<path d="M8 1.5L3 8h4l-1 4.5L11 6H7z"/>',

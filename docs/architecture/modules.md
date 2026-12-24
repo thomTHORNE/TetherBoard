@@ -672,7 +672,7 @@ export function removePart(key: string): void; // 'lens', 'solo' or a filter's k
 
 **`features/field` (`field-state.ts`, `action-list.ts`, `actions.ts`)**, added after v1 (row 14C; design `docs/proposals/toolbar.md` §3, §4, mockup Desktop 2). The field has three states, set only by `setField`: at rest, the action list (`#field-actions`), search (`#filter-menu`). Both open in `#field-drop`.
 
-- The rows are static markup in `index.html`: the controls keep their ids and their own listeners (`#new-card`, `#undo`, `#lens`, the zoom buttons, `#theme-btn` and the rest), so running an action is a click on its control, and `disabled` says it can't run now. `ACTIONS` maps names and keys to controls, for the list's keys and for search. Planned rows are only markup, with `aria-disabled`; the feature that builds one makes it a button and adds its line.
+- The rows are static markup in `index.html`: the controls keep their ids and their own listeners (`#new-card`, `#undo`, `#lens`, the zoom buttons, `#theme-btn` and the rest), so running an action is a click on its control, and `disabled` says it can't run now. `ACTIONS` maps names and keys to controls, for the list's keys and for search. A new action adds its row and its line; the list has no rows for features that aren't built.
 - The list has the focus itself, so letters run rows. It stops every unmodified key, so the board's single keys never act under it; `Ctrl` keys go through, and undo and redo close it. A row in `[data-stay]` (lens, zoom, theme) leaves it open.
 - On a touch screen, or below 760 px, a search without a text shows the actions too (`#field-drop.both`), as there is no Space key.
 - Space itself is in `features/global` (§5.17).

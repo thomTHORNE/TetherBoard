@@ -51,9 +51,8 @@ Space opens it; the next key runs a row and closes it. V steps the lens and keep
 | Board         | Boards, export, import                                     | B                         | `#board-btn` and its panel            |
 |               | Theme                                                      | click                     | `#theme-btn`                          |
 |               | Install app (only when offered)                            | click                     | `#install-app`                        |
-| Planned       | Link selected cards, Read, Changes from outside | none until built | —                    |
 
-- **Planned rows** are grey, say "Planned", show no key, don't react to hover or arrows, and are `aria-disabled`. Pressing their future letter does nothing. Each comes alive in the pull request that builds its feature. Search doesn't offer them.
+- **Planned rows** (grey, with the word "Planned") stood here for features that weren't built. The user had the last two, Link selected cards and Changes from outside, removed on 2026-12-24, so the list shows only what works.
 - **Not available now** (nothing to undo, a view-only board) is also grey but keeps its key, so the two can be told apart.
 - The lens, zoom and theme keep the list open, so the result can be seen and pressed on.
 - The Space key shown in the field is a button that opens the list, for the mouse and for touch.
