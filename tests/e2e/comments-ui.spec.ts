@@ -88,16 +88,24 @@ test.describe('the tab', () => {
     for (const id of ['c1', 'c3']) {
       await tb.selectCard(id);
       await expect(tab(tb, id)).toHaveCSS('opacity', '1');
-      const box = async (sel: string) => (await tb.card(id).locator(sel).boundingBox())!;
-      const t = await box('.cmt-tab');
-      const apart = (o: { x: number; y: number; width: number; height: number }) =>
-        o.x + o.width <= t.x + 0.5 ||
-        t.x + t.width <= o.x + 0.5 ||
-        o.y + o.height <= t.y + 0.5 ||
-        t.y + t.height <= o.y + 0.5;
       const names = ['.anchor[data-side="right"]', '.resize', '.title', '.tags'];
       if (id === 'c3') names.push('.desc-view');
-      for (const s of names) expect(apart(await box(s)), `${id} ${s}`).toBe(true);
+      // At rest (a card grows a little as it appears), and all at the same moment.
+      const covered = await tb.card(id).evaluate(async (el, sels) => {
+        await Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished));
+        const box = (sel: string) => el.querySelector(sel)!.getBoundingClientRect();
+        const t = box('.cmt-tab');
+        return sels.filter((sel) => {
+          const o = box(sel);
+          return !(
+            o.right <= t.left + 0.5 ||
+            t.right <= o.left + 0.5 ||
+            o.bottom <= t.top + 0.5 ||
+            t.bottom <= o.top + 0.5
+          );
+        });
+      }, names);
+      expect(covered, id).toEqual([]);
     }
   });
 });
