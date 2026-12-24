@@ -43,6 +43,10 @@ test('S and Space S open and close it, a text types an s, and Esc only deselects
 }) => {
   await bootBoard(tb, board);
   await expect(side(tb)).toBeHidden();
+  await expect(tb.page.locator('#side-toggle')).toHaveAttribute(
+    'title',
+    "The selected card's links and the Focus cards (S)",
+  );
   await select(tb, 'A');
   await press(tb, 's');
   await expect(side(tb)).toBeVisible();
