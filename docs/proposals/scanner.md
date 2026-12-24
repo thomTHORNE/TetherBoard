@@ -1,6 +1,6 @@
 # Proposal: Scanner
 
-Status: **approved 2026-12-23**, design and row 16 (Light) in `docs/workflow-map.md`.
+Status: **built 2026-12-24**, merged in #40. The user approved the design and row 16 (Light) in `docs/workflow-map.md` on 2026-12-23.
 
 A way to travel a large board: a crosshair fixed at the centre of the screen, the board gliding under it, and two heatmaps that show where the cards are. It only changes the viewer's own view.
 
@@ -66,7 +66,7 @@ Nothing new. The board is never written. The view is saved per board as today (`
 Sizes and colours: Desktop 6 and 6b. Behaviour, from the prototype:
 
 - **Speed:** with `v` in px/ms (the event gap held between 4 and 40 ms) and `q = clamp((v - 0.3) / 2.5, 0, 1)`, a move is multiplied by `1 + 3.5 * q² * (3 - 2q)`, then divided by the zoom.
-- **Glide:** each frame closes `1 - exp(-10 * dt)` of the distance to the target.
+- **Glide:** each frame closes `1 - exp(-10 * dt)` of the distance to the target, where `dt` is the real time since the last frame, so a glide takes as long when frames are slow. Only the edge glide caps it, at 50 ms.
 - **Limits:** the centre stays within the cards' bounds plus 200 board px.
 - **Scale:** the bounds plus 400 board px fit the shorter side of the mark, less 14 px, so every card is always on the heatmap.
 - **Lit:** `exp(-3 * (d / r)²)`, where `d` is the distance from the card to the line and `r` is 35% of the screen's other side in board px.

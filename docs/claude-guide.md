@@ -108,6 +108,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 ## 7. Traps
 
 - While the Scanner runs, `#scan-layer` covers the page and a capture listener on `window` stops every key, so no other feature sees input. `renderLinks` tells it about board changes (`refreshScan`).
+- Testing the Scanner: with the pointer captured, headless Chromium reports false movement for Playwright's mouse (headed doesn't), so dispatch `pointermove` with `movementX`/`movementY` on `#scan-layer`, as `scanner.spec.ts` does. It also refuses captures asked for in quick succession: start one scan per test where the capture matters.
 - `renderLinks` also draws frames, tiles and the lens: after membership, minimize or status changes call `renderLinks()` with no argument.
 - A card belongs to the first frame that lists it.
 - `renderFrames` writes an open frame's fitted box into the board.
