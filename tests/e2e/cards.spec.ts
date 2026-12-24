@@ -360,15 +360,9 @@ test.describe('resize', () => {
   test('drag the corner: width and height are saved; double-click resets', async ({ tb }) => {
     await bootBoard(tb, three);
     await resizeCard(tb, 'c1', 100, 50);
-    // v1-quirk: the height v1 ends with depends on the number of pointer
-    // moves. Every move sets min-height and autosizes the description; with
-    // one move to 105 + 50 = 155 px the empty description grows to 60.75 px
-    // and, on release, v1 raises `h` to the offsetHeight: 168 px, saved so.
-    // The stepped variant below pins the other outcome.
-    expect(await cardSize(tb, 'c1')).toEqual({ w: 364, h: 168 });
-    await expect(tb.page.locator('#desc-c1')).toHaveCSS('height', '60.75px');
+    expect(await cardSize(tb, 'c1')).toEqual({ w: 364, h: 155 });
     const sized = boardDoc('Edit', 1, [
-      cardDoc('c1', 1, 100, 200, 'One', { w: 364, h: 168 }),
+      cardDoc('c1', 1, 100, 200, 'One', { w: 364, h: 155 }),
       ...cardsOf(three).slice(1),
     ]);
     await tb.expectSaved(BOARD, sized);
@@ -379,13 +373,10 @@ test.describe('resize', () => {
     await tb.expectSaved(BOARD, three);
   });
 
-  test('the same drag in 12 pointer moves ends at the dragged height', async ({ tb }) => {
+  test('the same drag in 12 pointer moves ends at the same height (bug 25)', async ({ tb }) => {
     await bootBoard(tb, three);
     await resizeCard(tb, 'c1', 100, 50, 12);
-    // v1-quirk: see above. In small steps the description ends at 70 px,
-    // filling the card, and the card keeps the dragged 155 px.
     expect(await cardSize(tb, 'c1')).toEqual({ w: 364, h: 155 });
-    await expect(tb.page.locator('#desc-c1')).toHaveCSS('height', '70px');
     await tb.expectSaved(
       BOARD,
       boardDoc('Edit', 1, [
@@ -394,6 +385,47 @@ test.describe('resize', () => {
       ]),
     );
   });
+
+  const type = { id: 't1', prop: 'type', label: 'Decision', color: '#9a6bb4' };
+  const kinds: [string, Parameters<typeof cardDoc>[5]][] = [
+    ['only a title', {}],
+    ['a title and a type', { tags: [type] }],
+    ['a title, a type and a description', { tags: [type], desc: 'Hello' }],
+  ];
+  for (const [kind, extra] of kinds)
+    // Small and large: the description's growth used to be capped at three lines.
+    for (const dy of [0, 20, 50, 150])
+      test(`a card with ${kind}, ${dy} px taller, keeps its size on a board switch and a reload (bug 66)`, async ({
+        tb,
+        page,
+      }) => {
+        const doc = boardDoc('Edit', 1, [cardDoc('c1', 1, 100, 200, 'One', extra)]);
+        await bootBoard(tb, doc, { others: { b2: boardDoc('Other', 2) } });
+        const start = await cardSize(tb, 'c1');
+        const size = { w: 364, h: start.h + dy };
+        const more = tb.card('c1').locator('.desc-more');
+
+        await resizeCard(tb, 'c1', 100, dy, 12);
+        expect(await cardSize(tb, 'c1')).toEqual(size);
+        await expect(more).toBeHidden();
+        await tb.expectSaved(
+          BOARD,
+          boardDoc('Edit', 1, [cardDoc('c1', 1, 100, 200, 'One', { ...extra, ...size })]),
+        );
+        await tb.waitForSaved();
+
+        await page.evaluate(() => (location.hash = 'b-b2'));
+        await expect(page.locator('#cards .card')).toHaveCount(0);
+        await page.evaluate((id) => (location.hash = 'b-' + id), BOARD);
+        await expect(tb.card('c1')).toBeVisible();
+        expect(await cardSize(tb, 'c1')).toEqual(size);
+        await expect(more).toBeHidden();
+
+        await page.reload();
+        await expect(tb.card('c1')).toBeVisible();
+        expect(await cardSize(tb, 'c1')).toEqual(size);
+        await expect(more).toBeHidden();
+      });
 
   test('width is clamped to 200-720 px; height never cuts the content', async ({ tb }) => {
     await bootBoard(tb, three);
