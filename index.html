@@ -142,11 +142,19 @@
 
   <aside class="side" id="side" aria-label="Links and Focus list" hidden>
     <button class="side-close" id="side-close" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 4l6 6M10 4l-6 6"/></svg>Close</button>
-    <p class="side-empty" id="side-none">Select a card to see its links.</p>
+    <p class="side-empty" id="side-none">Select a card to see its links and comments.</p>
     <button class="side-card" id="side-card" type="button" title="Go to this card" hidden></button>
     <section id="side-links" hidden>
       <h3><button class="side-head" type="button" aria-expanded="true" aria-controls="side-links-body"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 5.5l3.5 3 3.5-3"/></svg><span>Links</span><span class="side-count"></span></button></h3>
       <div class="side-body" id="side-links-body"></div>
+    </section>
+    <section class="cmt-home" id="side-comments" hidden>
+      <h3><button class="side-head" type="button" aria-expanded="true" aria-controls="side-comments-body"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 5.5l3.5 3 3.5-3"/></svg><span>Comments</span><span class="side-count"></span></button><button class="cmt-btn" id="side-resolve" type="button" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.3l2.8 2.8L11 4.5"/></svg><span></span></button></h3>
+      <div class="side-body" id="side-comments-body"></div>
+    </section>
+    <section id="side-open">
+      <h3><button class="side-head" type="button" aria-expanded="true" aria-controls="side-open-body"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 5.5l3.5 3 3.5-3"/></svg><span>Open comments</span><span class="side-count"></span></button></h3>
+      <div class="side-body" id="side-open-body"></div>
     </section>
     <section id="side-focus">
       <h3><button class="side-head" type="button" aria-expanded="true" aria-controls="side-focus-body"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 5.5l3.5 3 3.5-3"/></svg><span>Focus</span><span class="side-count"></span></button></h3>
@@ -155,15 +163,18 @@
     <div class="side-foot">Hover lights the link · click flies there · <kbd>S</kbd> closes</div>
   </aside>
 
-  <section class="cmt" id="comments" role="dialog" aria-label="Comments" hidden>
+  <section class="cmt cmt-home" id="comments" role="dialog" aria-label="Comments" hidden>
     <div class="cmt-head"><b>Comments</b><span id="comments-num"></span>
       <button class="cmt-btn" id="comments-resolve" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.3l2.8 2.8L11 4.5"/></svg><span>Resolve</span></button>
+      <button class="cmt-x" id="comments-expand" type="button" title="Open in sidebar" aria-label="Open in sidebar"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M8 2.5h3.5V6M11.5 2.5l-4 4M6 3H3.5a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1H10a1 1 0 0 0 1-1V8"/></svg></button>
       <button class="cmt-x" id="comments-close" type="button" aria-label="Close comments"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 4l6 6M10 4l-6 6"/></svg></button>
     </div>
+    <div class="cmt-talk" id="comments-talk">
     <div class="cmt-list" id="comments-list"></div>
     <div class="cmt-state" id="comments-state" hidden></div>
     <div class="cmt-state locked" id="comments-warn" role="alert" hidden></div>
     <div class="cmt-field" id="comments-field"><textarea id="comments-text" rows="1" aria-label="Write a comment"></textarea><button id="comments-send" type="button" aria-label="Send comment"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 11.5v-9M3.5 6L7 2.5 10.5 6"/></svg></button></div>
+    </div>
   </section>
 
   <div class="lane-hint" id="lane-hint" role="status" hidden></div>

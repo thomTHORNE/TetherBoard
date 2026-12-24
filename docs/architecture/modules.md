@@ -343,7 +343,7 @@ export type Lens = 'all' | 'current' | 'focus';
 export function parseLens(raw: string | null): Lens;           // anything unknown is All
 export function lensFaded(lens, cards, frames, links): LensFaded; // cards and frames the lens fades, and noFocus
 ```
-- The filter's `is:<status>` keys match a card's own status (`filter.ts`, `statusOptions`).
+- The filter's `is:<status>` keys match a card's own status (`filter.ts`, `statusOptions`); `is:comments` matches a conversation that isn't resolved (`commentsOption`).
 
 ### 3.11 `lanes`
 - Added after v1 (docs/workflow-map.md row 6A, spec `docs/specs/lanes.md`). Pure, no state. Where each lane runs, in board coordinates; the saving rules are in `schema/clean.ts` (`cleanLanes`). Tests: `tests/unit/lanes/`, `tests/unit/schema/lanes.test.ts`.
@@ -913,6 +913,7 @@ Added after v1 (docs/workflow-map.md row 17A; design `docs/proposals/links-focus
 
 - **Redraw.** `refreshHighlights` calls `renderSidebar`, which every selection, link, status, title and sync redraw reaches. It compares what the rows show with what was drawn last and rebuilds only on a difference; during a card drag or resize it does nothing. "off screen" is worked out on a rebuild and once the view settles (`sideViewSettled`, from `applyView`), never per frame.
 - **Dot.** `.side-dot` is filled with the colour of the card's type tag (`cardType`, `--type-c`), hollow without one; `data-status` adds the Focus ring or fades a dropped card's. A done row ends in `.side-tick`.
+- **Comments (row 24C).** Comments holds what `features/comments/popover.ts` puts there: `sideComments()` names the card while the sidebar is open with Comments unfolded, `openSideComments()` is the popover's expand button. Open comments lists `openConversations`, with how many are new; after a comment is read or changed the popover calls `renderSidebar()` itself.
 - **Hover.** `store.sideHover` is the row under the pointer or the keyboard. With a link, `linkHighlighted` lights that link alone; `.side-hit` rings the card, or the tile it is behind.
 - **Room.** `sideWidth()` is what it covers. `freeWidth()` (`features/canvas`) is the rest, which flying, fitting, zoom buttons, `goToCard` and a new card use.
 - **State.** `tether-side`: `open` and `fold`, for every board. Below 760 px it covers the window, closes before a row flies, and is never restored open. Nothing is written into a board.
@@ -930,7 +931,7 @@ export function endScan(): void;
 
 ### 5.29 `features/comments` (`popover.ts`, `tab.ts`, `seen.ts`, `removed.ts`)
 
-- `popover.ts`: the conversation beside the selected card (`#comments`, static markup outside `#cards`, so writing in it doesn't hold back remote changes). `toggleComments(id)` (tab, C), `escapeComments()` (Esc: edit, then buttons, then close), `renderComments()` (from `refreshHighlights` and `applyEditable`; closes it when its card isn't selected any more, and rebuilds only when what it shows changed), `placeComments()` (from `applyView` and resize), `initComments()`. Private: the open card, the comment whose buttons show, and what is typed, by board and card. Every change goes through `change()`: save at once, checkpoint, and a refusal when the board would pass `MAX_BOARD_BYTES`.
+- `popover.ts`: a card's conversation. `#comments-talk` is one block of static markup outside `#cards` (so writing in it doesn't hold back remote changes) that moves between the popover `#comments` and `#side-comments-body`: `renderComments()` puts it in the sidebar whenever `sideComments()` names a card. `toggleComments(id)` (tab, C), `escapeComments()` (Esc: edit, then buttons, then close), `renderComments()` (from `refreshHighlights` and `applyEditable`; closes it when its card isn't selected any more, and rebuilds only when what it shows changed), `placeComments()` (from `applyView` and resize), `initComments()`. Private: the open card, the comment whose buttons show, and what is typed, by board and card. Every change goes through `change()`: save at once, checkpoint, and a refusal when the board would pass `MAX_BOARD_BYTES`.
 - `tab.ts`: `TAB_HTML`, `renderTab(el, card)` (from `updateCardEl`), `watchTab(el)` (moves the tab off the handles of a low card, `.cmt-low`).
 - `seen.ts`: `unseen(card)`, `markSeen(card)`, `forgetSeen(boardId)` on `tether-seen-v1-<board>`.
 - `noticeRemoved(before)`: after persistence applied a remote body, a toast with Undo when cards that are still there lost comments; `noticeDeleted(before)`: the same for a comment the user deleted. `initRemoved()` registers the Undo listener on the shared `#toast-undo`; showing the notice clears `store.tidyUndo`, so one click never does both.

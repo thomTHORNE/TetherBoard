@@ -1,7 +1,8 @@
-// The comments popover beside a card, and below 760 px the sheet from the
-// bottom (docs/proposals/card-comments.md section 2; mockups F1, S1, States,
-// Format, Phone and K6). It follows the selection: it shows the selected card's
-// conversation and closes when another is selected. What was typed stays, per
+// A card's conversation (docs/proposals/card-comments.md section 2; mockups F1,
+// G1, S1, States, Format, Phone and K6). It shows in one place: under Comments
+// in the sidebar while that is open, else in the popover beside the card, which
+// is a sheet from the bottom below 760 px. The popover follows the selection: it
+// closes when another card is selected. The sidebar keeps its last card. What was typed stays, per
 // card, until it is sent. It lies outside #cards, so writing in it doesn't hold
 // back remote changes to the card.
 import {
@@ -27,18 +28,23 @@ import { flyTo, freeWidth } from '../canvas/canvas';
 import { updateCardEl } from '../cards/cards';
 import { renderMarkdown } from '../cards/markdown-view';
 import { histCheckpoint } from '../history/history-ui';
+import { renderFilter } from '../filter/filter-ui';
 import { jumpTo } from '../links/links';
 import { flushNow, scheduleSave } from '../persistence/persistence';
 import { setSelected } from '../selection/selection';
 import { showToast } from '../shell/shell';
+import { openSideComments, renderSidebar, sideComments } from '../sidebar/sidebar';
 import { noticeDeleted } from './removed';
 import { markSeen, unseen } from './seen';
 
 interface Els {
   box: HTMLElement;
+  talk: HTMLElement;
   num: HTMLElement;
   resolve: HTMLButtonElement;
   resolveText: HTMLElement;
+  sideResolve: HTMLButtonElement;
+  sideBody: HTMLElement;
   list: HTMLElement;
   state: HTMLElement;
   warn: HTMLElement;
@@ -60,12 +66,14 @@ const COPY =
 const FULL = 'The board is nearly full, so this can’t be saved.';
 const LONG = `A comment can be at most ${COMMENT_MAX.toLocaleString('en-US')} characters.`;
 
-// Private feature state: the card whose comments show and its board; the
+// Private feature state: the card whose comments show, its board and whether
+// they show in the sidebar; the
 // comment whose buttons show; the ones that were new when it opened; what was
 // last drawn; and what is typed, by board and card.
 let cached: Els | null = null;
 let shown: string | null = null;
 let board: string | null = null;
+let inSide = false;
 let active: string | null = null;
 let drawn = '';
 const fresh = new Set<string>();
@@ -76,9 +84,12 @@ let editor: HTMLTextAreaElement | null = null;
 function els(): Els {
   cached ??= {
     box: query('#comments', HTMLElement),
+    talk: query('#comments-talk', HTMLElement),
     num: query('#comments-num', HTMLElement),
     resolve: query('#comments-resolve', HTMLButtonElement),
     resolveText: query('#comments-resolve span', HTMLElement),
+    sideResolve: query('#side-resolve', HTMLButtonElement),
+    sideBody: query('#side-comments-body', HTMLElement),
     list: query('#comments-list', HTMLElement),
     state: query('#comments-state', HTMLElement),
     warn: query('#comments-warn', HTMLElement),
@@ -100,30 +111,52 @@ function draft(): Draft {
 
 // ---------------------------------------------------------------- open, close
 
-/** Opens the card's comments, or closes them if they show. */
+/** Shows a card's conversation in the sidebar or the popover. */
+function show(id: string, side: boolean): void {
+  close();
+  shown = id;
+  board = store.currentId;
+  inSide = side;
+  const { box, talk, text, list, sideBody } = els();
+  (side ? sideBody : box).appendChild(talk);
+  box.hidden = side;
+  text.value = draft().text;
+  update();
+  size(text);
+  list.scrollTop = list.scrollHeight;
+}
+
+/** On a phone the keyboard would cover what is there to read. */
+function focusField(): void {
+  if (canEdit() && !narrow() && !byFinger()) (editor ?? els().text).focus({ preventScroll: true });
+}
+
+/** Opens the card's comments, or closes them if the popover shows them. */
 export function toggleComments(id: string): void {
   // A focused tab is inside #cards, which would hold back changes to the board.
   const a = document.activeElement;
   if (a instanceof HTMLElement && a.closest('#cards')) a.blur();
-  if (shown === id) {
+  if (shown === id && !inSide) {
     close();
     return;
   }
   const card = cardById(id);
   if (!card || (!card.comments && !canEdit())) return;
-  close();
+  if (!inSide) close();
   if (!(store.selected?.type === 'card' && store.selected.id === id))
     setSelected({ type: 'card', id });
-  shown = id;
-  board = store.currentId;
-  const { box, text, list } = els();
-  box.hidden = false;
-  text.value = draft().text;
-  renderComments();
-  size(text);
-  list.scrollTop = list.scrollHeight;
-  if (narrow()) keepCardInView();
-  if (canEdit() && !narrow() && !byFinger()) (editor ?? text).focus({ preventScroll: true });
+  // Selecting it brought it into the sidebar, if that shows comments.
+  if (!sideComments()) {
+    show(id, false);
+    if (narrow()) keepCardInView();
+  }
+  focusField();
+}
+
+/** Moves the popover's conversation into the sidebar. */
+function expand(): void {
+  openSideComments();
+  focusField();
 }
 
 function close(): void {
@@ -134,13 +167,14 @@ function close(): void {
   shown = active = editor = null;
   drawn = '';
   fresh.clear();
-  const { box, list, warn } = els();
-  if (box.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
-  box.hidden = warn.hidden = true;
+  const { box, talk, list, warn, sideResolve } = els();
+  if (talk.contains(document.activeElement) || box.contains(document.activeElement))
+    (document.activeElement as HTMLElement).blur();
+  box.hidden = warn.hidden = sideResolve.hidden = true;
   list.replaceChildren();
 }
 
-/** Esc: leaves the edit, or hides the comment's buttons, or closes. False if nothing was open. */
+/** Esc: leaves the edit, or hides the comment's buttons, or closes the popover. False if there was none of these. */
 export function escapeComments(): boolean {
   if (!shown) return false;
   const d = draft();
@@ -148,7 +182,8 @@ export function escapeComments(): boolean {
   else if (active) {
     active = null;
     renderComments();
-  } else close();
+  } else if (inSide) return false;
+  else close();
   return true;
 }
 
@@ -175,6 +210,8 @@ function change(card: Card, act: (c: Card) => boolean, adds = false): boolean {
   histCheckpoint();
   void flushNow();
   updateCardEl(card);
+  renderSidebar();
+  if (store.filterKeys.has('is:comments')) renderFilter();
   return true;
 }
 
@@ -358,23 +395,33 @@ function conversation(card: Card): HTMLElement[] {
   return out;
 }
 
+/** Whether the popover's card is still the selected one, and there to stand beside. */
+const besideCard = (): boolean =>
+  !!shown &&
+  board === store.currentId &&
+  !!cardById(shown) &&
+  store.selected?.type === 'card' &&
+  store.selected.id === shown &&
+  !minFrameOf(shown);
+
 /**
- * Brings the popover in line with the board and the selection, or closes it.
- * Every redraw of the highlights calls it, so it rebuilds the conversation only
- * when what it shows has changed.
+ * Brings the conversation in line with the board, the selection and the
+ * sidebar: moves it, or closes it. Every redraw of the highlights calls it,
+ * after the sidebar's own.
  */
 export function renderComments(): void {
-  if (!shown) return;
-  const card = cardById(shown);
-  if (
-    !card ||
-    board !== store.currentId ||
-    !(store.selected?.type === 'card' && store.selected.id === shown) ||
-    minFrameOf(shown)
-  ) {
-    close();
-    return;
-  }
+  const side = sideComments();
+  if (side) {
+    if (inSide && shown === side && board === store.currentId) update();
+    else show(side, true);
+  } else if (inSide || !besideCard()) close();
+  else update();
+}
+
+/** Rebuilds the conversation when what it shows has changed. */
+function update(): void {
+  const card = shown && cardById(shown);
+  if (!card) return;
   // Read as they arrive, unless the page itself is out of sight.
   if (document.visibilityState === 'visible') {
     const found = unseen(card);
@@ -382,6 +429,8 @@ export function renderComments(): void {
       found.forEach((c) => fresh.add(c.id));
       markSeen(card);
       updateCardEl(card);
+      // Its row there counts the new ones.
+      renderSidebar();
     }
   }
   const d = draft();
@@ -407,14 +456,20 @@ export function renderComments(): void {
 }
 
 function draw(card: Card): void {
-  const { box, num, resolve, resolveText, list, state, field, text } = els();
+  const { box, talk, num, resolve, resolveText, sideResolve, list, state, field, text } = els();
   const has = !!card.comments,
     done = !!card.commentsResolved,
     edits = canEdit();
   box.setAttribute('aria-label', 'Comments on card #' + card.num);
   box.classList.toggle('resolved', done);
+  talk.classList.toggle('resolved', done);
+  sideResolve.classList.toggle('resolved', done);
   num.textContent = '#' + card.num;
   resolve.hidden = !has || !edits;
+  sideResolve.hidden = !inSide || resolve.hidden;
+  // Beside the card's own title there, it has to say what it resolves.
+  sideResolve.querySelector('span')?.replaceChildren(done ? 'Reopen' : 'Resolve comments');
+  sideResolve.setAttribute('aria-label', done ? 'Reopen comments' : 'Resolve comments');
   resolveText.textContent = done ? 'Reopen' : 'Resolve';
   resolve.title = done ? 'Reopen comments' : 'Resolve comments';
   resolve.setAttribute('aria-label', resolve.title);
@@ -473,13 +528,17 @@ export function placeComments(): void {
     const hidden = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
     // Browsers also shrink the view a little for their own bars; a keyboard is taller.
     const writing = hidden > 100;
+    if (inSide) {
+      query('#side', HTMLElement).style.bottom = (writing ? hidden : 0) + 'px';
+      return;
+    }
     box.style.bottom = (writing ? hidden : 0) + 'px';
     box.style.maxHeight =
       writing && vv ? vv.height - 56 + 'px' : Math.round(window.innerHeight * 0.57) + 'px';
     return;
   }
   box.style.bottom = box.style.maxHeight = '';
-  const el = store.cardEls.get(shown);
+  const el = !inSide && store.cardEls.get(shown);
   if (!el) return;
   const card = el.getBoundingClientRect();
   const tab = el.querySelector('.cmt-tab')?.getBoundingClientRect() ?? card;
@@ -516,7 +575,8 @@ function onClick(e: MouseEvent): void {
   if (!card) return;
   if (t.closest('#comments-close')) return close();
   if (t.closest('#comments-send')) return send();
-  if (t.closest('#comments-resolve')) {
+  if (t.closest('#comments-expand')) return expand();
+  if (t.closest('#comments-resolve, #side-resolve')) {
     active = null;
     if (!change(card, card.commentsResolved ? reopenComments : resolveComments)) return;
     renderComments();
@@ -566,7 +626,8 @@ function onKeyDown(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
     e.preventDefault();
     e.stopPropagation();
-    escapeComments();
+    // In the sidebar there is nothing to close: Esc goes back to the board.
+    if (!escapeComments() && t instanceof HTMLElement) t.blur();
     return;
   }
   const typing = t === text || (t !== null && t === editor);
@@ -577,7 +638,9 @@ function onKeyDown(e: KeyboardEvent): void {
     else saveEdit();
     return;
   }
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || !(t instanceof Element)) return;
+  // The sidebar's own keys, on its headings and on S, are the board's as before.
+  if (inSide && (!t.closest('#comments-talk') || e.key.toLowerCase() === 's')) return;
   // The board's keys are for the board: Delete here must not delete the card.
   e.stopPropagation();
   if ((e.key === 'Enter' || e.key === ' ') && t instanceof HTMLElement) {
@@ -589,8 +652,11 @@ function onKeyDown(e: KeyboardEvent): void {
 
 export function initComments(): void {
   const { box, text } = els();
-  box.addEventListener('click', onClick);
-  box.addEventListener('keydown', onKeyDown);
+  // Its two homes, neither inside the other.
+  [box, query('#side-comments', HTMLElement)].forEach((home) => {
+    home.addEventListener('click', onClick);
+    home.addEventListener('keydown', onKeyDown);
+  });
   text.addEventListener('input', () => {
     if (!shown) return;
     draft().text = text.value;

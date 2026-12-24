@@ -10,6 +10,23 @@ const STATUS_COLORS: Readonly<Record<string, string>> = {
   dropped: '#7d7a75',
 };
 
+const COMMENTS_KEY = 'is:comments';
+
+const hasOpenComments = (card: Card): boolean => !!card.comments && !card.commentsResolved;
+
+/** "Open comments", when the typed text starts its name or `is:comments`, it isn't in the filter yet and some card has any. */
+export function commentsOption(
+  cards: readonly Card[],
+  keys: ReadonlySet<string>,
+  input: string,
+): BoardTag[] {
+  const q = input.trim().toLowerCase();
+  const count = cards.filter(hasOpenComments).length;
+  if (!q || !count || keys.has(COMMENTS_KEY)) return [];
+  if (![COMMENTS_KEY, 'comments', 'open comments'].some((s) => s.startsWith(q))) return [];
+  return [{ key: COMMENTS_KEY, prop: 'is', label: 'Open comments', color: '#7d7a75', count }];
+}
+
 /** Whether the card has a tag in the active filter. False when no filter is set. */
 export function matchesFilter(card: Card, keys: ReadonlySet<string>): boolean {
   // v1-quirk: with no keys, `card.tags` is never read, so a card without a
@@ -19,7 +36,9 @@ export function matchesFilter(card: Card, keys: ReadonlySet<string>): boolean {
   // A card's own status counts, a frame's does not.
   return (
     keys.size > 0 &&
-    (keys.has('is:' + cardStatus(card)) || card.tags.some((t) => keys.has(tagKey(t))))
+    (keys.has('is:' + cardStatus(card)) ||
+      (keys.has(COMMENTS_KEY) && hasOpenComments(card)) ||
+      card.tags.some((t) => keys.has(tagKey(t))))
   );
 }
 

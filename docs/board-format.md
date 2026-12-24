@@ -112,7 +112,7 @@ A card is Focus, Active, Done or Dropped. Done is still the `done` boolean; only
 - If a card holds both, the app shows the first match of: Dropped, Done, Focus, Active. The app never writes both: any status change in the UI keeps `done` and `status` exclusive.
 - To set a status, write the row above: to mark a card Done set `done: true` and remove `status`; to mark it Dropped set `status: "dropped"` and remove `done` (write `done: false`, as `done` is always present); Active removes both (`done: false`, no `status`). Remove the key rather than writing `null` or `"active"`: those are dropped on load, which also gives Active.
 - Old documents without `status` load unchanged.
-- A filter on status (`is:focus`, `is:active`, `is:done`, `is:dropped`) is a view setting and is not saved in the board.
+- A filter on status (`is:focus`, `is:active`, `is:done`, `is:dropped`) or on open comments (`is:comments`) is a view setting and is not saved in the board.
 
 ### Markdown in descriptions
 
