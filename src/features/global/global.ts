@@ -20,6 +20,7 @@ import { addCardAtCenter, deleteCard } from '../cards/cards';
 import { STATUSES } from '../../status/status';
 import { closeStatusMenu, setCardsStatus } from '../status/status-ui';
 import { toggleSidebar } from '../sidebar/sidebar';
+import { escapeComments, placeComments, toggleComments } from '../comments/popover';
 import { openActions } from '../field/action-list';
 import { deleteLane, laneEscape, startPlacing } from '../lanes/lanes-ui';
 import { query } from '../../util/dom';
@@ -74,7 +75,7 @@ export function initGlobal(): void {
     if (e.key === 'Escape') {
       if (store.editingTag) closeTagPop();
       else if (!boardPanel.hidden) closeBoardPanel();
-      else if (closeFrameMenu() || closeStatusMenu()) return;
+      else if (closeFrameMenu() || closeStatusMenu() || escapeComments()) return;
       else if (store.annotating && !typing) setAnnotating(null);
       else if (store.solo && !typing) endSolo();
       else if (store.selected || store.multi.size) setSelected(null);
@@ -117,6 +118,21 @@ export function initGlobal(): void {
     ) {
       e.preventDefault();
       if (!e.repeat) toggleSidebar();
+      return;
+    }
+    // C opens the selected card's comments; reading them is for viewers too.
+    if (
+      (e.key === 'c' || e.key === 'C') &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !typing &&
+      store.loaded &&
+      store.selected &&
+      store.selected.type === 'card'
+    ) {
+      e.preventDefault();
+      if (!e.repeat) toggleComments(store.selected.id);
       return;
     }
     if (typing || store.readOnly || !store.loaded) return;
@@ -232,5 +248,6 @@ export function initGlobal(): void {
   window.addEventListener('resize', () => {
     if (store.editingTag) placePop();
     if (!boardPanel.hidden) placeBoardPanel();
+    placeComments();
   });
 }

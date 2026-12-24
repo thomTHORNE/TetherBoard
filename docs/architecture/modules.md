@@ -369,6 +369,7 @@ export function lockOf(doc: unknown): boolean;
 
 - **Purpose:** the rules of card comments (`docs/specs/comments.md`): add, edit, delete, resolve, what is new or waiting, comments a remote body lost, and keeping comments out of undo.
 - **Pure:** yes; the functions that change a card mutate the card passed in, like `setCardStatus`. Signatures: section 2 of the spec.
+- Beside `comments.ts`: `refs.ts` (`linkCards`: card numbers in parsed text become `{ t: 'card' }`), `turns.ts` (`turnsOf`: name and time once per turn, day lines), `seen-store.ts` (`parseSeen`, `seenText`).
 - **Used by:** `changes` (the two ops), `history` (`withoutComments`), `features/history` (`keepComments`), `features/comments`.
 
 ## 4. Store
@@ -927,9 +928,12 @@ export function refreshScan(): void;
 export function endScan(): void;
 ```
 
-### 5.29 `features/comments` (`removed.ts`)
+### 5.29 `features/comments` (`popover.ts`, `tab.ts`, `seen.ts`, `removed.ts`)
 
-- `noticeRemoved(before)`: after persistence applied a remote body, a toast with Undo when cards that are still there lost comments. `initComments()` registers the Undo listener on the shared `#toast-undo`; showing the notice clears `store.tidyUndo`, so one click never does both.
+- `popover.ts`: the conversation beside the selected card (`#comments`, static markup outside `#cards`, so writing in it doesn't hold back remote changes). `toggleComments(id)` (tab, C), `escapeComments()` (Esc: edit, then buttons, then close), `renderComments()` (from `refreshHighlights` and `applyEditable`; closes it when its card isn't selected any more, and rebuilds only when what it shows changed), `placeComments()` (from `applyView` and resize), `initComments()`. Private: the open card, the comment whose buttons show, and what is typed, by board and card. Every change goes through `change()`: save at once, checkpoint, and a refusal when the board would pass `MAX_BOARD_BYTES`.
+- `tab.ts`: `TAB_HTML`, `renderTab(el, card)` (from `updateCardEl`), `watchTab(el)` (moves the tab off the handles of a low card, `.cmt-low`).
+- `seen.ts`: `unseen(card)`, `markSeen(card)`, `forgetSeen(boardId)` on `tether-seen-v1-<board>`.
+- `noticeRemoved(before)`: after persistence applied a remote body, a toast with Undo when cards that are still there lost comments; `noticeDeleted(before)`: the same for a comment the user deleted. `initRemoved()` registers the Undo listener on the shared `#toast-undo`; showing the notice clears `store.tidyUndo`, so one click never does both.
 - Private: the last notice (board id, text, what was lost).
 
 ## 6. Cross-cutting risks

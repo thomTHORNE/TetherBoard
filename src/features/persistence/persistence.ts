@@ -43,6 +43,7 @@ import { lsGet, lsSet } from '../../util/storage';
 import { sleep } from '../../util/async';
 import { stopLaneEditing } from '../lanes/lanes-ui';
 import { noticeRemoved } from '../comments/removed';
+import { renderComments } from '../comments/popover';
 
 interface PersistenceEls {
   app: HTMLElement;
@@ -248,6 +249,7 @@ export function applyEditable(): void {
     t.readOnly = off;
   });
   if (off) closeTagPop(true);
+  renderComments();
 }
 
 /**

@@ -25,9 +25,12 @@ import { setMulti, setSelected } from '../selection/selection';
 import { closeTagPop, openTagPop } from '../tags/tags';
 import { showToast } from '../shell/shell';
 import { closeBoardPanel } from '../boards/boards';
+import { toggleComments } from '../comments/popover';
+import { TAB_HTML, renderTab, watchTab } from '../comments/tab';
 import { openStatusMenu } from '../status/status-ui';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
+import { copyText } from '../../util/clipboard';
 import { uid } from '../../util/id';
 import { parseMarkdown } from '../../markdown/markdown';
 import {
@@ -163,6 +166,7 @@ export function createCardEl(card: Card): HTMLElement {
     '<ol class="pin-notes"></ol>' +
     '<button class="notes-more" type="button"><span></span></button>' +
     '<div class="tags"></div>' +
+    TAB_HTML +
     '<span class="resize" title="Drag to resize, double-click to reset" aria-hidden="true"><svg viewBox="0 0 9 9"><path d="M8 2L2 8M8 5.5L5.5 8"/></svg></span>' +
     '<span class="anchor" data-side="top"></span><span class="anchor" data-side="right"></span>' +
     '<span class="anchor" data-side="bottom"></span><span class="anchor" data-side="left"></span>';
@@ -185,6 +189,7 @@ export function createCardEl(card: Card): HTMLElement {
     (el.querySelector('.check') as HTMLButtonElement).disabled = true;
   }
   els().cardsLayer.appendChild(el);
+  watchTab(el);
   store.cardEls.set(card.id, el);
   return el;
 }
@@ -277,6 +282,7 @@ export function updateCardEl(card: Card): HTMLElement {
   );
   el.classList.toggle('multi', store.multi.has(card.id));
   renderTags(el, card);
+  renderTab(el, card);
   renderImage(el, card);
   el.classList.toggle('match', matchesFilter(card, store.filterKeys));
   return el;
@@ -521,50 +527,11 @@ export function startResize(
   handle.addEventListener('pointercancel', up);
 }
 
-/**
- * Copies `#num` (or `#num.pin`) and says so in a toast. Tries the synchronous
- * copy command first; if that is refused, the async clipboard, reporting the
- * copy as blocked if it fails or hasn't settled after 800 ms.
- */
+/** Copies `#num` (or `#num.pin`) and says so in a toast. */
 export function copyRef(card: Card, pin?: Pin | null): void {
   const ref = '#' + card.num + (pin ? '.' + pin.n : '');
-  const t = document.createElement('textarea');
-  t.value = ref;
-  t.style.position = 'fixed';
-  t.style.opacity = '0';
-  document.body.appendChild(t);
-  t.select();
-  let ok = false;
-  try {
-    ok = document.execCommand('copy');
-  } catch {
-    ok = false;
-  }
-  t.remove();
-  if (ok) {
-    showToast('Copied ' + ref, false);
-    return;
-  }
-  const blocked = (): void => showToast('Card ' + ref + ' (copy blocked here)', false);
-  if (!navigator.clipboard || !navigator.clipboard.writeText) {
-    blocked();
-    return;
-  }
-  let settled = false;
-  const late = setTimeout(() => {
-    if (!settled) blocked();
-  }, 800);
-  navigator.clipboard.writeText(ref).then(
-    () => {
-      settled = true;
-      clearTimeout(late);
-      showToast('Copied ' + ref, false);
-    },
-    () => {
-      settled = true;
-      clearTimeout(late);
-      blocked();
-    },
+  copyText(ref, (ok) =>
+    showToast(ok ? 'Copied ' + ref : 'Card ' + ref + ' (copy blocked here)', false),
   );
 }
 
@@ -760,6 +727,10 @@ function onClick(e: MouseEvent): void {
     // The number opens the status menu, which has Copy reference; a viewer who can't edit gets the copy at once.
     if (!canEdit()) copyRef(card);
     else openStatusMenu(card, numBtn);
+    return;
+  }
+  if (target.closest('.cmt-tab')) {
+    toggleComments(card.id);
     return;
   }
   if (target.closest('.desc-more')) {

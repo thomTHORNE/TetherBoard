@@ -155,6 +155,17 @@
     <div class="side-foot">Hover lights the link · click flies there · <kbd>S</kbd> closes</div>
   </aside>
 
+  <section class="cmt" id="comments" role="dialog" aria-label="Comments" hidden>
+    <div class="cmt-head"><b>Comments</b><span id="comments-num"></span>
+      <button class="cmt-btn" id="comments-resolve" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.3l2.8 2.8L11 4.5"/></svg><span>Resolve</span></button>
+      <button class="cmt-x" id="comments-close" type="button" aria-label="Close comments"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 4l6 6M10 4l-6 6"/></svg></button>
+    </div>
+    <div class="cmt-list" id="comments-list"></div>
+    <div class="cmt-state" id="comments-state" hidden></div>
+    <div class="cmt-state locked" id="comments-warn" role="alert" hidden></div>
+    <div class="cmt-field" id="comments-field"><textarea id="comments-text" rows="1" aria-label="Write a comment"></textarea><button id="comments-send" type="button" aria-label="Send comment"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 11.5v-9M3.5 6L7 2.5 10.5 6"/></svg></button></div>
+  </section>
+
   <div class="lane-hint" id="lane-hint" role="status" hidden></div>
   <div class="lane-run" id="lane-run" role="status" hidden></div>
   <input type="text" class="lane-title-input" id="lane-title-input" maxlength="80" placeholder="Lane title" aria-label="Lane title" autocomplete="off" hidden>
