@@ -1,5 +1,5 @@
 // Draws one Scanner heatmap (docs/proposals/scanner.md section 2): grey contour
-// lines for every card, blue ones for the cards near the crosshair's line, a
+// lines for every card, ink ones for the cards near the crosshair's line, a
 // solid edge for the cards it crosses, and the mark. The maths is in src/scanner/heat.ts.
 import type { Point } from '../../schema/types';
 import {
@@ -19,8 +19,8 @@ const THICK = 28;
 
 export interface Colours {
   grey: string;
-  blue: string;
-  mark: string;
+  /** The text's colour: what is lit, and the mark. No hue, as blue means enough elsewhere (Desktop 6c, B). */
+  ink: string;
 }
 
 export interface Heatmap {
@@ -35,7 +35,7 @@ export interface Heatmap {
 export function heatmap(canvas: HTMLCanvasElement, axis: Axis): Heatmap {
   let items: readonly ScanItem[] = [];
   let range: readonly [number, number] = [0, 0];
-  let colours: Colours = { grey: '', blue: '', mark: '' };
+  let colours: Colours = { grey: '', ink: '' };
   let grey: Curve = { from: 0, heights: new Float32Array(0) };
   let mark = 0,
     length = 0,
@@ -90,13 +90,12 @@ export function heatmap(canvas: HTMLCanvasElement, axis: Axis): Heatmap {
       g.globalAlpha = 0.6;
       contours(g, grey, start);
       g.globalAlpha = 1;
-      g.strokeStyle = colours.blue;
+      g.strokeStyle = colours.ink;
       const lit = curveOf(items, axis, range, scale, (r) => litWeight(r, axis, centre, reach));
       contours(g, lit, start);
-      g.fillStyle = colours.blue;
+      g.fillStyle = colours.ink;
       for (const [a, b] of crossed(items, axis, centre))
         g.fillRect(start + (a - range[0]) * scale, 0, Math.max(1.5, (b - a) * scale), 2.5);
-      g.fillStyle = colours.mark;
       g.fillRect(mark - 0.75, 0, 1.5, THICK);
     },
     boardAt: (px, centre) => centre[axis] + (px - mark) / scale,
