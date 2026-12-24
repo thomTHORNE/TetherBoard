@@ -88,7 +88,7 @@ One pull request (row 16).
 **Where it can go wrong**
 
 - **Input reaching the board.** While scanning, `#scan-layer` covers the page and takes the pointer, and capture listeners on `window` take keys and pastes before any feature sees them. The click that ends a scan must not select, deselect, pan or, as half of a double-click, create a card.
-- **The sidebar** (row 17A) covers the right heatmap, so it is out of sight while scanning and back after. The crosshair stays at the window's centre, not the centre of the room beside the sidebar.
+- **The sidebar** (row 17A) covers the right heatmap, so it is out of sight while scanning and back after. The crosshair stays at the window's centre, not the centre of the room beside the sidebar. Below 760 px the sidebar covers the whole window, so it covers the result of a scan too; the user decided on 2026-12-24 that a scan does not close it.
 - **Esc.** With the pointer captured the browser takes Esc itself and only reports that capture ended, so that event ends the scan. Solo, selection and menus must survive it.
 - **Recapture.** Browsers can refuse capture for a moment after Esc. The fallback covers it, and starts only once the browser has refused: until then a pointer resting at a screen edge must not set the board gliding.
 - **Speed on large boards.** Card boxes are measured once at the start and again after a board change, never per frame. The grey curve is computed once per change and only slid; the blue one is computed per frame.

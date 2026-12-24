@@ -1,6 +1,6 @@
 # Proposal: links and Focus sidebar
 
-Status: **agreed 2026-12-23**: the layout (5A, one sidebar with both lists) and rows 17A and 17B in `docs/workflow-map.md`.
+Status: **built 2026-12-23.** The user agreed the layout (5A, one sidebar with both lists) and rows 17A and 17B in `docs/workflow-map.md` the same day; row 17A merged in #39, row 17B in #41. What differs from the mockups is at the end of section 4.
 
 Mockups: the design canvas "TetherBoard toolbar options" (https://claude.ai/artifact/JyPDvycGgjhTWnFxQv5ctd), artboards Desktop 5A (the sidebar on a board) and Desktop 5C (its states). Desktop 5 (tabs) and 5B (two sidebars) were the alternatives.
 
@@ -23,6 +23,7 @@ Both lists share one sidebar because they are used together: a click on a Focus 
 - **Folding.** Each heading folds and keeps its count.
 - **View-only and locked boards** have all of it: it never writes.
 - **Touch and narrow windows.** The action list row opens it by tap. Below 760 px it covers the full width, has a close button, and closes after a click on a row, so the card can be seen.
+- **While the Scanner runs** (row 16) it is out of sight, as it would cover the right heatmap, and it comes back as it was. Below 760 px it then covers the board again until it is closed (decided by the user, 2026-12-24).
 
 ## 3. Code
 

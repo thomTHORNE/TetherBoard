@@ -58,7 +58,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | N / F / L | New card / new frame / place a lane (Tab picks the first lane's direction) | typing, view-only, locked (shows the lock note) |
 | M | Selected frame: minimize or open. Image card: annotate | typing; image cards also view-only, locked |
 | Shift+M | Solo the selected frame | typing |
-| S | Open or close the links and Focus sidebar | typing |
+| S | Open or close the links and Focus sidebar (Esc doesn't close it); works locked and view-only | typing |
 | Delete, Backspace | Delete selected pin, lane, cards, frame or link | typing, view-only, locked (shows the lock note) |
 | Ctrl/Cmd+A | Select visible cards (bug 49: Ctrl+Alt+A too); works when locked | typing, view-only |
 | Ctrl/Cmd+Z; Ctrl/Cmd+Y or Shift+Ctrl/Cmd+Z | Undo; redo | typing, view-only, locked (shows the lock note) |
@@ -96,6 +96,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 
 - park, archive, shelve → Dropped; highlight, spotlight → Focus status or Focus lens
 - crosshair, minimap, heatmap, fly around → Scanner
+- siblings, neighbours, linked cards, side panel, Focus list, jump to a linked card → the links and Focus sidebar
 - hide done → Current lens (fades) or an `is:` filter (rings)
 - group, box → frame; collapse → minimize; isolate → Solo
 - column, swimlane, divider → lane
@@ -117,7 +118,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 - The change inbox is a second db listener (`boards/<id>/changes`), only in db mode, not view-only; tests that count listeners expect it.
 - A parked remote body is merged against `pendingRemote.base` (the board as saved when it was parked), not `lastSavedJson`; the user's side wins conflicts (`sync/merge.ts`).
 - A remote body can't take away `contributed`: `keepMarks` (`sync/contributed.ts`) puts a lost mark back and saves it once. On a locked board it stays in memory until the save that unlocks it, so a reload before that loses it.
-- An open sidebar covers part of the canvas: centre and fit in `freeWidth()` (`features/canvas`), not the viewport's width.
+- An open sidebar covers part of the canvas: centre and fit in `freeWidth()` (`features/canvas`), not the viewport's width. While the Scanner runs CSS alone hides it: it is still open, and `sideWidth()` still gives its width.
 - View-only still allows the sidebar, minimize, Solo, lens, filter, theme.
 - Guards that stop a board edit ask `canEdit()` (not view-only, not locked); saving and the inbox listener ask `store.readOnly`, so the lock itself still saves.
 - The lock is in `store.meta`, so undo and redo never change it. Every `bodyOf()` caller keeps it: the open board passes `lockedNow()`, a stored body defaults to its own `lock`.
