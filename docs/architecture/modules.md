@@ -902,9 +902,10 @@ export function hideLockNote(): void;
 
 ### 5.27 `features/sidebar` (`sidebar.ts`)
 
-Added after v1 (docs/workflow-map.md row 17A; design `docs/proposals/links-focus-sidebar.md`, mockups Desktop 5A and 5C). `#side`: the card last selected, its links (`neighbours`, `src/graph/graph.ts`) and the Focus cards (`focusCards`, `src/status/status.ts`).
+Added after v1 (docs/workflow-map.md row 17A; design `docs/proposals/links-focus-sidebar.md`, mockups Desktop 5A, 5C, 5D and 5E). `#side`: the card last selected, its links (`neighbours`, `src/graph/graph.ts`) and the Focus cards (`focusCards`, `src/status/status.ts`).
 
 - **Redraw.** `refreshHighlights` calls `renderSidebar`, which every selection, link, status, title and sync redraw reaches. It compares what the rows show with what was drawn last and rebuilds only on a difference; during a card drag or resize it does nothing. "off screen" is worked out on a rebuild and once the view settles (`sideViewSettled`, from `applyView`), never per frame.
+- **Dot.** `.side-dot` is filled with the colour of the card's type tag (`cardType`, `--type-c`), hollow without one; `data-status` adds the Focus ring or fades a dropped card's. A done row ends in `.side-tick`.
 - **Hover.** `store.sideHover` is the row under the pointer or the keyboard. With a link, `linkHighlighted` lights that link alone; `.side-hit` rings the card, or the tile it is behind.
 - **Room.** `sideWidth()` is what it covers. `freeWidth()` (`features/canvas`) is the rest, which flying, fitting, zoom buttons, `goToCard` and a new card use.
 - **State.** `tether-side`: `open` and `fold`, for every board. Below 760 px it covers the window, closes before a row flies, and is never restored open. Nothing is written into a board.

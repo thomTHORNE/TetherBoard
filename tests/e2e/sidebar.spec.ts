@@ -3,10 +3,11 @@
 // only. Boards are seeded with the view at the origin; the window is 1280 × 720
 // and the sidebar 340 px wide, so the free part's centre is x = 470.
 import { boardDoc, cardDoc, expect, test, type Tether } from './fixtures';
-import { frameDoc, linkDoc } from './helpers/docs';
+import { customTag, frameDoc, linkDoc, typeTag } from './helpers/docs';
 import { bootBoard } from './helpers/editing';
 
-const focus = <T extends object>(c: T): T => ({ ...c, status: 'focus' });
+const withStatus = <T extends object>(c: T, status: string): T => ({ ...c, status });
+const focus = <T extends object>(c: T): T => withStatus(c, 'focus');
 const board = boardDoc(
   'Links',
   1,
@@ -167,6 +168,79 @@ test('the Focus list has the Focus cards by number and follows a status change',
   await focusRows(tb).nth(1).click();
   await expect(shown(tb)).toContainText('Gamma');
   await expect(links(tb)).toHaveCount(1);
+});
+
+/** What a row's dot looks like: its fill, its hollow line, its ring and how faded it is. */
+const dot = (tb: Tether, id: string, list = '#side-links') =>
+  tb.page.locator(`${list} .side-row[data-card="${id}"] .side-dot`).evaluate((e) => {
+    const s = getComputedStyle(e);
+    return {
+      fill: s.backgroundColor,
+      hollow: s.boxShadow !== 'none',
+      ring: s.outlineStyle === 'solid' ? s.outlineColor : '',
+      opacity: s.opacity,
+    };
+  });
+const CLEAR = 'rgba(0, 0, 0, 0)';
+const GOAL = 'rgb(56, 125, 201)';
+const RISK = 'rgb(210, 123, 45)';
+const ACCENT = 'rgb(39, 131, 222)';
+
+test('a dot has the colour of the card type, and a ring when the card is in Focus', async ({
+  tb,
+}) => {
+  await bootBoard(
+    tb,
+    boardDoc(
+      'Dots',
+      1,
+      [
+        cardDoc('A', 1, 80, 150, 'Alpha'),
+        cardDoc('T', 2, 480, 60, 'Typed', { tags: [typeTag('t1', 'Goal')] }),
+        focus(cardDoc('F', 3, 480, 160, 'Typed, Focus', { tags: [typeTag('t2', 'Risk')] })),
+        focus(cardDoc('N', 4, 480, 260, 'No type, Focus')),
+        // A tag that isn't a type has a colour too, and it says nothing here.
+        cardDoc('C', 5, 480, 360, 'Custom', { tags: [customTag('t3', 'later', '#cf5148')] }),
+        cardDoc('D', 6, 480, 460, 'Done', { done: true, tags: [typeTag('t4', 'Goal')] }),
+        withStatus(
+          cardDoc('X', 7, 480, 560, 'Dropped', { tags: [typeTag('t5', 'Goal')] }),
+          'dropped',
+        ),
+      ],
+      { links: ['T', 'F', 'N', 'C', 'D', 'X'].map((id) => linkDoc('l' + id, 'A', id)) },
+    ),
+  );
+  await press(tb, 's');
+  await select(tb, 'A');
+  const plain = { hollow: false, ring: '', opacity: '1' };
+  expect(await dot(tb, 'T')).toEqual({ ...plain, fill: GOAL });
+  expect(await dot(tb, 'F')).toEqual({ ...plain, fill: RISK, ring: ACCENT });
+  expect(await dot(tb, 'F', '#side-focus')).toEqual({ ...plain, fill: RISK, ring: ACCENT });
+  expect(await dot(tb, 'N')).toEqual({ ...plain, fill: CLEAR, hollow: true, ring: ACCENT });
+  expect(await dot(tb, 'C')).toEqual({ ...plain, fill: CLEAR, hollow: true });
+  expect(await dot(tb, 'D')).toEqual({ ...plain, fill: GOAL });
+  expect(await dot(tb, 'X')).toEqual({ ...plain, fill: GOAL, opacity: '0.5' });
+  // Only a done card has the tick.
+  await expect(row(tb, 'D').getByRole('img', { name: 'Done' })).toBeVisible();
+  await expect(side(tb).getByRole('img', { name: 'Done' })).toHaveCount(1);
+});
+
+test('a dot follows a change of the card type', async ({ tb, page }) => {
+  await bootBoard(
+    tb,
+    boardDoc('Dots', 1, [
+      focus(cardDoc('A', 1, 80, 150, 'Alpha', { tags: [typeTag('t1', 'Goal')] })),
+    ]),
+  );
+  await press(tb, 's');
+  const fill = async () => (await dot(tb, 'A', '#side-focus')).fill;
+  expect(await fill()).toBe(GOAL);
+  await tb.card('A').locator('.tag').click();
+  await page.locator('#tag-pop').locator('[data-type="Risk"]').click();
+  await expect.poll(fill).toBe(RISK);
+  await tb.card('A').locator('.tag').click();
+  await page.locator('#tag-remove').click();
+  await expect.poll(fill).toBe(CLEAR);
 });
 
 test('a card behind a minimized frame is reached: its frame opens', async ({ tb, page }) => {
