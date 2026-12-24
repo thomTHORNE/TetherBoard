@@ -1,9 +1,11 @@
 // The links and Focus sidebar (docs/proposals/links-focus-sidebar.md, row 17A;
-// mockups Desktop 5A and 5C): the selected card's links, and the board's Focus
-// cards. It only reads the board, so it works on view-only and locked ones;
-// whether it is open and what is folded is this viewer's, for every board.
+// mockups Desktop 5A, 5C, 5D and 5E): the selected card's links, and the
+// board's Focus cards. It only reads the board, so it works on view-only and
+// locked ones; whether it is open and what is folded is this viewer's, for
+// every board.
 import type { Card } from '../../schema/types';
 import { SIDE_KEY } from '../../schema/keys';
+import { cardType } from '../../schema/tags';
 import { neighbours } from '../../graph/graph';
 import type { Neighbour } from '../../graph/graph';
 import { cardStatus, focusCards, statusLabel } from '../../status/status';
@@ -19,6 +21,7 @@ const ICON = {
   in: 'M12 7H2M5.5 3.5L2 7l3.5 3.5',
   both: 'M2 7h10M4.5 4.5L2 7l2.5 2.5M9.5 4.5L12 7l-2.5 2.5',
   none: 'M2 7h10',
+  done: 'M3 7.5l2.7 2.7L11 4.5',
 } as const;
 const PARTS = ['links', 'focus'] as const;
 type Part = (typeof PARTS)[number];
@@ -72,32 +75,49 @@ function make(tag: string, cls: string, text = ''): HTMLElement {
 
 const titleOf = (c: Card): string => c.title.trim() || 'Untitled card';
 
+function svgEl(icon: keyof typeof ICON): SVGSVGElement {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 14 14');
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', ICON[icon]);
+  svg.appendChild(p);
+  return svg;
+}
+
 function rowEl(card: Card, icon?: keyof typeof ICON, link?: Neighbour['link']): HTMLElement {
   const b = make('button', 'side-row');
   b.setAttribute('type', 'button');
   b.dataset.card = card.id;
   b.title = titleOf(card) + (link?.label ? ' (' + link.label + ')' : '');
   if (icon) {
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 14 14');
+    const svg = svgEl(icon);
     svg.setAttribute('aria-hidden', 'true');
-    const p = document.createElementNS(NS, 'path');
-    p.setAttribute('d', ICON[icon]);
-    svg.appendChild(p);
     b.appendChild(svg);
   }
   const st = cardStatus(card);
   const dot = make('span', 'side-dot');
   dot.dataset.status = st;
+  // As on the card: any type tag, and the colour it was saved with.
+  const type = cardType(card);
+  dot.classList.toggle('typed', !!type);
+  if (type) dot.style.setProperty('--type-c', type.color);
   b.append(
     dot,
     make('span', 'side-num', '#' + card.num),
     make('span', 'side-title', titleOf(card)),
   );
   b.classList.toggle('dropped', st === 'dropped');
+  b.classList.toggle('done', st === 'done');
   if (link) {
     b.dataset.link = link.id;
     b.appendChild(link.label ? make('small', '', link.label) : make('small', 'side-off'));
+  }
+  if (st === 'done') {
+    const tick = svgEl('done');
+    tick.classList.add('side-tick');
+    tick.setAttribute('role', 'img');
+    tick.setAttribute('aria-label', 'Done');
+    b.appendChild(tick);
   }
   return b;
 }
@@ -163,7 +183,7 @@ export function renderSidebar(): void {
   const near = neighbours(card ? store.state.links : [], card ? card.id : '');
   const focus = focusCards(store.state.cards);
   const face = (c: Card | undefined): unknown =>
-    c && [c.id, c.num, c.title, cardStatus(c), c.x, c.y];
+    c && [c.id, c.num, c.title, cardStatus(c), cardType(c)?.color, c.x, c.y];
   const rows = (list: Neighbour[]): unknown =>
     list.map((n) => [n.link.id, n.link.dir, n.link.label, face(cardById(n.card))]);
   const sig = JSON.stringify([
