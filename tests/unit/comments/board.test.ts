@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { keepComments, withoutComments } from '../../../src/comments/comments';
 import type { Board, Card } from '../../../src/schema/types';
 import { deepFreeze } from '../shared/common';
-import { card, comment, hasNoCommentKeys, mine } from './fixtures';
+import { card, comment, hasNoCommentKeys, idsOf, mine } from './fixtures';
 
 const board = (cards: Card[]): Board => ({
   cards,
@@ -82,12 +82,14 @@ describe('keepComments', () => {
     expect(out).toEqual(snapshot());
   });
 
-  it('takes the first of two cards with the same id', () => {
+  it('matches cards that share an id in turn, so neither takes the other’s comments', () => {
+    const old = board([card('d'), card('d', { comments: [comment('old', 1)] }), card('d')]);
     const now = deepFreeze([
-      card('c1', { comments: [comment('first', 1)] }),
-      card('c1', { comments: [comment('second', 2)] }),
+      card('d', { comments: [comment('first', 1)] }),
+      card('d', { comments: [comment('second', 2)] }),
     ]);
-    expect(cardOf(keepComments(snapshot(), now), 'c1').comments).toEqual([comment('first', 1)]);
+    const out = keepComments(deepFreeze(old), now);
+    expect(out.cards.map(idsOf)).toEqual([['first'], ['second'], []]);
   });
 
   it('matches ids such as __proto__ and constructor only when they are really there', () => {

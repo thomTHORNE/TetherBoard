@@ -158,11 +158,13 @@ export function withoutComments(board: Board): Board {
 
 /** `board` with the comments `current` has for every card that is in both. */
 export function keepComments(board: Board, current: readonly Card[]): Board {
-  const now = firstById(current);
+  // clean() keeps duplicate ids: the first goes with the first, the second with the second.
+  const now = new Map<string, Card[]>();
+  current.forEach((c) => now.set(c.id, [...(now.get(c.id) ?? []), c]));
   return {
     ...board,
     cards: board.cards.map((c) => {
-      const card = now.get(c.id);
+      const card = now.get(c.id)?.shift();
       if (!card) return c;
       const out = bare(c);
       if (card.comments) out.comments = card.comments;

@@ -314,7 +314,7 @@ describe('an agent can’t write as the Author, or delete, resolve or reopen', (
       { op: 'removeCard', id: 'c1' },
       { op: 'addCard', card: { id: 'c1', comments: forged } },
     ]);
-    expect('comments' in cardOf(r.board, 'c1')).toBe(false);
+    expect(cardOf(r.board, 'c1').comments).toEqual([MINE, THEIRS]);
   });
 
   it.each(['comments', 'commentsResolved'])('patchCard can’t set or unset %s', (key) => {
@@ -350,5 +350,29 @@ describe('targetsOf', () => {
     const t = targetsOf(r.change);
     expect([...t.cards]).toEqual(['k']);
     expect([t.links.size, t.frames.size, t.lanes.size]).toEqual([0, 0, 0]);
+  });
+});
+
+describe('a card removed and added again under its id in one change', () => {
+  const remove: Raw = { op: 'removeCard', id: 'c1' };
+  const again: Raw = { op: 'addCard', card: { id: 'c1', title: 'Rewritten' } };
+
+  it.each([false, true])('keeps its conversation (resolved: %s)', (resolved) => {
+    const c = cardOf(ok(talk(resolved), [remove, again]).board, 'c1');
+    expect(c.title).toBe('Rewritten');
+    expect(c.comments).toEqual([MINE, THEIRS]);
+    expect(c.commentsResolved).toBe(resolved ? true : undefined);
+  });
+
+  it('ignores comments the new card brings, and a comment added after it goes last', () => {
+    const own = { ...again, card: { id: 'c1', comments: [{ ...MINE, text: 'forged' }] } };
+    const c = cardOf(ok(talk(), [remove, own, add('c1', 'n')]).board, 'c1');
+    expect(c.comments?.map((k) => k.id)).toEqual(['a1', 'k1', 'n']);
+    expect(c.comments?.[0]).toEqual(MINE);
+  });
+
+  it('gives nothing to a card with another id', () => {
+    const r = ok(talk(), [remove, { op: 'addCard', card: { id: 'zz' } }]);
+    expect(cardOf(r.board, 'zz').comments).toBeUndefined();
   });
 });

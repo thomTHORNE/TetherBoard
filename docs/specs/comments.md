@@ -62,7 +62,7 @@ export function keepComments(board: Board, current: readonly Card[]): Board;
 - `agentMessage`: exactly `On my TetherBoard board "{name}" (boards/{id}), read the comments on card #{num} "{title}" and reply there as a comment. Don't change the card itself.` A blank title gives `card #{num} and reply there…` without quotes **(O)**.
 - `lostComments`: for each card id that is in both lists, the comments whose id is in `before` and not in `after`; cards that lost none are left out. `resolved`: whether the card in `before` was resolved. A card missing from `after` is not reported (it was deleted, and undo covers that).
 - `restoreComments`: puts the lost comments back on the cards that still exist, skipping ids already there, then sorts that card's comments by `at` (stable, those present first). `commentsResolved` comes back only if the card had no comments left and `resolved` was true.
-- `withoutComments`: a copy whose cards lack both keys. `keepComments`: a copy of `board` in which every card whose id is in `current` has exactly `current`'s two keys (both gone if `current` has none), and every other card keeps its own. Neither mutates its inputs. With duplicate card ids in `current` the first counts.
+- `withoutComments`: a copy whose cards lack both keys. `keepComments`: a copy of `board` in which every card whose id is in `current` has exactly `current`'s two keys (both gone if `current` has none), and every other card keeps its own. Neither mutates its inputs. Cards that share an id are matched in turn, the first with the first (review of row 24A, finding 2).
 
 ## 3. Change inbox: `src/changes/changes.ts`
 
@@ -72,7 +72,7 @@ export function keepComments(board: Board, current: readonly Card[]): Board;
 | `editComment` | `card`; `id`; `text` string | Changes the text of a Contributor comment | the same text: no-op. Missing card: `no such card`. Missing comment: `no such comment`. An Author comment: `not yours`, whatever the text |
 
 - Checked while parsing: a missing or wrong field is `bad field: <name>`; blank text is `bad field: text`; text over `COMMENT_MAX` is `comment too long` (never cut silently, so the agent can shorten it) **(O)**.
-- `addCard`: `comments` and `commentsResolved` in the card are ignored, so an agent can't write as the Author.
+- `addCard`: `comments` and `commentsResolved` in the card are ignored, so an agent can't write as the Author. A card the same change removed earlier keeps its conversation when it is added again under the same id: the change is one undo step in which the card never went away, so undo could not bring it back (review of row 24A, finding 1).
 - `patchCard` already rejects both keys (`field not allowed: …`). There is no op to delete, resolve or reopen: `bad op`.
 - `targetsOf`: both ops touch their card, so they wait while the user holds it.
 - `applyChange` gets an optional fourth argument `now: number = Date.now()`. `reapply` stays idempotent: the id exists.
@@ -114,6 +114,7 @@ End-to-end (`tests/e2e/comments.spec.ts`, fake runtime), reading the saved docum
 - a change with `addComment` saves a Contributor comment on a card, is marked applied, adds no undo step, and Ctrl+Z after it undoes the user's earlier edit and keeps the comment;
 - delete a card with comments, Ctrl+Z: it is back with them; redo and undo again, the same;
 - a remote body without the comments while idle: the notice, Undo puts them back in the document, and a second click or another board changes nothing; the same for a body parked while typing;
+- after that Undo, the card deleted at once and Ctrl+Z: it is back with its comments;
 - a remote body that deletes the whole card: no notice;
 - a locked board: `addComment` is rejected with `locked`, and a remote body without comments shows no notice;
 - `editComment` on an Author comment is rejected with `not yours`, and the document is unchanged;

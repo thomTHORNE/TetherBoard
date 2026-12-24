@@ -244,8 +244,15 @@ function patch(target: object, op: { set?: Rec; unset?: string[] }): void {
 const laneKept = (w: Board, id: string): string | undefined =>
   clean(w).lanes?.some((l) => l.id === id) ? undefined : 'lane not kept';
 
+interface Ctx {
+  name: string;
+  at: number;
+  /** Cards this change removed, by id. */
+  removed: Map<string, Card>;
+}
+
 /** Runs one op on the working board `w`, which is already clean. Returns a reason to reject. */
-function step(w: Board, op: ChangeOp, ctx: { name: string; at: number }): string | undefined {
+function step(w: Board, op: ChangeOp, ctx: Ctx): string | undefined {
   const card = (id: string): Card | undefined => byId(w.cards, id);
   switch (op.op) {
     case 'addCard': {
@@ -258,6 +265,11 @@ function step(w: Board, op: ChangeOp, ctx: { name: string; at: number }): string
       // Comments come in by their own op only, so an agent can't write as the Author.
       delete added.comments;
       delete added.commentsResolved;
+      // Removed and added again is one undo step in which the card never went away, so
+      // undo would not bring its conversation back.
+      const old = ctx.removed.get(op.card.id);
+      if (old?.comments) added.comments = old.comments;
+      if (old?.commentsResolved) added.commentsResolved = true;
       w.cards.push(added);
       w.seq = Math.max(w.seq, num);
       return;
@@ -304,9 +316,12 @@ function step(w: Board, op: ChangeOp, ctx: { name: string; at: number }): string
       );
       return;
     }
-    case 'removeCard':
-      w.cards = w.cards.filter((c) => c.id !== op.id);
+    case 'removeCard': {
+      const c = card(op.id);
+      if (c) ctx.removed.set(op.id, c);
+      w.cards = w.cards.filter((x) => x.id !== op.id);
       return;
+    }
     case 'addComment': {
       const c = card(op.card);
       if (!c) return NO_CARD;
@@ -403,7 +418,11 @@ export function applyChange(
   const before = JSON.stringify(clean(w));
   // A comment is dated when its change was written, but never in the future.
   const at = Date.parse(change.at);
-  const ctx = { name: meta.name, at: Number.isNaN(at) ? now : Math.min(at, now) };
+  const ctx: Ctx = {
+    name: meta.name,
+    at: Number.isNaN(at) ? now : Math.min(at, now),
+    removed: new Map(),
+  };
   for (let i = 0; i < change.ops.length; i++) {
     const reason = step(w, change.ops[i], ctx);
     if (reason) return { ok: false, error: { op: i, reason } };

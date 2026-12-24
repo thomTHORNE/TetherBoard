@@ -322,7 +322,7 @@ Ops. Objects hold the fields of sections 5 and 6, cleaned like any body. "No-op"
 | `addTag` | `card`, `tag` (needs `id`) | Appends; a type tag replaces the card's type tag. No-op: tag id on card |
 | `removeTag` | `card`, one of `tag` (id) or `label` | No-op: nothing matches |
 | `addComment` | `card`, `comment` (`id`, `text`) | Appends a comment by the Contributor and reopens a resolved conversation. The app sets `by` and `at`. Blank text, or over 4,000 characters, rejects. Missing card rejects. No-op: id on card |
-| `editComment` | `card`, `id`, `text` | Your own comments only: another's rejects (`not yours`), and so do a missing comment, blank text and over 4,000 characters |
+| `editComment` | `card`, `id`, `text` | Your own comments only: another's rejects (`not yours`), and so do a missing comment, blank text and over 4,000 characters. No-op: same text |
 | `removeCard` | `id` | Its links and frame membership go. No-op: missing |
 | `addLink` | `link` (`id`, `a`, `b`) | `dir` defaults to `forward`. `a`, `b` must be different cards, else rejected. No-op: id exists |
 | `patchLink` | `id`, `set`, `unset` | `set`: `dir as bs label am bm`. `unset`: `as bs label am bm`. Missing rejects |

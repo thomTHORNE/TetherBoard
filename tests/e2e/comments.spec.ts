@@ -392,6 +392,24 @@ test.describe('the "comments removed" notice', () => {
     await expect(tb.page.locator('#undo')).toBeDisabled();
   });
 
+  test('a card deleted right after the notice’s Undo comes back with its comments', async ({
+    tb,
+  }) => {
+    await bootBoard(tb, talked(), { clock: 'manual' });
+    await remoteBoard(tb, silent());
+    await expectNotice(tb, '3 comments removed');
+    // No tick in between: the 500 ms checkpoint has not run.
+    await toastUndo(tb).click();
+    await tb.selectCard('c1');
+    await press(tb, 'Delete');
+    await settle(tb);
+    tb.expectDoc(await saved(tb), plan([commented(two(), [m3], true)]));
+
+    await press(tb, 'ControlOrMeta+z');
+    await settle(tb);
+    tb.expectDoc(await saved(tb), talked());
+  });
+
   test('a body parked while the user types gives the notice after blur, and Undo restores', async ({
     tb,
   }) => {
