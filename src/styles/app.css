@@ -943,10 +943,9 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 button.act { cursor: pointer; }
 button.act:not(:disabled):hover { background: var(--hover); }
 .act:focus-visible { outline: none; background: var(--accent-soft); }
-/* Not now is grey with its key; planned is grey with the word. */
-button.act:disabled, .act[aria-disabled] { color: var(--faint); cursor: default; }
+/* Not now is grey with its key. */
+button.act:disabled { color: var(--faint); cursor: default; }
 button.act:disabled kbd { color: inherit; }
-.planned { flex: none; padding: 1px 7px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 11.5px; font-weight: 500; line-height: 18px; color: var(--muted); }
 .by-click { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); }
 .by-click svg { width: 12px; height: 12px; stroke: var(--faint); }
 .act-row { display: flex; align-items: center; padding-right: 8px; border-radius: 6px; }
