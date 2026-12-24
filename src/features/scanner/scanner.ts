@@ -138,8 +138,7 @@ function setUp(): void {
   const css = getComputedStyle(view);
   const colours = {
     grey: css.getPropertyValue('--scan-heat'),
-    blue: css.getPropertyValue('--accent'),
-    mark: css.getPropertyValue('--fg'),
+    ink: css.getPropertyValue('--fg'),
   };
   maps.x.setUp(items, bounds, w / 2 - across.getBoundingClientRect().left, colours);
   maps.y.setUp(items, bounds, h / 2 - down.getBoundingClientRect().top, colours);
