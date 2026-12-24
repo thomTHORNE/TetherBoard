@@ -35,3 +35,6 @@ export const MIN_W = 200;
 export const MAX_W = 720;
 export const IMG_MAX_W = 1400;
 export const IMG_W = 480;
+
+/** Longest comment text, in UTF-16 units. */
+export const COMMENT_MAX = 4000;

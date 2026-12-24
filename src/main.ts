@@ -42,6 +42,7 @@ import { initSidebar } from './features/sidebar/sidebar';
 import { initLanes } from './features/lanes/lanes-ui';
 import { initScanner } from './features/scanner/scanner';
 import { initChanges } from './features/changes/changes';
+import { initComments } from './features/comments/removed';
 import { query } from './util/dom';
 
 const viewport = query('#viewport', HTMLElement);
@@ -90,6 +91,10 @@ initSidebar();
 // New since v1; its listeners are on lane elements and its own controls, plus
 // a capture press and keydown that act only while a lane is being placed.
 initLanes();
+
+/* ---------- comments ---------- */
+// New since v1: only the "comments removed" toast's Undo so far.
+initComments();
 
 /* ---------- change inbox ---------- */
 // New since v1: only registers its hooks; it listens once a board is open.
