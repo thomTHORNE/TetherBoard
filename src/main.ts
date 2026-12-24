@@ -40,6 +40,7 @@ import { initTheme } from './features/theme/theme';
 import { initLens } from './features/status/lens-ui';
 import { initSidebar } from './features/sidebar/sidebar';
 import { initLanes } from './features/lanes/lanes-ui';
+import { initScanner } from './features/scanner/scanner';
 import { initChanges } from './features/changes/changes';
 import { query } from './util/dom';
 
@@ -103,6 +104,10 @@ initCleanImages();
 
 /* ---------- canvas: pan, pinch, wheel, create ---------- */
 initCanvas();
+
+/* ---------- scanner ---------- */
+// New since v1: its listeners are its row's, and on a running scan's own layer.
+initScanner();
 
 /* ---------- toolbar + keys ---------- */
 initNewCardButton();

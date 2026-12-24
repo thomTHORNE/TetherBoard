@@ -99,12 +99,11 @@ test('planned rows and other keys do nothing, and the board does not see them', 
   const planned = list(tb).locator('[aria-disabled="true"]');
   await expect(planned).toHaveText([
     /^Link selected cards\s*Planned$/,
-    /^Scanner\s*Planned$/,
     /^Changes from outside\s*Planned$/,
   ]);
   await expect(planned.locator('kbd, button')).toHaveCount(0);
   await planned.first().click({ force: true });
-  await press(tb, 'c', 'x', 'r', 'Delete', '3');
+  await press(tb, 'c', 'j', 'r', 'Delete', '3');
   await expect(list(tb)).toBeVisible();
   await expect(tb.cards).toHaveCount(2);
   await expect(tb.card('c1')).toHaveClass(/\bselected\b/);
@@ -116,7 +115,7 @@ test('arrows walk the rows that can run, and Enter runs one', async ({ tb }) => 
   await press(tb, 'Space', 'ArrowDown');
   const at = () => tb.page.evaluate(() => document.activeElement?.id);
   const seen = [await at()];
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 13; i++) {
     await press(tb, 'ArrowDown');
     seen.push(await at());
   }
@@ -132,11 +131,13 @@ test('arrows walk the rows that can run, and Enter runs one', async ({ tb }) => 
     'zoom-fit',
     'zoom-out',
     'side-toggle',
+    'scanner',
     'field-boards',
     'theme-btn',
     'lock-toggle',
   ]);
-  await press(tb, 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowRight');
+  for (let i = 0; i < 5; i++) await press(tb, 'ArrowUp');
+  await press(tb, 'ArrowRight', 'ArrowRight');
   expect(await at()).toBe('zoom-in');
   await press(tb, 'Enter');
   await expect(tb.page.locator('#zoom-level')).toHaveText('120%');
@@ -232,7 +233,7 @@ test('search finds actions last, and Enter runs one', async ({ tb }) => {
   await press(tb, 'Escape', 'Escape');
   await board0(tb);
   await press(tb, 'Space', 'Space');
-  await tb.page.keyboard.type('scan');
+  await tb.page.keyboard.type('changes');
   await expect(menu(tb)).toContainText('Nothing matches');
 });
 

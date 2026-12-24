@@ -39,6 +39,8 @@
   --shadow-card-hover: 0px 8px 12px 0px #19191907, 0px 2px 6px 0px #19191907, 0px 0px 0px 1px #2a1c001f;
   --shadow-lift: 0px 20px 24px 0px #1919190d, 0px 5px 8px 0px #19191907, 0px 0px 0px 1px #2a1c0012;
   --shadow-pop: 0px 14px 28px -6px #0000001a, 0px 2px 4px -1px #0000000f, 0 0 0 1px #1c13011c;
+  /* The Scanner's hairlines, ticks and grey contours (Desktop 6, 6b). */
+  --scan-line: #dedcd8; --scan-tick: #bab7b1; --scan-heat: #6b6863;
   --lane: #9f9b94; --lane-pill: #e2e0db; --lane-ink: #3f3d39; --lane-sub-ink: #4f4c48; --lane-sub-edge: #aeaaa3;
   --font-body: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
   --font-display: var(--font-body);
@@ -52,6 +54,7 @@
     --accent: #2783de; --accent-hover: #3b8fe4; --accent-ink: #ffffff; --accent-soft: #233850; --link: #9f7c36; --link-hi: #d5a33e; --done: #2783de;
     --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525; --lock-ink: #e0b25a; --lock-soft: #3d311d;
     --from: #4a4945; --from-ink: #f0efed; --from-focus: #a5d0f8; --from-hover: #5f5e59;
+    --scan-line: #343432; --scan-tick: #55544f; --scan-heat: #ada9a3;
     --lane: #75726c; --lane-pill: #3c3b38; --lane-ink: #d6d3cd; --lane-sub-ink: #c9c6c0; --lane-sub-edge: #6a6762;
     --shadow-card: 0px 0px 0px 1px #383836, 0px 2px 4px 0px #19191914;
     --shadow-card-hover: 0px 0px 0px 1px #4a4945, 0px 4px 12px -2px #19191914;
@@ -66,6 +69,7 @@
   --accent: #2783de; --accent-hover: #3b8fe4; --accent-ink: #ffffff; --accent-soft: #233850; --link: #9f7c36; --link-hi: #d5a33e; --done: #2783de;
   --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525; --lock-ink: #e0b25a; --lock-soft: #3d311d;
   --from: #4a4945; --from-ink: #f0efed; --from-focus: #a5d0f8; --from-hover: #5f5e59;
+  --scan-line: #343432; --scan-tick: #55544f; --scan-heat: #ada9a3;
   --lane: #75726c; --lane-pill: #3c3b38; --lane-ink: #d6d3cd; --lane-sub-ink: #c9c6c0; --lane-sub-edge: #6a6762;
   --shadow-card: 0px 0px 0px 1px #383836, 0px 2px 4px 0px #19191914;
   --shadow-card-hover: 0px 0px 0px 1px #4a4945, 0px 4px 12px -2px #19191914;
@@ -1009,3 +1013,29 @@ button.act:disabled kbd { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* Scanner (docs/proposals/scanner.md, mockups Desktop 6 and 6b). The view is under the top edge's controls; the layer, over everything, takes the pointer. */
+#scan-view { position: fixed; z-index: 160; inset: 0; pointer-events: none; }
+/* The sidebar covers the right heatmap: out of sight while scanning, still open after. */
+.app:has(> #scan-view:not([hidden])) .side { visibility: hidden; }
+#scan-view svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+.scan-lines { stroke: var(--scan-line); }
+.scan-ticks { stroke: var(--scan-tick); stroke-width: 2; }
+.scan-plus { stroke: var(--muted); stroke-width: 1.5; }
+.scan-plus.on { stroke: var(--accent); stroke-width: 2; }
+#scan-x, #scan-y { position: absolute; }
+#scan-x { left: 0; right: 40px; bottom: 0; height: 40px; background: linear-gradient(transparent, var(--canvas) 70%); }
+#scan-y { top: 60px; bottom: 40px; right: 0; width: 40px; background: linear-gradient(90deg, transparent, var(--canvas) 70%); }
+#scan-view canvas { position: absolute; right: 0; bottom: 0; }
+#scan-x canvas { width: 100%; height: 28px; }
+#scan-y canvas { width: 28px; height: 100%; }
+#scan-layer { position: fixed; z-index: 400; inset: 0; cursor: none; touch-action: none; }
+.scan-msg {
+  position: absolute; left: 50%; top: calc(56px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+  height: 34px; padding: 0 6px 0 12px; border-radius: 10px; background: #2c2c2b; color: #fff; font-size: 13px; white-space: nowrap;
+}
+.scan-msg svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.scan-msg b { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 6px; background: #ffffff1f; font-weight: 500; }
+#scan-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:root[data-theme="dark"] .scan-msg { box-shadow: 0 0 0 1px #4a4945; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .scan-msg { box-shadow: 0 0 0 1px #4a4945; } }

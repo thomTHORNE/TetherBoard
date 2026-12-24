@@ -34,6 +34,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | The view, written out | The same box at rest: "Showing", then a chip for the lens (`#lens-chip`), Solo (`#solo-chip`) and each filter; × removes one, `#filter-more` "+N" opens the list with all of them | none | no | `features/field/view-chips.ts` | e2e field; unit fit | `docs/proposals/toolbar.md` §2 |
 | Action list | Space, then one key per row (New card N … Boards B); undo, redo, Tidy, zoom, theme and install by click; planned rows are grey. On touch, a tap opens it with search | none | per row | `features/field/action-list.ts`, `actions.ts` | e2e actions; unit actions | `docs/proposals/toolbar.md` §3, §4 |
 | Search | The same box, clicked or Space twice: cards (title, description), filters, frames, lanes, link labels, image notes, other boards, actions, `#n`, `#n.p`; Enter goes there, rings, opens or runs | none | no | `search`, `features/field` | e2e filter; unit search | `docs/proposals/toolbar.md` §5 |
+| Scanner | Space, X (`#scanner`): a crosshair fixed at the centre, the board glides under it as the captured pointer moves; heatmaps `#scan-x`, `#scan-y` show every card in grey, those near the crosshair's line in blue, those it crosses as a solid edge. Arrows jump to the next card; a click, Esc or X ends it. With a filter only matching cards count; a minimized frame counts as its tile. Mouse or trackpad only | none (moves the view) | no | `features/scanner`, `scanner` | e2e scanner; unit scanner | `docs/proposals/scanner.md` |
 | Lens | `#lens`, in the action list, Show: All, Current, Focus. Fades (`.ghost`), never hides; empty Focus shows `#lens-hint` "No Focus cards yet" | localStorage `tether-lens`, all boards | no | `features/status/lens-ui.ts` | e2e lens; unit status | modules §5.24 |
 | Links and Focus sidebar | S, or Space then S: `#side` lists the selected card's links (out, in, both ways or no arrow) and the board's Focus cards; hover lights the link and rings the card, a click flies there; the headings fold; keeps the last card when nothing is selected | localStorage `tether-side` (`open`, `fold`), all boards | no | `features/sidebar`, `graph` (`neighbours`) | e2e sidebar; unit graph, status | `docs/proposals/links-focus-sidebar.md` |
 | Tidy | `#tidy` lays cards out in columns; toast Undo | memory `tidyUndo` | no | `tidy`, `features/tidy` | e2e tidy; unit tidy | modules §5.13 |
@@ -52,6 +53,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Key or gesture | Action | Ignored when |
 |---|---|---|
 | Space; twice | Action list, one key per row; search | typing, a menu is open, on a tabbed-to button |
+| Space, X | Scanner. While it runs: move, scroll and pinch travel and zoom, arrows jump to a card, click, Esc or X ends it; every other key does nothing | typing, no cards; works locked and view-only |
 | 1–4 | Focus, Active, Done, Dropped on selected cards, one undo step | typing, view-only, locked, modifier |
 | N / F / L | New card / new frame / place a lane (Tab picks the first lane's direction) | typing, view-only, locked (shows the lock note) |
 | M | Selected frame: minimize or open. Image card: annotate | typing; image cards also view-only, locked |
@@ -93,6 +95,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 ## 6. Glossary
 
 - park, archive, shelve → Dropped; highlight, spotlight → Focus status or Focus lens
+- crosshair, minimap, heatmap, fly around → Scanner
 - hide done → Current lens (fades) or an `is:` filter (rings)
 - group, box → frame; collapse → minimize; isolate → Solo
 - column, swimlane, divider → lane
@@ -103,6 +106,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 
 ## 7. Traps
 
+- While the Scanner runs, `#scan-layer` covers the page and a capture listener on `window` stops every key, so no other feature sees input. `renderLinks` tells it about board changes (`refreshScan`).
 - `renderLinks` also draws frames, tiles and the lens: after membership, minimize or status changes call `renderLinks()` with no argument.
 - A card belongs to the first frame that lists it.
 - `renderFrames` writes an open frame's fitted box into the board.

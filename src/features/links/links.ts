@@ -19,6 +19,7 @@ import { setSelected } from '../selection/selection';
 import { measureTiles, paintTiles, renderFrames, tileRect } from '../frames/frames';
 import { revealCard } from '../minimize/minimize-ui';
 import { measuredPinRect, pinRect } from '../pins/pins';
+import { refreshScan } from '../scanner/scanner';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { renderSidebar } from '../sidebar/sidebar';
 import { query } from '../../util/dom';
@@ -389,6 +390,7 @@ export function renderLinks(changed?: ReadonlySet<string>): void {
   // highlights come last, once every link has its geometry.
   renderFrames(rect);
   refreshHighlights();
+  refreshScan();
 }
 
 // A tile stands in for a card's end under this prefix, which no card id has.

@@ -1,6 +1,6 @@
 # Proposal: Scanner
 
-Status: **design approved 2026-12-23**, not built. Row 16 in `docs/workflow-map.md` is Proposed.
+Status: **approved 2026-12-23**, design and row 16 (Light) in `docs/workflow-map.md`.
 
 A way to travel a large board: a crosshair fixed at the centre of the screen, the board gliding under it, and two heatmaps that show where the cards are. It only changes the viewer's own view.
 
@@ -81,15 +81,16 @@ One pull request (row 16).
 1. **`src/scanner/`** (pure, no DOM): `travel.ts` (speed, limits, glide step), `heat.ts` (scale, density, lit weight, crossed spans, what is under the crosshair), `jump.ts` (next card).
 2. **`src/features/scanner/`**: `scanner.ts` (start, end, input, pointer capture and its fallback, message), `heatmap.ts` (draws two canvases). The running scan is private state of the feature.
 3. **`src/features/canvas/canvas.ts`**: one exported function that centres the view on a board point. It paints and saves through `applyView()`, so lanes and the grid follow.
-4. **`index.html`, `features/field/actions.ts`**: the planned row becomes `#scanner` with key X. New ids: `#scanner`, `#scan-layer`, `#scan-x`, `#scan-y`, `#scan-msg`.
+4. **`index.html`, `features/field/actions.ts`**: the planned row becomes `#scanner` with key X. New ids: `#scanner`, `#scan-view` (crosshair and heatmaps `#scan-x`, `#scan-y`, under the top edge's controls), `#scan-layer` (over the page, takes the pointer; message `#scan-msg`).
 5. **`src/styles/app.css`**: tokens for the hairline, tick and plus, in the light block and both dark ones.
 6. **Docs:** `claude-guide.md` (feature map, keys), `toolbar.md` §3, `architecture/modules.md`.
 
 **Where it can go wrong**
 
-- **Input reaching the board.** While scanning, capture listeners on `window` take pointer, click, double-click and key events before any feature sees them. The click that ends a scan must not select, deselect, pan or, as half of a double-click, create a card.
+- **Input reaching the board.** While scanning, `#scan-layer` covers the page and takes the pointer, and capture listeners on `window` take keys and pastes before any feature sees them. The click that ends a scan must not select, deselect, pan or, as half of a double-click, create a card.
+- **The sidebar** (row 17A) covers the right heatmap, so it is out of sight while scanning and back after. The crosshair stays at the window's centre, not the centre of the room beside the sidebar.
 - **Esc.** With the pointer captured the browser takes Esc itself and only reports that capture ended, so that event ends the scan. Solo, selection and menus must survive it.
-- **Recapture.** Browsers can refuse capture for a moment after Esc. The fallback covers it.
+- **Recapture.** Browsers can refuse capture for a moment after Esc. The fallback covers it, and starts only once the browser has refused: until then a pointer resting at a screen edge must not set the board gliding.
 - **Speed on large boards.** Card boxes are measured once at the start and again after a board change, never per frame. The grey curve is computed once per change and only slid; the blue one is computed per frame.
 - **Changes from elsewhere** are applied while scanning, as nothing is held. The heatmaps then redraw.
 

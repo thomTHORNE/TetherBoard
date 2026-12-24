@@ -14,6 +14,7 @@ import { setSelected, startMarquee } from '../selection/selection';
 import { renderLinks } from '../links/links';
 import { addCard, updateCardEl } from '../cards/cards';
 import { renderLanes, selectLane } from '../lanes/lanes-ui';
+import { endScan } from '../scanner/scanner';
 import { sideViewSettled, sideWidth } from '../sidebar/sidebar';
 import { query } from '../../util/dom';
 import { lsGet, lsSet } from '../../util/storage';
@@ -177,6 +178,27 @@ export function zoomCenter(factor: number): void {
   zoomAt(r.left + freeWidth() / 2, r.top + r.height / 2, factor);
 }
 
+/** The world point at the middle of the viewport. */
+export function viewCentre(): Point {
+  const { viewport } = els();
+  return {
+    x: (viewport.clientWidth / 2 - store.view.x) / store.view.k,
+    y: (viewport.clientHeight / 2 - store.view.y) / store.view.k,
+  };
+}
+
+/** Moves the view so `p` is in the middle, at the same zoom; `whole` puts the view on whole pixels. */
+export function centreView(p: Point, whole = false): void {
+  stopFlight();
+  const { viewport } = els();
+  const x = viewport.clientWidth / 2 - p.x * store.view.k,
+    y = viewport.clientHeight / 2 - p.y * store.view.k;
+  // In place, as zoomAt: the persisted view keeps its key order.
+  store.view.x = whole ? Math.round(x) : x;
+  store.view.y = whole ? Math.round(y) : y;
+  applyView();
+}
+
 /** Fits every card into the viewport, zoom at most `maxK`; an empty board gets the default view. */
 export function fitAll(maxK = 1.1): void {
   stopFlight();
@@ -242,6 +264,7 @@ function coercesToFinite(v: unknown): boolean {
 
 /** Removes every rendered card, link and frame and resets the per-board UI state. */
 export function clearCanvas(): void {
+  endScan();
   const { linkTools, endA, endB } = els();
   store.cardEls.forEach((el) => el.remove());
   store.cardEls.clear();
