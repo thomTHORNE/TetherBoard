@@ -113,4 +113,4 @@ Design: `docs/proposals/links-focus-sidebar.md`, mockups Desktop 5A and 5C on th
 |---|---|---|---|---|---|
 | 17A | Sidebar: the selected card's links and the Focus list, S key and action row, hover and click to fly, folding, touch, design pass against 5A and 5C | Light | Per viewer and read-only: no format, saving or sync change | Agreed | [#39](https://github.com/thomTHORNE/TetherBoard/pull/39) |
 | 17B | Remove the `.link-jump` arrows, their code and `link-jump.spec.ts` | Light | Only removes a control the sidebar replaces; nothing saved changes | Agreed | [#41](https://github.com/thomTHORNE/TetherBoard/pull/41) |
-| 17C | The rows' dot shows the card type; Focus is a blue ring around it, done a tick, no type a hollow dot; design pass against 5D (option A) and 5E | Light | Only how the sidebar looks: it still only reads the board | Agreed | PRLINK |
+| 17C | The rows' dot shows the card type; Focus is a blue ring around it, done a tick, no type a hollow dot; design pass against 5D (option A) and 5E | Light | Only how the sidebar looks: it still only reads the board | Agreed | [#47](https://github.com/thomTHORNE/TetherBoard/pull/47) |
