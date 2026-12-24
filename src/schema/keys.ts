@@ -18,6 +18,8 @@ export const LENS_KEY = 'tether-lens';
 export const SIDE_KEY = 'tether-side';
 /** localStorage: id of the board opened last. */
 export const LAST_KEY = 'tether-last-board';
+/** localStorage prefix: `tether-seen-v1-<boardId>` holds the comments this viewer has seen. */
+export const SEEN_KEY = 'tether-seen-v1-';
 /** localStorage prefix: `tether-img-<key>` holds the data URL of asset `local:<key>`. */
 export const IMG_KEY = 'tether-img-';
 /** db collection; one document per board at `boards/<id>`. */

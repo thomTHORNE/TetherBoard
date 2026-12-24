@@ -44,6 +44,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Desktop app | `#install-app`, `use('desktop')` | none | — | `features/desktop` | e2e desktop | `docs/runtime/` |
 | Change inbox | Agents add documents to `boards/<id>/changes`; the open board applies them (ops, all or nothing), waits while the user holds a touched card, one undo step; `Contributed: <note>` toast | db `boards/<id>/changes` (app marks `applied`/`rejected`, deletes later) | yes | `changes`, `features/changes` | e2e changes; unit changes | format §7a, `docs/specs/changes.md` |
 | Contributed cards | A card an AI agent added never becomes the user's: a grey "Contributed" band (`.from`) across its top in every state, and a `.from-tag` label on its peek and search rows. Nothing in the app sets or removes it | board card `contributed` | yes | `changes` (`addCard`), `sync/contributed.ts`, `features/cards/contributed.ts` | e2e contributed; unit schema, sync contributed | `docs/proposals/contributed-cards.md` |
+| Card comments | A conversation on a card between the user (Author) and an AI agent (Contributor). Saved and merged, but not drawn yet (rows 24B, 24C). A remote body that loses comments shows "3 comments removed" with Undo | board card `comments`, `commentsResolved`; localStorage `tether-seen-v1-<id>` (what was read, used from row 24B) | board part | `comments`, `changes` (`addComment`, `editComment`), `features/comments/removed.ts` | e2e comments; unit comments | format §5 Comment, `docs/specs/comments.md` |
 | Board lock | Edit/Read switch `#mode` and the action list row `#lock-toggle` (no key); `#lock-chip` "Locked for everyone" takes the saved status's place; a refused gesture or key shows `#lock-note` with Switch to Edit; a drag from anything (card, frame, link, text) moves the board, a click still selects; the board list marks locked boards `.row-lock`. While locked nothing saved in the board changes: gestures, keys, undo and redo are off, Rename and Delete are hidden, the inbox rejects changes with `locked`. Looking still works: select, Show, filter, minimize, Solo | board `lock` (`true` only) in `store.meta`, never in `state` | yes | `lock`, `store` (`lockedNow`, `canEdit`), `features/persistence` (`applyEditable`, `setLocked`), `features/lock` | e2e lock, lock-ui; unit lock | format §4, `docs/proposals/board-lock.md` |
 | Save and sync | `#status`: Saving…, Saved, Saved in this browser, View only, Not saved, retrying, Board is too large to save, Live sync stopped | memory `sync`, `dirty` | — | `features/persistence`, `sync` (`sync/merge.ts`: parked remote bodies merge three ways) | e2e persistence, sync; unit sync | format §7 |
 | Shell, keys | Toasts, status line, window keys, outside press | none | — | `features/shell`, `features/global` | e2e boot, smoke | modules §5.17 |
@@ -76,6 +77,8 @@ The board lock (`"lock": true`) is shared state the user sets with the Edit/Read
 
 A card an agent adds has `"contributed": true`. The app sets it on every `addCard`; in a whole document set it yourself on each card you add. Never remove it, and never set it on a card the user made.
 
+**Comments.** When the user asks you to read or answer comments, look for cards that wait for you: `comments` present, no `commentsResolved`, the last one `"by": "author"`. Answer with `addComment`, also when you did what was asked, so the user sees it on the card. Don't change the card itself unless they ask. In a whole document keep every comment as it is.
+
 Neither kind of write can set per-viewer state: lens, filter, minimized frames and tile styles, Solo, view, the sidebar, theme, selection, last board, undo history. The user changes these in the app.
 
 ## 5. Task recipes
@@ -101,6 +104,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 - group, box → frame; collapse → minimize; isolate → Solo
 - column, swimlane, divider → lane
 - AI card, agent card, not mine, letterhead → contributed card
+- comment, reply, thread, discussion, feedback on a card → card comments; not a link's label or an image note
 - number, ref → `num`, Copy reference; arrow, connection → link
 - type, colour → first tag; auto-layout, arrange → Tidy
 - lock, freeze, protect, read only → the board lock (Read on the switch); not View only, which is the app unable to save
@@ -119,6 +123,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 - The change inbox is a second db listener (`boards/<id>/changes`), only in db mode, not view-only; tests that count listeners expect it.
 - A parked remote body is merged against `pendingRemote.base` (the board as saved when it was parked), not `lastSavedJson`; the user's side wins conflicts (`sync/merge.ts`).
 - A remote body can't take away `contributed`: `keepMarks` (`sync/contributed.ts`) puts a lost mark back and saves it once. On a locked board it stays in memory until the save that unlocks it, so a reload before that loses it.
+- Undo never touches comments: `commit` ignores a change to comments alone, and applying a snapshot keeps the comments of every card that exists now (`keepComments`). Code that changes comments calls `histCheckpoint()` right after, or a card deleted within 500 ms comes back without the newest one.
 - An open sidebar covers part of the canvas: centre and fit in `freeWidth()` (`features/canvas`), not the viewport's width. While the Scanner runs CSS alone hides it: it is still open, and `sideWidth()` still gives its width.
 - View-only still allows the sidebar, minimize, Solo, lens, filter, theme.
 - Guards that stop a board edit ask `canEdit()` (not view-only, not locked); saving and the inbox listener ask `store.readOnly`, so the lock itself still saves.

@@ -98,6 +98,15 @@
             "$ref": "#/$defs/Tag"
           }
         },
+        "comments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Comment"
+          }
+        },
+        "commentsResolved": {
+          "const": true
+        },
         "w": {
           "type": "integer",
           "minimum": 200
@@ -163,6 +172,9 @@
         ],
         "mseq": [
           "image"
+        ],
+        "commentsResolved": [
+          "comments"
         ]
       }
     },
@@ -188,6 +200,36 @@
         "asset",
         "w",
         "h"
+      ]
+    },
+    "Comment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "by": {
+          "enum": [
+            "author",
+            "contributor"
+          ]
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "id",
+        "by",
+        "at",
+        "text"
       ]
     },
     "Frame": {

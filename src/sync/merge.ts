@@ -35,7 +35,7 @@ function setMerge(b: string[], l: string[], r: string[], p: Prefer): string[] {
 
 const listOf = (v: unknown): List => (Array.isArray(v) ? (v as List) : []);
 
-// Key by key. A frame's `cards` is a set; a card's `tags` and `marks` are keyed lists.
+// Key by key. A frame's `cards` is a set; a card's `tags`, `marks` and `comments` are keyed lists.
 function mergeObj(b: Obj | undefined, l: Obj, r: Obj, p: Prefer): Obj {
   const out: Obj = {};
   for (const k of new Set([...Object.keys(l), ...Object.keys(r), ...Object.keys(b ?? {})])) {
@@ -43,12 +43,27 @@ function mergeObj(b: Obj | undefined, l: Obj, r: Obj, p: Prefer): Obj {
     const v =
       k === 'cards'
         ? setMerge((bv as string[]) ?? [], (l[k] ?? []) as string[], (r[k] ?? []) as string[], p)
-        : (k === 'tags' || k === 'marks') && (bv ?? l[k] ?? r[k]) !== undefined
+        : (k === 'tags' || k === 'marks' || k === 'comments') && (bv ?? l[k] ?? r[k]) !== undefined
           ? keyed(listOf(bv), listOf(l[k]), listOf(r[k]), p)
           : pick(bv, l[k], r[k], p);
     if (v !== undefined) out[k] = v;
   }
+  settleComments(out, l, r);
   return out;
+}
+
+// Comments from both sides read in the order they were written (the sort is
+// stable, so the preferred side's come first on a tie). Resolved holds only if a
+// side that resolved had seen them all: a comment it didn't know of reopens.
+function settleComments(out: Obj, l: Obj, r: Obj): void {
+  const all = listOf(out.comments).sort((a, b) => (a.at as number) - (b.at as number));
+  if (all.length) out.comments = all;
+  else delete out.comments;
+  const sawAll = (side: Obj): boolean => {
+    const ids = new Set(listOf(side.comments).map((c) => c.id));
+    return side.commentsResolved === true && all.every((c) => ids.has(c.id));
+  };
+  if (!all.length || !(sawAll(l) || sawAll(r))) delete out.commentsResolved;
 }
 
 function keyed(b: List, l: List, r: List, p: Prefer): List {

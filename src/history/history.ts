@@ -1,7 +1,10 @@
 // Undo/redo stack rules (v1's history core). Timers, buttons and applying a
 // snapshot stay with the caller. Every function mutates the caller-owned
 // HistoryState in place, as v1 mutated its module-level arrays.
+import { withoutComments } from '../comments/comments';
 import { clean } from '../schema/clean';
+import type { Board } from '../schema/types';
+import { isRecord } from '../util/guards';
 
 export const HIST_MAX = 100;
 
@@ -30,10 +33,36 @@ export function histPush(h: HistoryState, prev: string): void {
   h.redo = [];
 }
 
+/** `text` as a board, or null when it is anything else. */
+function boardOf(text: string): Board | null {
+  try {
+    const v: unknown = JSON.parse(text);
+    return isRecord(v) && Array.isArray(v.cards) && v.cards.every(isRecord)
+      ? (v as unknown as Board)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether two different snapshots are boards that differ in their cards' comments and nothing else. */
+function onlyComments(a: string, b: string): boolean {
+  const x = boardOf(a),
+    y = boardOf(b);
+  return (
+    !!x &&
+    !!y &&
+    // The same value written differently is no comment change, so it stays a step.
+    JSON.stringify(x) !== JSON.stringify(y) &&
+    JSON.stringify(withoutComments(x)) === JSON.stringify(withoutComments(y))
+  );
+}
+
 /** The shared body of v1's histCheckpoint and histRemote (without their timer and UI work). */
 export function commit(h: HistoryState, cur: string): void {
   // Only null means "no checkpoint yet"; an empty string is pushed like any other.
-  if (h.snap !== null && cur !== h.snap) histPush(h, h.snap);
+  // Comments are not undone, so a change of them alone is no step and keeps redo.
+  if (h.snap !== null && cur !== h.snap && !onlyComments(h.snap, cur)) histPush(h, h.snap);
   h.snap = cur;
 }
 
