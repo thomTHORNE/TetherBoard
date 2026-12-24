@@ -142,6 +142,12 @@ test.describe('wheel', () => {
 
   test('while a tag is edited the popover moves with the canvas', async ({ tb, page }) => {
     await bootCanvas(tb);
+    // The popover is placed beside its tag, which moves up to 3 px while the
+    // card scales in. On a busy machine that starts late, and the card looks
+    // still to click() until then.
+    await tb
+      .card('c1')
+      .evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
     await addTag(tb, 'c1');
     const pop = page.locator('#tag-pop');
     const place = () =>

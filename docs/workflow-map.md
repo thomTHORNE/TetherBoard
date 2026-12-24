@@ -104,6 +104,7 @@ Design: `docs/proposals/scanner.md`, mockups Desktop 6 and 6b on the toolbar can
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
 | 16 | Scanner: Space, X; captured pointer with adaptive glide, crosshair, two contour heatmaps lit by the crosshair, arrow-key jumps, filter, design pass against Desktop 6 and 6b | Light | Changes only the viewer's own view: no format, saving or sync change, and tests check that it never writes the board | Agreed | [#40](https://github.com/thomTHORNE/TetherBoard/pull/40) |
+| 16B | The lit waves, solid edges and plus are in the text's colour instead of the accent's blue; design pass against Desktop 6c, B | Light | Only colours in the Scanner | Agreed | [#50](https://github.com/thomTHORNE/TetherBoard/pull/50) |
 
 ## Links and Focus sidebar (agreed 2026-12-23)
 
@@ -113,6 +114,17 @@ Design: `docs/proposals/links-focus-sidebar.md`, mockups Desktop 5A and 5C on th
 |---|---|---|---|---|---|
 | 17A | Sidebar: the selected card's links and the Focus list, S key and action row, hover and click to fly, folding, touch, design pass against 5A and 5C | Light | Per viewer and read-only: no format, saving or sync change | Agreed | [#39](https://github.com/thomTHORNE/TetherBoard/pull/39) |
 | 17B | Remove the `.link-jump` arrows, their code and `link-jump.spec.ts` | Light | Only removes a control the sidebar replaces; nothing saved changes | Agreed | [#41](https://github.com/thomTHORNE/TetherBoard/pull/41) |
+| 17C | The rows' dot shows the card type; Focus is a blue ring around it, done a tick, no type a hollow dot; design pass against 5D (option A) and 5E | Light | Only how the sidebar looks: it still only reads the board | Agreed | [#47](https://github.com/thomTHORNE/TetherBoard/pull/47) |
+
+## Card comments (agreed 2026-12-24)
+
+Design: `docs/proposals/card-comments.md`, mockups on the canvas "TetherBoard card comments". The user settled the look and behaviour, and approved the saved format (`comments` and `commentsResolved` on a card) and these rows, on 2026-12-24. Each row starts after the one before it merges. Rows 18–23 are taken by the code cleanup proposal ([#45](https://github.com/thomTHORNE/TetherBoard/pull/45)).
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 24A | Comments: saving format, `clean()`, `addComment` and `editComment` in the change inbox, merge, undo that leaves comments alone, board format doc, schema, Claude guide | Full | Changes the format, merging, the inbox and undo together, and Ctrl+Z can't bring back a comment a mistake drops | Agreed | [#51](https://github.com/thomTHORNE/TetherBoard/pull/51) |
+| 24B | The tab on the card and the popover: write, edit, delete, resolve, new, copy message, phone sheet, design pass | Light | Interaction and visuals only: every write goes through the functions 24A tested | Agreed | [#53](https://github.com/thomTHORNE/TetherBoard/pull/53) |
+| 24C | Comments and Open comments in the sidebar, the expand button, the filter, design pass against G1 | Light | Reads the board and calls the same functions; nothing new is saved in it | Agreed | [#55](https://github.com/thomTHORNE/TetherBoard/pull/55) |
 
 ## Code cleanup (proposed 2026-12-24)
 
@@ -120,7 +132,7 @@ Findings and evidence: `docs/proposals/code-cleanup.md` (its IDs are used here).
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
-| 18A | Lost edits: bugs 58, 59, 60 and 61 | Medium | Saving: a mistake loses user data, so a reviewer checks that each new test fails without its fix | Proposed | |
+| 18A | Lost edits: bugs 67, 59, 60 and 61 | Medium | Saving: a mistake loses user data, so a reviewer checks that each new test fails without its fix | Proposed | |
 | 18B | Wrong-board Undo and interrupted lane drags: bugs 63 (with 2) and 64 | Medium | Undo writes into saved boards, and 64 changes when remote edits apply | Proposed | |
 | 18C | Wait for the confirmed board before the first save: bug 62 | Full | Changes the start of sync and needs a decision on offline use | Proposed | |
 | 19 | Safety net: doctype in the build (S1), checks that can fail (S2), field round trip (S3), lint boundaries (S4), Node test environment (S5), CI (S6) | Light | Tests and tooling; only S1 touches the build, and it matches what is already published | Proposed | |

@@ -1,7 +1,9 @@
 // Undo/redo around the pure stack rules in src/history/history.ts: the
 // checkpoint timer, the toolbar buttons, and applying a snapshot to the board
 // (docs/architecture/modules.md section 5.12).
+import { keepComments } from '../../comments/comments';
 import { clean } from '../../schema/clean';
+import type { Board } from '../../schema/types';
 import { commit, redoStep, resetHistory, snapState, undoStep } from '../../history/history';
 import { canEdit, store } from '../../store/store';
 import { syncAll } from '../canvas/canvas';
@@ -76,7 +78,8 @@ function histApply(json: string): void {
   const a = document.activeElement;
   // Focus is only ever on an HTML or SVG element here, both of which have blur().
   if (a && a !== document.body && (a instanceof HTMLElement || a instanceof SVGElement)) a.blur();
-  store.state = clean(JSON.parse(json));
+  // Comments of cards that exist now stay as they are.
+  store.state = clean(keepComments(JSON.parse(json) as Board, store.state.cards));
   store.selected = null;
   store.multi.clear();
   store.hoverCard = null;

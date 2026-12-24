@@ -6,7 +6,7 @@ An infinite-canvas thinking board (cards, links, frames, image pins, tags, multi
 
 1. **One file.** The build is a single self-contained `dist/index.html`: JS and CSS inlined, no external requests (no CDNs, web fonts or remote images).
 2. **Claude artifact.** The page reaches the platform only through `window.claude.use(name)` (`db`, `assets`, `downloads`, `desktop`) and keeps working on `localStorage` without it. API contract: `docs/runtime/`.
-3. **Compatible data.** Every board document any earlier version saved must load unchanged. DOM ids (including `claude-guide` and `claude-board-format`, the blocks embedded in the build), class names, storage keys (`tether-boards-v2`, `tether-board-v1`, `tether-view-v2-*`, `tether-last-board`, `tether-img-*`, `tether-theme`, `tether-min-v1-*`, `tether-lens`, `tether-side`) and db paths (`boards/<id>`) are behaviour. A format change needs the user's approval, keeps old documents loading, and updates `docs/board-format.md` and the schema.
+3. **Compatible data.** Every board document any earlier version saved must load unchanged. DOM ids (including `claude-guide` and `claude-board-format`, the blocks embedded in the build), class names, storage keys (`tether-boards-v2`, `tether-board-v1`, `tether-view-v2-*`, `tether-last-board`, `tether-img-*`, `tether-theme`, `tether-min-v1-*`, `tether-seen-v1-*`, `tether-lens`, `tether-side`) and db paths (`boards/<id>`) are behaviour. A format change needs the user's approval, keeps old documents loading, and updates `docs/board-format.md` and the schema.
 
 ## Where things are
 
@@ -88,6 +88,7 @@ Locally, keep output short and run only what the change touches:
 
 Every session that changes the repository ends with an open pull request from its branch into `main`; this is standing permission to open it, in every session and every workflow. Never push to `main` directly, and never merge: the user reviews and merges.
 
+- **Tell the user every time you change branch**, in the reply where it happens: the old branch, the new one and why. This includes creating a branch and going back to an earlier one.
 - One PR per branch. If the branch already has an open PR, push to it and update its description instead of opening another.
 - Open it with `gh api repos/{owner}/{repo}/pulls -f base=main -f head=<branch> -f title=... -f body=...`. The title follows the commit convention.
 - The body says what changed and why, the bug numbers fixed, which tests changed and why, the local checks run, and the workflow used (with the reviewer's verdict for medium and full). Then subscribe to the PR's activity and fix CI failures on the branch.

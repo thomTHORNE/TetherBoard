@@ -1,7 +1,7 @@
 // Search over the open board and the board list (docs/proposals/toolbar.md
 // section 5): pure, no DOM. The order of the categories never changes, so the
 // same text always gives the same list; a category without a match is left out.
-import { filterOptions, numQuery, statusOptions } from '../filter/filter';
+import { commentsOption, filterOptions, numQuery, statusOptions } from '../filter/filter';
 import type { Board, BoardTag, Card, Link, Pin } from '../schema/types';
 import { cardStatus, statusLabel } from '../status/status';
 import { plural } from '../util/text';
@@ -156,6 +156,7 @@ function filterHits(input: SearchInput, q: string): Hit[] {
     board.cards.filter((c) => 'is:' + cardStatus(c) === key).length;
   return [
     ...statusOptions(text, keys).map((o) => filterHit(o, count(o.key), q)),
+    ...commentsOption(board.cards, keys, text).map((o) => filterHit(o, o.count, q)),
     ...named(filterOptions(board.cards, keys, ''), (t) => t.label, q).map((t) =>
       filterHit(t, t.count, q),
     ),

@@ -21,11 +21,14 @@ describe('ACTIONS', () => {
     }
   });
 
-  test('planned rows are not in it', () => {
-    const planned = [...html.matchAll(/aria-disabled="true">.*?<span>([^<]*)<\/span>/g)].map(
-      (m) => m[1],
-    );
-    expect(planned).toHaveLength(2);
-    for (const p of planned) expect(ACTIONS.map((a) => a.name)).not.toContain(p);
+  test('the list has no rows for features that are not built', () => {
+    expect(html).not.toMatch(/class="act" aria-disabled|>Planned</);
+  });
+
+  test('every shared icon is drawn somewhere in the page', () => {
+    const results = readFileSync('src/features/field/results.ts', 'utf8');
+    const used = [...(html + results).matchAll(/<use href="#([^"]+)"/g)].map((m) => m[1]);
+    expect(used).toContain('i-card');
+    for (const id of used) expect(html).toContain(`id="${id}"`);
   });
 });

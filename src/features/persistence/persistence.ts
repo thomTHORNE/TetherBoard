@@ -42,6 +42,8 @@ import { query } from '../../util/dom';
 import { lsGet, lsSet } from '../../util/storage';
 import { sleep } from '../../util/async';
 import { stopLaneEditing } from '../lanes/lanes-ui';
+import { noticeRemoved } from '../comments/removed';
+import { renderComments } from '../comments/popover';
 
 interface PersistenceEls {
   app: HTMLElement;
@@ -247,6 +249,7 @@ export function applyEditable(): void {
     t.readOnly = off;
   });
   if (off) closeTagPop(true);
+  renderComments();
 }
 
 /**
@@ -284,6 +287,7 @@ export function maybeApplyPending(): void {
   const shown = currentBody();
   if (remoteBody(merged) === shown && remoteBody(parked.last) === shown) return;
   histCheckpoint();
+  const before = store.state.cards;
   store.state = clean(merged);
   store.meta = metaOf(merged);
   // Nothing to save when no write started since parking and the merge gave the
@@ -299,6 +303,7 @@ export function maybeApplyPending(): void {
   const nothingNew = store.inbox.writes === parked.writes && currentBody() === remoteBody(last);
   if (nothingNew) store.lastSavedJson = remoteBody(parked.last);
   const reapplied = settle();
+  noticeRemoved(before);
   if (reapplied || !nothingNew) scheduleSave();
 }
 
@@ -317,8 +322,10 @@ export function applyRemote(data: unknown): void {
   const cards = keepMarks(store.state.cards, shown);
   const restored = cards !== store.state.cards;
   store.state.cards = cards;
+  const reapplied = settle();
+  noticeRemoved(shown);
   // A locked board is not written; the marks go out with the save that unlocks it.
-  if (settle() || (restored && canEdit())) scheduleSave();
+  if (reapplied || (restored && canEdit())) scheduleSave();
 }
 
 // What both ways of applying a remote body end with. Returns whether

@@ -240,7 +240,7 @@ export interface HistoryState { undo: string[]; redo: string[]; snap: string | n
 export function snapState(board: unknown): string;                 // JSON.stringify(clean(board))
 export function resetHistory(snap: string): HistoryState;
 export function histPush(h: HistoryState, prev: string): void;     // push, shift past 100, clear redo
-export function commit(h: HistoryState, cur: string): void;        // push snap if it differs, snap = cur
+export function commit(h: HistoryState, cur: string): void;        // push snap if it differs apart from comments, snap = cur
 export function undoStep(h: HistoryState): string | null;          // redo.push(snap); return undo.pop() (null if empty)
 export function redoStep(h: HistoryState): string | null;          // undo.push(snap); return redo.pop()
 ```
@@ -343,7 +343,7 @@ export type Lens = 'all' | 'current' | 'focus';
 export function parseLens(raw: string | null): Lens;           // anything unknown is All
 export function lensFaded(lens, cards, frames, links): LensFaded; // cards and frames the lens fades, and noFocus
 ```
-- The filter's `is:<status>` keys match a card's own status (`filter.ts`, `statusOptions`).
+- The filter's `is:<status>` keys match a card's own status (`filter.ts`, `statusOptions`); `is:comments` matches a conversation that isn't resolved (`commentsOption`).
 
 ### 3.11 `lanes`
 - Added after v1 (docs/workflow-map.md row 6A, spec `docs/specs/lanes.md`). Pure, no state. Where each lane runs, in board coordinates; the saving rules are in `schema/clean.ts` (`cleanLanes`). Tests: `tests/unit/lanes/`, `tests/unit/schema/lanes.test.ts`.
@@ -364,6 +364,13 @@ export function lockOf(doc: unknown): boolean;
 ### 3.13 `scanner`
 - Added after v1 (docs/workflow-map.md row 16, `docs/proposals/scanner.md`). Pure, no state. `travel.ts`: speed, limits, glide. `heat.ts`: a heatmap's scale and curve, what the crosshair's line lights and crosses, and the item under a point. `jump.ts`: the next item for an arrow key, and the one a press on a heatmap means. An item (`ScanItem`) is a card, or a tile standing for `n` cards. Tests: `tests/unit/scanner/`.
 - `crossed()` is solid under the mark exactly when `itemAt()` finds an item under the crosshair; a unit test checks it over the whole board.
+
+### 3.14 `comments`
+
+- **Purpose:** the rules of card comments (`docs/specs/comments.md`): add, edit, delete, resolve, what is new or waiting, comments a remote body lost, and keeping comments out of undo.
+- **Pure:** yes; the functions that change a card mutate the card passed in, like `setCardStatus`. Signatures: section 2 of the spec.
+- Beside `comments.ts`: `refs.ts` (`linkCards`: card numbers in parsed text become `{ t: 'card' }`), `turns.ts` (`turnsOf`: name and time once per turn, day lines), `seen-store.ts` (`parseSeen`, `seenText`).
+- **Used by:** `changes` (the two ops), `history` (`withoutComments`), `features/history` (`keepComments`), `features/comments`.
 
 ## 4. Store
 
@@ -672,7 +679,7 @@ export function removePart(key: string): void; // 'lens', 'solo' or a filter's k
 
 **`features/field` (`field-state.ts`, `action-list.ts`, `actions.ts`)**, added after v1 (row 14C; design `docs/proposals/toolbar.md` §3, §4, mockup Desktop 2). The field has three states, set only by `setField`: at rest, the action list (`#field-actions`), search (`#filter-menu`). Both open in `#field-drop`.
 
-- The rows are static markup in `index.html`: the controls keep their ids and their own listeners (`#new-card`, `#undo`, `#lens`, the zoom buttons, `#theme-btn` and the rest), so running an action is a click on its control, and `disabled` says it can't run now. `ACTIONS` maps names and keys to controls, for the list's keys and for search. Planned rows are only markup, with `aria-disabled`; the feature that builds one makes it a button and adds its line.
+- The rows are static markup in `index.html`: the controls keep their ids and their own listeners (`#new-card`, `#undo`, `#lens`, the zoom buttons, `#theme-btn` and the rest), so running an action is a click on its control, and `disabled` says it can't run now. `ACTIONS` maps names and keys to controls, for the list's keys and for search. A new action adds its row and its line; the list has no rows for features that aren't built.
 - The list has the focus itself, so letters run rows. It stops every unmodified key, so the board's single keys never act under it; `Ctrl` keys go through, and undo and redo close it. A row in `[data-stay]` (lens, zoom, theme) leaves it open.
 - On a touch screen, or below 760 px, a search without a text shows the actions too (`#field-drop.both`), as there is no Space key.
 - Space itself is in `features/global` (§5.17).
@@ -892,7 +899,8 @@ export function initLanes(): void;
 
 ### 5.26 `features/lock` (`lock-ui.ts`)
 - Added after v1 (docs/workflow-map.md row 13B, `docs/proposals/board-lock.md` section 7, mockups L1–L3 and Desktop 8). The Edit/Read switch (`#mode-edit`, `#mode-read`, tooltip `#mode-tip`), the action list row `#lock-toggle` and the refusal note `#lock-note` (3 s, Switch to Edit). Both controls call `setLocked()`; `applyEditable()` paints them, the chip `#lock-chip` (CSS shows it on `.app.locked`) and the row's and footer's wording, so a lock from another tab shows too.
-- Refusals: global.ts's locked branch calls `showLockNote()` for N, F, L, I, Delete with a selection, Ctrl/Cmd+Z/Y; lock-ui itself catches double-click on `#viewport`, a press on a card, frame or lane that moves 4 px, and typing into a field the lock made read-only. Selection, Show and the other looking keys never show it.
+- Refusals: global.ts's locked branch calls `showLockNote()` for N, F, L, I, Delete with a selection, Ctrl/Cmd+Z/Y; lock-ui itself catches double-click on `#viewport`, a press on a card, a frame or anything else on the board that moves 4 px, and typing into a field the lock made read-only. Selection, Show and the other looking keys never show it.
+- Dragging: that press is handed to the canvas (`grabBoard` in canvas.ts), so on a locked board a drag from anything pans, and a second finger pinches. Not from the tile peek; Shift on a frame still draws the marquee.
 ```ts
 export function initLockUI(): void;
 export function showLockNote(): void;   // only when locked, not view-only
@@ -901,9 +909,11 @@ export function hideLockNote(): void;
 
 ### 5.27 `features/sidebar` (`sidebar.ts`)
 
-Added after v1 (docs/workflow-map.md row 17A; design `docs/proposals/links-focus-sidebar.md`, mockups Desktop 5A and 5C). `#side`: the card last selected, its links (`neighbours`, `src/graph/graph.ts`) and the Focus cards (`focusCards`, `src/status/status.ts`).
+Added after v1 (docs/workflow-map.md row 17A; design `docs/proposals/links-focus-sidebar.md`, mockups Desktop 5A, 5C, 5D and 5E). `#side`: the card last selected, its links (`neighbours`, `src/graph/graph.ts`) and the Focus cards (`focusCards`, `src/status/status.ts`).
 
 - **Redraw.** `refreshHighlights` calls `renderSidebar`, which every selection, link, status, title and sync redraw reaches. It compares what the rows show with what was drawn last and rebuilds only on a difference; during a card drag or resize it does nothing. "off screen" is worked out on a rebuild and once the view settles (`sideViewSettled`, from `applyView`), never per frame.
+- **Dot.** `.side-dot` is filled with the colour of the card's type tag (`cardType`, `--type-c`), hollow without one; `data-status` adds the Focus ring or fades a dropped card's. A done row ends in `.side-tick`.
+- **Comments (row 24C).** Comments holds what `features/comments/popover.ts` puts there: `sideComments()` names the card while the sidebar is open with Comments unfolded, `openSideComments()` is the popover's expand button. Open comments lists `openConversations`, with how many are new; after a comment is read or changed the popover calls `renderSidebar()` itself.
 - **Hover.** `store.sideHover` is the row under the pointer or the keyboard. With a link, `linkHighlighted` lights that link alone; `.side-hit` rings the card, or the tile it is behind.
 - **Room.** `sideWidth()` is what it covers. `freeWidth()` (`features/canvas`) is the rest, which flying, fitting, zoom buttons, `goToCard` and a new card use.
 - **State.** `tether-side`: `open` and `fold`, for every board. Below 760 px it covers the window, closes before a row flies, and is never restored open. Nothing is written into a board.
@@ -918,6 +928,14 @@ export function initScanner(): void;
 export function refreshScan(): void;
 export function endScan(): void;
 ```
+
+### 5.29 `features/comments` (`popover.ts`, `tab.ts`, `seen.ts`, `removed.ts`)
+
+- `popover.ts`: a card's conversation. `#comments-talk` is one block of static markup outside `#cards` (so writing in it doesn't hold back remote changes) that moves between the popover `#comments` and `#side-comments-body`: `renderComments()` puts it in the sidebar whenever `sideComments()` names a card. `toggleComments(id)` (tab, C), `escapeComments()` (Esc: edit, then buttons, then close), `renderComments()` (from `refreshHighlights` and `applyEditable`; closes it when its card isn't selected any more, and rebuilds only when what it shows changed), `placeComments()` (from `applyView` and resize), `initComments()`. Private: the open card, the comment whose buttons show, and what is typed, by board and card. Every change goes through `change()`: save at once, checkpoint, and a refusal when the board would pass `MAX_BOARD_BYTES`.
+- `tab.ts`: `TAB_HTML`, `renderTab(el, card)` (from `updateCardEl`), `watchTab(el)` (moves the tab off the handles of a low card, `.cmt-low`).
+- `seen.ts`: `unseen(card)`, `markSeen(card)`, `forgetSeen(boardId)` on `tether-seen-v1-<board>`.
+- `noticeRemoved(before)`: after persistence applied a remote body, a toast with Undo when cards that are still there lost comments; `noticeDeleted(before)`: the same for a comment the user deleted. `initRemoved()` registers the Undo listener on the shared `#toast-undo`; showing the notice clears `store.tidyUndo`, so one click never does both.
+- Private: the last notice (board id, text, what was lost).
 
 ## 6. Cross-cutting risks
 

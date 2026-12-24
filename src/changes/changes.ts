@@ -1,7 +1,9 @@
 // The change inbox, pure part (docs/specs/changes.md sections 1-3): parse a
 // change document and apply it, all or nothing, to a board. No DOM, no state.
+import { addComment, editComment } from '../comments/comments';
 import { bodyOf, nameOf } from '../schema/body';
 import { clean } from '../schema/clean';
+import { COMMENT_MAX } from '../schema/constants';
 import { BOARDS_COLLECTION } from '../schema/keys';
 import { typeOf } from '../schema/tags';
 import type { Board, BoardMeta, Card, Frame, LaneDir, Link } from '../schema/types';
@@ -50,6 +52,8 @@ export type ChangeOp =
   | { op: 'addTag'; card: string; tag: Obj }
   | { op: 'removeTag'; card: string; tag?: string; label?: string }
   | { op: 'removeCard'; id: string }
+  | { op: 'addComment'; card: string; comment: { id: string; text: string } }
+  | { op: 'editComment'; card: string; id: string; text: string }
   | { op: 'addLink'; link: Obj & { a: string; b: string } }
   | ({ op: 'patchLink' } & Patch)
   | { op: 'removeLink'; id: string }
@@ -78,7 +82,7 @@ const oneOf =
 const hasId = (v: unknown): boolean => isRec(v) && isStr(v.id);
 
 // Field checks by code: s string, n non-empty string, b boolean, a string array,
-// r object, i object with a string id, l a link, others enums.
+// r object, i object with a string id, l a link, m a comment, others enums.
 const CHECK: Record<string, (v: unknown) => boolean> = {
   s: isStr,
   n: (v) => isStr(v) && v !== '',
@@ -87,6 +91,7 @@ const CHECK: Record<string, (v: unknown) => boolean> = {
   r: isRec,
   i: hasId,
   l: (v) => hasId(v) && isStr((v as Rec).a) && isStr((v as Rec).b),
+  m: (v) => hasId(v) && isStr((v as Rec).text),
   st: oneOf(...STATUSES),
   fld: oneOf('title', 'desc'),
   dir: oneOf('across', 'down'),
@@ -122,6 +127,15 @@ const SPECS: Record<ChangeOp['op'], Spec> = {
     ['label', 's', true],
   ],
   removeCard: [['id', 's']],
+  addComment: [
+    ['card', 's'],
+    ['comment', 'm'],
+  ],
+  editComment: [
+    ['card', 's'],
+    ['id', 's'],
+    ['text', 's'],
+  ],
   addLink: [['link', 'l']],
   patchLink: PATCH,
   removeLink: [['id', 's']],
@@ -180,6 +194,12 @@ function opProblem(o: unknown): string | null {
     !CHECK.st(o.set.status)
   )
     return 'bad field: status';
+  if (kind === 'addComment' || kind === 'editComment') {
+    const text = (kind === 'addComment' ? (o.comment as Rec).text : o.text) as string;
+    if (!text.trim()) return 'bad field: text';
+    // Rejected, never cut, so the agent can shorten it.
+    if (text.length > COMMENT_MAX) return 'comment too long';
+  }
   return null;
 }
 
@@ -224,8 +244,15 @@ function patch(target: object, op: { set?: Rec; unset?: string[] }): void {
 const laneKept = (w: Board, id: string): string | undefined =>
   clean(w).lanes?.some((l) => l.id === id) ? undefined : 'lane not kept';
 
+interface Ctx {
+  name: string;
+  at: number;
+  /** Cards this change removed, by id. */
+  removed: Map<string, Card>;
+}
+
 /** Runs one op on the working board `w`, which is already clean. Returns a reason to reject. */
-function step(w: Board, op: ChangeOp, ctx: { name: string }): string | undefined {
+function step(w: Board, op: ChangeOp, ctx: Ctx): string | undefined {
   const card = (id: string): Card | undefined => byId(w.cards, id);
   switch (op.op) {
     case 'addCard': {
@@ -234,7 +261,16 @@ function step(w: Board, op: ChangeOp, ctx: { name: string }): string | undefined
       const top = Math.max(w.seq, ...w.cards.map((c) => c.num));
       const num = want > 0 && !w.cards.some((c) => c.num === want) ? want : top + 1;
       // Only agents write changes, so the app marks the card itself, whatever the op says.
-      w.cards.push({ ...op.card, contributed: true, num } as unknown as Card);
+      const added = { ...op.card, contributed: true, num } as unknown as Card;
+      // Comments come in by their own op only, so an agent can't write as the Author.
+      delete added.comments;
+      delete added.commentsResolved;
+      // Removed and added again is one undo step in which the card never went away, so
+      // undo would not bring its conversation back.
+      const old = ctx.removed.get(op.card.id);
+      if (old?.comments) added.comments = old.comments;
+      if (old?.commentsResolved) added.commentsResolved = true;
+      w.cards.push(added);
       w.seq = Math.max(w.seq, num);
       return;
     }
@@ -280,9 +316,28 @@ function step(w: Board, op: ChangeOp, ctx: { name: string }): string | undefined
       );
       return;
     }
-    case 'removeCard':
-      w.cards = w.cards.filter((c) => c.id !== op.id);
+    case 'removeCard': {
+      const c = card(op.id);
+      if (c) ctx.removed.set(op.id, c);
+      w.cards = w.cards.filter((x) => x.id !== op.id);
       return;
+    }
+    case 'addComment': {
+      const c = card(op.card);
+      if (!c) return NO_CARD;
+      const { id, text } = op.comment;
+      addComment(c, { id, by: 'contributor', text }, ctx.at);
+      return;
+    }
+    case 'editComment': {
+      const c = card(op.card);
+      if (!c) return NO_CARD;
+      const said = byId(c.comments, op.id);
+      if (!said) return 'no such comment';
+      if (said.by === 'author') return 'not yours';
+      editComment(c, op.id, op.text);
+      return;
+    }
     case 'addLink': {
       const { a, b, id } = op.link;
       if (byId(w.links, id)) return;
@@ -356,11 +411,18 @@ export function applyChange(
   board: Board,
   meta: BoardMeta,
   change: Change,
+  now: number = Date.now(),
 ): { ok: true; board: Board; meta: BoardMeta; noop: boolean } | { ok: false; error: ChangeError } {
   let w = clean(board);
   // Cleaned twice, so the text of both sides has the key order clean() settles on.
   const before = JSON.stringify(clean(w));
-  const ctx = { name: meta.name };
+  // A comment is dated when its change was written, but never in the future.
+  const at = Date.parse(change.at);
+  const ctx: Ctx = {
+    name: meta.name,
+    at: Number.isNaN(at) ? now : Math.min(at, now),
+    removed: new Map(),
+  };
   for (let i = 0; i < change.ops.length; i++) {
     const reason = step(w, change.ops[i], ctx);
     if (reason) return { ok: false, error: { op: i, reason } };
@@ -402,6 +464,8 @@ export function targetsOf(change: Change): Targets {
       case 'editText':
       case 'addTag':
       case 'removeTag':
+      case 'addComment':
+      case 'editComment':
         t.cards.add(o.card);
         break;
       case 'patchLink':

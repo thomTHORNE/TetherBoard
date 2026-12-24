@@ -30,6 +30,14 @@ export interface CardImage {
   h: number;
 }
 
+/** A message on a card (docs/specs/comments.md). Key order id, by, at, text. */
+export interface Comment {
+  id: string;
+  by: 'author' | 'contributor';
+  at: number;
+  text: string;
+}
+
 export interface Card {
   id: string;
   x: number;
@@ -42,6 +50,10 @@ export interface Card {
   /** An AI agent added this card. Absent means the user made it. */
   contributed?: true;
   tags: Tag[];
+  /** Never empty: the key is left out instead. */
+  comments?: Comment[];
+  /** Only with comments. */
+  commentsResolved?: true;
   w?: number;
   h?: number;
   /** Always present after clean(); its key position varies (v1-map §6.1). */

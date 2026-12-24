@@ -71,13 +71,33 @@ const move = (tb: Tether, movementX: number, movementY: number) =>
     (el, by) => el.dispatchEvent(new PointerEvent('pointermove', { ...by, bubbles: true })),
     { movementX, movementY },
   );
-/** Canvas pixels that are more blue than red: the lit lines and edges. */
-const bluePixels = (tb: Tether, map: string) =>
+/**
+ * Canvas pixels in the text's colour, away from the mark: the lit lines and
+ * edges. The other cards' lines are a grey well apart from it in either theme.
+ */
+const litPixels = (tb: Tether, map: string) =>
+  tb.page.locator(`${map} canvas`).evaluate((el) => {
+    const c = el as HTMLCanvasElement;
+    const across = c.width > c.height;
+    const mark = across
+      ? 640 - c.getBoundingClientRect().left
+      : 360 - c.getBoundingClientRect().top;
+    const ink = parseInt(/\d+/.exec(getComputedStyle(document.body).color)![0], 10);
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const at = across ? (i / 4) % c.width : Math.floor(i / 4 / c.width);
+      if (d[i + 3] > 40 && Math.abs(d[i] - ink) < 16 && Math.abs(at - mark) > 3) n++;
+    }
+    return n;
+  });
+/** Canvas pixels with a colour rather than a grey. */
+const colouredPixels = (tb: Tether, map: string) =>
   tb.page.locator(`${map} canvas`).evaluate((el) => {
     const c = el as HTMLCanvasElement;
     const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
     let n = 0;
-    for (let i = 0; i < d.length; i += 4) if (d[i + 3]! > 60 && d[i + 2]! > d[i]! + 60) n++;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40 && Math.abs(d[i + 2] - d[i]) > 30) n++;
     return n;
   });
 
@@ -368,14 +388,32 @@ test.describe('what the heatmaps know', () => {
     await page.keyboard.press('ArrowDown');
     await centreOnCard(tb, 'c3');
     await expect(page.locator('#scan-hint')).toHaveText(/move to travel/);
-    expect(await bluePixels(tb, '#scan-x')).toBeGreaterThan(0);
+    expect(await litPixels(tb, '#scan-x')).toBeGreaterThan(0);
     // No matching card left: said in the message, and nothing is lit or under the plus.
     const cards = [cardDoc('c3', 3, 508, 900, 'Below'), cardDoc('c4', 4, 3000, 2000)];
     await tb.fake.remoteSet('boards/' + BOARD, boardDoc('Plan', 4, cards));
     await expect(page.locator('#scan-hint')).toHaveText('Scanner: no cards match the filter');
     await expect(plus(tb)).not.toHaveClass(/\bon\b/);
-    expect(await bluePixels(tb, '#scan-x')).toBe(0);
+    expect(await litPixels(tb, '#scan-x')).toBe(0);
   });
+
+  for (const theme of ['light', 'dark'] as const)
+    test(`what the crosshair is near is lit in the text's colour, ${theme}`, async ({
+      tb,
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await bootBoard(tb, doc());
+      await refuse(tb);
+      await start(tb);
+      await expect(plus(tb)).toHaveClass(/\bon\b/);
+      const ink = await page.evaluate(() => getComputedStyle(document.body).color);
+      await expect(plus(tb)).toHaveCSS('stroke', ink);
+      for (const map of ['#scan-x', '#scan-y']) {
+        expect(await litPixels(tb, map)).toBeGreaterThan(0);
+        expect(await colouredPixels(tb, map)).toBe(0);
+      }
+    });
 
   test('a minimized frame counts as its tile', async ({ tb, page }) => {
     const framed = {

@@ -12,6 +12,7 @@ Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `co
 - To change an existing board that may be open, write a change document (section 7a, the change inbox). Whole-document `set` or `update` on such a board is discouraged: the app may merge it with the user's work, but a write the app never sees can be overwritten by the user's next save. To create a new board, `set` the whole body with `db.collection('boards').doc(id).set(body)`.
 - The app never rejects a document. It repairs it on load (`clean()`) and silently drops what it can't use. Check section 8 for what gets dropped.
 - A board with `"lock": true` is locked by the user (section 4). Change nothing on it: tell the user and wait until they switch it to Edit. Never add or remove `lock` yourself.
+- Cards can carry a conversation between the user and you (section 5, Comment). Read `comments`, and answer with the op `addComment` (section 7a). When you write a whole board, keep every comment exactly as it is.
 - Put `"contributed": true` on every card you add when you write a whole board (section 5, Card). The change inbox does it for you.
 - Keep every card's `num` unique and `seq` at least as large as the biggest `num`.
 - Keep the document well under 256 KiB.
@@ -84,6 +85,8 @@ Key order: `name, createdAt, cards, seq, frames, links, laneDir, lanes, lock`. A
 | `status` | `"focus"` or `"dropped"`, optional | The card's status besides done (below). Absent means neither. | Kept only if exactly `"focus"` or `"dropped"`. Any other value (`"active"`, `"done"`, other text, non-strings) is dropped silently. |
 | `contributed` | `true`, optional | An AI agent added this card. Absent means the user made it. The app marks every card a change adds (section 7a); on a board you write whole, set it yourself on each card you add. Never remove it, and never set it on a card the user made. | Kept only if exactly `true`. Anything else is dropped. The app puts back a mark that an open board had and your write lost. |
 | `tags` | Tag[] | Tags (section 5, Tag). | Not an array becomes `[]`. Items without a string `id` are dropped. |
+| `comments` | Comment[], optional | The conversation about the card (section 5, Comment), in the order shown. Absent when there is none. | Not an array, or no valid comment left, removes the key. |
+| `commentsResolved` | `true`, optional | The user settled the conversation. It says nothing about the card's status. Only the user sets or removes it; a new comment removes it. | Kept only if exactly `true` and the card has comments. |
 | `w` | integer, optional | Card width. Absent means 264. | Only kept if `+w > 0`. Then `round(min(cap, max(200, w)))` with cap 720, or 1400 when the card's raw `image` value is truthy (tested before the image is checked, so it applies even if the image is later dropped; `image: null` with `w: 1000` gives 720). |
 | `h` | integer, optional | Minimum height. Absent means the height follows the content. | Only kept if `+h > 0`, then `round(h)`. No minimum or maximum. A value below 0.5 is kept as 0 and dropped on the next pass. |
 | `num` | integer | The card's number, shown as `#N`. Users and Claude refer to cards by it. | Kept if `floor(+num) > 0` and no earlier card has it. Otherwise it is removed and the card gets `++seq`. Always present after cleaning. |
@@ -91,7 +94,7 @@ Key order: `name, createdAt, cards, seq, frames, links, laneDir, lanes, lock`. A
 | `marks` | Pin[], with `image` | Pins on the picture. | Only exists with a valid `image`. Not an array becomes `[]`. Items without a string `id` are dropped. |
 | `mseq` | integer, with `image` | Counter for pin numbers. | `max(0, floor(+mseq \|\| 0))`, raised to the highest pin `n`. |
 
-Key order the app writes: `id, x, y, title, desc, done, status, contributed, tags, w, h, num, image, marks, mseq`. `status`, `contributed`, `w`, `h`, and the image keys are absent when unused.
+Key order the app writes: `id, x, y, title, desc, done, status, contributed, tags, comments, commentsResolved, w, h, num, image, marks, mseq`. `status`, `contributed`, `comments`, `commentsResolved`, `w`, `h`, and the image keys are absent when unused.
 
 New cards the app creates get `num = max(seq, highest num) + 1` and `seq = num`.
 
@@ -109,7 +112,7 @@ A card is Focus, Active, Done or Dropped. Done is still the `done` boolean; only
 - If a card holds both, the app shows the first match of: Dropped, Done, Focus, Active. The app never writes both: any status change in the UI keeps `done` and `status` exclusive.
 - To set a status, write the row above: to mark a card Done set `done: true` and remove `status`; to mark it Dropped set `status: "dropped"` and remove `done` (write `done: false`, as `done` is always present); Active removes both (`done: false`, no `status`). Remove the key rather than writing `null` or `"active"`: those are dropped on load, which also gives Active.
 - Old documents without `status` load unchanged.
-- A filter on status (`is:focus`, `is:active`, `is:done`, `is:dropped`) is a view setting and is not saved in the board.
+- A filter on status (`is:focus`, `is:active`, `is:done`, `is:dropped`) or on open comments (`is:comments`) is a view setting and is not saved in the board.
 
 ### Markdown in descriptions
 
@@ -163,6 +166,21 @@ Rules, in order, for each tag:
 4. Everything else becomes `{id, prop: "custom", label, color}`. That includes `prop: "type"` with a label that is not one of the eight, and a tag with `prop: "custom"` whose label is a type name.
 
 Custom tag colours the app offers, in order: `#7d7a75 #9f765a #d27b2d #cb9434 #50946e #387dc9 #9a6bb4 #c14c8a #cf5148`. Any `#rrggbb` is accepted.
+
+### Comment (`card.comments[]`)
+
+The user is the Author; you are the Contributor, whichever AI service you are.
+
+| Field | Type | Meaning | Default and bad values |
+|---|---|---|---|
+| `id` | string | Comment id, unique on the card. | Required. Without a string `id` it is dropped; of two with the same id on a card, the first stays. |
+| `by` | `"author"` or `"contributor"` | Who wrote it. Never write as the author. | Anything but `"author"` becomes `"contributor"`. |
+| `at` | integer | When, in milliseconds since the epoch. | Not a number above 0 becomes 0. |
+| `text` | string | Markdown, as in descriptions. Checklist boxes can't be ticked. | Not a string or blank: the comment is dropped. Cut to 4,000 characters. |
+
+- **To answer:** a card waits for you when it has comments, no `commentsResolved`, and the last comment is by the author. Send `addComment`. A comment changes nothing else: change the card itself only if the user asks for it.
+- **To correct yourself:** `editComment`, only on your own comments. If the user may have read it already, add a new comment instead.
+- You can't delete comments, or resolve or reopen a conversation; the user does.
 
 ### Image (`card.image`)
 
@@ -246,6 +264,7 @@ Prefer the change inbox (section 7a) for any board that may be open. The rest of
 - `set(body)` replaces the whole document. The db has no transactions and no merge for arrays. The last write wins, whoever made it.
 - `update(fields)` merges top-level fields, rejects with `invalid_argument` when the document doesn't exist (it works only on an existing document), and replaces `cards`, `frames` and `links` as whole arrays. If you use it, always send `cards` and `seq` together. Prefer `set` with a full body.
 - Set `"contributed": true` on every card you add, on a new board too, and keep it on the cards that have it.
+- Keep every card's `comments` and `commentsResolved` as they are: dropping them loses the conversation, and the user's Ctrl+Z doesn't bring it back. You may only append comments with `"by": "contributor"`; then also remove that card's `commentsResolved`.
 - Read the current document right before you change it, keep every field you don't touch, and write once. Do not build a board from an older copy of it.
 - Write one document at a time and wait for each write to finish before the next write to the same document.
 - The user's app saves 450 ms after each edit, and it writes the whole board from its own memory. Until the user's app has received your write, every edit the user makes on that board is saved over it; if the app then never receives your version (polling delivers only the latest), your change is lost. Delivery is usually immediate but can take about 30 seconds when the platform falls back to polling.
@@ -256,6 +275,7 @@ Prefer the change inbox (section 7a) for any board that may be open. The rest of
 
 - It compares your document (after `clean()`) with the last body it saved. If they match, nothing happens.
 - If a card marked `contributed` on the open board arrives without the mark, the app puts the mark back and saves it.
+- If your write lost comments of a card that is still there, the app tells the user and offers to put them back.
 - If the user is idle, the app replaces the open board with your version. The user can undo this with Ctrl+Z, and the undo is then saved over your write.
 - If the user is busy (an unsaved edit, a save in flight, a drag, resize, connect, an open tag editor, the cursor in a card field or the link label), the app parks your version and applies it when that ends. It merges field by field: your body, the user's board and what was last saved. Where you both changed the same field, the user wins. Something you deleted that the user edited stays; something the user deleted that you edited stays gone. Later parked bodies are folded in. The merge is one undo step.
 - A frame title being typed is not protected: your update can replace it.
@@ -295,12 +315,14 @@ Ops. Objects hold the fields of sections 5 and 6, cleaned like any body. "No-op"
 
 | op | Fields | Effect; no-op when |
 |---|---|---|
-| `addCard` | `card` (needs `id`) | Appends. `num` kept if free, else `max(seq, highest num)+1`; `seq` follows. The app marks the card `contributed`. No-op: id exists |
+| `addCard` | `card` (needs `id`) | Appends. `num` kept if free, else `max(seq, highest num)+1`; `seq` follows. The app marks the card `contributed` and ignores `comments` in it: use `addComment`. No-op: id exists |
 | `patchCard` | `id`, `set`, `unset` | `set`: `x y title desc w h`. `unset`: `w h`. Missing card rejects |
 | `setStatus` | `id`, `status` | `active focus done dropped`. Missing card rejects |
 | `editText` | `card`, `field` (`title`/`desc`), `old`, `new`, `all`? | Literal replace. `old` must occur once (`all: true`: every time), else rejected. No-op: `old` absent and `new` is `""` or already there |
 | `addTag` | `card`, `tag` (needs `id`) | Appends; a type tag replaces the card's type tag. No-op: tag id on card |
 | `removeTag` | `card`, one of `tag` (id) or `label` | No-op: nothing matches |
+| `addComment` | `card`, `comment` (`id`, `text`) | Appends a comment by the Contributor and reopens a resolved conversation. The app sets `by` and `at`. Blank text, or over 4,000 characters, rejects. Missing card rejects. No-op: id on card |
+| `editComment` | `card`, `id`, `text` | Your own comments only: another's rejects (`not yours`), and so do a missing comment, blank text and over 4,000 characters. No-op: same text |
 | `removeCard` | `id` | Its links and frame membership go. No-op: missing |
 | `addLink` | `link` (`id`, `a`, `b`) | `dir` defaults to `forward`. `a`, `b` must be different cards, else rejected. No-op: id exists |
 | `patchLink` | `id`, `set`, `unset` | `set`: `dir as bs label am bm`. `unset`: `as bs label am bm`. Missing rejects |
@@ -340,6 +362,8 @@ Example: tick a checklist item and add a link.
 | Pin ids `am`/`bm` that don't exist on the linked card | Drops `am`/`bm`; the link stays and attaches by side. |
 | A second type tag on one card | Drops the second one. |
 | A card or frame `status` that is not one of the allowed values | Drops the key (the card or frame is Active). |
+| A comment without a string `id`, with blank or non-string `text`, or with an id already on the card | Drops it. |
+| `commentsResolved` without comments, or not exactly `true` | Drops it. |
 | A card id listed by two frames | Keeps it in the first frame only. |
 | A lane with a duplicate id, a blank title or a non-number `at` | Drops it. |
 | A sub-lane whose `parent` is missing or forms a loop, or without `side` | Drops it and its own sub-lanes. |
@@ -350,7 +374,7 @@ Example: tick a checklist item and add a link.
 | `marks` or `mseq` on a card without a valid `image` | Drops them. |
 | A tag colour that isn't `#rrggbb` | Replaces it with `#7d7a75`. |
 | A type tag's own colour or label spelling | Replaces them with the canonical ones. |
-| Text longer than a limit, in UTF-16 code units (name 80, frame title 80, lane title 80, link label 60, pin note 500, asset 200) | Cuts it. |
+| Text longer than a limit, in UTF-16 code units (name 80, frame title 80, lane title 80, link label 60, pin note 500, comment 4,000, asset 200) | Cuts it. |
 | Numbers out of range (`w`, frame size, pin `x`/`y`, ...) | Clamps them. |
 | Non-integers where an integer is expected | Rounds (or floors for `num`, `n`, `seq`, `mseq`). |
 

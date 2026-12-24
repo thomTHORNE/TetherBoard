@@ -138,8 +138,7 @@ export async function marquee(tb: Tether, a: Point, b: Point): Promise<void> {
 }
 
 /** Drags a card's resize corner by (dx, dy) client pixels in `steps`
- * pointer moves (default one). The height v1 ends with depends on the number
- * of moves (see cards.spec.ts, resize), so callers pin it. */
+ * pointer moves (default one). */
 export async function resizeCard(
   tb: Tether,
   id: string,

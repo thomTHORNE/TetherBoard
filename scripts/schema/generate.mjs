@@ -37,6 +37,9 @@ const LIMITS = {
   'Card.num': { type: 'integer', minimum: 1 },
   // clean() max(0, floor(mseq)), at least the highest pin n.
   'Card.mseq': { type: 'integer', minimum: 0 },
+  'Comment.at': { type: 'integer', minimum: 0 },
+  // clean() drops blank text and cuts it to COMMENT_MAX.
+  'Comment.text': { minLength: 1, maxLength: 4000 },
   // clean() /^#[0-9a-f]{6}$/i, else #7d7a75.
   'Tag.color': { pattern: '^#[0-9a-fA-F]{6}$' },
   // clean() asset.slice(0, 200), w and h max(0, round(v)).
@@ -77,7 +80,8 @@ const CARD_RULES = {
     },
   ],
   // clean() marks and mseq exist only with a valid image; otherwise dropped.
-  dependentRequired: { marks: ['image'], mseq: ['image'] },
+  // commentsResolved exists only with comments.
+  dependentRequired: { marks: ['image'], mseq: ['image'], commentsResolved: ['comments'] },
 };
 
 const program = ts.createProgram([typesPath], { strict: true, noEmit: true });

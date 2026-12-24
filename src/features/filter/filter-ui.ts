@@ -2,7 +2,7 @@
 // (docs/architecture/modules.md §5.11). The matching rules are in
 // src/filter/filter.ts; the bar's text box and results list are in
 // features/field/results.ts.
-import { boardTags, matchesFilter, statusOptions } from '../../filter/filter';
+import { boardTags, commentsOption, matchesFilter, statusOptions } from '../../filter/filter';
 import { cardById, store } from '../../store/store';
 import { refreshView, viewChip } from '../field/view-chips';
 import { renderLinks } from '../links/links';
@@ -33,7 +33,14 @@ export function renderFilter(): void {
   store.filterKeys = new Set(store.filterTags.map((t) => t.key));
   chips.textContent = '';
   store.filterTags.forEach((t) => {
-    const kind = t.prop === 'is' ? 'Status: ' : t.prop === 'type' ? 'Type: ' : 'Custom: ';
+    const kind =
+      t.key === 'is:comments'
+        ? ''
+        : t.prop === 'is'
+          ? 'Status: '
+          : t.prop === 'type'
+            ? 'Type: '
+            : 'Custom: ';
     const chip = viewChip(t.key, t.label, kind + t.label, t.color);
     chip.lastElementChild?.setAttribute('aria-label', 'Remove filter ' + t.label);
     chips.appendChild(chip);
@@ -56,7 +63,8 @@ export function renderFilter(): void {
 export function addFilter(key: string): void {
   const t =
     boardTags(store.state.cards).find((x) => x.key === key) ??
-    statusOptions(key, new Set<string>()).find((x) => x.key === key);
+    statusOptions(key, new Set<string>()).find((x) => x.key === key) ??
+    commentsOption(store.state.cards, new Set<string>(), key)[0];
   if (!t || store.filterKeys.has(key)) return;
   // filterTags is mutated here but replaced in removeFilter, as in v1.
   store.filterTags.push({ key: t.key, prop: t.prop, label: t.label, color: t.color });

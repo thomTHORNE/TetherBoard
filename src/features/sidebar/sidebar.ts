@@ -1,16 +1,22 @@
-// The links and Focus sidebar (docs/proposals/links-focus-sidebar.md, row 17A;
-// mockups Desktop 5A and 5C): the selected card's links, and the board's Focus
-// cards. It only reads the board, so it works on view-only and locked ones;
-// whether it is open and what is folded is this viewer's, for every board.
+// The sidebar (docs/proposals/links-focus-sidebar.md, row 17A, mockups Desktop
+// 5A, 5C, 5D and 5E; docs/proposals/card-comments.md, row 24C, mockup G1): the
+// selected card's links and comments, and the board's open conversations and
+// Focus cards. features/comments/popover.ts fills Comments. This only reads the board, so it works on view-only and
+// locked ones; whether it is open and what is folded is this viewer's, for
+// every board.
 import type { Card } from '../../schema/types';
 import { SIDE_KEY } from '../../schema/keys';
+import { cardType } from '../../schema/tags';
 import { neighbours } from '../../graph/graph';
 import type { Neighbour } from '../../graph/graph';
 import { cardStatus, focusCards, statusLabel } from '../../status/status';
 import { cardById, minFrameOf, store } from '../../store/store';
 import { query } from '../../util/dom';
 import { lsGet, lsSet } from '../../util/storage';
+import { openConversations } from '../../comments/comments';
 import { rectOf } from '../canvas/canvas';
+import { renderComments } from '../comments/popover';
+import { unseen } from '../comments/seen';
 import { jumpTo, refreshHighlights } from '../links/links';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -19,8 +25,9 @@ const ICON = {
   in: 'M12 7H2M5.5 3.5L2 7l3.5 3.5',
   both: 'M2 7h10M4.5 4.5L2 7l2.5 2.5M9.5 4.5L12 7l-2.5 2.5',
   none: 'M2 7h10',
+  done: 'M3 7.5l2.7 2.7L11 4.5',
 } as const;
-const PARTS = ['links', 'focus'] as const;
+const PARTS = ['links', 'comments', 'open', 'focus'] as const;
 type Part = (typeof PARTS)[number];
 
 // Private feature state: the card shown, which outlives its selection, and the
@@ -57,6 +64,17 @@ export function toggleSidebar(): void {
   setOpen(!!side().hidden);
 }
 
+/** The card whose comments the sidebar shows now, or null: it is closed, Comments is folded, or there is no card. */
+export function sideComments(): string | null {
+  return side().hidden || part('comments').classList.contains('folded') ? null : shown;
+}
+
+/** Opens the sidebar at the selected card's comments. */
+export function openSideComments(): void {
+  setFolded('comments', false);
+  setOpen(true);
+}
+
 function setFolded(p: Part, folded: boolean): void {
   part(p).classList.toggle('folded', folded);
   query(`#side-${p} .side-head`, HTMLElement).setAttribute('aria-expanded', String(!folded));
@@ -72,33 +90,72 @@ function make(tag: string, cls: string, text = ''): HTMLElement {
 
 const titleOf = (c: Card): string => c.title.trim() || 'Untitled card';
 
+function svgEl(icon: keyof typeof ICON): SVGSVGElement {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 14 14');
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', ICON[icon]);
+  svg.appendChild(p);
+  return svg;
+}
+
 function rowEl(card: Card, icon?: keyof typeof ICON, link?: Neighbour['link']): HTMLElement {
   const b = make('button', 'side-row');
   b.setAttribute('type', 'button');
   b.dataset.card = card.id;
   b.title = titleOf(card) + (link?.label ? ' (' + link.label + ')' : '');
   if (icon) {
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 14 14');
+    const svg = svgEl(icon);
     svg.setAttribute('aria-hidden', 'true');
-    const p = document.createElementNS(NS, 'path');
-    p.setAttribute('d', ICON[icon]);
-    svg.appendChild(p);
     b.appendChild(svg);
   }
   const st = cardStatus(card);
   const dot = make('span', 'side-dot');
   dot.dataset.status = st;
+  // As on the card: any type tag, and the colour it was saved with.
+  const type = cardType(card);
+  dot.classList.toggle('typed', !!type);
+  if (type) dot.style.setProperty('--type-c', type.color);
   b.append(
     dot,
     make('span', 'side-num', '#' + card.num),
     make('span', 'side-title', titleOf(card)),
   );
   b.classList.toggle('dropped', st === 'dropped');
+  b.classList.toggle('done', st === 'done');
   if (link) {
     b.dataset.link = link.id;
     b.appendChild(link.label ? make('small', '', link.label) : make('small', 'side-off'));
   }
+  if (st === 'done') {
+    const tick = svgEl('done');
+    tick.classList.add('side-tick');
+    tick.setAttribute('role', 'img');
+    tick.setAttribute('aria-label', 'Done');
+    b.appendChild(tick);
+  }
+  return b;
+}
+
+/** A row of Open comments: the number of new ones, or of all. */
+function openRow(card: Card): HTMLElement {
+  const b = make('button', 'side-row');
+  b.setAttribute('type', 'button');
+  b.dataset.card = card.id;
+  b.title = titleOf(card);
+  const fresh = unseen(card).length;
+  const count = make(
+    'span',
+    'side-talk',
+    fresh ? fresh + ' new' : String(card.comments?.length ?? 0),
+  );
+  count.classList.toggle('new', !!fresh);
+  b.append(
+    make('span', 'side-num', '#' + card.num),
+    make('span', 'side-title', titleOf(card)),
+    count,
+  );
+  if (card.id === shown) b.setAttribute('aria-current', 'true');
   return b;
 }
 
@@ -162,8 +219,9 @@ export function renderSidebar(): void {
   }
   const near = neighbours(card ? store.state.links : [], card ? card.id : '');
   const focus = focusCards(store.state.cards);
+  const open = openConversations(store.state.cards);
   const face = (c: Card | undefined): unknown =>
-    c && [c.id, c.num, c.title, cardStatus(c), c.x, c.y];
+    c && [c.id, c.num, c.title, cardStatus(c), cardType(c)?.color, c.x, c.y];
   const rows = (list: Neighbour[]): unknown =>
     list.map((n) => [n.link.id, n.link.dir, n.link.label, face(cardById(n.card))]);
   const sig = JSON.stringify([
@@ -173,25 +231,36 @@ export function renderSidebar(): void {
     rows(near.in),
     rows(near.loose),
     focus.map(face),
+    card?.comments?.length,
+    open.map((c) => [c.id, c.num, c.title, c.comments?.length, unseen(c).length]),
     [...store.minimized],
   ]);
   if (sig !== drawn) {
     drawn = sig;
-    draw(card, near, focus);
+    draw(card, near, focus, open);
   }
   paintRing();
 }
 
-function draw(card: Card | null, near: ReturnType<typeof neighbours>, focus: Card[]): void {
+function draw(
+  card: Card | null,
+  near: ReturnType<typeof neighbours>,
+  focus: Card[],
+  open: Card[],
+): void {
   // Rebuilding drops the focused row; the keyboard goes on from the same card's, or the top.
   const active = document.activeElement;
   const from = active instanceof HTMLElement && active.closest('.side-row') ? active : null;
+  const home = from?.closest('section')?.id;
   // The rows under the pointer are new: it enters them again if it is still there.
   store.sideHover = null;
 
   query('#side-none', HTMLElement).hidden = !!card;
   const top = query('#side-card', HTMLButtonElement);
-  top.hidden = part('links').hidden = !card;
+  top.hidden = part('links').hidden = part('comments').hidden = !card;
+  query('#side-comments .side-count', HTMLElement).textContent = String(
+    card?.comments?.length ?? 0,
+  );
   const links = query('#side-links .side-body', HTMLElement);
   if (card) {
     top.replaceChildren(
@@ -221,6 +290,14 @@ function draw(card: Card | null, near: ReturnType<typeof neighbours>, focus: Car
     query('#side-links .side-count', HTMLElement).textContent = String(count);
   } else links.replaceChildren();
 
+  const list = query('#side-open .side-body', HTMLElement);
+  const at = list.scrollTop;
+  query('#side-open .side-count', HTMLElement).textContent = String(open.length);
+  list.replaceChildren(
+    ...(open.length ? open.map(openRow) : [make('p', 'side-empty', 'No open comments.')]),
+  );
+  list.scrollTop = at;
+
   query('#side-focus .side-count', HTMLElement).textContent = String(focus.length);
   const none = make('p', 'side-empty', 'No Focus cards yet.');
   none.appendChild(make('span', 'side-how', ' Press 1 on a card.'));
@@ -230,7 +307,7 @@ function draw(card: Card | null, near: ReturnType<typeof neighbours>, focus: Car
   paintOffScreen();
   if (from) {
     const same = [...side().querySelectorAll<HTMLElement>('.side-row')].find(
-      (r) => r.dataset.card === from.dataset.card && !!r.dataset.link === !!from.dataset.link,
+      (r) => r.dataset.card === from.dataset.card && r.closest('section')?.id === home,
     );
     (same ?? top).focus({ preventScroll: !same });
   }
@@ -270,6 +347,7 @@ export function initSidebar(): void {
     query(`#side-${p} .side-head`, HTMLElement).addEventListener('click', () => {
       setFolded(p, !part(p).classList.contains('folded'));
       save();
+      if (p === 'comments') renderComments();
     });
   });
   el.hidden = !open || narrow();

@@ -10,6 +10,7 @@ import type { RectOf } from '../../geometry/measure';
 import { canEdit, cardById, store } from '../../store/store';
 import { renderFilter } from '../filter/filter-ui';
 import { placePop } from '../tags/tags';
+import { placeComments } from '../comments/popover';
 import { setSelected, startMarquee } from '../selection/selection';
 import { renderLinks } from '../links/links';
 import { addCard, updateCardEl } from '../cards/cards';
@@ -80,6 +81,7 @@ export function applyView(): void {
   query('#zoom-level', HTMLElement).textContent = Math.round(store.view.k * 100) + '%';
   // Lanes are drawn in screen coordinates, so every change of view redraws them.
   renderLanes();
+  placeComments();
   clearTimeout(viewSaveTimer);
   if (store.currentId) {
     // The board is fixed now, but the view is read when the timer fires.
@@ -357,6 +359,27 @@ export function isBackground(t: EventTarget | null): boolean {
   return t instanceof Element && !!t.closest('#links-back') && !t.classList.contains('link-hit');
 }
 
+/**
+ * The pointer, pressed at `at` (client pixels), holds the board from now on:
+ * alone it pans, with a second one it pinches. A press on the background does
+ * this; on a locked board, so does a drag from anything else (lock-ui).
+ */
+export function grabBoard(pointerId: number, at: Point): void {
+  const { viewport } = els();
+  stopFlight();
+  pointers.set(pointerId, at);
+  viewport.setPointerCapture(pointerId);
+  // The pan and the pinch keep the view they started from.
+  if (pointers.size === 1) {
+    pan = { x: at.x, y: at.y, vx: store.view.x, vy: store.view.y };
+    viewport.classList.add('panning');
+  } else if (pointers.size === 2) {
+    const [p1, p2] = [...pointers.values()];
+    pinch = { d: Math.hypot(p2.x - p1.x, p2.y - p1.y), k: store.view.k };
+    pan = null;
+  }
+}
+
 function endPointer(e: PointerEvent): void {
   const { viewport } = els();
   pointers.delete(e.pointerId);
@@ -390,18 +413,7 @@ export function initCanvas(): void {
     }
     if (store.selected || store.multi.size) setSelected(null);
     if (store.selectedLane) selectLane(null);
-    stopFlight();
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    viewport.setPointerCapture(e.pointerId);
-    // The pan and the pinch keep the view they started from.
-    if (pointers.size === 1) {
-      pan = { x: e.clientX, y: e.clientY, vx: store.view.x, vy: store.view.y };
-      viewport.classList.add('panning');
-    } else if (pointers.size === 2) {
-      const [p1, p2] = [...pointers.values()];
-      pinch = { d: Math.hypot(p2.x - p1.x, p2.y - p1.y), k: store.view.k };
-      pan = null;
-    }
+    grabBoard(e.pointerId, { x: e.clientX, y: e.clientY });
   });
   viewport.addEventListener('pointermove', (e) => {
     if (!pointers.has(e.pointerId)) return;

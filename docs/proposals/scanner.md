@@ -4,14 +4,14 @@ Status: **built 2026-12-24**, merged in #40. The user approved the design and ro
 
 A way to travel a large board: a crosshair fixed at the centre of the screen, the board gliding under it, and two heatmaps that show where the cards are. It only changes the viewer's own view.
 
-- Mockups: Desktop 6 (light, on a card) and Desktop 6b (dark, between cards) on the design canvas "TetherBoard toolbar options" (https://claude.ai/artifact/JyPDvycGgjhTWnFxQv5ctd). They set the look.
+- Mockups: Desktop 6 (light, on a card) and Desktop 6b (dark, between cards) on the design canvas "TetherBoard toolbar options" (https://claude.ai/artifact/JyPDvycGgjhTWnFxQv5ctd). They set the look, except the lit colour: Desktop 6c, option B (ink).
 - Prototype, with look "3 Contour" and frame "Screen edge": https://claude.ai/artifact/XK6Loob95dDnsJy8eNkxLo. It sets the feel; section 4 holds its numbers.
 
 ## 1. Decided by the user (2026-12-23)
 
 - **Movement:** the pointer is captured, so it never meets a screen edge, and the board glides after it. Adaptive speed: slow moves are exact, fast moves travel far.
 - **Direction:** the crosshair travels with the pointer. Pointer up shows what is further up the board.
-- **Heatmaps** show the whole board, only while scanning: every card in grey, lit blue by the crosshair. Look: contour lines growing straight out of the screen edge, no pill.
+- **Heatmaps** show the whole board, only while scanning: every card in grey, lit by the crosshair (in blue at first; in the text's colour since 2026-12-24, row 16B). Look: contour lines growing straight out of the screen edge, no pill.
 - **Crosshair:** hairlines across the screen, a small brighter plus at the centre, faint ticks either side.
 - **Arrow keys** jump to the next card in that direction.
 - **A click ends it**, where you are.
@@ -27,9 +27,9 @@ A way to travel a large board: a crosshair fixed at the centre of the screen, th
 | Drawn | Means |
 |---|---|
 | Grey contour lines | Every card |
-| Blue contour lines | Cards near the crosshair line; they grow as the line approaches |
-| Solid blue edge | Cards the crosshair line crosses |
-| Blue plus | A card is under the crosshair |
+| Contour lines in the text's colour | Cards near the crosshair line; they grow as the line approaches |
+| Solid edge | Cards the crosshair line crosses |
+| Plus in the text's colour | A card is under the crosshair |
 
 Two plain heatmaps can each point at a different card and suggest one that isn't there. The solid edge can't: the bottom edge holds only cards the horizontal line crosses, so if the mark is on it, that card is under the crosshair.
 
@@ -91,7 +91,7 @@ One pull request (row 16).
 - **The sidebar** (row 17A) covers the right heatmap, so it is out of sight while scanning and back after. The crosshair stays at the window's centre, not the centre of the room beside the sidebar. Below 760 px the sidebar covers the whole window, so it covers the result of a scan too; the user decided on 2026-12-24 that a scan does not close it.
 - **Esc.** With the pointer captured the browser takes Esc itself and only reports that capture ended, so that event ends the scan. Solo, selection and menus must survive it.
 - **Recapture.** Browsers can refuse capture for a moment after Esc. The fallback covers it, and starts only once the browser has refused: until then a pointer resting at a screen edge must not set the board gliding.
-- **Speed on large boards.** Card boxes are measured once at the start and again after a board change, never per frame. The grey curve is computed once per change and only slid; the blue one is computed per frame.
+- **Speed on large boards.** Card boxes are measured once at the start and again after a board change, never per frame. The grey curve is computed once per change and only slid; the lit one is computed per frame.
 - **Changes from elsewhere** are applied while scanning, as nothing is held. The heatmaps then redraw.
 
 ## 6. Tests

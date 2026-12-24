@@ -18,6 +18,7 @@ import { lockOf } from '../../lock/lock';
 import { clearCanvas, restoreView, syncAll } from '../canvas/canvas';
 import { forgetMinimized, loadMinimized } from '../minimize/minimize-ui';
 import { closeTagPop } from '../tags/tags';
+import { forgetSeen } from '../comments/seen';
 import { histReset } from '../history/history-ui';
 import { savedStatus } from '../shell/shell';
 import {
@@ -362,6 +363,7 @@ export async function deleteBoard(id: string): Promise<void> {
   store.boards.delete(id);
   lsRemove(VIEW_KEY + id);
   forgetMinimized(id);
+  forgetSeen(id);
   if (id === store.currentId) {
     store.currentId = null;
     const next = sortedBoards()[0];

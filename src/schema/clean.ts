@@ -6,9 +6,9 @@
 // true to 1 and throws a TypeError on a BigInt or Symbol, where Number() would
 // not throw on a BigInt. Fields are read in v1's order, so when two fields
 // would throw, the same one throws first.
-import { IMG_MAX_W, MAX_W, MIN_W, PALETTE, SIDES } from './constants';
+import { COMMENT_MAX, IMG_MAX_W, MAX_W, MIN_W, PALETTE, SIDES } from './constants';
 import { typeOf } from './tags';
-import type { Board, Card, Fields, Frame, Lane, LinkDir, Link, Pin, Side } from './types';
+import type { Board, Card, Comment, Fields, Frame, Lane, LinkDir, Link, Pin, Side } from './types';
 
 type WithId = Fields & { readonly id: string };
 
@@ -63,6 +63,12 @@ export function clean(src: unknown): Board {
       // not kept as a custom tag.
       else if (!(wantsType && known)) card.tags.push({ id: t.id, prop: 'custom', label, color });
     });
+    // Here so the keys sit right after tags; left out when empty, so a card without them cleans as before.
+    const comments = cleanComments(c.comments);
+    if (comments.length) {
+      card.comments = comments;
+      if (c.commentsResolved === true) card.commentsResolved = true;
+    }
     // v1-quirk: the cap tests the raw c.image, even if the image is dropped below.
     if (+(c.w as number) > 0)
       card.w = Math.round(Math.min(c.image ? IMG_MAX_W : MAX_W, Math.max(MIN_W, +(c.w as number))));
@@ -175,6 +181,23 @@ export function clean(src: unknown): Board {
     board.lanes = lanes;
   }
   return board;
+}
+
+/** Valid comments in their order: rules in docs/specs/comments.md section 1. */
+function cleanComments(src: unknown): Comment[] {
+  if (!Array.isArray(src)) return [];
+  const seen = new Set<string>();
+  const kept: Comment[] = [];
+  (src as readonly unknown[]).forEach((c) => {
+    if (!hasId(c) || typeof c.text !== 'string') return;
+    // Cut before the blank test, or a second clean() would drop what the first kept.
+    const text = c.text.slice(0, COMMENT_MAX);
+    if (!text.trim() || seen.has(c.id)) return;
+    seen.add(c.id);
+    const at = typeof c.at === 'number' && Number.isFinite(c.at) && c.at > 0 ? Math.round(c.at) : 0;
+    kept.push({ id: c.id, by: c.by === 'author' ? 'author' : 'contributor', at, text });
+  });
+  return kept;
 }
 
 /** Valid lanes in their order: rules in docs/specs/lanes.md section 2. */

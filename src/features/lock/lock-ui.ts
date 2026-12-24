@@ -4,11 +4,13 @@
 // switch, the row and the chip, so a lock from another tab shows too.
 import { lockedNow, store } from '../../store/store';
 import { query } from '../../util/dom';
+import type { Point } from '../../schema/types';
+import { grabBoard, isBackground } from '../canvas/canvas';
 import { setLocked } from '../persistence/persistence';
 
 // L3: the note stays three seconds.
 const NOTE_MS = 3000;
-/** How far a press on a card, frame or lane must move to count as a drag. */
+/** How far a press on a card, a frame or anything else must move to count as a drag. */
 const DRAG_PX = 4;
 
 let noteTimer: ReturnType<typeof setTimeout> | undefined;
@@ -75,25 +77,57 @@ export function initLockUI(): void {
   viewport.addEventListener('keydown', (e) => {
     if (typesIntoReadOnly(e)) showLockNote();
   });
-  // A press that would drag a card, frame or lane; a click only selects.
-  let from: { x: number; y: number } | null = null;
+  initLockedDrag(viewport);
+}
+
+/**
+ * On a locked board nothing can be dragged, so a drag from a card, a frame or
+ * anything else on it moves the board, as one from the background does. Until
+ * the press has moved DRAG_PX it is still a click, and selects as always.
+ */
+function initLockedDrag(viewport: HTMLElement): void {
+  // Presses on something, by pointer id, that may still become a drag.
+  const pressed = new Map<number, Point>();
+  const take = (): void => {
+    pressed.forEach((at, id) => grabBoard(id, at));
+    pressed.clear();
+    // The press may have put the focus in a field, where moving selects text.
+    const a = document.activeElement;
+    if (a instanceof HTMLElement && viewport.contains(a)) a.blur();
+    getSelection()?.removeAllRanges();
+    showLockNote();
+  };
   // Capturing: a card's own handler stops the press from bubbling.
   viewport.addEventListener(
     'pointerdown',
     (e) => {
-      const t = e.target instanceof Element ? e.target : null;
-      from =
-        refusing() && t?.closest('.card, .frame, .lane-hit')
-          ? { x: e.clientX, y: e.clientY }
-          : null;
+      const t = e.target;
+      if (!refusing() || !(t instanceof Element) || e.button !== 0) return;
+      // A second finger pinches at once, wherever the two are.
+      if (!e.isPrimary && pressed.size) take();
+      // The canvas pans from here itself; Shift on a frame draws the marquee.
+      if (isBackground(t) || t.closest('.tile-peek') || (e.shiftKey && t.closest('.frame'))) return;
+      pressed.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (!e.isPrimary) take();
     },
     true,
   );
-  window.addEventListener('pointermove', (e) => {
-    if (!from || !e.buttons || Math.hypot(e.clientX - from.x, e.clientY - from.y) < DRAG_PX) return;
-    from = null;
-    showLockNote();
+  // Capturing: before the canvas's own listener, which then pans by this same move.
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      const at = pressed.get(e.pointerId);
+      if (at && Math.hypot(e.clientX - at.x, e.clientY - at.y) >= DRAG_PX) take();
+    },
+    true,
+  );
+  const end = (e: PointerEvent): void => {
+    pressed.delete(e.pointerId);
+  };
+  window.addEventListener('pointerup', end, true);
+  window.addEventListener('pointercancel', end, true);
+  // A web link would start the browser's own drag, which ends the pointer's.
+  viewport.addEventListener('dragstart', (e) => {
+    if (refusing()) e.preventDefault();
   });
-  window.addEventListener('pointerup', () => (from = null), true);
-  window.addEventListener('pointercancel', () => (from = null), true);
 }
