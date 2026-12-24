@@ -911,6 +911,7 @@ Added after v1 (docs/workflow-map.md row 17A; design `docs/proposals/links-focus
 ### 5.28 `features/scanner` (`scanner.ts`, `heatmap.ts`)
 - Added after v1 (docs/workflow-map.md row 16, `docs/proposals/scanner.md`, mockups Desktop 6 and 6b). The action list row `#scanner`; `#scan-view` (crosshair, heatmaps) and `#scan-layer` (takes the pointer, message `#scan-msg`). The running scan is private module state. Never writes the board; the view moves through canvas.ts's `centreView`.
 - Pointer capture: `free` is set only when the browser refuses, and only then does the pointer's place on the screen steer. Losing a granted capture ends the scan, as the browser keeps that Esc.
+- The crosshair is at the window's centre, so a pinch calls `zoomAt` there, not `zoomCenter`, which uses the room beside the sidebar (`freeWidth`). CSS hides an open sidebar during a scan; its state is not touched.
 - `renderLinks` calls `refreshScan` (row on or off, measure again on the next frame); `clearCanvas` calls `endScan`. `heatmap.ts` computes the grey curve in `setUp` and only slides it in `draw`.
 ```ts
 export function initScanner(): void;
