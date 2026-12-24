@@ -1,6 +1,6 @@
 # Proposal: card comments
 
-Status: **proposed 2026-12-24.** The user settled the look and the behaviour in section 1, and every mockup is approved. The saved format (section 3) and rows 24A–24C in `docs/workflow-map.md` wait for the user. Nothing is built.
+Status: **approved by the user 2026-12-24.** The user settled the look and the behaviour in section 1, and every mockup is approved. So are the saved format (section 3) and rows 24A–24C in `docs/workflow-map.md`. Nothing is built yet.
 
 The user and an AI agent can talk about a card on the card itself. The user is shown as **Author**, the agent as **Contributor**, whichever AI service it is.
 
@@ -62,7 +62,7 @@ Edit, Below and Pill are earlier versions of K6 and aren't built.
 - **The filter.** Typing "comments" or `is:comments` offers "Open comments", which rings the cards as status filters do.
 - **Below 760 px** the comments open as a sheet from the bottom, with no expand button, and the board moves so the card stays in view. While writing, the sheet sits above the keyboard, Enter makes a new line and the button sends. The tab takes taps in a 44 px area. In the sidebar, which fills the screen, a tap on a row closes it and flies to the card.
 
-## 3. Saved format (needs approval: a format change)
+## 3. Saved format (a format change, approved)
 
 Two optional keys on a card, after `tags`:
 
@@ -155,7 +155,7 @@ Rows 24B and 24C each get the design pass (`CLAUDE.md`) against their artboards,
 - A tooltip on the tab with the latest comment, and one button that copies a message for all waiting comments.
 - Notifying the agent. It sees a comment when it next reads the board.
 
-## 7. Decisions for the user
+## 7. Decisions by the user (2026-12-24)
 
-- **D1, format:** the two keys in section 3.
-- **D2, workflow:** 24A Full, 24B Light, 24C Light.
+- **D1, format:** the two keys in section 3. Approved.
+- **D2, workflow:** 24A Full, 24B Light, 24C Light. Agreed.

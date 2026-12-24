@@ -115,12 +115,12 @@ Design: `docs/proposals/links-focus-sidebar.md`, mockups Desktop 5A and 5C on th
 | 17B | Remove the `.link-jump` arrows, their code and `link-jump.spec.ts` | Light | Only removes a control the sidebar replaces; nothing saved changes | Agreed | [#41](https://github.com/thomTHORNE/TetherBoard/pull/41) |
 | 17C | The rows' dot shows the card type; Focus is a blue ring around it, done a tick, no type a hollow dot; design pass against 5D (option A) and 5E | Light | Only how the sidebar looks: it still only reads the board | Agreed | [#47](https://github.com/thomTHORNE/TetherBoard/pull/47) |
 
-## Card comments (proposed 2026-12-24)
+## Card comments (agreed 2026-12-24)
 
-Design: `docs/proposals/card-comments.md`, mockups on the canvas "TetherBoard card comments". The user settled the look and behaviour on 2026-12-24; the saved format (`comments` and `commentsResolved` on a card) and these rows wait for the user. Each row starts after the one before it merges. Rows 18–23 are taken by the code cleanup proposal ([#45](https://github.com/thomTHORNE/TetherBoard/pull/45)).
+Design: `docs/proposals/card-comments.md`, mockups on the canvas "TetherBoard card comments". The user settled the look and behaviour, and approved the saved format (`comments` and `commentsResolved` on a card) and these rows, on 2026-12-24. Each row starts after the one before it merges. Rows 18–23 are taken by the code cleanup proposal ([#45](https://github.com/thomTHORNE/TetherBoard/pull/45)).
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
-| 24A | Comments: saving format, `clean()`, `addComment` and `editComment` in the change inbox, merge, undo that leaves comments alone, board format doc, schema, Claude guide | Full | Changes the format, merging, the inbox and undo together, and Ctrl+Z can't bring back a comment a mistake drops | Proposed | |
-| 24B | The tab on the card and the popover: write, edit, delete, resolve, new, copy message, phone sheet, design pass | Light | Interaction and visuals only: every write goes through the functions 24A tested | Proposed | |
-| 24C | Comments and Open comments in the sidebar, the expand button, the filter, design pass against G1 | Light | Reads the board and calls the same functions; nothing new is saved in it | Proposed | |
+| 24A | Comments: saving format, `clean()`, `addComment` and `editComment` in the change inbox, merge, undo that leaves comments alone, board format doc, schema, Claude guide | Full | Changes the format, merging, the inbox and undo together, and Ctrl+Z can't bring back a comment a mistake drops | Agreed | |
+| 24B | The tab on the card and the popover: write, edit, delete, resolve, new, copy message, phone sheet, design pass | Light | Interaction and visuals only: every write goes through the functions 24A tested | Agreed | |
+| 24C | Comments and Open comments in the sidebar, the expand button, the filter, design pass against G1 | Light | Reads the board and calls the same functions; nothing new is saved in it | Agreed | |
