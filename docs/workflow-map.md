@@ -104,7 +104,7 @@ Design: `docs/proposals/scanner.md`, mockups Desktop 6 and 6b on the toolbar can
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
 | 16 | Scanner: Space, X; captured pointer with adaptive glide, crosshair, two contour heatmaps lit by the crosshair, arrow-key jumps, filter, design pass against Desktop 6 and 6b | Light | Changes only the viewer's own view: no format, saving or sync change, and tests check that it never writes the board | Agreed | [#40](https://github.com/thomTHORNE/TetherBoard/pull/40) |
-| 16B | The lit waves, solid edges and plus are in the text's colour instead of the accent's blue; design pass against Desktop 6c, B | Light | Only colours in the Scanner | Agreed | PRLINK |
+| 16B | The lit waves, solid edges and plus are in the text's colour instead of the accent's blue; design pass against Desktop 6c, B | Light | Only colours in the Scanner | Agreed | [#50](https://github.com/thomTHORNE/TetherBoard/pull/50) |
 
 ## Links and Focus sidebar (agreed 2026-12-23)
 
