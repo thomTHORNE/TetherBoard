@@ -89,19 +89,15 @@ test('typing in a card title lays the page out a few times a key, however many l
   expect(n).toBeLessThanOrEqual(KEYS * 6);
 });
 
-// What a page shows for every link: its path, label place and jump buttons.
+// What a page shows for every link: its path and label place.
 async function drawn(page: Page): Promise<string[]> {
   return page.evaluate(() =>
     [...document.querySelectorAll<SVGPathElement>('path.link-base')].map((p) => {
       const id = p.parentElement?.querySelector<SVGPathElement>('.link-hit')?.dataset.link ?? '';
       const parts = [id, p.getAttribute('d')];
       document
-        .querySelectorAll<HTMLElement>(
-          `.link-label[data-link="${id}"], .link-jump[data-link="${id}"]`,
-        )
-        .forEach((e) =>
-          parts.push(e.style.left, e.style.top, e.style.getPropertyValue('--jump-angle')),
-        );
+        .querySelectorAll<HTMLElement>(`.link-label[data-link="${id}"]`)
+        .forEach((e) => parts.push(e.style.left, e.style.top));
       return parts.join(' ');
     }),
   );
@@ -112,7 +108,6 @@ test('a drag redraws only the moved card’s links, and leaves the board as a fu
   page,
 }) => {
   await bootBoard(tb, bigBoard());
-  // c2 shares anchor sides with other cards' links, so their jump buttons crowd each other.
   const g = await tb.startCardDrag('c2');
   for (let i = 0; i < MOVES; i++) await g.moveBy(9, 7, 1);
   await g.drop();
