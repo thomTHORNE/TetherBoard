@@ -11,7 +11,9 @@ export type MdInline =
   | { t: 'text'; v: string }
   | { t: 'code'; v: string }
   | { t: 'b' | 'i' | 's'; c: MdInline[] }
-  | { t: 'a'; href: string; c: MdInline[] };
+  | { t: 'a'; href: string; c: MdInline[] }
+  /** A card number as a link. Never parsed: only src/comments/refs.ts makes it. */
+  | { t: 'card'; num: number };
 
 export interface MdItem {
   c: MdInline[];

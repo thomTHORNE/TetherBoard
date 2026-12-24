@@ -10,6 +10,7 @@ import type { RectOf } from '../../geometry/measure';
 import { canEdit, cardById, store } from '../../store/store';
 import { renderFilter } from '../filter/filter-ui';
 import { placePop } from '../tags/tags';
+import { placeComments } from '../comments/popover';
 import { setSelected, startMarquee } from '../selection/selection';
 import { renderLinks } from '../links/links';
 import { addCard, updateCardEl } from '../cards/cards';
@@ -80,6 +81,7 @@ export function applyView(): void {
   query('#zoom-level', HTMLElement).textContent = Math.round(store.view.k * 100) + '%';
   // Lanes are drawn in screen coordinates, so every change of view redraws them.
   renderLanes();
+  placeComments();
   clearTimeout(viewSaveTimer);
   if (store.currentId) {
     // The board is fixed now, but the view is read when the timer fires.

@@ -26,6 +26,14 @@ function inline(parent: Node, spans: MdInline[]): void {
       a.title = s.href;
       inline(a, s.c);
       parent.appendChild(a);
+    } else if (s.t === 'card') {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'card-ref';
+      b.dataset.num = String(s.num);
+      b.textContent = '#' + s.num;
+      b.title = 'Go to card #' + s.num;
+      parent.appendChild(b);
     } else {
       const e = document.createElement(s.t === 'b' ? 'strong' : s.t === 'i' ? 'em' : 's');
       inline(e, s.c);

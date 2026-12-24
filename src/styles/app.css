@@ -28,6 +28,8 @@
   --danger-soft: #fce9e7;
   --warn: #cb9434;
   /* The board lock's amber (mockups L2, Desktop 8). */
+  /* Card comments (mockups Q2, S1, K6): link and send button, the tab with new ones, the resolved note. */
+  --cmt-link: #1f73c7; --cmt-fill: #1f73c7; --cmt-new: #e5f2fc; --cmt-new-ink: #1f73c7; --cmt-ok: #3b7a58; --cmt-ink: #6a6763;
   --lock-ink: #8a5a12;
   --lock-soft: #fbf1df;
   /* A contributed card's band and its row label (mockups Letterhead 1, 7). */
@@ -53,6 +55,7 @@
     --line: #383836; --line-strong: #5f5e59; --fg: #f0efed; --muted: #ada9a3; --faint: #7d7a75;
     --accent: #2783de; --accent-hover: #3b8fe4; --accent-ink: #ffffff; --accent-soft: #233850; --link: #9f7c36; --link-hi: #d5a33e; --done: #2783de;
     --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525; --lock-ink: #e0b25a; --lock-soft: #3d311d;
+    --cmt-link: #5aa6ee; --cmt-new: #1f4d7d; --cmt-new-ink: #b9dcfb; --cmt-ok: #7fc09b; --cmt-ink: #ada9a3;
     --from: #4a4945; --from-ink: #f0efed; --from-focus: #a5d0f8; --from-hover: #5f5e59;
     --scan-line: #343432; --scan-tick: #55544f; --scan-heat: #ada9a3;
     --lane: #75726c; --lane-pill: #3c3b38; --lane-ink: #d6d3cd; --lane-sub-ink: #c9c6c0; --lane-sub-edge: #6a6762;
@@ -68,6 +71,7 @@
   --line: #383836; --line-strong: #5f5e59; --fg: #f0efed; --muted: #ada9a3; --faint: #7d7a75;
   --accent: #2783de; --accent-hover: #3b8fe4; --accent-ink: #ffffff; --accent-soft: #233850; --link: #9f7c36; --link-hi: #d5a33e; --done: #2783de;
   --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525; --lock-ink: #e0b25a; --lock-soft: #3d311d;
+    --cmt-link: #5aa6ee; --cmt-new: #1f4d7d; --cmt-new-ink: #b9dcfb; --cmt-ok: #7fc09b; --cmt-ink: #ada9a3;
   --from: #4a4945; --from-ink: #f0efed; --from-focus: #a5d0f8; --from-hover: #5f5e59;
   --scan-line: #343432; --scan-tick: #55544f; --scan-heat: #ada9a3;
   --lane: #75726c; --lane-pill: #3c3b38; --lane-ink: #d6d3cd; --lane-sub-ink: #c9c6c0; --lane-sub-edge: #6a6762;
@@ -482,34 +486,34 @@ textarea:focus { outline: none; background: var(--hover); box-shadow: 0 0 0 3px 
 .card.md .desc, .card:not(.md) .desc-view, .card.desc-edit .desc-view { display: none; }
 .card.md.desc-edit .desc { display: block; }
 .desc-view:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-.desc-view > * { margin: 0; }
-.desc-view > * + * { margin-top: .35em; }
-.desc-view ul, .desc-view ol { padding-left: 1.25em; }
-.desc-view ul.md-tasks { list-style: none; padding-left: 0; }
-.desc-view blockquote { padding-left: 8px; box-shadow: inset 2px 0 0 var(--line-strong); }
-.desc-view strong { color: var(--fg); font-weight: 600; }
-.desc-view code {
+:is(.desc-view, .cmt-text) > * { margin: 0; }
+:is(.desc-view, .cmt-text) > * + * { margin-top: .35em; }
+:is(.desc-view, .cmt-text) ul, :is(.desc-view, .cmt-text) ol { padding-left: 1.25em; }
+:is(.desc-view, .cmt-text) ul.md-tasks { list-style: none; padding-left: 0; }
+:is(.desc-view, .cmt-text) blockquote { padding-left: 8px; box-shadow: inset 2px 0 0 var(--line-strong); }
+:is(.desc-view, .cmt-text) strong { color: var(--fg); font-weight: 600; }
+:is(.desc-view, .cmt-text) code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; padding: 0 3px; border-radius: 3px;
   background: var(--hover); box-shadow: inset 0 0 0 1px var(--line); color: var(--fg);
 }
-.desc-view a { color: var(--accent); text-decoration: none; }
-.desc-view a:hover { text-decoration: underline; }
+:is(.desc-view, .cmt-text) a { color: var(--accent); text-decoration: none; }
+:is(.desc-view, .cmt-text) a:hover { text-decoration: underline; }
 .md-task-row { display: flex; gap: 6px; align-items: flex-start; }
 .md-task-item.done > .md-task-row > span { color: var(--faint); text-decoration: line-through; }
-.desc-view li > ul, .desc-view li > ol { margin: 0; }
+:is(.desc-view, .cmt-text) li > ul, :is(.desc-view, .cmt-text) li > ol { margin: 0; }
 /* Lists under a checklist item start under its text, past the box. */
-.desc-view .md-task-item > ul, .desc-view .md-task-item > ol { margin-left: 19px; }
+:is(.desc-view, .cmt-text) .md-task-item > ul, :is(.desc-view, .cmt-text) .md-task-item > ol { margin-left: 19px; }
 /* A plain item among checklist items lines up with their text. */
-.desc-view .md-tasks > li:not(.md-task-item) { padding-left: 19px; }
-.desc-view .md-h1, .desc-view .md-h2, .desc-view .md-h3 { color: var(--fg); font-weight: 600; line-height: 1.35; }
-.desc-view .md-h1 { font-size: 15.5px; }
-.desc-view .md-h2 { font-size: 14.5px; }
-.desc-view .md-h3 { font-size: 13.5px; }
-.desc-view > * + .md-h1, .desc-view > * + .md-h2, .desc-view > * + .md-h3 { margin-top: .6em; }
-.desc-view table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.4; }
-.desc-view th, .desc-view td { padding: 3px 6px; text-align: left; vertical-align: top; box-shadow: inset 0 -1px 0 var(--line); }
-.desc-view th { color: var(--fg); font-weight: 600; box-shadow: inset 0 -1px 0 var(--line-strong); }
-.desc-view th:first-child, .desc-view td:first-child { padding-left: 0; }
+:is(.desc-view, .cmt-text) .md-tasks > li:not(.md-task-item) { padding-left: 19px; }
+:is(.desc-view, .cmt-text) .md-h1, :is(.desc-view, .cmt-text) .md-h2, :is(.desc-view, .cmt-text) .md-h3 { color: var(--fg); font-weight: 600; line-height: 1.35; }
+:is(.desc-view, .cmt-text) .md-h1 { font-size: 15.5px; }
+:is(.desc-view, .cmt-text) .md-h2 { font-size: 14.5px; }
+:is(.desc-view, .cmt-text) .md-h3 { font-size: 13.5px; }
+:is(.desc-view, .cmt-text) > * + .md-h1, :is(.desc-view, .cmt-text) > * + .md-h2, :is(.desc-view, .cmt-text) > * + .md-h3 { margin-top: .6em; }
+:is(.desc-view, .cmt-text) table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.4; }
+:is(.desc-view, .cmt-text) th, :is(.desc-view, .cmt-text) td { padding: 3px 6px; text-align: left; vertical-align: top; box-shadow: inset 0 -1px 0 var(--line); }
+:is(.desc-view, .cmt-text) th { color: var(--fg); font-weight: 600; box-shadow: inset 0 -1px 0 var(--line-strong); }
+:is(.desc-view, .cmt-text) th:first-child, :is(.desc-view, .cmt-text) td:first-child { padding-left: 0; }
 .md-task {
   flex: none; width: 13px; height: 13px; margin-top: 3.5px; padding: 0; border-radius: 3px; border: 1.5px solid var(--muted);
   background: transparent; display: grid; place-items: center; cursor: pointer;
@@ -666,6 +670,107 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .app.locked :is(.card textarea, .frame-title) { touch-action: none; }
 .app.readonly .card-del, .app.readonly .tag-add, .app.readonly .resize,
 .app.locked .card-del, .app.locked .tag-add, .app.locked .resize { display: none; }
+
+/* The comments tab (mockup Q2). It starts where the card's text ends, so it covers none; on a low card it moves past the corner, clear of the right handle and the resize corner. */
+.cmt-tab {
+  position: absolute; left: calc(100% - 12px); bottom: 20px; min-width: 32px; height: 20px; padding: 0 7px; border: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 10px 10px 10px 3px;
+  background: var(--line); color: var(--soft); box-shadow: 0 0 0 2px var(--card); font-size: 11.5px; font-weight: 500; line-height: 1; cursor: pointer;
+}
+.card.cmt-low .cmt-tab { left: 100%; bottom: calc(50% - 34px); }
+.cmt-tab svg { flex: none; width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.cmt-tab span:empty { display: none; }
+.cmt-tab[data-kind="new"] { background: var(--cmt-new); color: var(--cmt-new-ink); }
+.cmt-tab[data-kind="none"] { opacity: 0; pointer-events: none; transition: opacity .15s; }
+.card:hover .cmt-tab, .card.selected .cmt-tab, .cmt-tab:focus-visible { opacity: 1; pointer-events: auto; }
+:is(.app.readonly, .app.locked, body.connecting, body.resizing) .cmt-tab[data-kind="none"] { display: none; }
+
+/* The comments popover (mockups F1, S1, States, Format, K6): over the sidebar, under the edge's controls and every menu. */
+.cmt {
+  position: fixed; z-index: 158; width: 320px; max-height: min(560px, calc(100dvh - 70px)); display: flex; flex-direction: column;
+  border-radius: 10px; background: var(--pop); box-shadow: var(--shadow-pop); color: var(--fg); animation: pop-in .12s var(--ease);
+}
+.cmt svg { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+/* Weak, so a checklist box in a comment keeps its own look. */
+:where(.cmt) button { border: 0; background: transparent; font: inherit; cursor: pointer; }
+.cmt-head { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 8px 4px 12px; font-size: 13px; }
+.cmt-head b { font-weight: 600; }
+.cmt-head > span { margin-right: auto; color: var(--cmt-ink); }
+.cmt .cmt-btn {
+  display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 5px;
+  background: var(--hover); color: var(--soft); font-size: 12.5px; font-weight: 500; white-space: nowrap;
+}
+.cmt .cmt-btn:hover { background: var(--line); }
+.cmt #comments-resolve { padding: 0 8px; }
+.cmt.resolved #comments-resolve svg { display: none; }
+.cmt .cmt-x { width: 28px; height: 28px; padding: 0; border-radius: 5px; display: grid; place-items: center; color: var(--soft); }
+.cmt .cmt-x:hover { background: var(--hover); }
+.cmt-x svg { width: 14px; height: 14px; stroke-width: 1.3; }
+.cmt-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
+.cmt.resolved .cmt-turn, .cmt.resolved .cmt-day { opacity: .75; }
+.cmt-day { padding: 12px 12px 0; text-align: center; font-size: 12px; color: var(--cmt-ink); }
+.cmt-turn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 9px 12px 0; }
+.cmt-turn.author { align-items: flex-end; }
+.cmt-who { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--cmt-ink); }
+.cmt-new { color: var(--cmt-link); font-weight: 600; }
+.cmt-bubble {
+  max-width: 248px; padding: 7px 10px; border-radius: 10px; font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere;
+  background: var(--hover); scroll-margin: 8px;
+}
+.author > .cmt-bubble { background: var(--pop); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.cmt-bubble[tabindex] { cursor: pointer; }
+.cmt-bubble + .cmt-bubble, .cmt-acts + .cmt-bubble { margin-top: 1px; }
+.author > .cmt-bubble.editing { width: 248px; box-shadow: inset 0 0 0 2px var(--cmt-link); }
+.cmt textarea { line-height: 1.45; overflow-y: auto; scrollbar-width: thin; }
+.cmt textarea:focus { background: transparent; box-shadow: none; }
+.cmt-editor { max-height: 200px; }
+.cmt-acts { display: flex; gap: 6px; margin-top: 3px; scroll-margin: 8px; }
+.cmt .cmt-btn[data-act="save"] { background: var(--cmt-fill); color: #ffffff; }
+.cmt .cmt-btn[data-act="save"]:disabled { opacity: .5; cursor: default; }
+.cmt-text a, .cmt .card-ref { color: var(--cmt-link); }
+.cmt .card-ref { padding: 0; border-radius: 3px; font-weight: 600; }
+.cmt .card-ref:hover { text-decoration: underline; }
+.cmt-text code { background: var(--line); box-shadow: none; padding: 1px 4px; }
+.cmt-text .md-task { opacity: .75; }
+.cmt-text .md-task[aria-checked="true"] { background: transparent; border-color: var(--cmt-ink); }
+.cmt-text .md-task[aria-checked="true"] svg { stroke: var(--cmt-ink); }
+.cmt-text .md-task-item.done > .md-task-row > span { color: var(--cmt-ink); }
+.cmt-wide { overflow-x: auto; overflow-wrap: normal; scrollbar-width: thin; }
+.cmt-empty { margin: 0; padding: 4px 12px 0; font-size: 13.5px; color: var(--cmt-ink); }
+.cmt-wait { padding: 10px 12px 0; font-size: 12.5px; line-height: 1.45; color: var(--cmt-ink); }
+.cmt-wait button { display: flex; align-items: center; gap: 5px; height: 26px; padding: 0; color: var(--soft); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.cmt-wait button:hover { text-decoration-color: currentColor; }
+.cmt-wait svg { stroke-width: 1.2; }
+.cmt-state { flex: none; margin: 4px 8px 0; padding: 9px 10px; border-radius: 6px; background: var(--hover); color: var(--cmt-ok); font-size: 13px; line-height: 1.4; }
+.cmt-state.locked { background: var(--lock-soft); color: var(--lock-ink); }
+.cmt-state:has(~ .cmt-field[hidden]) { margin-bottom: 8px; }
+.cmt-field { flex: none; display: flex; align-items: flex-end; margin: 8px; padding: 0 4px 0 10px; min-height: 36px; border-radius: 6px; background: var(--hover); font-size: 13.5px; cursor: text; }
+.cmt-field:focus-within:has(textarea:focus) { box-shadow: inset 0 0 0 2px var(--cmt-link); }
+.cmt-field textarea { flex: 1; min-width: 0; max-height: 160px; padding: 8px 4px 8px 0; }
+.cmt-field textarea::placeholder { color: var(--cmt-ink); }
+.cmt-field button { flex: none; width: 28px; height: 28px; margin-bottom: 4px; padding: 0; border-radius: 5px; display: grid; place-items: center; background: var(--cmt-fill); color: #ffffff; }
+.cmt-field button:hover, .cmt .cmt-btn[data-act="save"]:not(:disabled):hover { background: color-mix(in srgb, var(--cmt-fill) 88%, #000000); }
+.cmt-field svg { width: 14px; height: 14px; stroke-width: 1.7; }
+/* On a phone: a sheet from the bottom, over the edge's controls; its size and place above the keyboard come from popover.ts. */
+@media (max-width: 759px) {
+  .cmt { z-index: 260; left: 0; right: 0; bottom: 0; width: auto; max-height: 57dvh; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .cmt::before { content: ""; flex: none; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: var(--line-strong); }
+  .cmt #comments-resolve { height: 40px; }
+  .cmt .cmt-x { width: 44px; height: 44px; }
+  .cmt-bubble { max-width: 300px; font-size: 15px; }
+  /* 16 px: below it, a phone zooms the page when the field gets the focus. */
+  .author > .cmt-bubble.editing { width: 300px; font-size: 16px; }
+  .cmt-field { margin: 8px 12px 12px; padding-left: 12px; min-height: 44px; border-radius: 8px; font-size: 16px; }
+  .cmt-field textarea { padding: 10px 4px 10px 0; }
+  .cmt-field button { width: 36px; height: 36px; border-radius: 6px; }
+  .cmt-field svg { width: 16px; height: 16px; }
+  /* The sheet has the toast's place, and its reply field must stay free. */
+  .app:has(> .cmt:not([hidden])) .toast { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; }
+}
+/* A finger gets 44 px around the tab; the handles stay above it. */
+@media (max-width: 759px), (pointer: coarse) {
+  .cmt-tab::after { content: ""; position: absolute; inset: -12px -6px; }
+}
 
 /* The links and Focus sidebar (mockups Desktop 5A, 5C): over the canvas, under the edge's controls and every menu. */
 .side {
@@ -1022,7 +1127,7 @@ button.act:disabled kbd { color: inherit; }
 /* Scanner (docs/proposals/scanner.md, mockups Desktop 6, 6b and 6c, B). The view is under the top edge's controls; the layer, over everything, takes the pointer. */
 #scan-view { position: fixed; z-index: 160; inset: 0; pointer-events: none; }
 /* The sidebar covers the right heatmap: out of sight while scanning, still open after. */
-.app:has(> #scan-view:not([hidden])) .side { visibility: hidden; }
+.app:has(> #scan-view:not([hidden])) :is(.side, .cmt) { visibility: hidden; }
 #scan-view svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
 .scan-lines { stroke: var(--scan-line); }
 .scan-ticks { stroke: var(--scan-tick); stroke-width: 2; }
