@@ -1,6 +1,6 @@
 # Proposal: card comments
 
-Status: **proposed 2026-12-24.** The user settled the look and the behaviour in section 1. The saved format (section 3), the decisions in section 7 and rows 24A–24C in `docs/workflow-map.md` wait for the user. Nothing is built.
+Status: **proposed 2026-12-24.** The user settled the look and the behaviour in section 1, and every mockup is approved. The saved format (section 3) and rows 24A–24C in `docs/workflow-map.md` wait for the user. Nothing is built.
 
 The user and an AI agent can talk about a card on the card itself. The user is shown as **Author**, the agent as **Contributor**, whichever AI service it is.
 
@@ -13,9 +13,11 @@ Mockups: the design canvas "TetherBoard card comments" (https://claude.ai/artifa
 | Sides, SidesDark, column S1 | How the two voices look |
 | States, StatesDark | First comment, waiting, resolved, locked |
 | G1, Both (left sidebar) | The sidebar |
+| Format, FormatDark, W1 and N2 | Comment width, formatting, card numbers as links |
+| Phone, PhoneDark | The tab, the sheet, writing and the sidebar on a phone |
 | Plain, PlainDark (K6) | Edit, delete, cancel and save, on a computer and a phone |
 
-Drawn, waiting for the user (decision D4): Format, FormatDark (comment width, formatting, card numbers) and Phone, PhoneDark. They are approved before row 24B starts. Edit, Below and Pill are earlier versions of K6 and aren't built.
+Edit, Below and Pill are earlier versions of K6 and aren't built.
 
 ## 1. Settled by the user (2026-12-24)
 
@@ -34,7 +36,9 @@ Drawn, waiting for the user (decision D4): Format, FormatDark (comment width, fo
 | Locked board | Comments can be read, not written |
 | New | The agent's comments are new until opened, remembered per browser |
 | Finding them | The sidebar list, and a filter |
-| Content | The same formatting as card descriptions |
+| Content | The same formatting as card descriptions, plus card numbers as links (N2) |
+| Comment width | W1: the same maximum for every comment |
+| Phone | A sheet from the bottom that stays above the keyboard; the sidebar fills the screen |
 | Undo | Ctrl+Z never touches comments. Deleting one has its own Undo |
 | Scope | Cards only, not image pins |
 | Storage | Inside the board |
@@ -45,7 +49,7 @@ Drawn, waiting for the user (decision D4): Format, FormatDark (comment width, fo
 - **The tab.** Grey with the number of comments; soft blue with the number of new ones; a tick when resolved. A card without comments shows "+" on hover or when selected, not on a locked or view-only board.
 - **The popover.** A click on the tab, or C with a card selected, opens it. Enter sends, Shift+Enter makes a new line, Esc closes. It closes when another card is selected. One conversation shows in one place: while the sidebar shows Comments, the tab updates the sidebar instead.
 - **Conversation.** Name and time once per turn, day separators, newest at the bottom.
-- **Formatting** follows `docs/board-format.md`, "Markdown in descriptions". Checklist boxes in comments are shown but can't be ticked, since ticking would edit the comment. As in descriptions, `#14` stays plain text (decision D2).
+- **Formatting** follows `docs/board-format.md`, "Markdown in descriptions". Checklist boxes in comments are shown but can't be ticked, since ticking would edit the comment. A wide table scrolls sideways inside its comment. Unlike in descriptions, `#14` is a link when a card on the board has that number: a click flies to the card and selects it. In code and inside another link it stays text.
 - **Edit and delete.** A click or tap on a comment shows Edit and Delete below it (Delete only on the Contributor's), and the comments below move down. Pointing alone shows nothing, so the conversation doesn't jump. Another click, a click elsewhere or Esc hides them. A click on a link opens the link instead. With the keyboard, Tab reaches a comment and Enter shows its buttons. Neither shows on a locked or view-only board.
 - **Editing** happens in place, as typed. Cancel and Save replace the two buttons; Enter saves and Esc cancels, but on a phone Enter makes a new line. A blank text can't be saved. Editing doesn't reopen a resolved conversation. Deleting asks nothing first: "Comment deleted", with Undo.
 - **Waiting.** While the last comment is the Author's: "No answer yet. Your agent sees this when it next reads the board." and the copy link. The text it copies is fixed:
@@ -56,7 +60,7 @@ Drawn, waiting for the user (decision D4): Format, FormatDark (comment width, fo
 - **Commenting changes nothing else** about the card: not its text, status or Contributed mark.
 - **The sidebar (S)** gains two headings: Comments, under Links, and Open comments, above Focus, latest first. A click on a row flies to the card and selects it, as Focus rows do. Every heading folds on its own.
 - **The filter.** Typing "comments" or `is:comments` offers "Open comments", which rings the cards as status filters do.
-- **Below 760 px** the comments open as a sheet from the bottom.
+- **Below 760 px** the comments open as a sheet from the bottom, with no expand button, and the board moves so the card stays in view. While writing, the sheet sits above the keyboard, Enter makes a new line and the button sends. The tab takes taps in a 44 px area. In the sidebar, which fills the screen, a tap on a row closes it and flies to the card.
 
 ## 3. Saved format (needs approval: a format change)
 
@@ -129,11 +133,11 @@ Tests: old boards clean to the same text; every rule in section 3; an agent can'
 
 1. New `src/features/comments/`; the tab in `features/cards`.
 2. Everything in section 2 except the sidebar, the expand button and the filter.
-3. Description rendering (`features/cards/markdown-view.ts`) reused with its boxes disabled.
+3. Description rendering (`features/cards/markdown-view.ts`) reused with its boxes disabled and card numbers as links; descriptions stay as they are.
 
 Check at build: the tab must not cover the right link handle or the resize corner on a title-only card, nor the text under it.
 
-Tests: write, edit (an older comment too), cancel, delete and its Undo; the agent editing a comment already seen; resolve and reopen; new until opened, after a reload too; a reply arriving while writing; markup in a comment shows as text; locked and view-only; board switch with a notice open; keyboard only; 390 px.
+Tests: write, edit (an older comment too), cancel, delete and its Undo; the agent editing a comment already seen; resolve and reopen; new until opened, after a reload too; a reply arriving while writing; markup in a comment shows as text; card-number links, with a missing number, in code and in a link; locked and view-only; board switch with a notice open; keyboard only; 390 px.
 
 ### Row 24C: the sidebar and the filter
 
@@ -154,6 +158,4 @@ Rows 24B and 24C each get the design pass (`CLAUDE.md`) against their artboards,
 ## 7. Decisions for the user
 
 - **D1, format:** the two keys in section 3.
-- **D2, card numbers:** `#14` in a comment stays plain text, as in descriptions. Making it a link in comments only (N2, recommended) would be a small addition to row 24B.
-- **D3, workflow:** 24A Full, 24B Light, 24C Light.
-- **D4, mockups:** comment width, W1 the same for all (recommended) or W2 wide for long answers; and the phone design.
+- **D2, workflow:** 24A Full, 24B Light, 24C Light.
