@@ -75,15 +75,28 @@ function els(): CardsEls {
   return cached;
 }
 
+/**
+ * The height of an element's content. The description grows to fill a card
+ * taller than its content, and a grown box's scrollHeight is the box, not the
+ * text, so growth is off while it is read.
+ */
+function contentHeight(el: HTMLElement): number {
+  el.style.flex = 'none';
+  const h = el.scrollHeight;
+  el.style.flex = '';
+  return h;
+}
+
 /** Sizes a textarea to its content (no-op while hidden); a description also sets `.clamped` on its card past three lines. */
 export function autosize(t: HTMLTextAreaElement): void {
   if (t.offsetParent === null) return;
   t.style.height = 'auto';
-  t.style.height = t.scrollHeight + 'px';
+  const h = contentHeight(t);
+  t.style.height = h + 'px';
   if (t.classList.contains('desc')) {
     const lh = parseFloat(getComputedStyle(t).lineHeight) || 20;
     // A description is always inside its card (createCardEl).
-    (t.closest('.card') as Element).classList.toggle('clamped', t.scrollHeight > lh * 3 + 2);
+    (t.closest('.card') as Element).classList.toggle('clamped', h > lh * 3 + 2);
   }
 }
 
@@ -117,7 +130,7 @@ function renderDesc(el: HTMLElement, card: Card, blurred = false): void {
   }
   if (md && view.offsetParent !== null) {
     const lh = parseFloat(getComputedStyle(view).lineHeight) || 20;
-    el.classList.toggle('clamped', view.scrollHeight > lh * 3 + 2);
+    el.classList.toggle('clamped', contentHeight(view) > lh * 3 + 2);
   }
 }
 
@@ -512,9 +525,6 @@ export function startResize(
     el.classList.remove('resizing');
     document.body.classList.remove('resizing');
     if (moved) {
-      // v1-quirk: the final height is whatever the content measures after the
-      // last move, so it depends on how many moves there were (one move: 168 px,
-      // twelve: 155 px); a fast and a slow resize end differently (bugs.md bug 25).
       if (card.h && el.offsetHeight > card.h + 1) card.h = el.offsetHeight;
       store.resizingId = null;
       refreshHighlights();
