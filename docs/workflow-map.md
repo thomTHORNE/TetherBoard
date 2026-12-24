@@ -125,3 +125,19 @@ Design: `docs/proposals/card-comments.md`, mockups on the canvas "TetherBoard ca
 | 24A | Comments: saving format, `clean()`, `addComment` and `editComment` in the change inbox, merge, undo that leaves comments alone, board format doc, schema, Claude guide | Full | Changes the format, merging, the inbox and undo together, and Ctrl+Z can't bring back a comment a mistake drops | Agreed | [#51](https://github.com/thomTHORNE/TetherBoard/pull/51) |
 | 24B | The tab on the card and the popover: write, edit, delete, resolve, new, copy message, phone sheet, design pass | Light | Interaction and visuals only: every write goes through the functions 24A tested | Agreed | [#53](https://github.com/thomTHORNE/TetherBoard/pull/53) |
 | 24C | Comments and Open comments in the sidebar, the expand button, the filter, design pass against G1 | Light | Reads the board and calls the same functions; nothing new is saved in it | Agreed | [#55](https://github.com/thomTHORNE/TetherBoard/pull/55) |
+
+## Code cleanup (proposed 2026-12-24)
+
+Findings and evidence: `docs/proposals/code-cleanup.md` (its IDs are used here). In this order, one pull request per bug or change, each after the previous one merges. Rows 19–23 must not change behaviour, except where the row says so.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 18A | Lost edits: bugs 67, 59, 60 and 61 | Medium | Saving: a mistake loses user data, so a reviewer checks that each new test fails without its fix | Proposed | |
+| 18B | Wrong-board Undo and interrupted lane drags: bugs 63 (with 2) and 64 | Medium | Undo writes into saved boards, and 64 changes when remote edits apply | Proposed | |
+| 18C | Wait for the confirmed board before the first save: bug 62 | Full | Changes the start of sync and needs a decision on offline use | Proposed | |
+| 19 | Safety net: doctype in the build (S1), checks that can fail (S2), field round trip (S3), lint boundaries (S4), Node test environment (S5), CI (S6) | Light | Tests and tooling; only S1 touches the build, and it matches what is already published | Proposed | |
+| 20A | Redraw speed: batch measuring, frame drag, layout-count tests (P2, P3, P6) | Medium | Drawing writes frame boxes and link sides into saved boards | Proposed | |
+| 20B | Moving link dashes, lanes while panning, connect and resize cursor (P1, P4, P5) | Light | Display only; P1 needs the user's choice of look | Proposed | |
+| 21 | Shared drag, menu and selection code, file splits (A2–A9) | Medium | Moves code that writes saved boards, across several features; A9 is a small visible change | Proposed | |
+| 22 | One save-session module (A1) | Full | Restructures the save path; only after 18A–18C are merged | Proposed | |
+| 23 | Removals (R1–R6), snapshots last | Light | Unused code, comments, docs and test storage; the app behaves the same | Proposed | |
