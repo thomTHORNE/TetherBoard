@@ -113,3 +113,19 @@ Design: `docs/proposals/links-focus-sidebar.md`, mockups Desktop 5A and 5C on th
 |---|---|---|---|---|---|
 | 17A | Sidebar: the selected card's links and the Focus list, S key and action row, hover and click to fly, folding, touch, design pass against 5A and 5C | Light | Per viewer and read-only: no format, saving or sync change | Agreed | [#39](https://github.com/thomTHORNE/TetherBoard/pull/39) |
 | 17B | Remove the `.link-jump` arrows, their code and `link-jump.spec.ts` | Light | Only removes a control the sidebar replaces; nothing saved changes | Agreed | [#41](https://github.com/thomTHORNE/TetherBoard/pull/41) |
+
+## Code cleanup (proposed 2026-12-24)
+
+Findings and evidence: `docs/proposals/code-cleanup.md` (its IDs are used here). In this order, one pull request per bug or change, each after the previous one merges. Rows 19–23 must not change behaviour, except where the row says so.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 18A | Lost edits: bugs 58, 59, 60 and 61 | Medium | Saving: a mistake loses user data, so a reviewer checks that each new test fails without its fix | Proposed | |
+| 18B | Wrong-board Undo and interrupted lane drags: bugs 63 (with 2) and 64 | Medium | Undo writes into saved boards, and 64 changes when remote edits apply | Proposed | |
+| 18C | Wait for the confirmed board before the first save: bug 62 | Full | Changes the start of sync and needs a decision on offline use | Proposed | |
+| 19 | Safety net: doctype in the build (S1), checks that can fail (S2), field round trip (S3), lint boundaries (S4), Node test environment (S5), CI (S6) | Light | Tests and tooling; only S1 touches the build, and it matches what is already published | Proposed | |
+| 20A | Redraw speed: batch measuring, frame drag, layout-count tests (P2, P3, P6) | Medium | Drawing writes frame boxes and link sides into saved boards | Proposed | |
+| 20B | Moving link dashes, lanes while panning, connect and resize cursor (P1, P4, P5) | Light | Display only; P1 needs the user's choice of look | Proposed | |
+| 21 | Shared drag, menu and selection code, file splits (A2–A9) | Medium | Moves code that writes saved boards, across several features; A9 is a small visible change | Proposed | |
+| 22 | One save-session module (A1) | Full | Restructures the save path; only after 18A–18C are merged | Proposed | |
+| 23 | Removals (R1–R6), snapshots last | Light | Unused code, comments, docs and test storage; the app behaves the same | Proposed | |
