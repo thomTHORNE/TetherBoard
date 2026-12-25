@@ -17,6 +17,9 @@ import { isRecord } from '../../util/guards';
 import { lsGet } from '../../util/storage';
 import { plural } from '../../util/text';
 
+/** Inside Claude a GIF is kept whole up to this size: redrawn, it would lose its animation. */
+const MAX_GIF_BYTES = 10 * 1024 * 1024;
+
 // Private feature state (section 4): the armed "Click again" timer of
 // "Clean up images" (v1's `cleanArm`). Null when not armed.
 let cleanArm: ReturnType<typeof setTimeout> | null = null;
@@ -66,19 +69,24 @@ export function dataUrlToBlob(d: string): Blob {
  * The file as it will be stored, with its pixel size. A small enough PNG,
  * JPEG, WebP or GIF is kept as it is; anything else is scaled down to the
  * mode's maximum width and re-encoded as WebP (the original if that fails).
+ * In db mode a GIF is kept whatever its width, and over MAX_GIF_BYTES it throws
+ * an error with code `gif_large`.
  */
 export async function prepareImage(file: Blob): Promise<{ blob: Blob; w: number; h: number }> {
-  const bmp = await createImageBitmap(file);
   // Local mode stores images in localStorage, so it keeps them smaller.
   const local = store.sync.mode !== 'db',
     maxW = local ? 1600 : 2400;
+  const wholeGif = !local && file.type === 'image/gif';
+  if (wholeGif && file.size > MAX_GIF_BYTES) throw codedError('gif too large', 'gif_large');
+  const bmp = await createImageBitmap(file);
   let w = bmp.width,
     h = bmp.height;
   const scale = Math.min(1, maxW / w);
   if (
-    scale === 1 &&
-    file.size <= (local ? 400000 : 1500000) &&
-    /^image\/(png|jpeg|webp|gif)$/.test(file.type)
+    wholeGif ||
+    (scale === 1 &&
+      file.size <= (local ? 400000 : 1500000) &&
+      /^image\/(png|jpeg|webp|gif)$/.test(file.type))
   ) {
     if (bmp.close) bmp.close();
     return { blob: file, w, h };
@@ -191,10 +199,12 @@ export async function addImageFiles(files: Iterable<File>, at?: Point | null): P
     const r = viewport().getBoundingClientRect();
     p = toWorld(r.left + r.width / 2, r.top + r.height / 2);
   }
+  let stilled = false;
   for (const file of list) {
     showToast('Adding image\u2026', false);
     try {
       const { blob, w, h } = await prepareImage(file);
+      if (file.type === 'image/gif' && blob !== file) stilled = true;
       const asset = await storeImage(blob);
       const ch = Math.round((IMG_W * h) / w);
       addImageCard(asset, w, h, p.x - IMG_W / 2, p.y - ch / 2 - 40);
@@ -206,22 +216,28 @@ export async function addImageFiles(files: Iterable<File>, at?: Point | null): P
       // legacy `code`, and the toast shows that number in brackets.
       const code: unknown = err && (err as { code?: unknown }).code;
       showToast(
-        code === 'local_full'
-          ? 'This browser\u2019s image storage is full. The online board has room for more images.'
-          : code === 'rate_limited'
-            ? 'Too many uploads at once. Try again in a moment.'
-            : 'Couldn\u2019t add that image' + (code ? ' (' + code + ')' : '') + '.',
+        code === 'gif_large'
+          ? 'That GIF is over 10 MB, the largest a board can take.'
+          : code === 'local_full'
+            ? 'This browser\u2019s image storage is full. The online board has room for more images.'
+            : code === 'rate_limited'
+              ? 'Too many uploads at once. Try again in a moment.'
+              : 'Couldn\u2019t add that image' + (code ? ' (' + code + ')' : '') + '.',
         false,
       );
       return;
     }
   }
-  if (store.sync.mode !== 'db' && localImageBytes() > 3e6) {
-    showToast(
-      'Images now use over 3 MB of this browser\u2019s storage. The online board has room for more.',
-      false,
+  const notes: string[] = [];
+  if (stilled)
+    notes.push(
+      'That GIF is too large to stay animated in this browser\u2019s storage, so it was added as a still picture.',
     );
-  }
+  if (store.sync.mode !== 'db' && localImageBytes() > 3e6)
+    notes.push(
+      'Images now use over 3 MB of this browser\u2019s storage. The online board has room for more.',
+    );
+  if (notes.length) showToast(notes.join(' '), false);
 }
 
 /**

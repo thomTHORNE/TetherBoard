@@ -1,6 +1,6 @@
 # Proposal: duplicate cards and copy pictures
 
-Status: **approved by the user 2026-12-25**, with decisions D1–D6 (section 4) as recommended and rows 25A–25D in `docs/workflow-map.md` (25C and 25D were added and agreed the same day). 25A and 25B are built.
+Status: **approved by the user 2026-12-25**, with decisions D1–D6 (section 4) as recommended and rows 25A–25D in `docs/workflow-map.md` (25C and 25D were added and agreed the same day). 25A, 25B and 25C are built.
 
 Four small features, one pull request each:
 
@@ -52,7 +52,7 @@ It only reads the board, so the button and the key also work on a locked or view
 
 ## 2a. Larger animated GIFs (25C)
 
-Today `prepareImage()` keeps a GIF as it is up to 1.5 MB and 2400 px wide; a larger one silently becomes a still picture. Inside Claude, a GIF up to 10 MB is kept as it is, whatever its width. A larger one isn't added, and a message gives the limit. Outside Claude pictures share the browser's small storage, so today's limits stay, and a message says when a GIF was added as a still picture.
+Before 25C `prepareImage()` kept a GIF as it is up to 1.5 MB and 2400 px wide; a larger one silently became a still picture. Inside Claude, a GIF up to 10 MB is kept as it is, whatever its width. A larger one isn't added, and a message gives the limit. Outside Claude pictures share the browser's small storage, so today's limits stay, and a message says when a GIF was added as a still picture.
 
 ## 2b. Paste a picture on touch screens (25D)
 

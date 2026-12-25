@@ -630,7 +630,7 @@ export function collectImages(list: readonly { cards?: readonly Card[] }[]): Pro
 export function importImages(images: unknown): Promise<Map<string, string>>;
 export function cleanImages(btn: HTMLElement): Promise<void>;
 ```
-- Risks: size/width thresholds per mode; WebP quality; error codes `no_assets`, `local_full`, `rate_limited`; asset id `local:<key>`; `/_blob/` + `encodeURIComponent`; HEAD check on import; `cleanImages` scans undo/redo strings with a regex.
+- Risks: size/width thresholds per mode; WebP quality; error codes `no_assets`, `local_full`, `rate_limited`, `gif_large` (row 25C); asset id `local:<key>`; `/_blob/` + `encodeURIComponent`; HEAD check on import; `cleanImages` scans undo/redo strings with a regex.
 
 #### `copy-picture.ts`
 - Added after v1 (docs/workflow-map.md row 25B). `copyPicture(card)` copies the stored picture as a PNG through `copyImage` (`util/clipboard.ts`) and reports in a toast; refused, the toast's `#toast-save` saves the stored file. Called by `.img-copy` on the picture, Ctrl/Cmd+C (global.ts) and the number menu.
