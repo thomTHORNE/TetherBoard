@@ -35,6 +35,7 @@ import {
   initNewCardButton,
   initOutsidePress,
 } from './features/global/global';
+import { initDuplicate } from './features/duplicate/duplicate-ui';
 import { initLockUI } from './features/lock/lock-ui';
 import { initTheme } from './features/theme/theme';
 import { initLens } from './features/status/lens-ui';
@@ -119,6 +120,7 @@ initScanner();
 /* ---------- toolbar + keys ---------- */
 initNewCardButton();
 initImages();
+initDuplicate();
 initEmptyNewButton();
 initZoomControls();
 initGlobal();

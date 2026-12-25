@@ -14,7 +14,16 @@ const frames = (): JsonObject[] => [
 const open = (): JsonObject => boardDoc('Plan', 1, cards(), { seq: 2, frames: frames() });
 const locked = (): JsonObject => ({ ...open(), lock: true });
 
-const MAKING = ['#new-card', '#tidy', '#add-frame', '#add-lane', '#add-image', '#undo', '#redo'];
+const MAKING = [
+  '#new-card',
+  '#tidy',
+  '#add-frame',
+  '#add-lane',
+  '#add-image',
+  '#duplicate',
+  '#undo',
+  '#redo',
+];
 
 const boardWrites = async (tb: Tether, board = BOARD) =>
   (await tb.fake.writes()).filter((w) => w.path === `boards/${board}`);
