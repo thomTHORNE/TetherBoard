@@ -57,6 +57,7 @@
     <button class="act" id="add-frame" type="button" disabled title="Group the selected cards in a frame (F)"><svg viewBox="0 0 14 14"><g id="i-frame"><rect x="1.5" y="1.5" width="11" height="11" rx="2"/><path d="M1.5 4.5h11"/></g></svg><span>Frame</span><kbd>F</kbd></button>
     <button class="act" id="add-lane" type="button" disabled title="Add a lane across or down the board (L)"><svg viewBox="0 0 14 14"><g id="i-lane"><path d="M1.5 7h11"/><path d="M7 7v5.5"/></g></svg><span>Lane</span><kbd>L</kbd></button>
     <button class="act" id="add-image" type="button" disabled title="Add an image (or paste it with Ctrl+V, or drop a file on the board)"><svg viewBox="0 0 14 14"><rect x="1.5" y="2.5" width="11" height="9" rx="1.5"/><circle cx="5" cy="6" r="1.1"/><path d="M12.5 9.5l-3-3-6 5"/></svg><span>Image</span><kbd>I</kbd></button>
+    <button class="act" id="paste-image" type="button" disabled hidden><svg viewBox="0 0 14 14"><rect x="2.5" y="2.5" width="9" height="10" rx="1.5"/><path d="M5 2.5V1.5h4v1M4.8 6.5h4.4M4.8 9h4.4"/></svg><span>Paste picture</span></button>
     <button class="act" id="duplicate" type="button" disabled title="Copy the selected cards on this board (D)"><svg viewBox="0 0 14 14"><rect x="1.5" y="1.5" width="8" height="7" rx="1.5"/><path d="M12.5 5.5V11a1.5 1.5 0 0 1-1.5 1.5H4.5"/></svg><span>Duplicate</span><kbd>D</kbd></button>
     <h3>Arrange</h3>
     <button class="act" id="undo" type="button" disabled><svg viewBox="0 0 14 14"><path d="M4.5 2.5L2 5l2.5 2.5"/><path d="M2 5h6.5a3.5 3.5 0 0 1 0 7H5"/></svg><span>Undo</span><kbd>Ctrl Z</kbd></button>
@@ -191,6 +192,12 @@
 
   <div class="lock-note" id="lock-note" role="status" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><rect class="lock-body" x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></svg><span>The board is locked</span><button type="button" id="lock-note-edit">Switch to Edit</button></div>
   <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" class="mini" id="toast-undo">Undo</button><button type="button" class="mini" id="toast-save" hidden>Save picture</button></div>
+
+  <div class="paste-pop" id="paste-pop" role="dialog" aria-label="Paste a picture" tabindex="-1" hidden>
+    <div>Press and hold the box, then tap Paste.</div>
+    <div class="paste-box" id="paste-box" contenteditable="true" role="textbox" aria-label="Paste a picture here">Paste here</div>
+    <div class="pop-actions"><button type="button" class="mini" id="paste-cancel">Cancel</button></div>
+  </div>
 
   <div class="tag-pop" id="tag-pop" role="dialog" aria-label="Edit tag" hidden>
     <div class="seg" id="tag-prop" role="radiogroup" aria-label="Property">

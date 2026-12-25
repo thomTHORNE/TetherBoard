@@ -232,6 +232,8 @@ export function applyEditable(): void {
   // button is enabled without it and choosing a file ends in a toast
   // (bugs.md bug 23; finishLoad does the same).
   query('#add-image', HTMLButtonElement).disabled = off || !store.loaded;
+  query('#paste-image', HTMLButtonElement).disabled = off || !store.loaded;
+  if (off) query('#paste-pop', HTMLElement).hidden = true;
   if (off && store.annotating) setAnnotating(null);
   syncHistUI();
   query('#empty-new', HTMLButtonElement).hidden = off;
@@ -396,6 +398,7 @@ export async function finishLoad(): Promise<void> {
   // v1-quirk: enabled whenever the board is editable, with or without asset
   // access (bugs.md bug 23; see setReadOnly).
   query('#add-image', HTMLButtonElement).disabled = store.readOnly;
+  query('#paste-image', HTMLButtonElement).disabled = store.readOnly;
   syncHistUI();
   const id = pickInitialBoard();
   if (id) await openBoard(id);

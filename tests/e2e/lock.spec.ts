@@ -20,6 +20,7 @@ const MAKING = [
   '#add-frame',
   '#add-lane',
   '#add-image',
+  '#paste-image',
   '#duplicate',
   '#undo',
   '#redo',

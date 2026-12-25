@@ -636,6 +636,10 @@ export function cleanImages(btn: HTMLElement): Promise<void>;
 - Added after v1 (docs/workflow-map.md row 25B). `copyPicture(card)` copies the stored picture as a PNG through `copyImage` (`util/clipboard.ts`) and reports in a toast; refused, the toast's `#toast-save` saves the stored file. Called by `.img-copy` on the picture, Ctrl/Cmd+C (global.ts) and the number menu.
 - Risks: the clipboard write must start inside the click (Safari), so nothing may be awaited before `copyImage`.
 
+#### `paste-box.ts`
+- Added after v1 (docs/workflow-map.md row 25D). `initPasteBox()` shows the action list's `#paste-image` row on touch screens (`pointer: coarse`); it opens `#paste-pop`, whose `#paste-box` takes a paste and gives its pictures to `addImageFiles`, in the middle of the view. `setReadOnly` in persistence closes it.
+- Risks: the box must stay `contenteditable` with selectable text, or phones offer no Paste; it stops the event, or `initImages`'s window paste adds the picture too.
+
 ### 5.10 `features/tags`
 - v1: `syncPopMode` 2299, `currentTag` 2324, `placePop` 2329, `syncPopSwatches` 2339, `openTagPop` 2343, `closeTagPop` 2354, `updateTag` 2366; load-time swatches/types 2280–2297; listeners 2306–2383. The tag half of the document capture `pointerdown` (2384) became `closeTagPopOnOutsidePress`.
 - State: R/W `editingTag`, `state.cards[].tags`; R `readOnly`, `cardEls`. Private: `els` (set by `initTags`; `ui()` throws before), `popMode` (v1 `popMode`), `syncPopMode(nextMode: TagProp)` (v1 named it `mode`, shadowing the sync mode), `currentTag`, `syncPopSwatches`, `focusLabel`. `updateTag` is exported but has no importer outside the module.
