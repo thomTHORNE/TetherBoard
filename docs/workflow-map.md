@@ -128,9 +128,11 @@ Design: `docs/proposals/card-comments.md`, mockups on the canvas "TetherBoard ca
 
 ## Duplicate cards and copy pictures (agreed 2026-12-25)
 
-Design: `docs/proposals/duplicate-and-copy-image.md`; the user agreed its decisions D1–D6 and both rows on 2026-12-25. Row 25B starts after 25A merges, with a test of the clipboard on the real platform first.
+Design: `docs/proposals/duplicate-and-copy-image.md`; the user agreed its decisions D1–D6 and rows 25A–25D on 2026-12-25. Each row starts after the one before it merges.
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
 | 25A | Duplicate the selected cards: D, the number's menu, the action list; links between the copies, same frame, one undo step | Light | Only adds cards, the way New card does, and one undo removes them: no format, saving or sync change | Agreed | [#57](https://github.com/thomTHORNE/TetherBoard/pull/57) |
 | 25B | Copy an image card's picture to the clipboard: button on the picture, Ctrl/Cmd+C, the number's menu | Light | Only reads the board: nothing is saved | Agreed | |
+| 25C | Larger animated GIFs stay animated, up to 10 MB inside Claude, with a message above that | Light | Changes only which file is stored for a new picture: no format or sync change | Agreed | |
+| 25D | Paste a picture on touch screens: a "Paste picture" row opens a box to long-press | Light | Adds a card through the existing image code: no format, saving or sync change | Agreed | |

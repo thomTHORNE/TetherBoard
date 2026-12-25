@@ -1,13 +1,15 @@
 # Proposal: duplicate cards and copy pictures
 
-Status: **approved by the user 2026-12-25**, with decisions D1–D6 (section 4) as recommended and rows 25A and 25B in `docs/workflow-map.md`. 25A is built.
+Status: **approved by the user 2026-12-25**, with decisions D1–D6 (section 4) as recommended and rows 25A–25D in `docs/workflow-map.md` (25C and 25D were added and agreed the same day). 25A is built.
 
-Two small features, one pull request each:
+Four small features, one pull request each:
 
 - **25A, duplicate:** make a copy of the selected card or cards on the same board.
 - **25B, copy picture:** put an image card's picture on the system clipboard, to paste into another app.
+- **25C, animated GIFs:** keep larger ones animated.
+- **25D, paste on touch screens:** a place to paste a picture on a phone.
 
-Neither changes the saved format, storage keys or db paths.
+None changes the saved format, storage keys or db paths.
 
 ## 1. Duplicate (25A)
 
@@ -46,13 +48,23 @@ It only reads the board, so the button and the key also work on a locked or view
 
 **Tests:** e2e with a stand-in clipboard: a PNG of the right size from a db image and a local one, the refused case, a missing picture, selected text left alone, locked and view-only.
 
+**Step 0, results (user, 2026-12-25):** copying a picture works in the Claude desktop app on a Mac. It doesn't work in the Claude mobile app, so D6 applies there; whether the `downloads` capability can save a file there is still to be checked.
+
+## 2a. Larger animated GIFs (25C)
+
+Today `prepareImage()` keeps a GIF as it is up to 1.5 MB and 2400 px wide; a larger one silently becomes a still picture. Inside Claude, a GIF up to 10 MB is kept as it is, whatever its width. A larger one isn't added, and a message gives the limit. Outside Claude pictures share the browser's small storage, so today's limits stay, and a message says when a GIF was added as a still picture.
+
+## 2b. Paste a picture on touch screens (25D)
+
+Phones offer Paste only inside a text field, and the board has none for pictures. On touch screens the action list gets a "Paste picture" row, which opens a small box; long-press, Paste adds the picture as a card in the middle of the view and closes the box. The user confirmed on 2026-12-25 that a photo pasted into such a box arrives in the Claude mobile app.
+
 ## 3. Order
 
 1. The user answers D1–D6 and agrees the rows.
 2. 25A, its pull request.
-3. Step 0, then 25B, after 25A merges (both change the number's menu).
+3. 25B, after 25A merges (both change the number's menu), then 25C, then 25D.
 
-The buttons and rows reuse existing styles, so no mockup is planned (D4). Both rows update `docs/claude-guide.md` (feature map, keys).
+The buttons and rows reuse existing styles, so no mockup is planned (D4). Every row updates `docs/claude-guide.md` (feature map, keys).
 
 ## 4. Decisions (agreed by the user, 2026-12-25)
 
