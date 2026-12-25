@@ -125,3 +125,12 @@ Design: `docs/proposals/card-comments.md`, mockups on the canvas "TetherBoard ca
 | 24A | Comments: saving format, `clean()`, `addComment` and `editComment` in the change inbox, merge, undo that leaves comments alone, board format doc, schema, Claude guide | Full | Changes the format, merging, the inbox and undo together, and Ctrl+Z can't bring back a comment a mistake drops | Agreed | [#51](https://github.com/thomTHORNE/TetherBoard/pull/51) |
 | 24B | The tab on the card and the popover: write, edit, delete, resolve, new, copy message, phone sheet, design pass | Light | Interaction and visuals only: every write goes through the functions 24A tested | Agreed | [#53](https://github.com/thomTHORNE/TetherBoard/pull/53) |
 | 24C | Comments and Open comments in the sidebar, the expand button, the filter, design pass against G1 | Light | Reads the board and calls the same functions; nothing new is saved in it | Agreed | [#55](https://github.com/thomTHORNE/TetherBoard/pull/55) |
+
+## Duplicate cards and copy pictures (proposed 2026-12-25)
+
+Design: `docs/proposals/duplicate-and-copy-image.md`; its decisions D1–D6 need the user's answers. Row 25B starts after 25A merges, with a test of the clipboard on the real platform first.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 25A | Duplicate the selected cards: D, the number's menu, the action list; links between the copies, same frame, one undo step | Light | Only adds cards, the way New card does, and one undo removes them: no format, saving or sync change | Proposed | |
+| 25B | Copy an image card's picture to the clipboard: button on the picture, Ctrl/Cmd+C, the number's menu | Light | Only reads the board: nothing is saved | Proposed | |
