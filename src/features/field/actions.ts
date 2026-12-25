@@ -18,6 +18,8 @@ export const ACTIONS: readonly Action[] = [
   { name: 'Frame', key: 'f', control: '#add-frame' },
   { name: 'Lane', key: 'l', control: '#add-lane' },
   { name: 'Image', key: 'i', control: '#add-image' },
+  // Touch screens only; elsewhere Ctrl/Cmd+V pastes on the board itself.
+  { name: 'Paste picture', control: '#paste-image' },
   { name: 'Duplicate', key: 'd', control: '#duplicate' },
   { name: 'Undo', control: '#undo' },
   { name: 'Redo', control: '#redo' },

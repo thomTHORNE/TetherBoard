@@ -1,6 +1,6 @@
 # Proposal: duplicate cards and copy pictures
 
-Status: **approved by the user 2026-12-25**, with decisions D1–D6 (section 4) as recommended and rows 25A–25D in `docs/workflow-map.md` (25C and 25D were added and agreed the same day). 25A, 25B and 25C are built.
+Status: **approved by the user 2026-12-25**, with decisions D1–D6 (section 4) as recommended and rows 25A–25D in `docs/workflow-map.md` (25C and 25D were added and agreed the same day). 25A–25D are built.
 
 Four small features, one pull request each:
 
