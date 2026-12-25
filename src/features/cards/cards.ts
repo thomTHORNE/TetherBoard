@@ -33,6 +33,7 @@ import { query } from '../../util/dom';
 import { copyPicture } from '../images/copy-picture';
 import { copyText } from '../../util/clipboard';
 import { uid } from '../../util/id';
+import { sourceOffset } from '../../markdown/locate';
 import { parseMarkdown } from '../../markdown/markdown';
 import {
   continueList,
@@ -145,6 +146,58 @@ function editDesc(el: HTMLElement): void {
   autosize(desc);
   desc.focus();
   desc.setSelectionRange(desc.value.length, desc.value.length);
+}
+
+/** The text node and character at a point of the page, or null. */
+function textAt(x: number, y: number): { node: Node; at: number } | null {
+  // Older Safari has only the second of these.
+  if (typeof document.caretPositionFromPoint === 'function') {
+    const p = document.caretPositionFromPoint(x, y);
+    return p && { node: p.offsetNode, at: p.offset };
+  }
+  const r = document.caretRangeFromPoint(x, y);
+  return r && { node: r.startContainer, at: r.startOffset };
+}
+
+/** Where in the description's text a point of its formatted view is; the end when that can't be told. */
+function descOffsetAt(view: HTMLElement, src: string, x: number, y: number): number {
+  const hit = textAt(x, y);
+  const runs: string[] = [];
+  let run = -1;
+  const walk = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (n === hit?.node) run = runs.length;
+    runs.push(n.nodeValue ?? '');
+  }
+  return hit && run !== -1 ? sourceOffset(src, runs, run, hit.at) : src.length;
+}
+
+/**
+ * Opens the description for editing with the caret where the formatted view
+ * was clicked. The raw text can be much taller than the view (addresses, table
+ * marks), so when the caret would be off screen the board moves to bring it
+ * back under the pointer.
+ */
+function editDescAt(el: HTMLElement, view: HTMLElement, e: MouseEvent): void {
+  const desc = el.querySelector('.desc') as HTMLTextAreaElement;
+  const at = descOffsetAt(view, desc.value, e.clientX, e.clientY);
+  el.classList.add('desc-edit');
+  autosize(desc);
+  desc.focus({ preventScroll: true });
+  desc.setSelectionRange(at, at);
+  // The text up to the caret, in a copy: a textarea can't say where its caret is.
+  const probe = desc.cloneNode() as HTMLTextAreaElement;
+  probe.removeAttribute('id');
+  probe.style.height = 'auto';
+  probe.value = desc.value.slice(0, at);
+  desc.after(probe);
+  const h = contentHeight(probe);
+  probe.remove();
+  const y = desc.getBoundingClientRect().top + h * store.view.k;
+  const vr = els().viewport.getBoundingClientRect();
+  if (y > vr.top + 24 && y < vr.bottom - 24) return;
+  store.view.y += e.clientY - y;
+  applyView();
 }
 
 /** Applies a markdown editing helper's change to the description and saves it like typing. */
@@ -643,6 +696,19 @@ function onPointerDown(e: PointerEvent): void {
   startCardDrag(e, id, el);
 }
 
+/** A click on the formatted description opens it at that place; links, boxes and scrollbars keep their own clicks. */
+function onMouseDown(e: MouseEvent): void {
+  const target = e.target as Element;
+  const view = target.closest<HTMLElement>('.desc-view');
+  if (!view || !canEdit() || e.button !== 0 || target.closest('a, button')) return;
+  const wide = target.closest<HTMLElement>('.md-wide');
+  if (wide && e.clientY > wide.getBoundingClientRect().top + wide.clientHeight * store.view.k)
+    return;
+  // The view must not take focus: it is about to be hidden.
+  e.preventDefault();
+  editDescAt(view.closest('.card') as HTMLElement, view, e);
+}
+
 function onDblClick(e: MouseEvent): void {
   const target = e.target as Element;
   const ibox = target.closest('.img-box');
@@ -828,6 +894,7 @@ function onClick(e: MouseEvent): void {
 export function initCards(): void {
   const { cardsLayer } = els();
   cardsLayer.addEventListener('pointerdown', onPointerDown);
+  cardsLayer.addEventListener('mousedown', onMouseDown);
   cardsLayer.addEventListener('dblclick', onDblClick);
   cardsLayer.addEventListener('input', onInput);
   cardsLayer.addEventListener('keydown', onKeyDown);
@@ -843,8 +910,9 @@ export function initCards(): void {
   });
   cardsLayer.addEventListener('focusin', (e) => {
     const t = e.target as Element;
-    // Focusing the formatted view (a click on it, or Tab) opens the text for editing.
-    if (t.classList.contains('desc-view')) editDesc(t.closest('.card') as HTMLElement);
+    // Tab to the formatted view opens the text for editing; a click is onMouseDown's, and
+    // a press on a table's scrollbar, which also focuses the view, only scrolls.
+    if (t.matches('.desc-view:focus-visible')) editDesc(t.closest('.card') as HTMLElement);
     if (t.classList.contains('desc')) requestAnimationFrame(() => renderLinks());
   });
   cardsLayer.addEventListener('pointerover', (e) => {

@@ -15,6 +15,7 @@ const field = (tb: Tether, id = 'A') => tb.card(id).locator('textarea.desc');
 async function edit(tb: Tether, id = 'A') {
   await view(tb, id).click({ position: { x: 30, y: 5 } });
   await expect(field(tb, id)).toBeFocused();
+  await tb.page.keyboard.press('ControlOrMeta+End');
   return field(tb, id);
 }
 
@@ -318,4 +319,58 @@ test('a link to a file shows its label and path, and opens nothing; #### and ---
   await expect(view(tb).locator('a')).toHaveCount(0);
   await expect(view(tb).locator('h6.md-h4')).toHaveText('Small');
   await expect(view(tb).locator('hr')).toHaveCount(1);
+});
+
+/** The page point just before character `at` of the text `sel` shows. */
+const charPoint = (tb: Tether, sel: string, at: number) =>
+  view(tb)
+    .locator(sel)
+    .evaluate((e, i) => {
+      const r = document.createRange();
+      r.setStart(e.firstChild!, i);
+      r.setEnd(e.firstChild!, i + 1);
+      const b = r.getBoundingClientRect();
+      return { x: b.left + 1, y: b.top + b.height / 2 };
+    }, at);
+
+test('clicking the view puts the caret where the click was', async ({ tb, page }) => {
+  const d = '## Plan\n[a](b.md) ship **beta** now\n\n| x | cell |\n|---|---|\n| y | last |';
+  await bootBoard(tb, board(card(d)));
+  await tb.card('A').locator('.desc-more').click();
+  await view(tb).hover();
+  const caretAfter = async (sel: string, at: number) => {
+    const p = await charPoint(tb, sel, at);
+    await page.mouse.click(p.x, p.y);
+    await expect(field(tb)).toBeFocused();
+    const before = await field(tb).evaluate((t: HTMLTextAreaElement) =>
+      t.value.slice(0, t.selectionStart),
+    );
+    await tb.leaveField();
+    await expect(view(tb)).toBeVisible();
+    return before;
+  };
+  expect(await caretAfter('strong', 2)).toBe('## Plan\n[a](b.md) ship **be');
+  expect(await caretAfter('td:last-child', 1)).toBe(d.slice(0, d.indexOf('last') + 1));
+  expect(await caretAfter('.md-h2', 0)).toBe('## ');
+});
+
+test('a click far down a long description keeps the caret on screen', async ({ tb, page }) => {
+  const d = Array.from(
+    { length: 60 },
+    (_, i) => `**Line ${i}** of [the text](a/long/path/to/a/file.md)`,
+  );
+  await bootBoard(tb, board(card(d.join('\n'))));
+  await tb.card('A').locator('.desc-more').click();
+  await view(tb).hover({ position: { x: 40, y: 300 } });
+  const p = await charPoint(tb, 'strong >> nth=20', 2);
+  await page.mouse.click(p.x, p.y);
+  await expect(field(tb)).toBeFocused();
+  expect(
+    await field(tb).evaluate((t: HTMLTextAreaElement) => t.value.slice(0, t.selectionStart)),
+  ).toBe(d.slice(0, 20).join('\n') + '\n**Li');
+  // Typing at a caret off screen would make the browser scroll the viewport to it.
+  await page.keyboard.type('x');
+  expect(await page.locator('#viewport').evaluate((v) => [v.scrollLeft, v.scrollTop])).toEqual([
+    0, 0,
+  ]);
 });
