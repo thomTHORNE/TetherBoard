@@ -136,3 +136,12 @@ Design: `docs/proposals/duplicate-and-copy-image.md`; the user agreed its decisi
 | 25B | Copy an image card's picture to the clipboard: button on the picture, Ctrl/Cmd+C, the number's menu | Light | Only reads the board: nothing is saved | Agreed | [#58](https://github.com/thomTHORNE/TetherBoard/pull/58) |
 | 25C | Larger animated GIFs stay animated, up to 10 MB inside Claude, with a message above that | Light | Changes only which file is stored for a new picture: no format or sync change | Agreed | [#59](https://github.com/thomTHORNE/TetherBoard/pull/59) |
 | 25D | Paste a picture on touch screens: a "Paste picture" row opens a box to long-press | Light | Adds a card through the existing image code: no format, saving or sync change | Agreed | [#60](https://github.com/thomTHORNE/TetherBoard/pull/60) |
+
+## Card descriptions (agreed 2026-12-25)
+
+Requested by the user after opening the Stem board. Saved descriptions stay the same plain strings: only how they are drawn and edited changes.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 26A | Descriptions: fenced code blocks, tables with whole words that scroll sideways when too wide, links to files shown by their label, `####` headings and `---` rules; comments get the same | Light | Only how saved text is drawn: no format, saving or sync change | Agreed | [#61](https://github.com/thomTHORNE/TetherBoard/pull/61) |
+| 26B | Clicking a formatted description puts the caret where the click was, not at the end | Light | Interaction only: no format, saving or sync change | Agreed | [#61](https://github.com/thomTHORNE/TetherBoard/pull/61) |

@@ -2,6 +2,8 @@
 // selection and returns the change to make, so the card feature applies it to
 // its textarea. Pure.
 
+import { inCode } from './markdown';
+
 /** A change to a text: replace `from..to` with `insert`, then select `selStart..selEnd` (positions in the new text). */
 export interface TextEdit {
   from: number;
@@ -47,7 +49,7 @@ const LIST_LINE = /^(\s*)([-*+]|(\d{1,9})([.)]))(\s+)(\[[ xX]\]\s+)?/;
  * Enter on a list line: continues the list on the next line (the next number,
  * a fresh unticked box), or, on an empty item, ends the list by clearing its
  * marker. Returns null when the caret is not at the end part of a list line,
- * so Enter does what it always does.
+ * or is in a code block, so Enter does what it always does.
  */
 export function continueList(value: string, start: number, end: number): TextEdit | null {
   if (start !== end) return null;
@@ -57,6 +59,8 @@ export function continueList(value: string, start: number, end: number): TextEdi
   const line = value.slice(lineStart, lineEnd);
   const m = LIST_LINE.exec(line);
   if (!m || start - lineStart < m[0].length) return null;
+  const before = value.slice(0, lineStart).split('\n');
+  if (inCode(value.split('\n'), before.length - 1)) return null;
   if (line.slice(m[0].length).trim() === '' && end === lineEnd) {
     return { from: lineStart, to: lineEnd, insert: '', selStart: lineStart, selEnd: lineStart };
   }

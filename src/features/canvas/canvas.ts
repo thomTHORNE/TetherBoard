@@ -442,6 +442,14 @@ export function initCanvas(): void {
       // A textarea scrolls itself, unless the wheel is a (ctrl) pinch zoom.
       const t = e.target;
       if (t instanceof Element && t.closest('textarea') && !e.ctrlKey) return;
+      // A wide table or code block scrolls sideways; anything else moves the board.
+      const wide = t instanceof Element && !e.ctrlKey && !e.metaKey && t.closest('.md-wide');
+      if (
+        wide &&
+        wide.scrollWidth > wide.clientWidth &&
+        (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))
+      )
+        return;
       e.preventDefault();
       stopFlight();
       if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0045));

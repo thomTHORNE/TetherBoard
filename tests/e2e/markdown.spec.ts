@@ -15,6 +15,7 @@ const field = (tb: Tether, id = 'A') => tb.card(id).locator('textarea.desc');
 async function edit(tb: Tether, id = 'A') {
   await view(tb, id).click({ position: { x: 30, y: 5 } });
   await expect(field(tb, id)).toBeFocused();
+  await tb.page.keyboard.press('ControlOrMeta+End');
   return field(tb, id);
 }
 
@@ -249,4 +250,128 @@ test('on a line that is not a list item, Tab leaves the description as it always
   await page.keyboard.press('Tab');
   await expect(field(tb)).not.toBeFocused();
   await expect(field(tb)).toHaveValue('plain');
+});
+
+// Three columns, so that it is wider than the card in any font.
+const LONG = 'the case for the work '.repeat(6);
+const WIDE = `| Name | What it is | Why |\n|---|---|---|\n| Foundation | ${LONG} | ${LONG} |`;
+const CODE = '```\nroot/\n├── a.md      ← ' + 'first '.repeat(12) + '\n└── **b**.md\n```';
+
+/** How far an element's content reaches past its box, sideways. */
+const over = (tb: Tether, sel: string) =>
+  view(tb)
+    .locator(sel)
+    .evaluate((e) => e.scrollWidth - e.clientWidth);
+
+test('a code block keeps its spacing and marks, and scrolls inside the card', async ({ tb }) => {
+  await bootBoard(tb, board(card(CODE)));
+  const pre = view(tb).locator('pre');
+  await expect(pre).toHaveText(CODE.split('\n').slice(1, -1).join('\n'), { useInnerText: true });
+  await expect(pre.locator('*')).toHaveCount(0);
+  await expect(pre).toHaveCSS('white-space', 'pre');
+  expect(await over(tb, 'pre')).toBeGreaterThan(0);
+  expect(await tb.card('A').evaluate((e: HTMLElement) => e.offsetWidth)).toBe(264);
+});
+
+test('a table keeps its words whole and scrolls when it is wider than the card', async ({ tb }) => {
+  await bootBoard(tb, board(card(WIDE)));
+  // "Foundation" is on one line.
+  const lines = await view(tb)
+    .locator('td')
+    .first()
+    .evaluate((e) => {
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      return r.getClientRects().length;
+    });
+  expect(lines).toBe(1);
+  expect(await over(tb, '.md-wide')).toBeGreaterThan(0);
+  expect(await tb.card('A').evaluate((e: HTMLElement) => e.offsetWidth)).toBe(264);
+});
+
+test('a sideways wheel scrolls a wide block; up and down, and anywhere else, moves the board', async ({
+  tb,
+  page,
+}) => {
+  await bootBoard(tb, board(card(WIDE), cardDoc('B', 2, 500, 150, 'B', { desc: 'plain' })));
+  const box = view(tb).locator('.md-wide');
+  const x = async () => (await tb.card('A').boundingBox())!.x;
+  const y = async () => (await tb.card('A').boundingBox())!.y;
+  // Hovering waits until the card has stopped moving in.
+  await box.hover({ position: { x: 40, y: 10 } });
+  const [x0, y0] = [await x(), await y()];
+  await page.mouse.wheel(20, 0);
+  await expect.poll(() => box.evaluate((e) => e.scrollLeft)).toBe(20);
+  expect(await x()).toBe(x0);
+  await page.mouse.wheel(0, 30);
+  await expect.poll(y).toBe(y0 - 30);
+  await view(tb, 'B').hover();
+  await page.mouse.wheel(50, 0);
+  await expect.poll(x).toBe(x0 - 50);
+});
+
+test('a link to a file shows its label and path, and opens nothing; #### and --- draw', async ({
+  tb,
+}) => {
+  await bootBoard(tb, board(card('#### Small\n[Terms](Foundation.md#terms)\n---')));
+  const f = view(tb).locator('.md-file');
+  await expect(f).toHaveText('Terms');
+  await expect(f).toHaveAttribute('title', 'Foundation.md#terms');
+  await expect(view(tb).locator('a')).toHaveCount(0);
+  await expect(view(tb).locator('h6.md-h4')).toHaveText('Small');
+  await expect(view(tb).locator('hr')).toHaveCount(1);
+});
+
+/** The page point just before character `at` of the text `sel` shows. */
+const charPoint = (tb: Tether, sel: string, at: number) =>
+  view(tb)
+    .locator(sel)
+    .evaluate((e, i) => {
+      const r = document.createRange();
+      r.setStart(e.firstChild!, i);
+      r.setEnd(e.firstChild!, i + 1);
+      const b = r.getBoundingClientRect();
+      return { x: b.left + 1, y: b.top + b.height / 2 };
+    }, at);
+
+test('clicking the view puts the caret where the click was', async ({ tb, page }) => {
+  const d = '## Plan\n[a](b.md) ship **beta** now\n\n| x | cell |\n|---|---|\n| y | last |';
+  await bootBoard(tb, board(card(d)));
+  await tb.card('A').locator('.desc-more').click();
+  await view(tb).hover();
+  const caretAfter = async (sel: string, at: number) => {
+    const p = await charPoint(tb, sel, at);
+    await page.mouse.click(p.x, p.y);
+    await expect(field(tb)).toBeFocused();
+    const before = await field(tb).evaluate((t: HTMLTextAreaElement) =>
+      t.value.slice(0, t.selectionStart),
+    );
+    await tb.leaveField();
+    await expect(view(tb)).toBeVisible();
+    return before;
+  };
+  expect(await caretAfter('strong', 2)).toBe('## Plan\n[a](b.md) ship **be');
+  expect(await caretAfter('td:last-child', 1)).toBe(d.slice(0, d.indexOf('last') + 1));
+  expect(await caretAfter('.md-h2', 0)).toBe('## ');
+});
+
+test('a click far down a long description keeps the caret on screen', async ({ tb, page }) => {
+  const d = Array.from(
+    { length: 60 },
+    (_, i) => `**Line ${i}** of [the text](a/long/path/to/a/file.md)`,
+  );
+  await bootBoard(tb, board(card(d.join('\n'))));
+  await tb.card('A').locator('.desc-more').click();
+  await view(tb).hover({ position: { x: 40, y: 300 } });
+  const p = await charPoint(tb, 'strong >> nth=20', 2);
+  await page.mouse.click(p.x, p.y);
+  await expect(field(tb)).toBeFocused();
+  expect(
+    await field(tb).evaluate((t: HTMLTextAreaElement) => t.value.slice(0, t.selectionStart)),
+  ).toBe(d.slice(0, 20).join('\n') + '\n**Li');
+  // Typing at a caret off screen would make the browser scroll the viewport to it.
+  await page.keyboard.type('x');
+  expect(await page.locator('#viewport').evaluate((v) => [v.scrollLeft, v.scrollTop])).toEqual([
+    0, 0,
+  ]);
 });

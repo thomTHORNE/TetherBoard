@@ -337,12 +337,6 @@ function commentEls(c: Comment, time: string, nums: ReadonlySet<number>): HTMLEl
   }
   const text = make('div', 'cmt-text');
   renderMarkdown(text, linkCards(parseMarkdown(c.text), nums), true);
-  // A table wider than the comment scrolls inside it.
-  text.querySelectorAll('table').forEach((t) => {
-    const wrap = make('div', 'cmt-wide');
-    t.replaceWith(wrap);
-    wrap.appendChild(t);
-  });
   box.appendChild(text);
   if (!canEdit()) return [box];
   box.tabIndex = 0;

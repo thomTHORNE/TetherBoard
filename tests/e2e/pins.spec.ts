@@ -7,6 +7,7 @@
 // image 160 x 90) and plain card c2 (#2, world (700, 40)), under a stored view
 // (60, 120, k 1). i1's image box is 456 x 256.5 px, so pin fractions are
 // exact at the points boxPoint() computes.
+import type { Locator } from '@playwright/test';
 import { boardDoc, cardDoc, expect, test, type JsonObject, type Tether } from './fixtures';
 import {
   assetSeed,
@@ -463,6 +464,19 @@ test.describe('notes', () => {
     await expect(card).toHaveClass(/\bnotes-open\b/);
     await expect(more).toHaveText('Show fewer notes');
     await tb.expectSaved('b1', board([...four, mark(p5, 5, 0.8, 0.2)]));
+  });
+
+  test('a long note and a long title show whole on a narrow card (bug 69)', async ({ tb }) => {
+    const long =
+      'The primary button sits too low on small phones; move it above the fold and keep at least 24 px between it and the footer, so that thumbs reach it without covering the total.';
+    const doc = board([mark('p1', 1, 0.1, 0.1, long), mark('p2', 2, 0.2, 0.2, 'Short')]);
+    const [c] = doc.cards as { w?: number; title: string }[];
+    c.w = 200;
+    c.title = 'A title long enough to need several lines on a card as narrow as this one is';
+    await bootMarks(tb, doc);
+    const cut = (l: Locator) => l.evaluate((t) => t.scrollHeight - t.clientHeight);
+    expect(await cut(noteText(tb, 'p1'))).toBe(0);
+    expect(await cut(tb.title('i1'))).toBe(0);
   });
 
   test('from a note to its pin: hovering highlights both, the number copies "#card.pin", #1.2 goes to the pin', async ({
