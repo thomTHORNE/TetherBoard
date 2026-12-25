@@ -79,9 +79,11 @@ function els(): CardsEls {
 /**
  * The height of an element's content. The description grows to fill a card
  * taller than its content, and a grown box's scrollHeight is the box, not the
- * text, so growth is off while it is read.
+ * text, so growth is off while it is read. Titles and image notes grow in
+ * width instead: turning that off would measure them wider than they are.
  */
 function contentHeight(el: HTMLElement): number {
+  if (!el.matches('.desc, .desc-view')) return el.scrollHeight;
   el.style.flex = 'none';
   const h = el.scrollHeight;
   el.style.flex = '';
