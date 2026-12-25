@@ -252,8 +252,9 @@ test('on a line that is not a list item, Tab leaves the description as it always
   await expect(field(tb)).toHaveValue('plain');
 });
 
-const WIDE =
-  '| Name | What it is |\n|---|---|\n| Foundation | ' + 'the case for the work '.repeat(6) + '|';
+// Three columns, so that it is wider than the card in any font.
+const LONG = 'the case for the work '.repeat(6);
+const WIDE = `| Name | What it is | Why |\n|---|---|---|\n| Foundation | ${LONG} | ${LONG} |`;
 const CODE = '```\nroot/\n├── a.md      ← ' + 'first '.repeat(12) + '\n└── **b**.md\n```';
 
 /** How far an element's content reaches past its box, sideways. */
