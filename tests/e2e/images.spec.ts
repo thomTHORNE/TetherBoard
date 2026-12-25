@@ -577,6 +577,10 @@ test.describe('resizing image cards', () => {
       },
     });
     await expectImageShown(tb, 'i1', 160, 90);
+    // Measured while the card still grows in, the handle would be missed.
+    await tb
+      .card('i1')
+      .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)).then(() => {}));
     const handle = await tb.card('i1').locator('.resize').boundingBox();
     if (!handle) throw new Error('no resize handle');
     const from = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
