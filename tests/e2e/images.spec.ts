@@ -13,6 +13,7 @@ import { crc32 } from 'node:zlib';
 import { boardDoc, cardDoc, expect, FIXED_NOW, KEYS, STATUS, test } from './fixtures';
 import { toast } from './helpers/editing';
 import {
+  animatedGif,
   assetSeed,
   cardImg,
   chooseImages,
@@ -714,6 +715,57 @@ for (const { mode, limit } of BOUNDS) {
     }
   });
 }
+
+// Redrawn, a GIF loses its animation, so inside Claude it is kept whole up to
+// 10 MB, whatever its width (docs/proposals/duplicate-and-copy-image.md, 25C).
+test.describe('animated GIFs', () => {
+  const MAX = 10 * 1024 * 1024;
+  const stillNote =
+    'That GIF is too large to stay animated in this browser’s storage, so it was added as a still picture.';
+
+  for (const [what, w, h, size] of [
+    ['of exactly 10 MB', 160, 90, MAX],
+    ['wider than 2400 px', 2600, 20, 0],
+  ] as const) {
+    test(`db mode: a GIF ${what} is stored as is`, async ({ tb }) => {
+      const gif = animatedGif('a.gif', w, h, size);
+      if (size) expect(gif.buffer.length).toBe(size);
+      const fake = await tb.boot({ localStorage: VIEW, claude: { db: { docs: dbPics } } });
+      await chooseImages(tb, [gif]);
+      await expect(tb.cards).toHaveCount(1);
+      await expectImageShown(tb, tb.ids[0]!, w, h);
+      expect(await fake.assets()).toEqual([
+        { id: 'asset-1', contentType: 'image/gif', sizeBytes: gif.buffer.length },
+      ]);
+      expect((await fake.assetBase64('asset-1')) === gif.buffer.toString('base64')).toBe(true);
+      await expect(toast(tb)).toBeHidden();
+    });
+  }
+
+  test('db mode: a GIF over 10 MB is not added, and the limit is given', async ({ tb }) => {
+    const fake = await tb.boot({ localStorage: VIEW, claude: { db: { docs: dbPics } } });
+    await chooseImages(tb, [animatedGif('a.gif', 160, 90, MAX + 1)]);
+    await expect(toastText(tb)).toHaveText('That GIF is over 10 MB, the largest a board can take.');
+    await expect(tb.cards).toHaveCount(0);
+    expect(await fake.assets()).toEqual([]);
+    expect(await fake.writes()).toEqual([]);
+  });
+
+  test('local mode: a small GIF is kept; a larger one becomes a still picture, and says so', async ({
+    tb,
+  }) => {
+    await tb.boot({ claude: { absent: true }, localStorage: localPics });
+    const small = animatedGif('a.gif', 160, 90, 400_000);
+    await chooseImages(tb, [small]);
+    await expect(tb.cards).toHaveCount(1);
+    expect((await tb.localItem('tether-img-' + tb.ids[0])) === dataUrl(small)).toBe(true);
+    await expect(toast(tb)).toBeHidden();
+    await chooseImages(tb, [animatedGif('b.gif', 160, 90, 400_001)]);
+    await expect(toastText(tb)).toHaveText(stillNote);
+    await expect(tb.cards).toHaveCount(2);
+    expect((await tb.localItem('tether-img-' + tb.ids[2]))?.slice(0, 16)).toBe('data:image/webp;');
+  });
+});
 
 test('a new image card records the time it was added nowhere: createdAt is the board’s', async ({
   tb,
