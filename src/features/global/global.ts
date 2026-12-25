@@ -16,6 +16,7 @@ import { addFrame, deleteFrame } from '../frames/frames';
 import { toggleMinimized } from '../minimize/minimize-ui';
 import { endSolo, toggleSolo } from '../minimize/solo';
 import { closeFrameMenu } from '../minimize/frame-menu';
+import { copyPicture } from '../images/copy-picture';
 import { deletePin, setAnnotating } from '../pins/pins';
 import { addCardAtCenter, deleteCard } from '../cards/cards';
 import { STATUSES } from '../../status/status';
@@ -135,6 +136,25 @@ export function initGlobal(): void {
       e.preventDefault();
       if (!e.repeat) toggleComments(store.selected.id);
       return;
+    }
+    // Ctrl/Cmd+C copies the selected card's picture, unless there is text to copy.
+    if (
+      (e.key === 'c' || e.key === 'C') &&
+      (e.ctrlKey || e.metaKey) &&
+      !e.altKey &&
+      !e.shiftKey &&
+      !typing &&
+      store.loaded &&
+      store.selected &&
+      store.selected.type === 'card' &&
+      !String(getSelection())
+    ) {
+      const c = cardById(store.selected.id);
+      if (c && c.image) {
+        e.preventDefault();
+        if (!e.repeat) void copyPicture(c);
+        return;
+      }
     }
     if (typing || store.readOnly || !store.loaded) return;
     // v1-quirk: unlike undo/redo, select-all does not test `!altKey`, so

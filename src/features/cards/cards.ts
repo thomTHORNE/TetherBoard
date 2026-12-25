@@ -30,6 +30,7 @@ import { TAB_HTML, renderTab, watchTab } from '../comments/tab';
 import { openStatusMenu } from '../status/status-ui';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
+import { copyPicture } from '../images/copy-picture';
 import { copyText } from '../../util/clipboard';
 import { uid } from '../../util/id';
 import { parseMarkdown } from '../../markdown/markdown';
@@ -172,7 +173,8 @@ export function createCardEl(card: Card): HTMLElement {
     '<button class="card-del" type="button" aria-label="Delete card" title="Delete card"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg></button>' +
     '</div>' +
     '<div class="img-box" hidden><img alt=""><span class="img-msg">Image unavailable</span><div class="pins"></div>' +
-    '<button class="annot-btn" type="button">Annotate</button><span class="annot-hint">Click: point \u00b7 Drag: box \u00b7 Esc: done</span></div>' +
+    '<div class="img-btns"><button class="img-copy" type="button" title="Copy picture (Ctrl/Cmd+C)">Copy</button>' +
+    '<button class="annot-btn" type="button">Annotate</button></div><span class="annot-hint">Click: point \u00b7 Drag: box \u00b7 Esc: done</span></div>' +
     '<textarea class="desc" rows="1" placeholder="Add a description" aria-label="Card description"></textarea>' +
     '<div class="desc-view" tabindex="0" aria-label="Card description"></div>' +
     '<button class="desc-more" type="button" aria-expanded="false"><span>Show more</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button>' +
@@ -737,6 +739,10 @@ function onClick(e: MouseEvent): void {
     // The number opens the status menu, which has Copy reference; a viewer who can't edit gets the copy at once.
     if (!canEdit()) copyRef(card);
     else openStatusMenu(card, numBtn);
+    return;
+  }
+  if (target.closest('.img-copy')) {
+    void copyPicture(card);
     return;
   }
   if (target.closest('.cmt-tab')) {

@@ -22,6 +22,7 @@ import { applyView, initCanvas, initZoomControls, syncAll } from './features/can
 import { initTags } from './features/tags/tags';
 import { initHistory } from './features/history/history-ui';
 import { initCleanImages, initImages } from './features/images/images';
+import { initCopyPicture } from './features/images/copy-picture';
 import { initIo } from './features/io/io';
 import { initTidy } from './features/tidy/tidy-ui';
 import { initLinks } from './features/links/links';
@@ -120,6 +121,7 @@ initScanner();
 /* ---------- toolbar + keys ---------- */
 initNewCardButton();
 initImages();
+initCopyPicture();
 initDuplicate();
 initEmptyNewButton();
 initZoomControls();

@@ -30,6 +30,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Solo | Frame menu or Shift+M: one frame open, others minimized; `#solo-chip`; Esc or × ends | memory `solo` | no | `features/minimize/solo.ts` | e2e solo | modules §5.22 |
 | Lanes | `#add-lane` or L; titled dividers, across or down; sub-lanes from `#lane-plus`; move, rename, delete | board `laneDir`, `lanes` | yes | `features/lanes`, `lanes` | e2e lanes; unit lanes | `docs/specs/lanes.md` |
 | Images, pins | `#add-image`, paste, drop; M annotates (pins, notes); Clean up images deletes unused stored ones | board `image`, `marks`, `mseq`; localStorage `tether-img-<key>` | board part | `features/images`, `features/pins` | e2e images, pins | format §5 |
+| Copy a picture | Copy on the picture, Ctrl/Cmd+C, or the number menu's Copy picture: the stored picture as a PNG, without pins; works locked and view-only. Where the clipboard refuses (the mobile app), the toast offers Save picture, the stored file through `downloads` | none | no | `features/images/copy-picture.ts`, `util/clipboard.ts` | e2e copy-picture | `docs/proposals/duplicate-and-copy-image.md` |
 | Selection | Click; Shift or Ctrl/Cmd+click adds (not view-only); marquee; Ctrl/Cmd+A | memory `selected`, `multi` | no | `features/selection` | e2e cards | modules §5.5 |
 | Filter | `#filter-input`: tag and `is:<status>` chips ring matches (`.match`); a card's own status only | memory `filterKeys` | no | `filter`, `features/filter` | e2e filter; unit filter | status spec §3 |
 | The view, written out | The same box at rest: "Showing", then a chip for the lens (`#lens-chip`), Solo (`#solo-chip`) and each filter; × removes one, `#filter-more` "+N" opens the list with all of them | none | no | `features/field/view-chips.ts` | e2e field; unit fit | `docs/proposals/toolbar.md` §2 |
@@ -58,6 +59,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Space, X | Scanner. While it runs: move, scroll and pinch travel and zoom, arrows jump to a card, click, Esc or X ends it; every other key does nothing | typing, no cards; works locked and view-only |
 | 1–4 | Focus, Active, Done, Dropped on selected cards, one undo step | typing, view-only, locked, modifier |
 | D | Duplicate the selected cards; in the number menu, its card | typing, view-only, modifier, locked (shows the lock note) |
+| Ctrl/Cmd+C | Copy the selected image card's picture; works locked and view-only | typing, text selected |
 | N / F / L | New card / new frame / place a lane (Tab picks the first lane's direction) | typing, view-only, locked (shows the lock note) |
 | M | Selected frame: minimize or open. Image card: annotate | typing; image cards also view-only, locked |
 | Shift+M | Solo the selected frame | typing |
