@@ -26,6 +26,12 @@ function inline(parent: Node, spans: MdInline[]): void {
       a.title = s.href;
       inline(a, s.c);
       parent.appendChild(a);
+    } else if (s.t === 'file') {
+      const f = document.createElement('span');
+      f.className = 'md-file';
+      f.title = s.path;
+      inline(f, s.c);
+      parent.appendChild(f);
     } else if (s.t === 'card') {
       const b = document.createElement('button');
       b.type = 'button';
@@ -86,6 +92,10 @@ function list(l: MdList, readOnly: boolean): HTMLElement {
   return el;
 }
 
+// A column is at least as wide as its longest cell up to this many characters,
+// so a table that doesn't fit scrolls instead of squeezing its columns.
+const COL_MIN = 20;
+
 function table(b: Extract<MdBlock, { t: 'table' }>): HTMLElement {
   const t = document.createElement('table');
   const row = (cs: MdInline[][], tag: 'th' | 'td'): HTMLTableRowElement => {
@@ -107,7 +117,15 @@ function table(b: Extract<MdBlock, { t: 'table' }>): HTMLElement {
     b.rows.forEach((r) => body.appendChild(row(r, 'td')));
     t.appendChild(body);
   }
-  return t;
+  [...t.rows[0].cells].forEach((th, k) => {
+    const longest = Math.max(...[...t.rows].map((r) => (r.cells[k].textContent ?? '').length));
+    th.style.minWidth = Math.min(longest, COL_MIN) + 'ch';
+  });
+  // A table wider than the card or comment scrolls inside it.
+  const wrap = document.createElement('div');
+  wrap.className = 'md-wide';
+  wrap.appendChild(t);
+  return wrap;
 }
 
 /** Replaces the view's content with the blocks; checklist boxes are disabled when read-only. */
@@ -118,13 +136,20 @@ export function renderMarkdown(box: HTMLElement, blocks: MdBlock[], readOnly: bo
         return lines(document.createElement(b.t === 'p' ? 'p' : 'blockquote'), b.lines);
       if (b.t === 'h') {
         // Headings are compact card headings, not page headings: h4-h6 keep
-        // them out of the page's outline.
-        const h = document.createElement(`h${b.level + 3}`);
+        // them out of the page's outline (there is no h7 for the fourth).
+        const h = document.createElement(`h${Math.min(b.level + 3, 6)}`);
         h.className = 'md-h' + b.level;
         inline(h, b.c);
         return h;
       }
       if (b.t === 'table') return table(b);
+      if (b.t === 'pre') {
+        const pre = document.createElement('pre');
+        pre.className = 'md-wide';
+        pre.textContent = b.v;
+        return pre;
+      }
+      if (b.t === 'hr') return document.createElement('hr');
       return list(b, readOnly);
     }),
   );

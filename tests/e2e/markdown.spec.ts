@@ -250,3 +250,72 @@ test('on a line that is not a list item, Tab leaves the description as it always
   await expect(field(tb)).not.toBeFocused();
   await expect(field(tb)).toHaveValue('plain');
 });
+
+const WIDE =
+  '| Name | What it is |\n|---|---|\n| Foundation | ' + 'the case for the work '.repeat(6) + '|';
+const CODE = '```\nroot/\n├── a.md      ← ' + 'first '.repeat(12) + '\n└── **b**.md\n```';
+
+/** How far an element's content reaches past its box, sideways. */
+const over = (tb: Tether, sel: string) =>
+  view(tb)
+    .locator(sel)
+    .evaluate((e) => e.scrollWidth - e.clientWidth);
+
+test('a code block keeps its spacing and marks, and scrolls inside the card', async ({ tb }) => {
+  await bootBoard(tb, board(card(CODE)));
+  const pre = view(tb).locator('pre');
+  await expect(pre).toHaveText(CODE.split('\n').slice(1, -1).join('\n'), { useInnerText: true });
+  await expect(pre.locator('*')).toHaveCount(0);
+  await expect(pre).toHaveCSS('white-space', 'pre');
+  expect(await over(tb, 'pre')).toBeGreaterThan(0);
+  expect(await tb.card('A').evaluate((e: HTMLElement) => e.offsetWidth)).toBe(264);
+});
+
+test('a table keeps its words whole and scrolls when it is wider than the card', async ({ tb }) => {
+  await bootBoard(tb, board(card(WIDE)));
+  // "Foundation" is on one line.
+  const lines = await view(tb)
+    .locator('td')
+    .first()
+    .evaluate((e) => {
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      return r.getClientRects().length;
+    });
+  expect(lines).toBe(1);
+  expect(await over(tb, '.md-wide')).toBeGreaterThan(0);
+  expect(await tb.card('A').evaluate((e: HTMLElement) => e.offsetWidth)).toBe(264);
+});
+
+test('a sideways wheel scrolls a wide block; up and down, and anywhere else, moves the board', async ({
+  tb,
+  page,
+}) => {
+  await bootBoard(tb, board(card(WIDE), cardDoc('B', 2, 500, 150, 'B', { desc: 'plain' })));
+  const box = view(tb).locator('.md-wide');
+  const x = async () => (await tb.card('A').boundingBox())!.x;
+  const y = async () => (await tb.card('A').boundingBox())!.y;
+  // Hovering waits until the card has stopped moving in.
+  await box.hover({ position: { x: 40, y: 10 } });
+  const [x0, y0] = [await x(), await y()];
+  await page.mouse.wheel(20, 0);
+  await expect.poll(() => box.evaluate((e) => e.scrollLeft)).toBe(20);
+  expect(await x()).toBe(x0);
+  await page.mouse.wheel(0, 30);
+  await expect.poll(y).toBe(y0 - 30);
+  await view(tb, 'B').hover();
+  await page.mouse.wheel(50, 0);
+  await expect.poll(x).toBe(x0 - 50);
+});
+
+test('a link to a file shows its label and path, and opens nothing; #### and --- draw', async ({
+  tb,
+}) => {
+  await bootBoard(tb, board(card('#### Small\n[Terms](Foundation.md#terms)\n---')));
+  const f = view(tb).locator('.md-file');
+  await expect(f).toHaveText('Terms');
+  await expect(f).toHaveAttribute('title', 'Foundation.md#terms');
+  await expect(view(tb).locator('a')).toHaveCount(0);
+  await expect(view(tb).locator('h6.md-h4')).toHaveText('Small');
+  await expect(view(tb).locator('hr')).toHaveCount(1);
+});

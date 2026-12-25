@@ -43,6 +43,7 @@ export function linkCards(blocks: readonly MdBlock[], nums: ReadonlySet<number>)
     if (b.t === 'h') return { ...b, c: spans(b.c) };
     if (b.t === 'table')
       return { ...b, head: b.head.map(spans), rows: b.rows.map((r) => r.map(spans)) };
+    if (b.t === 'pre' || b.t === 'hr') return b;
     return list(b);
   });
 }

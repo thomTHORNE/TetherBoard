@@ -310,7 +310,7 @@ export function keepMarks<T extends Markable>(cards: T[], from: readonly Markabl
 
 ### 3.8 `markdown`
 - Added after v1, for markdown in card descriptions. Pure, no state.
-- `markdown.ts`: `parseMarkdown(src): MdBlock[]` (headings 1-3, paragraphs, quotes, pipe tables with alignment, `ul`/`ol` nested through `MdItem.sub`, checklist items with their source `line`) and `parseInline(s): MdInline[]` (text, code, b, i, s, http(s) links). Conservative so plain text written before stays as typed: closed marks only, no intraword emphasis, single newline = line break.
+- `markdown.ts`: `parseMarkdown(src): MdBlock[]` (headings 1-4, paragraphs, quotes, pipe tables with alignment, fenced code `pre`, dividers `hr`, `ul`/`ol` nested through `MdItem.sub`, checklist items with their source `line`) and `parseInline(s): MdInline[]` (text, code, b, i, s, http(s) links, `file` links shown by their label). `codeEnd` and `inCode` find code blocks for the editing helpers. Conservative so plain text written before stays as typed: closed marks only, no intraword emphasis, single newline = line break.
 - `edit.ts`: `TextEdit` and the editing helpers `wrapSelection`, `insertLink`, `continueList`, `indentItems` (Tab / Shift+Tab on list lines), `toggleTask`, each returning the change to apply to a textarea.
 - Tests: `tests/unit/markdown/`.
 

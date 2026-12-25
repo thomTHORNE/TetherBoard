@@ -507,15 +507,24 @@ textarea:focus { outline: none; background: var(--hover); box-shadow: 0 0 0 3px 
 :is(.desc-view, .cmt-text) .md-task-item > ul, :is(.desc-view, .cmt-text) .md-task-item > ol { margin-left: 19px; }
 /* A plain item among checklist items lines up with their text. */
 :is(.desc-view, .cmt-text) .md-tasks > li:not(.md-task-item) { padding-left: 19px; }
-:is(.desc-view, .cmt-text) .md-h1, :is(.desc-view, .cmt-text) .md-h2, :is(.desc-view, .cmt-text) .md-h3 { color: var(--fg); font-weight: 600; line-height: 1.35; }
+:is(.desc-view, .cmt-text) :is(.md-h1, .md-h2, .md-h3, .md-h4) { color: var(--fg); font-weight: 600; line-height: 1.35; }
 :is(.desc-view, .cmt-text) .md-h1 { font-size: 15.5px; }
 :is(.desc-view, .cmt-text) .md-h2 { font-size: 14.5px; }
 :is(.desc-view, .cmt-text) .md-h3 { font-size: 13.5px; }
-:is(.desc-view, .cmt-text) > * + .md-h1, :is(.desc-view, .cmt-text) > * + .md-h2, :is(.desc-view, .cmt-text) > * + .md-h3 { margin-top: .6em; }
+:is(.desc-view, .cmt-text) .md-h4 { font-size: 12.5px; }
+:is(.desc-view, .cmt-text) > * + :is(.md-h1, .md-h2, .md-h3, .md-h4) { margin-top: .6em; }
 :is(.desc-view, .cmt-text) table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.4; }
-:is(.desc-view, .cmt-text) th, :is(.desc-view, .cmt-text) td { padding: 3px 6px; text-align: left; vertical-align: top; box-shadow: inset 0 -1px 0 var(--line); }
-:is(.desc-view, .cmt-text) th { color: var(--fg); font-weight: 600; box-shadow: inset 0 -1px 0 var(--line-strong); }
-:is(.desc-view, .cmt-text) th:first-child, :is(.desc-view, .cmt-text) td:first-child { padding-left: 0; }
+:is(.desc-view, .cmt-text) th, :is(.desc-view, .cmt-text) td { padding: 5px 10px 5px 0; color: var(--fg); text-align: left; vertical-align: top; box-shadow: inset 0 -1px 0 var(--line); }
+:is(.desc-view, .cmt-text) th { font-weight: 600; box-shadow: inset 0 -1px 0 var(--line-strong); }
+/* An address may break inside a cell; a word may not. */
+:is(.desc-view, .cmt-text) td a { overflow-wrap: anywhere; }
+/* Tables and code scroll sideways inside the card: canvas.ts's wheel listener and touch leave that to the browser. */
+.md-wide { overflow-x: auto; overflow-wrap: break-word; overscroll-behavior-x: contain; scrollbar-width: thin; touch-action: pan-x; }
+:is(.desc-view, .cmt-text) pre { padding: 8px 10px; border-radius: 6px; background: var(--hover); box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; tab-size: 4; }
+:is(.desc-view, .cmt-text) > pre + *, :is(.desc-view, .cmt-text) > * + pre { margin-top: .6em; }
+:is(.desc-view, .cmt-text) hr { height: 1px; border: 0; background: var(--line-strong); }
+:is(.desc-view, .cmt-text) > hr + *, :is(.desc-view, .cmt-text) > * + hr { margin-top: .7em; }
+.md-file { text-decoration: underline dotted var(--faint); text-underline-offset: 2px; }
 .md-task {
   flex: none; width: 13px; height: 13px; margin-top: 3.5px; padding: 0; border-radius: 3px; border: 1.5px solid var(--muted);
   background: transparent; display: grid; place-items: center; cursor: pointer;
@@ -737,11 +746,11 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .cmt-home .card-ref { padding: 0; border-radius: 3px; font-weight: 600; }
 .cmt-home .card-ref:hover { text-decoration: underline; }
 .cmt-text code { background: var(--line); box-shadow: none; padding: 1px 4px; }
+.cmt-text pre { background: var(--line); box-shadow: none; }
 .cmt-text .md-task { opacity: .75; }
 .cmt-text .md-task[aria-checked="true"] { background: transparent; border-color: var(--cmt-ink); }
 .cmt-text .md-task[aria-checked="true"] svg { stroke: var(--cmt-ink); }
 .cmt-text .md-task-item.done > .md-task-row > span { color: var(--cmt-ink); }
-.cmt-wide { overflow-x: auto; overflow-wrap: normal; scrollbar-width: thin; }
 .cmt-empty { margin: 0; padding: 4px 12px 0; font-size: 13.5px; color: var(--cmt-ink); }
 .cmt-wait { padding: 10px 12px 0; font-size: 12.5px; line-height: 1.45; color: var(--cmt-ink); }
 .cmt-wait button { display: flex; align-items: center; gap: 5px; height: 26px; padding: 0; color: var(--soft); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
