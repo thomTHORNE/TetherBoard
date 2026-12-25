@@ -9,6 +9,7 @@ import { canEdit, cardById, store } from '../../store/store';
 import { copyRef, updateCardEl } from '../cards/cards';
 import { renderLinks } from '../links/links';
 import { scheduleSave } from '../persistence/persistence';
+import { duplicate } from '../duplicate/duplicate-ui';
 import { closeFrameMenu } from '../minimize/frame-menu';
 
 let menu: HTMLElement | null = null;
@@ -76,12 +77,20 @@ function menuEl(): HTMLElement {
     const card = cardById(id);
     if (!card) return;
     if (b.dataset.act === 'copy') copyRef(card);
+    else if (b.dataset.act === 'duplicate') duplicate([id]);
     else {
       const s = STATUSES.find((x) => x === b.dataset.status);
       if (s) setCardsStatus([id], s);
     }
   });
   m.addEventListener('keydown', (e) => {
+    // The menu's own card, which need not be the selected one the window's D copies.
+    if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      m.querySelector<HTMLButtonElement>('[data-act="duplicate"]')?.click();
+      return;
+    }
     const items = [...m.querySelectorAll('button')];
     const i = items.indexOf(document.activeElement as HTMLButtonElement);
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -118,6 +127,9 @@ export function openStatusMenu(card: Card, button: HTMLElement): void {
   const copy = item('menuitem', 'Copy reference #' + card.num);
   copy.dataset.act = 'copy';
   m.appendChild(copy);
+  const dup = item('menuitem', 'Duplicate', undefined, 'D');
+  dup.dataset.act = 'duplicate';
+  m.appendChild(dup);
   const sep = document.createElement('div');
   sep.className = 'menu-sep';
   m.appendChild(sep);

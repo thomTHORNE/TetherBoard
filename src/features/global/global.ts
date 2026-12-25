@@ -10,6 +10,7 @@ import { closeTagPop, closeTagPopOnOutsidePress, placePop } from '../tags/tags';
 import { closeBoardPanel, placeBoardPanel } from '../boards/boards';
 import { paintMulti, setMulti, setSelected } from '../selection/selection';
 import { redo, undo } from '../history/history-ui';
+import { duplicateSelected } from '../duplicate/duplicate-ui';
 import { deleteLink } from '../links/links';
 import { addFrame, deleteFrame } from '../frames/frames';
 import { toggleMinimized } from '../minimize/minimize-ui';
@@ -152,7 +153,7 @@ export function initGlobal(): void {
       if (mod && !e.altKey && 'zZyY'.includes(e.key)) {
         e.preventDefault();
         showLockNote();
-      } else if (!mod && !e.altKey && 'nNfFlLiI'.includes(e.key)) showLockNote();
+      } else if (!mod && !e.altKey && 'nNdDfFlLiI'.includes(e.key)) showLockNote();
       else if (
         (e.key === 'Delete' || e.key === 'Backspace') &&
         (store.selected || store.multi.size || store.selectedLane)
@@ -221,6 +222,11 @@ export function initGlobal(): void {
     if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       addCardAtCenter();
+    }
+    if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      // Held down, it would pile up copies.
+      if (!e.repeat) duplicateSelected();
     }
     if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();

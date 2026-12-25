@@ -224,6 +224,7 @@ export function applyEditable(): void {
   if (!locked) query('#lock-note', HTMLElement).hidden = true;
   query('#new-card', HTMLButtonElement).disabled = off || !store.loaded;
   query('#tidy', HTMLButtonElement).disabled = off || !store.loaded;
+  query('#duplicate', HTMLButtonElement).disabled = off || !store.loaded;
   query('#add-frame', HTMLButtonElement).disabled = off || !store.loaded;
   query('#add-lane', HTMLButtonElement).disabled = off || !store.loaded;
   if (off) stopLaneEditing();
@@ -389,6 +390,7 @@ export async function finishLoad(): Promise<void> {
   store.loaded = true;
   query('#new-card', HTMLButtonElement).disabled = store.readOnly;
   query('#tidy', HTMLButtonElement).disabled = store.readOnly;
+  query('#duplicate', HTMLButtonElement).disabled = store.readOnly;
   query('#add-frame', HTMLButtonElement).disabled = store.readOnly;
   query('#add-lane', HTMLButtonElement).disabled = store.readOnly;
   // v1-quirk: enabled whenever the board is editable, with or without asset

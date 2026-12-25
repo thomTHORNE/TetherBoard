@@ -19,6 +19,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Boards panel | `#board-btn`: create, rename, delete, switch; the last board reopens | board (the doc); localStorage `tether-last-board` | doc only | `features/boards` | e2e boards | format §2 |
 | Canvas | Pan, wheel or pinch zoom, Space then 0 (`#zoom-fit`) fits; view kept per board | localStorage `tether-view-v2-<id>` | no | `features/canvas`, `geometry` | e2e view; unit geometry | modules §5.3 |
 | Cards | Title, description, resize, delete; `num`; the number's menu has Copy reference (`#n`, `#n.p` for a pin); `#n` + Enter in the filter jumps | board `cards`, `num`, `seq` | yes | `features/cards` | e2e cards | format §5, §7 |
+| Duplicate cards | D, the number menu's Duplicate (that card), or the action list: copies 24 px right and down, on top, selected, in the same frame; links between copied cards come along. A copy keeps everything but id, `num` and comments (`contributed` too) and shares the stored picture | board `cards`, `links`, frame `cards` | yes | `duplicate`, `features/duplicate` | e2e duplicate; unit duplicate | `docs/proposals/duplicate-and-copy-image.md` |
 | Markdown descriptions | Formatted view, click to edit; Ctrl/Cmd+B/I/E/K; Enter continues lists; Tab/Shift+Tab nest; checklist boxes toggle | board `desc` (plain text) | yes | `markdown`, `features/cards/markdown-view.ts` | e2e markdown; unit markdown | format §5 |
 | Card status | Focus, Active, Done, Dropped: number menu `#status-menu`, keys 1–4, checkbox. Precedence dropped > done > focus > active | board `done`, `status` | yes | `status`, `features/status/status-ui.ts` | e2e status; unit status | `docs/specs/status.md` |
 | Tags and types | First tag is the type (colour stripe); `.tag-add`; `#tag-pop` edits label, colour, prop | board `tags` | yes | `features/tags`, `schema/tags.ts` | e2e tags | format §5 |
@@ -56,6 +57,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Space; twice | Action list, one key per row; search | typing, a menu is open, on a tabbed-to button |
 | Space, X | Scanner. While it runs: move, scroll and pinch travel and zoom, arrows jump to a card, click, Esc or X ends it; every other key does nothing | typing, no cards; works locked and view-only |
 | 1–4 | Focus, Active, Done, Dropped on selected cards, one undo step | typing, view-only, locked, modifier |
+| D | Duplicate the selected cards; in the number menu, its card | typing, view-only, modifier, locked (shows the lock note) |
 | N / F / L | New card / new frame / place a lane (Tab picks the first lane's direction) | typing, view-only, locked (shows the lock note) |
 | M | Selected frame: minimize or open. Image card: annotate | typing; image cards also view-only, locked |
 | Shift+M | Solo the selected frame | typing |
@@ -105,6 +107,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 - column, swimlane, divider → lane
 - AI card, agent card, not mine, letterhead → contributed card
 - comment, reply, thread, discussion, feedback on a card → card comments; not a link's label or an image note
+- copy a card, clone → Duplicate
 - number, ref → `num`, Copy reference; arrow, connection → link
 - type, colour → first tag; auto-layout, arrange → Tidy
 - lock, freeze, protect, read only → the board lock (Read on the switch); not View only, which is the app unable to save

@@ -372,6 +372,12 @@ export function lockOf(doc: unknown): boolean;
 - Beside `comments.ts`: `refs.ts` (`linkCards`: card numbers in parsed text become `{ t: 'card' }`), `turns.ts` (`turnsOf`: name and time once per turn, day lines), `seen-store.ts` (`parseSeen`, `seenText`).
 - **Used by:** `changes` (the two ops), `history` (`withoutComments`), `features/history` (`keepComments`), `features/comments`.
 
+### 3.15 `duplicate`
+- Added after v1 (docs/workflow-map.md row 25A). Pure, no state. Tests: `tests/unit/duplicate/`.
+```ts
+export function duplicateCards(board: Board, ids: Iterable<string>, newId: () => string): Duplicates; // new cards, links between them, frame memberships, seq
+```
+
 ## 4. Store
 
 - **Purpose:** the one home of shared mutable state (all of v1-map §1.1 that more than one module reads), plus selectors over it. One file, `src/store/store.ts`; the selectors are in it.
@@ -852,7 +858,7 @@ export function closeFrameMenu(): boolean; // true if it was open
 
 ### 5.23 `features/status` (`status-ui.ts`)
 - Added after v1 (docs/workflow-map.md row 4).
-  - **Status menu.** A card's number opens `#status-menu` (made on first use) with "Copy reference #n", a separator, and Focus 1, Active 2, Done 3, Dropped 4, each with a status icon (`.st-ico`) and a plain digit (`.kb`); the current one is tinted (row 11C, as on the Status mockup). On a view-only board the number copies the reference directly, as before.
+  - **Status menu.** A card's number opens `#status-menu` (made on first use) with "Copy reference #n", Duplicate (row 25A), a separator, and Focus 1, Active 2, Done 3, Dropped 4, each with a status icon (`.st-ico`) and a plain digit (`.kb`); the current one is tinted (row 11C, as on the Status mockup). On a view-only board the number copies the reference directly, as before.
   - **Keys 1–4** set the status of the selected cards. They do nothing while typing, on view-only boards, or with a modifier key.
   - **Checkbox.** It sets Done or Active.
   - **Undo and saving.** Each change is one undo step (one `scheduleSave`), and a change that alters nothing saves nothing.
@@ -899,7 +905,7 @@ export function initLanes(): void;
 
 ### 5.26 `features/lock` (`lock-ui.ts`)
 - Added after v1 (docs/workflow-map.md row 13B, `docs/proposals/board-lock.md` section 7, mockups L1–L3 and Desktop 8). The Edit/Read switch (`#mode-edit`, `#mode-read`, tooltip `#mode-tip`), the action list row `#lock-toggle` and the refusal note `#lock-note` (3 s, Switch to Edit). Both controls call `setLocked()`; `applyEditable()` paints them, the chip `#lock-chip` (CSS shows it on `.app.locked`) and the row's and footer's wording, so a lock from another tab shows too.
-- Refusals: global.ts's locked branch calls `showLockNote()` for N, F, L, I, Delete with a selection, Ctrl/Cmd+Z/Y; lock-ui itself catches double-click on `#viewport`, a press on a card, a frame or anything else on the board that moves 4 px, and typing into a field the lock made read-only. Selection, Show and the other looking keys never show it.
+- Refusals: global.ts's locked branch calls `showLockNote()` for N, D, F, L, I, Delete with a selection, Ctrl/Cmd+Z/Y; lock-ui itself catches double-click on `#viewport`, a press on a card, a frame or anything else on the board that moves 4 px, and typing into a field the lock made read-only. Selection, Show and the other looking keys never show it.
 - Dragging: that press is handed to the canvas (`grabBoard` in canvas.ts), so on a locked board a drag from anything pans, and a second finger pinches. Not from the tile peek; Shift on a frame still draws the marquee.
 ```ts
 export function initLockUI(): void;
@@ -936,6 +942,14 @@ export function endScan(): void;
 - `seen.ts`: `unseen(card)`, `markSeen(card)`, `forgetSeen(boardId)` on `tether-seen-v1-<board>`.
 - `noticeRemoved(before)`: after persistence applied a remote body, a toast with Undo when cards that are still there lost comments; `noticeDeleted(before)`: the same for a comment the user deleted. `initRemoved()` registers the Undo listener on the shared `#toast-undo`; showing the notice clears `store.tidyUndo`, so one click never does both.
 - Private: the last notice (board id, text, what was lost).
+
+### 5.30 `features/duplicate` (`duplicate-ui.ts`)
+- Added after v1 (docs/workflow-map.md row 25A; `docs/proposals/duplicate-and-copy-image.md`). Adds what `duplicateCards` made to the board, on top and selected, with one `scheduleSave`. Called by D (global.ts), `#duplicate` in the action list, and the number menu, whose own D copies the menu's card.
+```ts
+export function duplicate(ids: Iterable<string>): void;
+export function duplicateSelected(): void; // a toast when no card is selected
+export function initDuplicate(): void;
+```
 
 ## 6. Cross-cutting risks
 

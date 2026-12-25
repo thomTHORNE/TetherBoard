@@ -1,6 +1,6 @@
 # Proposal: duplicate cards and copy pictures
 
-Status: **proposed 2026-12-25**, nothing built. Decisions D1–D6 (section 4) and rows 25A and 25B in `docs/workflow-map.md` need the user's approval.
+Status: **approved by the user 2026-12-25**, with decisions D1–D6 (section 4) as recommended and rows 25A and 25B in `docs/workflow-map.md`. 25A is built.
 
 Two small features, one pull request each:
 
@@ -54,9 +54,9 @@ It only reads the board, so the button and the key also work on a locked or view
 
 The buttons and rows reuse existing styles, so no mockup is planned (D4). Both rows update `docs/claude-guide.md` (feature map, keys).
 
-## 4. Decisions for the user
+## 4. Decisions (agreed by the user, 2026-12-25)
 
-| # | Question | Recommended | Alternative |
+| # | Question | Agreed | Alternative |
 |---|---|---|---|
 | D1 | Key for duplicate | D, like N, F and L | Ctrl/Cmd+D as well; it overrides the browser's bookmark key |
 | D2 | Links | Only those between the copied cards | Also copy links to other cards |
