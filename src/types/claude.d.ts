@@ -108,7 +108,7 @@ export type Assets = {
 /** Saves a file through the viewer. The viewer may decline; a save is never
  * guaranteed. */
 export type Downloads = {
-  save(file: { filename: string; data: string }): Promise<unknown>;
+  save(file: { filename: string; data: string | Blob }): Promise<unknown>;
 };
 
 // ---------------------------------------------------------------- desktop

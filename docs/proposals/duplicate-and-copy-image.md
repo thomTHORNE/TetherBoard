@@ -1,6 +1,6 @@
 # Proposal: duplicate cards and copy pictures
 
-Status: **approved by the user 2026-12-25**, with decisions D1–D6 (section 4) as recommended and rows 25A–25D in `docs/workflow-map.md` (25C and 25D were added and agreed the same day). 25A is built.
+Status: **approved by the user 2026-12-25**, with decisions D1–D6 (section 4) as recommended and rows 25A–25D in `docs/workflow-map.md` (25C and 25D were added and agreed the same day). 25A and 25B are built.
 
 Four small features, one pull request each:
 
@@ -48,7 +48,7 @@ It only reads the board, so the button and the key also work on a locked or view
 
 **Tests:** e2e with a stand-in clipboard: a PNG of the right size from a db image and a local one, the refused case, a missing picture, selected text left alone, locked and view-only.
 
-**Step 0, results (user, 2026-12-25):** copying a picture works in the Claude desktop app on a Mac. It doesn't work in the Claude mobile app, so D6 applies there; whether the `downloads` capability can save a file there is still to be checked.
+**Step 0, results (user, 2026-12-25):** copying a picture works in the Claude desktop app on a Mac. It doesn't work in the Claude mobile app, so D6 applies there; `downloads` opens the share sheet in the Claude iOS app, according to its type definitions (contract 0.2.112), and some Android versions can't save. Save picture gives the stored file, so an animated GIF stays animated.
 
 ## 2a. Larger animated GIFs (25C)
 

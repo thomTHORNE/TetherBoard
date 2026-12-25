@@ -373,6 +373,8 @@ svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overfl
   display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 14px; border-radius: 8px; background: var(--pop);
   box-shadow: var(--shadow-pop); font-size: 13.5px; animation: pop-in .14s var(--ease); max-width: calc(100vw - 24px);
 }
+/* Centred with left: 50%, it would wrap at half the screen, too narrow on a phone beside the button. */
+.toast:has(#toast-save:not([hidden])) { width: max-content; }
 .card {
   position: absolute; left: 0; top: 0; width: 264px;
   background: var(--card); border: 0; border-radius: 8px;
@@ -570,11 +572,13 @@ textarea:focus { outline: none; background: var(--hover); box-shadow: 0 0 0 3px 
 .card.annotating .pin { cursor: move; }
 .card.annotating .pin.box { pointer-events: auto; }
 .card.annotating .pin.box .pin-rs { display: block; }
-.annot-btn {
-  position: absolute; right: 6px; top: 6px; z-index: 2; height: 24px; padding: 0 9px; border: 0; border-radius: 5px;
+.img-btns { position: absolute; right: 6px; top: 6px; z-index: 2; display: flex; gap: 6px; pointer-events: none; }
+.annot-btn, .img-copy {
+  pointer-events: auto; height: 24px; padding: 0 9px; border: 0; border-radius: 5px;
   background: rgba(25, 25, 25, .74); color: #ffffff; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; opacity: 0; transition: opacity .15s;
 }
-.card:hover .annot-btn, .card.selected .annot-btn, .card.annotating .annot-btn, .annot-btn:focus-visible { opacity: 1; }
+.card:hover :is(.annot-btn, .img-copy), .card.selected :is(.annot-btn, .img-copy), .card.annotating .annot-btn, :is(.annot-btn, .img-copy):focus-visible { opacity: 1; }
+.card.annotating .img-copy, .img-box.broken .img-copy { display: none; }
 .card.annotating .annot-btn { background: var(--accent); }
 .annot-hint {
   display: none; position: absolute; left: 6px; bottom: 6px; z-index: 2; padding: 3px 8px; border-radius: 5px; pointer-events: none;

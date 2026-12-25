@@ -6,6 +6,7 @@ import type { Card } from '../../schema/types';
 import { STATUSES, cardStatus, setCardStatus, statusLabel } from '../../status/status';
 import type { Status } from '../../status/status';
 import { canEdit, cardById, store } from '../../store/store';
+import { copyPicture } from '../images/copy-picture';
 import { copyRef, updateCardEl } from '../cards/cards';
 import { renderLinks } from '../links/links';
 import { scheduleSave } from '../persistence/persistence';
@@ -77,6 +78,7 @@ function menuEl(): HTMLElement {
     const card = cardById(id);
     if (!card) return;
     if (b.dataset.act === 'copy') copyRef(card);
+    else if (b.dataset.act === 'picture') void copyPicture(card);
     else if (b.dataset.act === 'duplicate') duplicate([id]);
     else {
       const s = STATUSES.find((x) => x === b.dataset.status);
@@ -127,6 +129,11 @@ export function openStatusMenu(card: Card, button: HTMLElement): void {
   const copy = item('menuitem', 'Copy reference #' + card.num);
   copy.dataset.act = 'copy';
   m.appendChild(copy);
+  if (card.image) {
+    const pic = item('menuitem', 'Copy picture');
+    pic.dataset.act = 'picture';
+    m.appendChild(pic);
+  }
   const dup = item('menuitem', 'Duplicate', undefined, 'D');
   dup.dataset.act = 'duplicate';
   m.appendChild(dup);
