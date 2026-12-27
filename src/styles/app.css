@@ -1176,7 +1176,16 @@ button.act:disabled kbd { color: inherit; }
 .scan-lines { stroke: var(--scan-line); }
 .scan-ticks { stroke: var(--scan-tick); stroke-width: 2; }
 .scan-plus { stroke: var(--muted); stroke-width: 1.5; }
-.scan-plus.on { stroke: var(--fg); stroke-width: 2; }
+/* On a card the plus is black or white, whichever stands out from what is behind it: a picture can have any shade
+   (bug 70). The blur makes one choice for the whole plus, not one per pixel. The box is larger than the plus because
+   a blur fades at its box's edge. */
+.scan-plus.on { stroke: none; }
+.scan-plus-on {
+  position: absolute; display: none; width: 72px; height: 72px;
+  clip-path: polygon(35px 24px, 37px 24px, 37px 35px, 48px 35px, 48px 37px, 37px 37px, 37px 48px, 35px 48px, 35px 37px, 24px 37px, 24px 35px, 35px 35px);
+  backdrop-filter: blur(8px) grayscale(1) invert(1) contrast(1000);
+}
+svg:has(> .scan-plus.on) + .scan-plus-on { display: block; }
 #scan-x, #scan-y { position: absolute; }
 #scan-x { left: 0; right: 40px; bottom: 0; height: 40px; background: linear-gradient(transparent, var(--canvas) 70%); }
 #scan-y { top: 60px; bottom: 40px; right: 0; width: 40px; background: linear-gradient(90deg, transparent, var(--canvas) 70%); }

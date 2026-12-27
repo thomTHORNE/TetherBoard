@@ -29,7 +29,7 @@ A way to travel a large board: a crosshair fixed at the centre of the screen, th
 | Grey contour lines | Every card |
 | Contour lines in the text's colour | Cards near the crosshair line; they grow as the line approaches |
 | Solid edge | Cards the crosshair line crosses |
-| Plus in the text's colour | A card is under the crosshair |
+| Brighter, thicker plus | A card is under the crosshair. It is black or white, whichever stands out from what is behind it |
 
 Two plain heatmaps can each point at a different card and suggest one that isn't there. The solid edge can't: the bottom edge holds only cards the horizontal line crosses, so if the mark is on it, that card is under the crosshair.
 
