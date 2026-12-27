@@ -2,7 +2,7 @@
 // section 5): pure, no DOM. The order of the categories never changes, so the
 // same text always gives the same list; a category without a match is left out.
 import { commentsOption, filterOptions, numQuery, statusOptions } from '../filter/filter';
-import type { Board, BoardTag, Card, Link, Pin } from '../schema/types';
+import type { Board, BoardTag, Card, Comment, Link, Pin } from '../schema/types';
 import { cardStatus, statusLabel } from '../status/status';
 import { plural } from '../util/text';
 
@@ -12,7 +12,8 @@ export const MAX_ROWS = 5;
 /** A half-open range of a string: where the text matched. */
 export type Range = readonly [number, number];
 
-export type HitKind = 'card' | 'filter' | 'frame' | 'lane' | 'link' | 'note' | 'board' | 'action';
+export type HitKind =
+  'card' | 'filter' | 'frame' | 'lane' | 'link' | 'note' | 'comment' | 'board' | 'action';
 
 export interface Hit {
   /** Unique in a list, and the same row's id after the board changes. A filter's is its key. */
@@ -22,9 +23,10 @@ export interface Hit {
   at: Range | null;
   sub: string;
   subAt: Range | null;
-  /** The id of the card (a note's card too), frame, lane, link or board, the filter's key, or the action's name. */
+  /** The id of the card (a note's or comment's card too), frame, lane, link or board, the filter's key, or the action's name. */
   target: string;
   pinId?: string;
+  commentId?: string;
 }
 
 export interface Group {
@@ -72,7 +74,7 @@ const shift = (r: Range | null, by: number): Range | null => r && [r[0] + by, r[
 
 const oneLine = (s: string): string => s.replace(/\s+/g, ' ').trim();
 
-/** The description around its match, on one line. */
+/** A description or a comment around its match, on one line. */
 function excerpt(desc: string, q: string): { sub: string; subAt: Range | null } {
   const s = oneLine(desc);
   const r = rangeOf(s, q);
@@ -109,6 +111,22 @@ const noteHit = (c: Card, p: Pin, q: string): Hit => ({
   id: 'note:' + c.id + '/' + p.id,
   pinId: p.id,
 });
+
+function commentHit(card: Card, c: Comment, q: string): Hit {
+  const { sub: text, subAt: at } = excerpt(c.text, q);
+  const lead = `#${card.num} `;
+  const by = c.by === 'author' ? 'Author' : 'Contributor';
+  return {
+    id: `comment:${card.id}/${c.id}`,
+    kind: 'comment',
+    label: lead + text,
+    at: shift(at, lead.length),
+    sub: card.commentsResolved ? by + ' · Resolved' : by,
+    subAt: null,
+    target: card.id,
+    commentId: c.id,
+  };
+}
 
 const filterHit = (t: { key: string; label: string }, n: number, q: string): Hit => ({
   ...hit('filter', t.key, t.label, q, '', plural(n, 'card', 'cards')),
@@ -166,6 +184,15 @@ function filterHits(input: SearchInput, q: string): Hit[] {
 function noteHits(cards: readonly Card[], q: string): Hit[] {
   const notes = cards.flatMap((card) => (card.marks || []).map((pin) => ({ card, pin })));
   return named(notes, (n) => n.pin.note, q).map((n) => noteHit(n.card, n.pin, q));
+}
+
+/** Latest first, as Open comments lists them; in resolved conversations too, which nothing else lists. */
+function commentHits(cards: readonly Card[], q: string): Hit[] {
+  return cards
+    .flatMap((card) => (card.comments ?? []).map((c) => ({ card, c })))
+    .filter(({ c }) => fold(oneLine(c.text)).includes(q))
+    .sort((a, b) => b.c.at - a.c.at)
+    .map(({ card, c }) => commentHit(card, c, q));
 }
 
 /** Rows for things with a plain name: frames, lanes, links and boards. */
@@ -226,6 +253,7 @@ export function search(input: SearchInput): Group[] {
       ),
     ],
     ['Image notes', noteHits(board.cards, q)],
+    ['Comments', commentHits(board.cards, q)],
     ['Boards', plainHits('board', others, (b) => b.name, q)],
     // Last, so that Enter on a half-typed word never changes the board while anything else matches.
     [

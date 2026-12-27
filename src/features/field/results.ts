@@ -9,6 +9,7 @@ import { query } from '../../util/dom';
 import { openBoard } from '../boards/boards';
 import { goToCard } from '../cards/cards';
 import { contributedTag } from '../cards/contributed';
+import { goToComment } from '../comments/popover';
 import { addFilter, removeFilter } from '../filter/filter-ui';
 import { goToFrame } from '../frames/frames';
 import { goToLane } from '../lanes/lanes-ui';
@@ -26,6 +27,8 @@ const ICONS: Readonly<Record<HitKind, string>> = {
   lane: '<use href="#i-lane"/>',
   link: '<path d="M6 8a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 8 2.5l-.8.8"/><path d="M8 6a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 6 11.5l.8-.8"/>',
   note: '<path d="M7 12.5S2.8 8.6 2.8 5.7a4.2 4.2 0 0 1 8.4 0C11.2 8.6 7 12.5 7 12.5z"/><circle cx="7" cy="5.7" r="1.2"/>',
+  comment:
+    '<path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h7A1.5 1.5 0 0 1 12 3.5v4A1.5 1.5 0 0 1 10.5 9H7l-3 3V9h-.5A1.5 1.5 0 0 1 2 7.5z"/>',
   board: '<use href="#i-board"/>',
   action: '<path d="M8 1.5L3 8h4l-1 4.5L11 6H7z"/>',
 };
@@ -208,6 +211,7 @@ function goTo(hit: Hit): void {
     goToCard(card);
     const pin = (card.marks || []).find((p) => p.id === hit.pinId);
     if (pin) flashPin(card, pin);
+    if (hit.commentId) goToComment(card.id, hit.commentId);
   }
 }
 
