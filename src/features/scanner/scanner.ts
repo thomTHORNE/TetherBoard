@@ -47,6 +47,7 @@ interface Els {
   hint: HTMLElement;
   say: HTMLElement;
   lines: SVGPathElement;
+  edge: SVGPathElement;
   ticks: SVGPathElement;
   plus: SVGPathElement;
   across: HTMLCanvasElement;
@@ -72,6 +73,7 @@ function els(): Els {
     hint: query('#scan-hint', HTMLElement),
     say: query('#scan-say', HTMLElement),
     lines: query('#scan-view .scan-lines', SVGPathElement),
+    edge: query('#scan-view .scan-edge', SVGPathElement),
     ticks: query('#scan-view .scan-ticks', SVGPathElement),
     plus: query('#scan-view .scan-plus', SVGPathElement),
     across,
@@ -125,7 +127,7 @@ function setUp(): void {
   }
   scan.items = items;
   scan.bounds = bounds;
-  const { view, hint, lines, ticks, plus, across, down, maps } = els();
+  const { view, hint, lines, edge, ticks, plus, across, down, maps } = els();
   hint.textContent = items.length ? HINT : 'Scanner: no cards match the filter';
   const w = view.clientWidth,
     h = view.clientHeight;
@@ -133,8 +135,18 @@ function setUp(): void {
   const x = Math.floor(w / 2) + 0.5,
     y = Math.floor(h / 2) + 0.5;
   lines.setAttribute('d', `M0 ${y}H${w}M${x} 0V${h}`);
-  ticks.setAttribute('d', `M${x - 66} ${y}h4M${x + 62} ${y}h4M${x} ${y - 66}v4M${x} ${y + 62}v4`);
-  plus.setAttribute('d', `M${x - 12} ${y}h24M${x} ${y - 12}v24`);
+  // `out` is how much longer each stroke is at both ends, for the edge around them.
+  const tickPath = (out: number): string => {
+    const long = 4 + 2 * out;
+    return [-66, 62]
+      .map((at) => `M${x + at - out} ${y}h${long}M${x} ${y + at - out}v${long}`)
+      .join('');
+  };
+  const plusPath = (out: number): string =>
+    `M${x - 12 - out} ${y}h${24 + 2 * out}M${x} ${y - 12 - out}v${24 + 2 * out}`;
+  edge.setAttribute('d', tickPath(1.5) + plusPath(1.5));
+  ticks.setAttribute('d', tickPath(0));
+  plus.setAttribute('d', plusPath(0));
   const css = getComputedStyle(view);
   const colours = {
     grey: css.getPropertyValue('--scan-heat'),

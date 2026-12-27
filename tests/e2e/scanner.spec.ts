@@ -415,6 +415,51 @@ test.describe('what the heatmaps know', () => {
       }
     });
 
+  // A picture can be as dark, or as bright, as the plus itself.
+  for (const [theme, picture] of [
+    ['light', '#1d0605'],
+    ['dark', '#fbf6ea'],
+  ] as const)
+    test(`the plus has an edge that shows on a picture of its own shade, ${theme} (bug 70)`, async ({
+      tb,
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await bootBoard(tb, doc());
+      await page.addStyleTag({
+        content: `.card { background: ${picture} !important } .card * { visibility: hidden }`,
+      });
+      await refuse(tb);
+      await start(tb);
+      await expect(plus(tb)).toHaveClass(/\bon\b/);
+      // Down through the right arm of the plus: around it, its edge, itself, its edge, around it.
+      const shot = (await page.screenshot()).toString('base64');
+      const seen = await page.evaluate(async (png) => {
+        const img = new Image();
+        img.src = 'data:image/png;base64,' + png;
+        await img.decode();
+        const c = document.createElement('canvas');
+        c.width = img.width;
+        c.height = img.height;
+        const g = c.getContext('2d')!;
+        g.drawImage(img, 0, 0);
+        const css = getComputedStyle(document.documentElement);
+        const paint = (colour: string) => {
+          g.fillStyle = colour;
+          g.fillRect(0, 0, 1, 1);
+          return g.getImageData(0, 0, 1, 1).data.join();
+        };
+        const at = (y: number) => g.getImageData(646, y, 1, 1).data.join();
+        const found = [at(354), at(358), at(360), at(362), at(366)];
+        const names = new Map([
+          [paint(css.getPropertyValue('--canvas')), 'edge'],
+          [paint(css.getPropertyValue('--fg')), 'plus'],
+        ]);
+        return found.map((p) => names.get(p) ?? 'picture');
+      }, shot);
+      expect(seen).toEqual(['picture', 'edge', 'plus', 'edge', 'picture']);
+    });
+
   test('a minimized frame counts as its tile', async ({ tb, page }) => {
     const framed = {
       ...doc(),

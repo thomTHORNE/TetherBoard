@@ -1174,6 +1174,8 @@ button.act:disabled kbd { color: inherit; }
 .app:has(> #scan-view:not([hidden])) :is(.side, .cmt) { visibility: hidden; }
 #scan-view svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
 .scan-lines { stroke: var(--scan-line); }
+/* The board's own colour around the plus and the ticks: seen only over a picture as dark or as bright as they are. */
+.scan-edge { stroke: var(--canvas); stroke-width: 5; }
 .scan-ticks { stroke: var(--scan-tick); stroke-width: 2; }
 .scan-plus { stroke: var(--muted); stroke-width: 1.5; }
 .scan-plus.on { stroke: var(--fg); stroke-width: 2; }
