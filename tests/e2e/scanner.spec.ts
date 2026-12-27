@@ -91,6 +91,32 @@ const litPixels = (tb: Tether, map: string) =>
     }
     return n;
   });
+/** The screen just above the right arm of the plus, on it, and just below it. */
+const plusPixels = async (page: Page): Promise<number[][]> => {
+  const shot = (await page.screenshot()).toString('base64');
+  return page.evaluate(async (png) => {
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + png;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext('2d')!;
+    g.drawImage(img, 0, 0);
+    return [358, 360, 362].map((y) => [...g.getImageData(646, y, 1, 1).data].slice(0, 3));
+  }, shot);
+};
+/** WCAG's contrast ratio of two colours. */
+const contrast = (a: number[], b: number[]): number => {
+  const light = (rgb: number[]) => {
+    const [r, g, bl] = rgb.map((v) =>
+      v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+    );
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl + 0.05;
+  };
+  const [x, y] = [light(a), light(b)];
+  return Math.max(x, y) / Math.min(x, y);
+};
 /** Canvas pixels with a colour rather than a grey. */
 const colouredPixels = (tb: Tether, map: string) =>
   tb.page.locator(`${map} canvas`).evaluate((el) => {
@@ -407,57 +433,41 @@ test.describe('what the heatmaps know', () => {
       await refuse(tb);
       await start(tb);
       await expect(plus(tb)).toHaveClass(/\bon\b/);
-      const ink = await page.evaluate(() => getComputedStyle(document.body).color);
-      await expect(plus(tb)).toHaveCSS('stroke', ink);
+      const [card, arm] = await plusPixels(page);
+      expect(contrast(arm, card)).toBeGreaterThan(10);
       for (const map of ['#scan-x', '#scan-y']) {
         expect(await litPixels(tb, map)).toBeGreaterThan(0);
         expect(await colouredPixels(tb, map)).toBe(0);
       }
     });
 
-  // A picture can be as dark, or as bright, as the plus itself.
+  // A picture can be as dark, or as bright, as the text's colour.
   for (const [theme, picture] of [
     ['light', '#1d0605'],
+    ['light', '#fbf6ea'],
+    ['light', '#808080'],
+    ['dark', '#808080'],
+    ['dark', '#1d0605'],
     ['dark', '#fbf6ea'],
   ] as const)
-    test(`the plus has an edge that shows on a picture of its own shade, ${theme} (bug 70)`, async ({
+    test(`the plus stands out on a picture of ${picture}, ${theme} (bug 70)`, async ({
       tb,
       page,
     }) => {
       await page.emulateMedia({ colorScheme: theme });
       await bootBoard(tb, doc());
       await page.addStyleTag({
-        content: `.card { background: ${picture} !important } .card * { visibility: hidden }`,
+        content: `.card { background: ${picture} !important; transition: none !important; animation: none !important } .card * { visibility: hidden }`,
       });
       await refuse(tb);
       await start(tb);
       await expect(plus(tb)).toHaveClass(/\bon\b/);
-      // Down through the right arm of the plus: around it, its edge, itself, its edge, around it.
-      const shot = (await page.screenshot()).toString('base64');
-      const seen = await page.evaluate(async (png) => {
-        const img = new Image();
-        img.src = 'data:image/png;base64,' + png;
-        await img.decode();
-        const c = document.createElement('canvas');
-        c.width = img.width;
-        c.height = img.height;
-        const g = c.getContext('2d')!;
-        g.drawImage(img, 0, 0);
-        const css = getComputedStyle(document.documentElement);
-        const paint = (colour: string) => {
-          g.fillStyle = colour;
-          g.fillRect(0, 0, 1, 1);
-          return g.getImageData(0, 0, 1, 1).data.join();
-        };
-        const at = (y: number) => g.getImageData(646, y, 1, 1).data.join();
-        const found = [at(354), at(358), at(360), at(362), at(366)];
-        const names = new Map([
-          [paint(css.getPropertyValue('--canvas')), 'edge'],
-          [paint(css.getPropertyValue('--fg')), 'plus'],
-        ]);
-        return found.map((p) => names.get(p) ?? 'picture');
-      }, shot);
-      expect(seen).toEqual(['picture', 'edge', 'plus', 'edge', 'picture']);
+      const [above, arm, below] = await plusPixels(page);
+      expect(contrast(arm, above)).toBeGreaterThan(3.9);
+      // Black or white, and nothing drawn around it.
+      expect(new Set(arm).size).toBe(1);
+      const bare = [1, 3, 5].map((i) => parseInt(picture.slice(i, i + 2), 16));
+      expect([above, below]).toEqual([bare, bare]);
     });
 
   test('a minimized frame counts as its tile', async ({ tb, page }) => {
