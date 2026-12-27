@@ -91,8 +91,9 @@ Can they be built reliably? Yes. The open board and every other board's document
 | 5   | Lanes       | Title                                    | Goes to the lane                 | New match and new "go to"                                   |
 | 6   | Links       | Label                                    | Selects the link and centres it  | New match and new "go to"                                   |
 | 7   | Image notes | Text of a marker on an image             | Goes to the card, flashes the marker | New match; `flashPin` exists                            |
-| 8   | Boards      | Name of another board                    | Opens it                         | New match; `openBoard` exists                               |
-| 9   | Actions     | Name of a row in section 3               | Runs it                          | The action list                                             |
+| 8   | Comments    | Text of a comment, resolved conversations too; latest first (row 24D) | Goes to the card, opens its comments at that one | `goToComment` |
+| 9   | Boards      | Name of another board                    | Opens it                         | New match; `openBoard` exists                               |
+| 10  | Actions     | Name of a row in section 3               | Runs it                          | The action list                                             |
 
 **Later, not offered now:** cards on other boards (the data is there, but opening a board and then going to a card needs its own design), and `by:claude` (possible since row 15A: a card an AI agent added is saved with `"contributed": true`; not planned yet).
 

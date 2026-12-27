@@ -1,5 +1,5 @@
 // Comments in the sidebar, the popover's expand button and the filter
-// (docs/proposals/card-comments.md section 2, workflow-map row 24C). The
+// and search (docs/proposals/card-comments.md section 2, workflow-map rows 24C and 24D). The
 // conversation itself is covered in comments-ui.spec.ts.
 import {
   boardDoc,
@@ -235,5 +235,64 @@ test.describe('on a phone', () => {
     await expect(pop(tb)).toBeHidden();
     // Not shown yet, so still new.
     await expect(tab(tb, 'c2')).toHaveAccessibleName('1 new comment');
+  });
+});
+
+test.describe('search finds comments', () => {
+  const option = (tb: Tether, key: string) =>
+    tb.page.locator(`#filter-menu .filter-opt[data-key="${key}"]`);
+  const find = async (tb: Tether, text: string) => {
+    await tb.page.locator('#filter-input').click();
+    await tb.page.locator('#filter-input').fill(text);
+  };
+
+  test('Enter goes to the card and opens the conversation, a resolved one too', async ({ tb }) => {
+    await bootBoard(tb, plan());
+    await find(tb, 'fine');
+    await expect(option(tb, 'comment:c4/d').locator('.tag-label')).toHaveText('#4 Fine');
+    await expect(option(tb, 'comment:c4/d').locator('small')).toHaveText('Author · Resolved');
+    await press(tb, 'Enter');
+    await expect(tb.page.locator('#filter-menu')).toBeHidden();
+    await expect(tb.card('c4')).toHaveClass(/\bselected\b/);
+    await expect(pop(tb)).toBeVisible();
+    await expect(bubbles(tb)).toHaveText(['Fine']);
+    await expect(field(tb)).toBeFocused();
+    // Again, with its popover open: it stays open.
+    await find(tb, 'fine');
+    await press(tb, 'Enter');
+    await expect(pop(tb)).toBeVisible();
+  });
+
+  test('an older comment is scrolled into sight', async ({ tb }) => {
+    const comments = Array.from({ length: 30 }, (_, i) =>
+      said('n' + i, i % 2 ? 'author' : 'contributor', i ? 'Reply ' + i : 'The needle', 100 - i),
+    );
+    await bootBoard(tb, plan({}, [cardAt('c6', 6, 800, 150, { comments })]));
+    await find(tb, 'needle');
+    await press(tb, 'Enter');
+    await expect(bubbles(tb).first()).toBeInViewport();
+    await expect(bubbles(tb).last()).not.toBeInViewport();
+  });
+
+  test('with Comments in the sidebar it shows there; markup stays text', async ({ tb }) => {
+    await bootBoard(
+      tb,
+      plan({}, [cardAt('c6', 6, 800, 150, { comments: [said('x', 'author', '<b>bold</b>', 1)] })]),
+    );
+    await press(tb, 's');
+    await find(tb, 'bold');
+    await expect(option(tb, 'comment:c6/x').locator('.tag-label')).toHaveText('#6 <b>bold</b>');
+    await press(tb, 'Enter');
+    await expect(talk(tb).locator('.cmt-bubble')).toHaveCount(1);
+    await expect(pop(tb)).toBeHidden();
+  });
+
+  test('on a phone it opens the sheet, with the card in view', async ({ tb }) => {
+    await tb.page.setViewportSize({ width: 390, height: 844 });
+    await bootBoard(tb, plan());
+    await find(tb, 'fine');
+    await option(tb, 'comment:c4/d').click();
+    await expect(pop(tb)).toBeVisible();
+    await expect(tb.card('c4')).toBeInViewport();
   });
 });

@@ -153,6 +153,13 @@ export function toggleComments(id: string): void {
   focusField();
 }
 
+/** Opens the card's comments, if they aren't already, at this one. */
+export function goToComment(cardId: string, id: string): void {
+  if (shown === cardId && !inSide) focusField();
+  else toggleComments(cardId);
+  if (shown === cardId) bubble(id)?.scrollIntoView({ block: 'nearest' });
+}
+
 /** Moves the popover's conversation into the sidebar. */
 function expand(): void {
   openSideComments();

@@ -104,6 +104,66 @@ describe('categories', () => {
   });
 });
 
+describe('comments', () => {
+  const says = (id: string, by: 'author' | 'contributor', at: number, text: string) => ({
+    id,
+    by,
+    at,
+    text,
+  });
+  const b = clean({
+    cards: [
+      card('a', 1, 'Trial length', {
+        comments: [
+          says('k1', 'author', 10, 'Is 14 days enough?'),
+          says('k2', 'contributor', 30, 'Probably **not**.\n\nMost teams need 21 days.'),
+        ],
+      }),
+      card('b', 2, 'Refunds', {
+        comments: [says('k3', 'author', 20, 'Within 14 days')],
+        commentsResolved: true,
+      }),
+      card('c', 3, 'Rest days', {
+        image: { asset: 'a', w: 10, h: 10 },
+        marks: [{ id: 'p1', n: 1, x: 0.1, y: 0.1, note: 'days' }],
+      }),
+    ],
+  });
+
+  test('come after image notes, one row each, latest first, resolved ones too', () => {
+    const others = [{ id: 'b9', name: 'Days' }];
+    expect(shape(run('DAYS', { board: b, boards: others }))).toEqual([
+      ['Cards', ['card:c']],
+      ['Image notes', ['note:c/p1']],
+      ['Comments', ['comment:a/k2', 'comment:b/k3', 'comment:a/k1']],
+      ['Boards', ['board:b9']],
+    ]);
+  });
+
+  test('a row says the card, the text around the match, who wrote it and whether it is resolved', () => {
+    const hits = run('days', { board: b }).find((g) => g.label === 'Comments')?.hits ?? [];
+    expect(hits.map((h) => [h.label, h.sub])).toEqual([
+      ['#1 … need 21 days.', 'Contributor'],
+      ['#2 Within 14 days', 'Author · Resolved'],
+      ['#1 Is 14 days enough?', 'Author'],
+    ]);
+    hits.forEach((h) => expect(h.at && h.label.slice(...h.at)).toBe('days'));
+    expect(hits[0]).toMatchObject({ kind: 'comment', target: 'a', commentId: 'k2' });
+  });
+
+  test('a match across a line break is found, and folds after five rows', () => {
+    expect(shape(run('not**. most', { board: b }))).toEqual([['Comments', ['comment:a/k2']]]);
+    const many = clean({
+      cards: [
+        card('m', 1, 'M', {
+          comments: Array.from({ length: 7 }, (_, i) => says('s' + i, 'author', i, 'same')),
+        }),
+      ],
+    });
+    expect(run('same', { board: many })[0]).toMatchObject({ label: 'Comments', more: 2 });
+  });
+});
+
 describe('no text', () => {
   test('lists the board tags by kind, as the filter menu always did', () => {
     const b = clean({
