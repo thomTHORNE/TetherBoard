@@ -236,3 +236,76 @@ describe('actions', () => {
     expect(shape(run('', { actions })).map(([label]) => label)).not.toContain('Actions');
   });
 });
+
+describe('sheets', () => {
+  const suntorn = clean({
+    cards: [
+      card('c3', 1, 'Price of the watch', { contributed: true }),
+      card('s2', 2, 'Other', { desc: 'The price again, and #12.' }),
+    ],
+  }).cards;
+  const sheets = {
+    open: 'Architecture',
+    others: [
+      { id: 'b3', name: 'Suntorn', cards: suntorn },
+      { id: 'b4', name: 'Links', cards: clean({ cards: [card('x', 1, 'No match')] }).cards },
+    ],
+  };
+  const inSheets = (text: string, more: Partial<SearchInput> = {}) =>
+    run(text, { sheets, ...more });
+
+  test('the open sheet names its cards; the others come after everything on it, before the boards', () => {
+    const gs = inSheets('pri');
+    expect(gs.map((g) => [g.label, g.sheet])).toEqual([
+      ['Architecture', 'open'],
+      ['Filter', undefined],
+      ['Frames', undefined],
+      ['Lanes', undefined],
+      ['Links', undefined],
+      ['Image notes', undefined],
+      ['Suntorn', 'other'],
+      ['Boards', undefined],
+    ]);
+    expect(gs[6]?.hits).toMatchObject([
+      {
+        id: 'sheet:b3/c3',
+        kind: 'card',
+        label: '#1 Price of the watch',
+        target: 'c3',
+        board: 'b3',
+        contributed: true,
+      },
+      { id: 'sheet:b3/s2', label: '#2 Other', target: 's2', board: 'b3' },
+    ]);
+  });
+
+  test('#12, #12.1 and is: stay on the open sheet', () => {
+    expect(inSheets('#12').map((g) => g.label)).toEqual(['Go to']);
+    expect(inSheets('#12.1')).toEqual([]);
+    expect(inSheets('is:').map((g) => g.label)).toEqual(['Filter']);
+    expect(inSheets('12').map((g) => g.label)).toEqual(['Go to', 'Suntorn']);
+  });
+
+  test('a sheet named like a category folds and unfolds on its own', () => {
+    const cards = clean({
+      cards: Array.from({ length: 7 }, (_, i) => card('m' + i, i + 1, 'Price ' + i)),
+    }).cards;
+    const named = { open: 'Cards', others: [{ id: 'b4', name: 'Links', cards }] };
+    const of = (all: string[]) =>
+      run('price', { sheets: named, all: new Set(all) })
+        .filter((g) => g.label === 'Links')
+        .map((g) => [g.key, g.hits.length, g.more]);
+    expect(of(['Links'])).toEqual([
+      ['Links', 1, 0],
+      ['sheet:b4', 5, 2],
+    ]);
+    expect(of(['sheet:b4'])).toEqual([
+      ['Links', 1, 0],
+      ['sheet:b4', 7, 0],
+    ]);
+  });
+
+  test('no text: only the open sheet\u2019s tags', () => {
+    expect(shape(inSheets(''))).toEqual(shape(run('')));
+  });
+});

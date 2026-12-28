@@ -2,9 +2,11 @@
 // section 5): what a text finds, the highlighted row, and what Enter or a
 // click does. The search rules are in src/search/search.ts; the chips and the
 // rings are in features/filter/filter-ui.ts.
-import { search } from '../../search/search';
-import type { Group, Hit, HitKind, Range } from '../../search/search';
-import { cardById, store } from '../../store/store';
+import { search, searchesSheets } from '../../search/search';
+import type { Group, Hit, HitKind, Range, SearchInput } from '../../search/search';
+import { clean } from '../../schema/clean';
+import type { Card } from '../../schema/types';
+import { cardById, groupOf, store } from '../../store/store';
 import { query } from '../../util/dom';
 import { openBoard } from '../boards/boards';
 import { goToCard } from '../cards/cards';
@@ -40,7 +42,7 @@ const VERBS: Readonly<Partial<Record<HitKind, string>>> = {
 };
 const FOOT =
   '↑ ↓ move · Enter does what the row says · #12 goes to card 12, #3.2 to its image note · is:focus filters by status · Esc goes back';
-/** The id of a category's "N more" row is this and the category's label. */
+/** The id of a category's "N more" row is this and the category's key. */
 const MORE = 'more:';
 
 interface FieldEls {
@@ -61,8 +63,32 @@ function ui(): FieldEls {
   return els;
 }
 
+// The cards of other sheets' stored bodies, read once per body: a save or a
+// remote change brings a new one, and every key typed searches them all.
+const stored = new WeakMap<object, readonly Card[]>();
+
+function cardsOf(id: string): readonly Card[] {
+  const data = store.boards.get(id)?.data;
+  if (typeof data !== 'object' || data === null) return [];
+  let cards = stored.get(data);
+  if (!cards) stored.set(data, (cards = clean(data).cards));
+  return cards;
+}
+
+/** The open board's grouping, when it has other sheets to search. */
+function sheets(): (SearchInput['sheets'] & { board: string }) | undefined {
+  const g = groupOf(store.currentId);
+  const open = g?.sheets.find((s) => s.id === store.currentId);
+  if (!g || !open || g.sheets.length < 2) return undefined;
+  const others = g.sheets
+    .filter((s) => s !== open)
+    .map((s) => ({ id: s.id, name: s.name, cards: cardsOf(s.id) }));
+  return { board: g.name, open: open.name, others };
+}
+
 const groups = (): Group[] =>
   search({
+    sheets: sheets(),
     board: store.state,
     boards: store.boards.values(),
     currentId: store.currentId,
@@ -73,7 +99,7 @@ const groups = (): Group[] =>
   });
 
 const rowIds = (gs: readonly Group[]): string[] =>
-  gs.flatMap((g) => [...g.hits.map((h) => h.id), ...(g.more ? [MORE + g.label] : [])]);
+  gs.flatMap((g) => [...g.hits.map((h) => h.id), ...(g.more ? [MORE + g.key] : [])]);
 
 function span(cls: string, text: string, at: Range | null = null): HTMLSpanElement {
   const el = document.createElement('span');
@@ -100,8 +126,8 @@ function hitEl(h: Hit): HTMLButtonElement {
   const sub = document.createElement('small');
   sub.append(...span('', h.sub, h.subAt).childNodes);
   b.append(span('tag-label', h.label, h.at), sub);
-  if (h.kind === 'card' && cardById(h.target)?.contributed) b.append(contributedTag());
-  b.append(span('filter-verb', VERBS[h.kind] ?? 'go to'));
+  if (h.kind === 'card' && h.contributed) b.append(contributedTag());
+  b.append(span('filter-verb', h.board ? 'open sheet' : (VERBS[h.kind] ?? 'go to')));
   return b;
 }
 
@@ -122,10 +148,12 @@ function render(): void {
     row.className = 'filter-group';
     const h = document.createElement('h3');
     h.textContent = g.label;
+    if (g.sheet) h.className = 'filter-sheet';
+    if (g.sheet === 'open') h.append(span('', 'this sheet'));
     const rows = document.createElement('div');
     rows.append(...g.hits.map(hitEl));
     if (g.more) {
-      const b = rowEl(MORE + g.label);
+      const b = rowEl(MORE + g.key);
       b.textContent = g.more + ' more';
       rows.append(b);
     }
@@ -144,7 +172,8 @@ function render(): void {
   }
   const foot = document.createElement('div');
   foot.className = 'filter-foot';
-  foot.textContent = FOOT;
+  const board = searchesSheets(input.value) ? sheets()?.board : undefined;
+  foot.textContent = board ? `Every sheet of ${board} is searched · Enter goes there` : FOOT;
   const showing = showingRow();
   if (showing) menu.append(showing);
   menu.append(list, foot);
@@ -179,11 +208,11 @@ function move(by: 1 | -1): void {
 /** Does what the row says: the row is looked up again, as the board may have changed since it was drawn. */
 function run(id: string | null): void {
   const gs = groups();
-  const g = gs.find((x) => MORE + x.label === id);
+  const g = gs.find((x) => MORE + x.key === id);
   if (g) {
     // The highlight goes on to the first row that was folded.
-    full.add(g.label);
-    active = groups().find((x) => x.label === g.label)?.hits[g.hits.length]?.id ?? null;
+    full.add(g.key);
+    active = groups().find((x) => x.key === g.key)?.hits[g.hits.length]?.id ?? null;
     render();
     return;
   }
@@ -199,12 +228,20 @@ function run(id: string | null): void {
   goTo(hit);
 }
 
+async function goToSheet(board: string, cardId: string): Promise<void> {
+  await openBoard(board);
+  // Saving the board left behind takes a moment: another may have been opened since, or the card deleted.
+  const card = store.currentId === board && cardById(cardId);
+  if (card) goToCard(card);
+}
+
 function goTo(hit: Hit): void {
   if (hit.kind === 'frame') goToFrame(hit.target);
   else if (hit.kind === 'lane') goToLane(hit.target);
   else if (hit.kind === 'link') goToLink(hit.target);
   else if (hit.kind === 'board') void openBoard(hit.target);
   else if (hit.kind === 'action') runAction(hit.target);
+  else if (hit.board) void goToSheet(hit.board, hit.target);
   else {
     const card = cardById(hit.target);
     if (!card) return;

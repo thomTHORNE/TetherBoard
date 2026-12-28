@@ -1266,6 +1266,15 @@ button.act:disabled kbd { color: inherit; }
 .filter-group { display: flex; }
 .filter-group + .filter-group { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 4px; }
 .filter-group h3 { flex: none; width: 92px; margin: 0; padding: 7px 0 0 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.filter-list:has(.filter-sheet) h3 { width: 104px; box-sizing: border-box; }
+.filter-group .filter-sheet { padding-top: 6px; line-height: 1.35; color: var(--fg); overflow-wrap: anywhere; }
+.filter-sheet span { display: block; font-weight: 400; color: var(--sheet-muted); }
+/* On a phone a column of sheet names would leave the cards' titles no room. */
+@media (max-width: 759px) {
+  .filter-list:has(.filter-sheet) .filter-group { display: block; }
+  .filter-list:has(.filter-sheet) h3 { width: auto; padding: 6px 8px 2px; }
+  .filter-sheet span { display: inline; margin-left: 6px; }
+}
 .filter-group > div { flex: 1; min-width: 0; }
 .filter-showing { flex: none; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
 .filter-showing > div { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 4px 8px; color: var(--muted); font-size: 12px; }
