@@ -1,6 +1,6 @@
 # Proposal: board sheets
 
-Status: **approved by the user 2026-12-28**: the breadcrumb and the screens, the saved format (section 3), decisions D1–D6 as recommended (section 5) and rows 27A–27C in `docs/workflow-map.md`. Nothing is built yet.
+Status: **approved by the user 2026-12-28**: the breadcrumb and the screens, the saved format (section 3), decisions D1–D6 as recommended (section 5) and rows 27A–27C in `docs/workflow-map.md`. 27A is built (`docs/board-format.md` §11); nothing is visible until 27B.
 
 Several boards can be grouped under one name and become the **sheets** of that board: "Auburn [visual]", "Auburn [architecture]" and "Suntorn" become the sheets Visual, Architecture and Suntorn of Auburn.
 
@@ -90,9 +90,9 @@ Outside Claude, groupings go under a new top-level key `groups` in `tether-board
 - A board never saved so far is saved before it is grouped.
 - Taking out or deleting the last sheet deletes the grouping.
 
-If `groups` can't be read, boards show as separate, the grouping controls stay off, and boards keep saving. It must not trigger the switch to local storage that a failing `boards` subscription does.
+Groupings can be changed once the store has confirmed them; a cached copy is only shown. If `groups` can't be read, boards show as separate, the grouping controls stay off, and boards keep saving. It must not trigger the switch to local storage that a failing `boards` subscription does.
 
-**Export file.** An optional `groups` array, each entry the document plus its `id`; `format` stays `1`, and older versions ignore it. Import maps sheet ids to the ids the imported boards got, leaves out boards that weren't imported, and adds " (imported)" to a taken name. It never changes an existing grouping.
+**Export file.** An optional `groups` array, each entry the document plus its `id`; `format` stays `1`, and older versions ignore it. Import maps sheet ids to the ids the imported boards got, leaves out boards that weren't imported, and adds " (imported)" to a taken name. It never changes an existing grouping: each imported one gets a new id.
 
 **Per browser.** One new key, `tether-group-fold`, lists the groupings folded in the boards list.
 

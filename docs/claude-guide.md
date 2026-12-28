@@ -17,6 +17,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Feature | What the user sees and does | State | Shared | Code | Tests | Docs |
 |---|---|---|---|---|---|---|
 | Boards panel | `#board-btn`: create, rename, delete, switch; the last board reopens | board (the doc); localStorage `tether-last-board` | doc only | `features/boards` | e2e boards | format §2 |
+| Board sheets (groupings) | Boards grouped under one name, each staying a board of its own. Stored, exported and imported; the interface doesn't show them yet (workflow map row 27B). Change them only when the user asks | db `groups/<id>`; `groups` in localStorage `tether-boards-v2` | yes | `groups`, `schema/group.ts`, `features/persistence/groups.ts` (`changeGroup`), `features/io` | e2e groups; unit groups | format §11, `docs/proposals/board-sheets.md` |
 | Canvas | Pan, wheel or pinch zoom, Space then 0 (`#zoom-fit`) fits; view kept per board | localStorage `tether-view-v2-<id>` | no | `features/canvas`, `geometry` | e2e view; unit geometry | modules §5.3 |
 | Cards | Title, description, resize, delete; `num`; the number's menu has Copy reference (`#n`, `#n.p` for a pin); `#n` + Enter in the filter jumps | board `cards`, `num`, `seq` | yes | `features/cards` | e2e cards | format §5, §7 |
 | Duplicate cards | D, the number menu's Duplicate (that card), or the action list: copies 24 px right and down, on top, selected, in the same frame; links between copied cards come along. A copy keeps everything but id, `num` and comments (`contributed` too) and shares the stored picture | board `cards`, `links`, frame `cards` | yes | `duplicate`, `features/duplicate` | e2e duplicate; unit duplicate | `docs/proposals/duplicate-and-copy-image.md` |
@@ -41,7 +42,7 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Links and Focus sidebar | S, or Space then S: `#side` lists the selected card's links (out, in, both ways or no arrow) and comments, and the board's open conversations and Focus cards; a row's dot is the card's type (hollow: none), ringed in Focus, and a done row has a tick; hover lights the link and rings the card, a click flies there; the headings fold; keeps the last card when nothing is selected | localStorage `tether-side` (`open`, `fold`), all boards | no | `features/sidebar`, `graph` (`neighbours`) | e2e sidebar; unit graph, status | `docs/proposals/links-focus-sidebar.md` |
 | Tidy | `#tidy` lays cards out in columns; toast Undo | memory `tidyUndo` | no | `tidy`, `features/tidy` | e2e tidy; unit tidy | modules §5.13 |
 | Undo, redo | `#undo`, `#redo` and keys | memory `history` | no | `history`, `features/history` | e2e history; unit history | modules §5.12 |
-| Import, export | Panel: Export all boards, Import file | none (writes boards) | — | `features/io` | e2e io | format §10 |
+| Import, export | Panel: Export all boards, Import file | none (writes boards and groupings) | — | `features/io` | e2e io | format §10 |
 | Theme | `#theme-btn`: System, Light, Dark | localStorage `tether-theme` | no | `features/theme` | e2e theme | modules §5.20 |
 | Desktop app | `#install-app`, `use('desktop')` | none | — | `features/desktop` | e2e desktop | `docs/runtime/` |
 | Change inbox | Agents add documents to `boards/<id>/changes`; the open board applies them (ops, all or nothing), waits while the user holds a touched card, one undo step; `Contributed: <note>` toast | db `boards/<id>/changes` (app marks `applied`/`rejected`, deletes later) | yes | `changes`, `features/changes` | e2e changes; unit changes | format §7a, `docs/specs/changes.md` |
@@ -105,7 +106,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 - crosshair, minimap, heatmap, fly around → Scanner
 - siblings, neighbours, linked cards, side panel, Focus list, list of open comments, jump to a linked card → the links and Focus sidebar
 - hide done → Current lens (fades) or an `is:` filter (rings)
-- group, box → frame; collapse → minimize; isolate → Solo
+- group, box → frame, but a group of boards, sheet, tab → board sheets; collapse → minimize; isolate → Solo
 - column, swimlane, divider → lane
 - AI card, agent card, not mine, letterhead → contributed card
 - comment, reply, thread, discussion, feedback on a card → card comments; not a link's label or an image note

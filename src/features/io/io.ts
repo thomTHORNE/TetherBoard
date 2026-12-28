@@ -1,13 +1,16 @@
 // Export and import of every board as one JSON file, and the message line
 // under those buttons (docs/architecture/modules.md section 5.15). The image
 // half (collecting and re-storing images, "Clean up images") stays in images.
-import type { ExportedBoard, ExportFile } from '../../schema/types';
+import type { ExportedBoard, ExportFile, GroupEntry } from '../../schema/types';
 import { clean } from '../../schema/clean';
+import { cleanGroup } from '../../schema/group';
+import { visibleGroups } from '../../groups/groups';
 import { bodyOf, nameOf } from '../../schema/body';
 import { lockedNow, sortedBoards, store } from '../../store/store';
 import { lockOf } from '../../lock/lock';
 import { collectImages, importImages } from '../images/images';
 import { openBoard, renderBoardUI } from '../boards/boards';
+import { changeGroup } from '../persistence/groups';
 import { handleWriteError, writeBoard } from '../persistence/persistence';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
@@ -51,17 +54,25 @@ export function snapshotAll(): ExportedBoard[] {
   });
 }
 
+/** The groupings that hold among the exported boards. */
+function exportedGroups(list: readonly ExportedBoard[]): GroupEntry[] {
+  const ids = new Set(list.map((b) => b.id));
+  return visibleGroups(store.groups, (id) => ids.has(id)).filter((g) => g.sheets.length);
+}
+
 async function exportBoards(): Promise<void> {
   const list = snapshotAll();
   ioNote('Preparing export\u2026');
   const { images, missing } = await collectImages(list);
-  // Key order (app, format, exportedAt, boards, images) is part of the file format.
+  // Key order (app, format, exportedAt, boards, groups, images) is part of the file format.
   const body: ExportFile = {
     app: 'tether-board',
     format: 1,
     exportedAt: new Date().toISOString(),
     boards: list,
   };
+  const groups = exportedGroups(list);
+  if (groups.length) body.groups = groups;
   if (Object.keys(images).length) body.images = images;
   const payload = JSON.stringify(body, null, 2);
   if (missing)
@@ -109,6 +120,7 @@ async function exportBoards(): Promise<void> {
 interface ImportFile {
   app: 'tether-board';
   boards: unknown[];
+  groups?: unknown;
   images?: unknown;
 }
 
@@ -116,6 +128,37 @@ function isImportFile(v: unknown): v is ImportFile {
   // JSON.parse yields no functions, so a non-object truthy value (v1 read
   // `.app` off it) never has these fields either.
   return isRecord(v) && v.app === 'tether-board' && Array.isArray(v.boards);
+}
+
+/**
+ * Groups the imported boards as they were in the file; `ids` maps the file's
+ * board ids to the imported ones. Every grouping is a new one, so an existing
+ * one never changes. Returns false if a grouping could not be written.
+ */
+async function importGroups(src: unknown, ids: ReadonlyMap<string, string>): Promise<boolean> {
+  if (!Array.isArray(src)) return true;
+  const names = new Set([...store.groups.values()].map((g) => g.name));
+  const at = Date.now();
+  let i = 0;
+  for (const raw of src as unknown[]) {
+    const g = cleanGroup(raw);
+    const sheets = g.sheets.flatMap((s) => {
+      const id = ids.get(s.id);
+      return id === undefined ? [] : [{ id, name: s.name }];
+    });
+    if (!sheets.length) continue;
+    const suffix = ' (imported)';
+    const name = names.has(g.name) ? g.name.slice(0, 80 - suffix.length) + suffix : g.name;
+    names.add(name);
+    // + i keeps file order, so a board two groupings claim stays with the same one.
+    const createdAt = at + i++;
+    try {
+      await changeGroup(uid(), () => ({ name, createdAt, sheets }));
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 async function importBoards(input: HTMLInputElement): Promise<void> {
@@ -156,6 +199,7 @@ async function importBoards(input: HTMLInputElement): Promise<void> {
   }
   const names = new Set([...store.boards.values()].map((b) => b.name));
   const created: string[] = [];
+  const ids = new Map<string, string>();
   ioNote('Importing ' + plural(incoming.length, 'board', 'boards') + '\u2026');
   for (let i = 0; i < incoming.length; i++) {
     const src: unknown = incoming[i] || {};
@@ -177,6 +221,7 @@ async function importBoards(input: HTMLInputElement): Promise<void> {
     try {
       await writeBoard(id, json);
       created.push(id);
+      if (typeof srcId === 'string' && !ids.has(srcId)) ids.set(srcId, id);
     } catch (err) {
       store.boards.delete(id);
       // v1-quirk: the retry is a no-op, so for an error that isn't read-only
@@ -187,7 +232,9 @@ async function importBoards(input: HTMLInputElement): Promise<void> {
       return;
     }
   }
-  ioNote('Imported ' + plural(created.length, 'board', 'boards') + '.');
+  const imported = 'Imported ' + plural(created.length, 'board', 'boards');
+  if (await importGroups(parsed.groups, ids)) ioNote(imported + '.');
+  else ioNote(imported + ', but not how they were grouped.', 'error');
   renderBoardUI();
   if (created[0]) {
     await openBoard(created[0]);

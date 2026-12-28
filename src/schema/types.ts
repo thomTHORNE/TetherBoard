@@ -128,6 +128,27 @@ export interface BoardMeta {
   lock?: true;
 }
 
+/** One sheet of a grouping. */
+export interface Sheet {
+  /** The id of the board's document in `boards`. */
+  id: string;
+  /** The sheet's name. The board's own name does not change with it. */
+  name: string;
+}
+
+/** Boards grouped under one name (`groups/<id>`). It holds no cards. Key order: name, createdAt, sheets. */
+export interface GroupDoc {
+  name: string;
+  /** When it was grouped. A board in two groupings belongs to the older one. */
+  createdAt: number;
+  /** In the order shown. */
+  sheets: Sheet[];
+}
+
+export interface GroupEntry extends GroupDoc {
+  id: string;
+}
+
 /** One entry of the board list. `data` is the raw body (frozen when it comes from db). */
 export interface BoardEntry {
   id: string;
@@ -197,6 +218,8 @@ export interface LinkGeometry extends Curve {
 /** localStorage 'tether-boards-v2'. Values are raw bodies. */
 export interface LocalStore {
   boards: Record<string, unknown>;
+  /** Groupings by id, raw; absent until the first one. */
+  groups?: unknown;
 }
 
 /** Key order id, name, createdAt, cards, seq, frames, links. */
@@ -208,6 +231,8 @@ export interface ExportFile {
   format: 1;
   exportedAt: string;
   boards: ExportedBoard[];
+  /** Oldest first; absent when no board is grouped. */
+  groups?: GroupEntry[];
   /** Asset id → data URL. */
   images?: Record<string, string>;
 }

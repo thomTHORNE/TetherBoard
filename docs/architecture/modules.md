@@ -32,6 +32,7 @@ src/
   history/history.ts         stack rules (pure)
   scanner/                   travel.ts, heat.ts, jump.ts: the Scanner's maths (pure; added after v1, §3.13)
   tidy/tidy.ts               layout, snapshot, restore, easing (pure)
+  groups/groups.ts           groupings of boards: which hold, what to store (pure; added after v1, §3.16)
   sync/sync.ts               write-error, snapshot, local-store and board-order decisions (pure)
   store/store.ts             the one `store` object, its types and the selectors (`cardById`, `hasCard`, ...)
   features/
@@ -379,6 +380,14 @@ export function lockOf(doc: unknown): boolean;
 export function duplicateCards(board: Board, ids: Iterable<string>, newId: () => string): Duplicates; // new cards, links between them, frame memberships, seq
 ```
 
+### 3.16 `groups`
+- Added after v1 (docs/workflow-map.md row 27A, `docs/proposals/board-sheets.md`). Pure, no state. `cleanGroup` is in `schema/group.ts`. Tests: `tests/unit/groups/`, e2e `groups`.
+```ts
+export function groupsFrom(docs: Iterable<readonly [id: string, data: unknown]>): Map<string, GroupEntry>;
+export function visibleGroups(groups: ReadonlyMap<string, GroupEntry>, hasBoard: (id: string) => boolean): GroupEntry[]; // oldest first; a board claimed twice goes to the older
+export function groupToStore(g: GroupDoc, hasBoard: (id: string) => boolean): GroupDoc | null; // null: no sheet left
+```
+
 ## 4. Store
 
 - **Purpose:** the one home of shared mutable state (all of v1-map §1.1 that more than one module reads), plus selectors over it. One file, `src/store/store.ts`; the selectors are in it.
@@ -476,6 +485,15 @@ export function startLocal(): void;
 export function startDb(database: DB): void;   // DB from types/claude.d.ts
 ```
 - Risks: every row of v1-map §7 T1–T11 and T15–T16; `flush`'s `dirty = again`; `finally` order (`again` before `maybeApplyPending`); snapshot error before load runs `startLocal()` **then** possibly `setReadOnly(true)`; `setReadOnly` touches six controls and all card textareas/checks; `startDb`'s 10 s timer is cleared by the first non-cache snapshot or by an error, not when `collection()` throws (bug 48); `startLocal` fills `boards` entry by entry and calls `finishLoad()` unawaited (T16).
+
+#### `groups.ts`
+- Added after v1 (docs/workflow-map.md row 27A). Reads and writes groupings, apart from the boards: it writes no board and never touches the status or view-only mode. `startLocal` calls `loadLocalGroups()`, `startDb` ends with `watchGroups(db)`, which does nothing once the app runs on localStorage.
+- State: W `groups`, `groupsReady` (false until the store confirmed them, and after a listener error), `groupQueue` (changes run one at a time), `localStore.groups`.
+```ts
+export function loadLocalGroups(): void;
+export function watchGroups(db: DB): void;
+export function changeGroup(id: string, change: (g: GroupDoc | undefined) => GroupDoc | null): Promise<void>; // null removes; rejects when it can't write
+```
 
 ### 5.3 `features/canvas`
 - v1: `toWorld` 872, `applyView` 863, `zoomAt` 873, `fitAll` 882, `restoreView` 891, `syncAll` 1302, `clearCanvas` 1294, `rectOf` 1362, `isBackground` 2787, `endPointer` 2815, `zoomCenter` 2861; listeners 2788–2833, 2862–2865.
@@ -765,6 +783,7 @@ export function initIo(): void;
 export function ioNote(text: string, kind?: 'error'): void;
 export function snapshotAll(): ExportedBoard[];
 ```
+- Added after v1 (row 27A): `exportedGroups` and `importGroups` carry the groupings; a file without them, and an export without any, are as before.
 - Risks: payload key order and 2-space formatting; filename date in UTC; `declined`/`rate_limited` messages; import id/name rules and sequential writes (v1-map §6.4); a failed import write retries nothing (bug 47).
 
 ### 5.16 `features/desktop`

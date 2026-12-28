@@ -14,6 +14,7 @@ import type {
   Card,
   FilterTag,
   Frame,
+  GroupEntry,
   LinkGeometry,
   LocalStore,
   Pin,
@@ -137,6 +138,12 @@ export interface Store {
   filterTags: FilterTag[];
   filterKeys: Set<string>;
   boards: Map<string, BoardEntry>;
+  /** Groupings of boards as stored; `visibleGroups` (groups/groups.ts) says which hold. */
+  groups: Map<string, GroupEntry>;
+  /** Whether groupings are read and may be changed. */
+  groupsReady: boolean;
+  /** Settles when the last change to a grouping has been written (or failed). */
+  groupQueue: Promise<void>;
   currentId: string | null;
   meta: BoardMeta;
   state: Board;
@@ -212,6 +219,9 @@ export const store: Store = {
   filterTags: [],
   filterKeys: new Set(),
   boards: new Map(),
+  groups: new Map(),
+  groupsReady: false,
+  groupQueue: Promise.resolve(),
   currentId: null,
   meta: { name: 'Untitled board', createdAt: 0 },
   state: { cards: [], links: [], frames: [], seq: 0 },
