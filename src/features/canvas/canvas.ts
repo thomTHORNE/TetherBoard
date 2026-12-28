@@ -351,12 +351,15 @@ export function measuredRectOf(): RectOf {
   };
 }
 
-/** True for the empty canvas: the viewport, world, card layer, or the back link layer except a link's hit path. */
+/** True for the empty canvas: the viewport, world, card layer, the back link layer except a link's hit path, or a lane's title where it can't be edited. */
 export function isBackground(t: EventTarget | null): boolean {
   const { viewport, world, cardsLayer, backSvg } = els();
   if (t === viewport || t === world || t === cardsLayer || t === backSvg) return true;
   // v1 tested for `closest`, which only elements have.
-  return t instanceof Element && !!t.closest('#links-back') && !t.classList.contains('link-hit');
+  if (!(t instanceof Element)) return false;
+  // It takes the pointer only to show itself in full on hover.
+  if (t.classList.contains('lane-title')) return !canEdit();
+  return !!t.closest('#links-back') && !t.classList.contains('link-hit');
 }
 
 /**
