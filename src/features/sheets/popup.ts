@@ -1,5 +1,6 @@
 // The sheets feature's two popups: the sheet menu, and the smaller menu beside
 // it or beside a row of the boards list. They share the frame menu's look.
+import { groupHooks } from '../../store/store';
 import { button, el, icon } from './dom';
 import type { Icon } from './icons';
 
@@ -69,6 +70,12 @@ export function popupOpen(name: Name): boolean {
   return !!p && !p.el.hidden;
 }
 
+/** Is a name being typed in the smaller menu? A redraw then leaves it, and the rows under it, alone. */
+export function typingInSub(): boolean {
+  const a = document.activeElement;
+  return popupOpen('sheet-sub') && a instanceof HTMLInputElement && !!a.closest('#sheet-sub');
+}
+
 /** The control a popup was opened from, while it is open. */
 export function popupAnchor(name: Name): HTMLElement | null {
   return popupOpen(name) ? (popups.get(name)?.anchor ?? null) : null;
@@ -121,6 +128,8 @@ export function closePopup(name: Name, back = false): boolean {
   p.anchor?.setAttribute('aria-expanded', 'false');
   if (back) p.anchor?.focus();
   p.anchor = null;
+  // What changed while a name was typed in it is not drawn yet.
+  if (p.el.querySelector('input')) groupHooks.changed();
   return true;
 }
 

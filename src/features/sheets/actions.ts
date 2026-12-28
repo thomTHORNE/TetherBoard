@@ -16,13 +16,16 @@ import { groupOf, shownGroups, store } from '../../store/store';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 import { plural } from '../../util/text';
-import { createBoard, deleteBoard, renderBoardUI } from '../boards/boards';
+import { boardLocked, createBoard, deleteBoard, renderBoardUI } from '../boards/boards';
 import { changeGroup } from '../persistence/groups';
 import { flushNow, handleWriteError, setLocked, writeBoard } from '../persistence/persistence';
-import { hideToast, showToast } from '../shell/shell';
+import { hideToast, savedStatus, showToast } from '../shell/shell';
 
 // The grouping the toast showing offers to undo.
 let made: { id: string; text: string } | null = null;
+
+// The last lock asked for per sheet, so that a retry of an older one is dropped.
+const lockAsked = new Map<string, boolean>();
 
 /** Runs a change to an existing grouping. False, with a toast, when it could not be saved. */
 async function change(id: string, next: (g: GroupDoc) => GroupDoc | null): Promise<boolean> {
@@ -55,8 +58,8 @@ async function ensureSaved(id: string): Promise<void> {
 /** Groups boards that are in no grouping yet under `name`. */
 export async function groupBoards(name: string, sheets: readonly Sheet[]): Promise<boolean> {
   const id = uid();
-  // One may have been grouped elsewhere while the form was open.
-  const free = (): Sheet[] => sheets.filter((s) => !groupOf(s.id));
+  // One may have been deleted or grouped elsewhere while the form was open.
+  const free = (): Sheet[] => sheets.filter((s) => store.boards.has(s.id) && !groupOf(s.id));
   const ok = await attempt(async () => {
     for (const s of free()) await ensureSaved(s.id);
     await changeGroup(id, () => ({ name, createdAt: Date.now(), sheets: free() }));
@@ -93,8 +96,14 @@ export function renameGroup(id: string, name: string): Promise<boolean> {
   return change(id, (g) => ({ ...g, name }));
 }
 
+// A locked sheet keeps its name (D3), also when it was locked while the name was typed.
+function isLocked(id: string): boolean {
+  const b = store.boards.get(id);
+  return !!b && boardLocked(b);
+}
+
 export function renameSheet(group: string, id: string, name: string): Promise<boolean> {
-  return change(group, (g) => renamed(g, id, name));
+  return change(group, (g) => (isLocked(id) ? g : renamed(g, id, name)));
 }
 
 /** Puts a sheet just before `before`, or last. */
@@ -142,11 +151,14 @@ export function saveSheets(
   shown: readonly string[],
 ): Promise<boolean> {
   return attempt(async () => {
-    for (const s of sheets) if (!shown.includes(s.id)) await ensureSaved(s.id);
+    for (const s of sheets)
+      if (!shown.includes(s.id) && store.boards.has(s.id)) await ensureSaved(s.id);
     await changeGroup(group, (g) => {
       if (!g) return null;
       // A board deleted or grouped elsewhere while the form was open stays out.
-      const mine = sheets.filter((s) => (groupOf(s.id)?.id ?? group) === group);
+      const mine = sheets
+        .filter((s) => (groupOf(s.id)?.id ?? group) === group)
+        .map((s) => (isLocked(s.id) && g.sheets.find((x) => x.id === s.id)) || s);
       return applyForm(g, name, mine, shown);
     });
   });
@@ -154,20 +166,23 @@ export function saveSheets(
 
 /** Deletes a sheet's board with its cards, then its place in the grouping. The next sheet opens if it was open. */
 export async function deleteSheet(group: string, id: string): Promise<void> {
-  await deleteBoard(id);
   // A delete that failed keeps the board, so it keeps its place too.
-  if (!store.boards.has(id)) await takeOut(group, id);
+  if (await deleteBoard(id)) await takeOut(group, id);
 }
 
 /** Locks or unlocks one sheet; the others are left alone. */
 export async function lockSheet(id: string, on: boolean): Promise<void> {
+  lockAsked.set(id, on);
   if (id === store.currentId) return setLocked(on);
   const b = store.boards.get(id);
   if (!b || store.readOnly) return;
   try {
     await writeBoard(id, bodyOf(b.name, b.createdAt, b.data || {}, on));
     renderBoardUI();
+    savedStatus();
   } catch (err) {
-    handleWriteError(err, () => void lockSheet(id, on));
+    handleWriteError(err, () => {
+      if (lockAsked.get(id) === on) void lockSheet(id, on);
+    });
   }
 }

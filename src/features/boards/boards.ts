@@ -37,7 +37,7 @@ import { sleep } from '../../util/async';
 import { plural } from '../../util/text';
 import { listEntries } from '../../groups/groups';
 import { closeForm, formOpen } from '../sheets/forms';
-import { closePopup, popupAnchor } from '../sheets/popup';
+import { closePopup, popupAnchor, typingInSub } from '../sheets/popup';
 import { groupButton, groupRows, hideTip } from '../sheets/rows';
 import { renderSheets } from '../sheets/sheets';
 
@@ -91,6 +91,8 @@ export function renderBoardUI(): void {
     typing === document.activeElement
   )
     return;
+  // So would a new sheet's name lose the row its menu belongs to.
+  if (boardPanel.contains(popupAnchor('sheet-sub')) && typingInSub()) return;
   // The rows a menu or the tooltip points at are about to be replaced.
   if (boardPanel.contains(popupAnchor('sheet-sub'))) closePopup('sheet-sub');
   hideTip();
@@ -354,13 +356,16 @@ export async function renameBoard(id: string, raw: string): Promise<void> {
 /**
  * Deletes a board (its document, or its local entry, and its saved view). If
  * it was open, the next sheet of its board opens, else the first remaining
- * board, or a new empty one.
+ * board, or a new empty one. Resolves with whether the board is gone.
  */
-export async function deleteBoard(id: string): Promise<void> {
+export async function deleteBoard(id: string): Promise<boolean> {
   store.boardEdit = null;
   const b = store.boards.get(id);
-  if (!b) return;
-  if (boardLocked(b)) return renderBoardUI();
+  if (!b) return true;
+  if (boardLocked(b)) {
+    renderBoardUI();
+    return false;
+  }
   if (id === store.currentId) {
     // v1-quirk: the pending save is dropped before the delete is tried, so if
     // the delete fails the board stays with its unsaved edits never written
@@ -383,7 +388,7 @@ export async function deleteBoard(id: string): Promise<void> {
     // v1-quirk: the retry is a no-op, so a transient failure shows "Not
     // saved, retrying" while nothing retries; the board stays listed.
     handleWriteError(err, () => {});
-    return;
+    return false;
   }
   if (id === store.currentId) inboxHooks.removed();
   store.boards.delete(id);
@@ -398,6 +403,7 @@ export async function deleteBoard(id: string): Promise<void> {
   }
   renderBoardUI();
   savedStatus();
+  return true;
 }
 
 /**

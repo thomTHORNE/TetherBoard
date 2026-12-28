@@ -783,9 +783,9 @@ export function placeBoardPanel(): void;
 export function openBoardPanel(): void;
 export function closeBoardPanel(): void;
 export function openBoard(id: string): Promise<void>;
-export function createBoard(name: string, quiet?: boolean): Promise<void>;
+export function createBoard(name: string, quiet?: boolean): Promise<string>;
 export function renameBoard(id: string, raw: string): Promise<void>;
-export function deleteBoard(id: string): Promise<void>;
+export function deleteBoard(id: string): Promise<boolean>;    // whether the board is gone
 ```
 - Row 27B: draws groupings through `features/sheets/rows.ts`; `createBoard` resolves with the new board's id; `boardLocked` is exported.
 - Risks: `renderBoardUI` returns early while the rename input has focus; `openBoard` order (flush, then replace, then `clearCanvas`, `syncAll`, `histReset`, hash, view); `createBoard('…', true)` leaves the board unsaved; db `delete()` (2693) is in `docs/runtime/README.md` since the Phase 1 review; `openBoard` leaves `tidyUndo` and the status alone (bugs 2, 46); `deleteBoard` drops pending edits before trying the delete and retries nothing (bugs 14, 47).
@@ -1000,7 +1000,7 @@ export function initDuplicate(): void;
 ### 5.31 `features/sheets`
 - Added after v1 (docs/workflow-map.md row 27B; `docs/proposals/board-sheets.md`, mockups 1–4b). Boards grouped as the sheets of one board: `sheets.ts` (breadcrumb `#sheet-crumb` and the sheet menu), `add-menu.ts` (Add a sheet), `rows.ts` (groupings in the boards list, "Group with other boards" and its tip), `forms.ts` (`#group-form`: group, and Manage sheets), `popup.ts` (`#sheet-menu` and `#sheet-sub`, one beside the other), `dom.ts` and `icons.ts` (shared parts), `actions.ts` (every change).
 - **What writes what.** Every change to a grouping goes through `changeGroup` and writes only `groups`. `actions.ts` writes a board in three cases: a never-saved board before it is grouped, the lock of a sheet, and Delete sheet, the only one that removes cards. A board is always written or deleted before the grouping.
-- `renderBoardUI()` calls `renderSheets()`, and a change from the store reaches it through `groupHooks`. An open menu is redrawn in place and keeps its focus; an open form is not redrawn, and `applyForm` merges what changed meanwhile.
+- `renderBoardUI()` calls `renderSheets()`, and a change from the store reaches it through `groupHooks`. An open menu is redrawn in place and keeps its focus, but waits while a name is typed in it or beside it; an open form is not redrawn, and `applyForm` merges what changed meanwhile.
 - Without `canGroup()` the menu only switches sheets. A locked sheet can't be renamed or deleted, but can be moved, taken out and unlocked.
 - Names are set with `textContent` or `value` only.
 - Tests: e2e `sheets`; unit `groups/list`, `lock/words`.

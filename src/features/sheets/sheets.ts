@@ -23,6 +23,7 @@ import {
   popupOpen,
   rowButton,
   separator,
+  typingInSub,
 } from './popup';
 
 const MENU = 'sheet-menu';
@@ -57,7 +58,7 @@ export function renderSheets(): void {
   boardBtn.title = 'Board: ' + g.name + ' (switch board)';
   query('#sheet-name', HTMLElement).textContent = sheet.name;
   query('#sheet-btn', HTMLButtonElement).title = 'Sheet: ' + sheet.name + ' (switch sheet)';
-  if (popupOpen(MENU) && !dragging && !edit && look(g) !== drawn) redraw(g);
+  if (popupOpen(MENU) && !dragging && !edit && !typingInSub() && look(g) !== drawn) redraw(g);
 }
 
 // Everything the menu shows, to redraw it only when that changed.
@@ -79,10 +80,14 @@ function redraw(g: GroupEntry): void {
   fillPopup(MENU, menuContent(g));
 }
 
+/** Ends a rename or a question: its row is back, with the focus on its menu button. */
 function again(): void {
+  const key = 'more-' + (edit?.id ?? '');
   edit = null;
   const g = groupOf(store.currentId);
-  if (g && popupOpen(MENU)) redraw(g);
+  if (!g || !popupOpen(MENU)) return;
+  redraw(g);
+  document.querySelector<HTMLElement>(`#${MENU} [data-key="${CSS.escape(key)}"]`)?.focus();
 }
 
 function menuContent(g: GroupEntry): Node[] {

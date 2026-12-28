@@ -184,6 +184,49 @@ test.describe('grouping', () => {
     ]);
   });
 
+  test('the open board, never saved, is saved before it is grouped', async ({ tb, page }) => {
+    await tb.boot({ claude: { db: { docs: {} } } });
+    await tb.fake.remoteSet('boards/stem', stem);
+    await start(tb, 'My first board');
+    await pick(tb, 'Stem').getByRole('checkbox').check();
+    await page.locator('#group-ok').click();
+    await expect(toast(tb)).toContainText('2 boards are now sheets of My first board');
+    await expect
+      .poll(async () => (await tb.fake.writes()).map((w) => w.path))
+      .toEqual(['boards/' + tb.ids[0]!, 'groups/' + tb.ids[1]!]);
+  });
+
+  test('a ticked board deleted elsewhere meanwhile stays out', async ({ tb, page }) => {
+    await boot(tb, null);
+    await start(tb, 'Auburn [architecture]');
+    for (const n of ['Suntorn', 'Stem']) await pick(tb, n).getByRole('checkbox').check();
+    await tb.fake.remoteDelete('boards/stem');
+    await page.locator('#group-ok').click();
+    await expect(toast(tb)).toContainText('2 boards are now sheets of Auburn');
+    await expect
+      .poll(async () => Object.values(await groups(tb))[0]?.sheets)
+      .toEqual([ARCH, SUNTORN]);
+  });
+
+  test('a later toast’s Undo leaves the grouping alone', async ({ tb, page }) => {
+    await boot(tb, null, {
+      'boards/arch': boardDoc('Auburn [architecture]', 3, [
+        cardDoc('a1', 1, 0, 0, 'Host'),
+        cardDoc('a2', 2, 900, 700, 'Archive'),
+      ]),
+    });
+    await start(tb, 'Auburn [architecture]');
+    await pick(tb, 'Suntorn').getByRole('checkbox').check();
+    await page.locator('#group-ok').click();
+    await expect(toast(tb)).toContainText('are now sheets of');
+    await tb.act('#tidy');
+    await expect(toast(tb)).not.toContainText('are now sheets of');
+    await page.locator('#toast-undo').click();
+    await expect(toast(tb)).toBeHidden();
+    await expect(crumb(tb)).toHaveText('Architecture');
+    expect(Object.keys(await groups(tb))).toHaveLength(1);
+  });
+
   test('when it can’t be saved the form stays, and says so', async ({ tb, page }) => {
     await boot(tb, null);
     await start(tb, 'Stem');
@@ -284,6 +327,59 @@ test.describe('one sheet', () => {
       .toEqual(auburn(ARCH, sheet('suntorn', 'Watch')));
     await boardsUntouched(tb);
   });
+
+  test('after a rename or a Cancel the focus is back on the row', async ({ tb, page }) => {
+    await boot(tb);
+    const more = menu(tb).getByRole('button', { name: 'Actions for ' });
+    await act(tb, 'Suntorn', 'Rename');
+    await page.locator('#sheet-menu input').fill('Watch');
+    await page.keyboard.press('Enter');
+    await expect(more.nth(2)).toBeFocused();
+    await act(tb, 'Visual', 'Delete sheet');
+    await menu(tb).getByRole('button', { name: 'Cancel' }).click();
+    await expect(more.nth(0)).toBeFocused();
+  });
+
+  test('a sheet locked elsewhere while its name is typed keeps its name', async ({ tb, page }) => {
+    await boot(tb);
+    await act(tb, 'Visual', 'Rename');
+    await page.locator('#sheet-menu input').fill('Look');
+    await tb.fake.remoteSet('boards/visual', { ...visual, lock: true });
+    await page.keyboard.press('Enter');
+    await expect(row(tb, 'Visual').locator('.row-lock')).toHaveCount(1);
+    await item(menu(tb), 'Manage sheets').click();
+    await tb.fake.remoteSet('boards/visual', visual);
+    await page.locator('#group-form').getByRole('button', { name: 'Cancel' }).click();
+    await openMenu(tb);
+    await item(menu(tb), 'Manage sheets').click();
+    await page.locator('[data-id="visual"] .pick-name').fill('Look');
+    await page.locator('#group-name').fill('Auburn 2');
+    await tb.fake.remoteSet('boards/visual', { ...visual, lock: true });
+    await page.locator('#group-ok').click();
+    await expect.poll(() => groups(tb)).toEqual({ g: { ...auburn(), name: 'Auburn 2' } });
+  });
+
+  for (const from of ['sheet menu', 'boards list'])
+    test(`a new sheet’s name survives a change elsewhere (${from})`, async ({ tb, page }) => {
+      await boot(tb);
+      if (from === 'boards list') await groupMenu(tb, 'Add a sheet');
+      else {
+        await openMenu(tb);
+        await item(menu(tb), 'Add a sheet').click();
+      }
+      await item(sub(tb), 'New empty sheet').click();
+      const input = page.locator('#sheet-sub input');
+      await input.fill('Costs');
+      await tb.fake.remoteSet('boards/visual', { ...visual, cards: [] });
+      await tb.fake.remoteSet('boards/late', boardDoc('Late', 5));
+      await expect(input).toHaveValue('Costs');
+      await expect(input).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(sub(tb)).toBeHidden();
+      // What changed meanwhile shows once the name is out of the way.
+      if (from === 'boards list') expect(await tb.boardNames()).toEqual(['Stem', 'Late']);
+      else await expect(row(tb, 'Visual')).toContainText('0 cards');
+    });
 
   test('taking out the last sheet removes the grouping', async ({ tb, page }) => {
     await boot(tb, auburn(ARCH));
@@ -441,6 +537,30 @@ test.describe('the lock', () => {
     await act(tb, 'Visual', 'Unlock this sheet');
     await expect(row(tb, 'Visual').locator('.row-lock')).toHaveCount(0);
     await boardsJson(tb);
+  });
+  test('a lock that fails is tried again, unless another was asked for since', async ({ tb }) => {
+    await boot(tb);
+    const fail = () =>
+      tb.fake.failNext({ op: 'db.set', code: 'unavailable', path: 'boards/visual' });
+    const locks = async () =>
+      (await tb.fake.writes()).filter((w) => w.status !== 'failed').map((w) => !!w.body?.lock);
+    await fail();
+    await act(tb, 'Visual', 'Lock this sheet');
+    await expect(tb.status).toHaveAttribute('data-kind', 'error');
+    await expect.poll(locks).toEqual([true]);
+    await expect(tb.status).toHaveAttribute('data-kind', 'saved');
+
+    await act(tb, 'Visual', 'Unlock this sheet');
+    await expect.poll(locks).toEqual([true, false]);
+    await fail();
+    await act(tb, 'Visual', 'Lock this sheet');
+    await expect(tb.status).toHaveAttribute('data-kind', 'error');
+    await act(tb, 'Visual', 'Lock this sheet');
+    await act(tb, 'Visual', 'Unlock this sheet');
+    await expect.poll(locks).toEqual([true, false, true, false]);
+    // Longer than the longest wait before a retry (3 s).
+    await tb.page.waitForTimeout(3200);
+    expect(await locks()).toEqual([true, false, true, false]);
   });
   const boardsJson = async (tb: Tether) =>
     expect
