@@ -469,7 +469,7 @@ test('a view-only board shows lanes but cannot change them', async ({ tb, page }
   await expect(page.locator('#add-lane')).toBeDisabled();
   await page.keyboard.press('l');
   await expect(hint(tb)).toBeHidden();
-  // The title takes no pointer here: the press goes to the canvas underneath.
+  // The title is part of the canvas here.
   await titleOf(tb, 'a').click({ force: true });
   await expect(titleInput(tb)).toBeHidden();
   await clickLine(tb, 400, 150);
@@ -587,5 +587,97 @@ test.describe('lane design (row 11D)', () => {
     await expect(lane(tb, 'a')).toHaveClass(/\bselected\b/);
     await tb.undo();
     await tb.expectSaved(BOARD, seeded);
+  });
+});
+
+test.describe('long titles (bug 71)', () => {
+  const LONG = 'Camera position and gaze are agreed with the whole team before we start filming';
+  const long = { id: 'l', title: LONG, at: 300 };
+  const box = async (tb: Tb) => (await titleInput(tb).boundingBox())!;
+  const overflow = (tb: Tb) =>
+    titleInput(tb).evaluate((el) => Math.max(el.scrollWidth - el.clientWidth, 0));
+
+  test('renaming hides the title and shows all of it in the field', async ({ tb, page }) => {
+    await bootBoard(tb, lanesBoard([long]));
+    const pill = (await titleOf(tb, 'l').boundingBox())!;
+    await titleOf(tb, 'l').click();
+    await expect(titleInput(tb)).toBeFocused();
+    await expect(titleOf(tb, 'l')).toBeHidden();
+    expect((await box(tb)).x).toBe(pill.x);
+    expect(await overflow(tb)).toBe(0);
+    await page.keyboard.press('Escape');
+    await expect(titleOf(tb, 'l')).toBeVisible();
+    // A short title keeps the field's least width, and typing widens it.
+    await titleOf(tb, 'l').click();
+    await page.keyboard.type('Build');
+    expect((await box(tb)).width).toBe(190);
+    await page.keyboard.type(' the whole set before anyone arrives');
+    expect((await box(tb)).width).toBeGreaterThan(190);
+    expect(await overflow(tb)).toBe(0);
+    await page.keyboard.press('Enter');
+    await expect(titleOf(tb, 'l')).toBeVisible();
+  });
+
+  test('the field stops at the window edge', async ({ tb, page }) => {
+    const vw = page.viewportSize()!.width;
+    const near = { ...long, at: vw - 300 };
+    const nearer = { ...long, id: 'm', at: vw - 100 };
+    await bootBoard(tb, lanesBoard([near, nearer], 'down'));
+    for (const id of ['l', 'm']) {
+      await titleOf(tb, id).click({ position: { x: 20, y: 12 } });
+      await expect(titleInput(tb)).toBeFocused();
+      const b = await box(tb);
+      expect(Math.round(b.x + b.width)).toBe(vw - 8);
+      expect(b.width).toBeGreaterThanOrEqual(190);
+      await page.keyboard.press('Escape');
+    }
+  });
+
+  test('on a sub-lane running left the field grows to the left', async ({ tb }) => {
+    const a = { id: 'a', title: 'Discovery', at: 100 };
+    const b = { id: 'b', title: 'Build', at: 900 };
+    const sub = { ...long, at: 500, parent: 'b', side: -1 };
+    await bootBoard(tb, lanesBoard([a, b, sub], 'down'));
+    const pill = (await titleOf(tb, 'l').boundingBox())!;
+    await titleOf(tb, 'l').click();
+    const f = await box(tb);
+    expect(Math.round(f.x + f.width)).toBe(Math.round(pill.x + pill.width));
+    expect(f.x).toBeLessThan(pill.x);
+    expect(await overflow(tb)).toBe(0);
+  });
+
+  test('a shortened title shows in full on hover, a short one does not', async ({ tb, page }) => {
+    await bootBoard(tb, lanesBoard([discovery, long]));
+    await titleOf(tb, 'l').hover();
+    await expect(titleOf(tb, 'l')).toHaveAttribute('title', LONG);
+    await titleOf(tb, 'a').hover();
+    await expect(titleOf(tb, 'a')).not.toHaveAttribute('title');
+    // Renamed to a short title, it has nothing more to show.
+    await titleOf(tb, 'l').click();
+    await page.keyboard.type('Short');
+    await page.keyboard.press('Enter');
+    await page.mouse.move(600, 600);
+    await titleOf(tb, 'l').hover();
+    await expect(titleOf(tb, 'l')).not.toHaveAttribute('title');
+  });
+
+  test('a view-only board shows it on hover too, and a drag from the title pans', async ({
+    tb,
+    page,
+  }) => {
+    await bootBoard(tb, lanesBoard([long]));
+    await tb.fake.revoke();
+    await tb.expectViewOnly();
+    await titleOf(tb, 'l').hover();
+    await expect(titleOf(tb, 'l')).toHaveAttribute('title', LONG);
+    const y = (await titleOf(tb, 'l').boundingBox())!.y;
+    await page.mouse.down();
+    await page.mouse.move(300, 400, { steps: 4 });
+    await page.mouse.up();
+    await expect
+      .poll(async () => (await titleOf(tb, 'l').boundingBox())!.y)
+      .toBeGreaterThan(y + 50);
+    await expect(titleOf(tb, 'l')).not.toBeFocused();
+    await expect(titleInput(tb)).toBeHidden();
   });
 });

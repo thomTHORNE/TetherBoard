@@ -111,7 +111,10 @@ body.resizing, body.resizing * { cursor: nwse-resize !important; }
 .lane.sub .lane-title { height: 22px; padding: 0 9px; border-radius: 11px; background: var(--canvas); color: var(--lane-sub-ink); box-shadow: inset 0 0 0 1.5px var(--lane-sub-edge); font-size: 12px; line-height: 22px; }
 .lane.selected .lane-title { box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--accent); }
 .lane.sub.selected .lane-title { box-shadow: inset 0 0 0 1.5px var(--lane-sub-edge), 0 0 0 2px var(--canvas), 0 0 0 4px var(--accent); }
-.app.readonly .lane-hit, .app.readonly .lane-title, .app.locked .lane-hit, .app.locked .lane-title { pointer-events: none; }
+.lane.renaming .lane-title { visibility: hidden; }
+.app.readonly .lane-hit, .app.locked .lane-hit { pointer-events: none; }
+/* Not editable, a title still takes the pointer, to show in full on hover; presses pan the board. */
+.app.readonly .lane-title, .app.locked .lane-title { cursor: inherit; }
 /* The placing guide: a dashed blue line, as on the mockup (row 11D). */
 #lane-guide { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed var(--accent); }
 #lane-guide.down { right: auto; top: 0; bottom: 0; width: 0; height: auto; border-top: 0; border-left: 2px dashed var(--accent); }
@@ -147,8 +150,12 @@ body.resizing, body.resizing * { cursor: nwse-resize !important; }
 }
 .lane-input-hint { position: fixed; z-index: 270; font-size: 12px; color: var(--muted); white-space: nowrap; pointer-events: none; }
 .lane-title-input {
-  position: fixed; z-index: 270; box-sizing: border-box; width: 190px; height: 30px; padding: 0 10px; border: 0; border-radius: 15px;
+  position: fixed; z-index: 270; box-sizing: border-box; width: 240px; height: 30px; padding: 0 10px; border: 0; border-radius: 15px;
   background: var(--pop); color: var(--fg); font: inherit; font-size: 13px; box-shadow: 0 0 0 2px var(--accent), var(--shadow-pop); outline: none;
+}
+/* Grows with its text, up to the window's edge (fitField). Elsewhere it is as wide as the widest title. */
+@supports (field-sizing: content) {
+  .lane-title-input { field-sizing: content; width: auto; min-width: 190px; }
 }
 /* A selected lane's tools: a 36 px bar, move handle, rename, divider, red delete (row 11D). */
 .lane-tools { position: fixed; z-index: 270; display: flex; align-items: center; gap: 2px; height: 36px; box-sizing: border-box; padding: 0 4px; border-radius: 8px; background: var(--pop); box-shadow: var(--shadow-pop); }

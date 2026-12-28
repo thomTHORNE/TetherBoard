@@ -20,6 +20,9 @@ const TITLE_TOP = 60;
 const HINT_GAP = 18;
 /** How far past the screen's edge an endless line is drawn. */
 const BLEED = 12;
+/** The title field's least width (`.lane-title-input` in app.css), and its gap to the window's edge. */
+const FIELD_MIN = 190;
+const FIELD_EDGE = 8;
 /** Pointer travel before a press on a lane becomes a drag. */
 const DRAG_START = 3;
 /** Pointer travel off a lane before a press on its + draws a sub-lane. */
@@ -157,6 +160,7 @@ export function renderLanes(): void {
     els.root.hidden = off;
     els.root.classList.toggle('sub', seg.depth > 0);
     els.root.classList.toggle('selected', store.selectedLane === lane.id);
+    els.root.classList.toggle('renaming', editing?.id === lane.id);
     if (els.title.textContent !== lane.title) els.title.textContent = lane.title;
     if (off) return;
     const thick = seg.depth > 0 ? 1.5 : 2;
@@ -334,6 +338,7 @@ function moveGuideTo(dir: LaneDir, at: number): void {
 
 function openInput(what: NonNullable<typeof editing>, value: string): void {
   editing = what;
+  markRenaming();
   const { input } = ui();
   input.value = value;
   input.hidden = false;
@@ -341,6 +346,11 @@ function openInput(what: NonNullable<typeof editing>, value: string): void {
   placeTools();
   input.focus();
   input.select();
+}
+
+/** Hides the title being renamed: the field stands in its place. */
+function markRenaming(): void {
+  laneEls.forEach((els, id) => els.root.classList.toggle('renaming', editing?.id === id));
 }
 
 function placeInput(): void {
@@ -361,6 +371,7 @@ function placeField(): void {
     const a = toScreen(Math.min(seg.from, seg.to), seg.o === 'h' ? 'x' : 'y');
     const span = seg.o === 'h' ? viewport.clientWidth : viewport.clientHeight;
     input.style.cssText = titleSpot(seg, a, editing.draft.side ?? 1, span);
+    fitField(runsLeft(seg, editing.draft.side));
     return;
   }
   if (editing.id === null) {
@@ -369,12 +380,36 @@ function placeField(): void {
       editing.dir === 'across'
         ? `left: 16px; top: ${c - 15}px`
         : `left: ${c + 8}px; top: ${TITLE_TOP}px`;
+    fitField(false);
     return;
   }
   const els = laneEls.get(editing.id);
   if (!els) return;
   const r = els.title.getBoundingClientRect();
-  input.style.cssText = `left: ${r.left}px; top: ${r.top + r.height / 2 - 15}px`;
+  const left = runsLeft(
+    laneSegments(dirOf(), lanesOf()).get(editing.id),
+    laneById(editing.id)?.side,
+  );
+  // The field is wider than the title: it keeps the edge the title keeps.
+  const x = left ? `left: ${r.right}px; transform: translateX(-100%)` : `left: ${r.left}px`;
+  input.style.cssText = `${x}; top: ${r.top + r.height / 2 - 15}px`;
+  fitField(left);
+}
+
+/** Whether a lane is a sub-lane running left, whose title keeps its right edge. */
+function runsLeft(seg: LaneSegment | undefined, side: number | undefined): boolean {
+  return seg?.o === 'h' && seg.depth > 0 && side === -1;
+}
+
+/** Stops the field, which grows with its text, at the window's edge; `left`: it grows leftwards. */
+function fitField(left: boolean): void {
+  const { input } = ui();
+  const r = input.getBoundingClientRect();
+  const room = left ? r.right - FIELD_EDGE : window.innerWidth - FIELD_EDGE - r.left;
+  input.style.maxWidth = `${Math.max(room, FIELD_MIN)}px`;
+  // Too close to the edge for even its least width: it moves inwards.
+  const short = Math.max(FIELD_MIN - room, 0);
+  if (short) input.style.marginLeft = `${left ? short : -short}px`;
 }
 
 /** Closes the title field, saving a non-blank title. */
@@ -415,6 +450,7 @@ function placeNote(): void {
 
 function closeInput(): void {
   editing = null;
+  markRenaming();
   const { input, guide, note } = ui();
   input.hidden = true;
   note.hidden = true;
@@ -642,6 +678,17 @@ export function initLanes(): void {
       renameLane(id);
     } else if (t.classList.contains('lane-hit') && id === store.selectedLane) pressLine(id, e);
     else if (t.classList.contains('lane-hit')) pressNew(id, e);
+  });
+  // A shortened title shows in full on hover. Measured here, so drawing never measures.
+  layer.addEventListener('pointerover', (e) => {
+    const t = e.target;
+    if (!(t instanceof HTMLElement) || !t.classList.contains('lane-title')) return;
+    if (t.scrollWidth > t.clientWidth) t.title = t.textContent;
+    else t.removeAttribute('title');
+  });
+  // Where lanes can't be edited a title is part of the canvas: a press doesn't focus it.
+  layer.addEventListener('mousedown', (e) => {
+    if (!canEdit()) e.preventDefault();
   });
   // The + sits in the layer, not in a lane: a press on it draws from the lane it is on.
   ui().plus.addEventListener('pointerdown', (e) => {
