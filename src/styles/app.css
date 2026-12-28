@@ -898,7 +898,8 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 }
 .mode-tip b { display: block; font-weight: 600; }
 .mode-tip span { color: #d6d4d0; }
-.app:not(.locked) .mode:has(#mode-read:is(:hover, :focus-visible)) + .mode-tip { display: block; }
+.app:is(:not(.locked), .grouped) .mode:has(#mode-read:is(:hover, :focus-visible)) + .mode-tip { display: block; }
+.app.grouped .mode-tip { width: 262px; }
 .lock-chip {
   display: none; flex: none; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px;
   background: var(--lock-soft); color: var(--lock-ink); font-size: 12.5px; font-weight: 500; white-space: nowrap;
@@ -992,6 +993,158 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .io-msg:empty { display: none; }
 .io-msg[data-kind="error"] { color: var(--danger); }
 .app.readonly #import-label { display: none; }
+
+/* Board sheets (docs/proposals/board-sheets.md; mockups 1-4b). The greys, blue and red are the mockups', read on white and on the panel. */
+:root { --sheet-muted: #6f6c67; --sheet-faint: #8b8883; --sheet-ink: var(--cmt-link); --sheet-danger: #b9423a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sheet-muted: #ada9a3; --sheet-faint: #8f8b85; --sheet-danger: #e8776f; } }
+:root[data-theme="dark"] { --sheet-muted: #ada9a3; --sheet-faint: #8f8b85; --sheet-danger: #e8776f; }
+.sheet-crumb { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; }
+.crumb-slash { color: var(--sheet-faint); margin: 0 1px 0 -3px; }
+.app.grouped .board-btn { min-width: 58px; }
+.app.grouped #board-name { min-width: 0; }
+/* The status gives way before the names: so much more that rounding never cuts a name. */
+.app.grouped .status { flex-shrink: 99999; }
+#sheet-name { overflow: hidden; text-overflow: ellipsis; }
+.sheet-ico { display: grid; flex: none; }
+.sheet-ico svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sheet-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-head { padding: 6px 10px 2px; font-size: 12px; font-weight: 600; color: var(--sheet-muted); }
+.sheet-pop { z-index: 265; max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; }
+.sheet-pop button { flex: none; white-space: nowrap; }
+.sheet-pop button > .sheet-ico:first-child { flex: none; }
+.sheet-pop .kb { color: var(--sheet-muted); }
+.sheet-pop button:hover, .sheet-pop button:focus-visible, .sheet-pop > button[aria-expanded="true"] { background: var(--accent-soft); color: var(--sheet-ink); }
+.sheet-pop button:disabled { background: transparent; color: var(--sheet-faint); cursor: default; }
+.sheet-pop .menu-danger:not(:disabled), .sheet-pop .menu-danger:not(:disabled):is(:hover, :focus-visible) { color: var(--sheet-danger); }
+#sheet-menu { width: 260px; }
+#sheet-menu > .sheet-head { display: none; }
+#sheet-sub { width: 222px; }
+#sheet-sub:has([data-key="rename"]) { width: 214px; }
+.sheet-list { display: flex; flex-direction: column; }
+.sheet-row { position: relative; min-height: 32px; border-radius: 5px; display: flex; align-items: center; gap: 8px; padding-right: 10px; }
+.sheet-row:hover { background: var(--hover); }
+.sheet-row.current { background: var(--accent-soft); color: var(--sheet-ink); }
+.sheet-row .sheet-go { flex: 1; min-width: 0; padding: 0 0 0 10px; }
+.sheet-row .sheet-go, .sheet-row .sheet-go:is(:hover, :focus-visible) { background: transparent; color: inherit; }
+.sheet-row .sheet-go:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sheet-go > .sheet-ico { color: var(--sheet-muted); }
+.sheet-row.current .sheet-go { font-weight: 600; }
+.sheet-row.current .sheet-go > .sheet-ico { color: inherit; }
+.sheet-row .row-lock, .sheet-open .row-lock, .pick .row-lock { margin-left: 0; vertical-align: 0; flex: none; }
+.sheet-count { font-size: 12px; color: var(--sheet-muted); white-space: nowrap; }
+/* The grip and the actions take the count's place under the pointer. */
+.sheet-acts { position: absolute; right: 6px; top: 0; height: 32px; display: flex; align-items: center; gap: 4px; opacity: 0; }
+.sheet-row:is(:hover, .dragging, :has(.sheet-more:is(:focus-visible, [aria-expanded="true"]))) .sheet-acts { opacity: 1; }
+.sheet-row:is(:hover, .dragging, :has(.sheet-more:is(:focus-visible, [aria-expanded="true"]))):has(.sheet-acts) .sheet-count { opacity: 0; }
+.sheet-row.dragging, .pick.dragging { background: var(--hover); }
+.sheet-grip { display: grid; flex: none; color: var(--sheet-faint); cursor: grab; touch-action: none; }
+.dragging .sheet-grip { cursor: grabbing; }
+.sheet-more, .row-group {
+  flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--sheet-muted); cursor: pointer;
+  display: grid; place-items: center;
+}
+.sheet-pop .sheet-more { width: 26px; height: 26px; padding: 0; border-radius: 4px; justify-content: center; display: grid; gap: 0; color: var(--sheet-muted); }
+.sheet-more:is(:hover, :focus-visible, [aria-expanded="true"]), .row-group:is(:hover, :focus-visible) { background: var(--accent-soft); color: var(--sheet-ink); outline: none; }
+.sheet-pop .row-edit { padding: 2px 4px; }
+.sheet-pop .row-confirm { width: 100%; }
+.sheet-pop button.mini { height: 28px; padding: 0 10px; border-radius: 6px; font-size: 13px; }
+.sheet-pop button.mini.danger.solid { background: var(--danger); color: #ffffff; }
+.sheet-pop button.mini.ok { background: var(--cmt-fill); color: var(--accent-ink); }
+.sheet-pop input[type="text"] {
+  height: 30px; width: 100%; min-width: 0; border-radius: 6px; border: 0; background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); padding: 0 8px; font: inherit;
+}
+.sheet-pop input[type="text"]:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 1px var(--accent); }
+/* In the boards list. */
+.row-group, .group-row > .sheet-more { opacity: 0; transition: opacity .12s; }
+.board-row:hover > :is(.row-group, .sheet-more), .row-group:focus-visible, .group-row > .sheet-more:is(:focus-visible, [aria-expanded="true"]) { opacity: 1; }
+.board-row { padding-right: 6px; }
+.board-row:has(.row-edit, .row-confirm) { padding-right: 0; }
+.group-fold {
+  flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 7px;
+}
+.group-fold .sheet-ico { color: var(--sheet-muted); }
+.group-fold .sheet-ico svg { width: 12px; height: 12px; }
+.group-fold[aria-expanded="false"] .sheet-ico { transform: rotate(-90deg); }
+.group-fold b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.group-fold small { flex: none; font-size: 12px; color: var(--sheet-muted); }
+.group-row .row-confirm { gap: 8px; padding: 10px; }
+.group-row .row-confirm p { color: var(--soft); }
+.group-row .row-confirm b { font-weight: 600; }
+.group-row:has(.row-confirm, .sheet-more[aria-expanded="true"]) { background: var(--hover); }
+.sheet-item { display: flex; }
+.sheet-open {
+  flex: 1; min-width: 0; height: 30px; margin-left: 22px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 8px;
+}
+.sheet-open:hover, .sheet-open.current { background: var(--hover); }
+.sheet-open .sheet-ico { color: var(--sheet-muted); }
+.sheet-open .sheet-ico svg { width: 13px; height: 13px; }
+.sheet-open small { font-size: 12px; font-weight: 400; color: var(--sheet-muted); }
+.sheet-open.current { color: var(--sheet-ink); font-weight: 500; }
+.sheet-open.current .sheet-ico { color: inherit; }
+#row-tip {
+  position: fixed; z-index: 290; padding: 6px 10px; border-radius: 8px; background: #2c2c2b; color: #fff; font-size: 12.5px; white-space: nowrap; pointer-events: none;
+}
+/* Group boards and Manage sheets take the list's place in the panel. */
+.board-panel[data-form] > :is(.board-list, .board-new, .board-io) { display: none; }
+.board-panel[data-form="group"] { width: min(400px, calc(100vw - 20px)); }
+.board-panel[data-form="manage"] { width: min(440px, calc(100vw - 20px)); }
+.group-form { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.group-form[hidden] { display: none; }
+.group-name { margin: 0 4px; padding: 2px 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+.group-name label { font-size: 12px; font-weight: 500; color: var(--sheet-muted); }
+.board-panel #group-name { height: 32px; font-weight: 600; }
+.group-rows { overflow-y: auto; min-height: 0; padding: 0 4px 6px; }
+.group-rows > * { flex: none; }
+.group-rows, .group-rows > div:has(> .pick) { display: flex; flex-direction: column; gap: 1px; }
+.group-heads { display: flex; justify-content: space-between; padding: 4px 10px 2px; font-size: 12px; font-weight: 500; color: var(--sheet-muted); }
+.group-heads span:last-child { width: 150px; }
+.pick { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 0 10px; border-radius: 6px; }
+label.pick { cursor: pointer; }
+.pick:has(.pick-name) { min-height: 34px; }
+.pick input[type="checkbox"] { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--cmt-fill); cursor: pointer; }
+.pick .pick-name[type="text"] { flex: none; width: 150px; }
+.pick-name:disabled { color: var(--sheet-faint); }
+.pick-board { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); }
+.pick.on .pick-board { color: var(--fg); }
+[data-form="manage"] .pick:has(.pick-name) .pick-board { font-size: 12.5px; color: var(--sheet-muted); }
+[data-form="manage"] label.pick { padding-left: 34px; }
+.pick-count { font-size: 12px; color: var(--sheet-muted); white-space: nowrap; }
+.group-form .menu-sep { height: 1px; margin: 4px 6px; background: var(--line); }
+.group-foot { flex: none; padding: 8px 14px 10px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 6px; }
+.group-foot span { flex: 1; font-size: 12px; line-height: 1.4; color: var(--sheet-muted); }
+.board-panel header span, .board-open small { color: var(--sheet-muted); }
+.board-panel .row-btn:not(:hover) { color: var(--sheet-muted); }
+.board-row.current .board-open b { color: var(--sheet-ink); }
+.board-panel .mini.ok { background: var(--cmt-fill); }
+.board-panel .mini.ok:hover { background: var(--accent-hover); }
+.board-panel .mini:not(.ok, .danger, :hover) { color: var(--sheet-muted); }
+.board-new { margin: 0; }
+.mini:disabled { opacity: .45; cursor: default; }
+/* A finger has no hover: the actions stay beside the count. */
+@media (pointer: coarse) {
+  .row-group, .group-row > .sheet-more, .board-panel .row-btn { opacity: 1; }
+  .sheet-acts, .sheet-row:hover .sheet-acts { position: static; opacity: 1; height: auto; }
+  .sheet-row:is(:hover, .dragging, :has(.sheet-more)):has(.sheet-acts) .sheet-count { opacity: 1; }
+}
+@media (max-width: 759px) {
+  /* Only the sheet's name fits (mockup 1, Phone). */
+  .app.grouped .bar-left { gap: 4px; }
+  .app.grouped .sheet-crumb { gap: 4px; }
+  .app.grouped #board-btn { flex: none; min-width: 0; width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .app.grouped #board-btn > :not(.brand) { display: none; }
+  .app.grouped .sheet-btn { height: 36px; min-width: 0; }
+  .app.grouped .status:is([data-kind="saved"], [data-kind="saving"]) { flex: none; width: 8px; min-width: 0; height: 8px; margin-left: 4px; padding: 0; line-height: 0; font-size: 0; }
+  .app.grouped .status:is([data-kind="saved"], [data-kind="saving"])::before { display: block; width: 8px; height: 8px; margin: 0; }
+  .app.grouped .lock-chip { width: 28px; padding: 0; justify-content: center; }
+  .app.grouped .lock-chip span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #sheet-menu { width: 300px; }
+  #sheet-menu > .sheet-head { display: block; }
+  .sheet-row, .sheet-row .sheet-go, #sheet-menu > button { min-height: 44px; height: 44px; }
+  .sheet-row:has(.row-edit, .row-confirm) { height: auto; }
+}
 
 /* Beside the empty board's invitation only: a board in use needs no lesson. */
 .hint {

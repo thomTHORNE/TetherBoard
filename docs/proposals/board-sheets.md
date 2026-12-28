@@ -1,6 +1,6 @@
 # Proposal: board sheets
 
-Status: **approved by the user 2026-12-28**: the breadcrumb and the screens, the saved format (section 3), decisions D1–D6 as recommended (section 5) and rows 27A–27C in `docs/workflow-map.md`. 27A is built (`docs/board-format.md` §11); nothing is visible until 27B.
+Status: **approved by the user 2026-12-28**: the breadcrumb and the screens, the saved format (section 3), decisions D1–D6 as recommended (section 5) and rows 27A–27C in `docs/workflow-map.md`. 27A and 27B are built (`docs/board-format.md` §11, `docs/architecture/modules.md` §5.31); search across sheets is 27C.
 
 Several boards can be grouped under one name and become the **sheets** of that board: "Auburn [visual]", "Auburn [architecture]" and "Suntorn" become the sheets Visual, Architecture and Suntorn of Auburn.
 

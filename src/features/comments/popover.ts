@@ -20,7 +20,8 @@ import { MAX_BOARD_BYTES } from '../../changes/changes';
 import { parseMarkdown } from '../../markdown/markdown';
 import { COMMENT_MAX } from '../../schema/constants';
 import type { Card, Comment } from '../../schema/types';
-import { canEdit, cardById, currentBody, minFrameOf, store } from '../../store/store';
+import { canEdit, cardById, currentBody, minFrameOf, openSheet, store } from '../../store/store';
+import { lockWords } from '../../lock/words';
 import { copyText } from '../../util/clipboard';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
@@ -495,7 +496,7 @@ function draw(card: Card): void {
   state.textContent = store.readOnly
     ? 'View only. You can read the comments here, not write.'
     : !edits
-      ? 'Locked for everyone. Switch to Edit to comment.'
+      ? lockWords(true, openSheet()).comments
       : 'Resolved by the Author. A new comment reopens it.';
   field.hidden = !edits;
   text.placeholder = !has

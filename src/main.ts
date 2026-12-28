@@ -30,6 +30,7 @@ import { initLinks } from './features/links/links';
 import { initFrames } from './features/frames/frames';
 import { initCards } from './features/cards/cards';
 import { initBoards } from './features/boards/boards';
+import { initSheets } from './features/sheets/sheets';
 import { startDb, startLocal } from './features/persistence/persistence';
 import {
   initEmptyNewButton,
@@ -107,6 +108,8 @@ initChanges();
 
 /* ---------- boards ---------- */
 initBoards();
+// New since v1: its own button and popups, and one more listener on the toast's Undo.
+initSheets();
 
 /* ---------- export / import ---------- */
 initIo();

@@ -16,6 +16,8 @@ export const MIN_KEY = 'tether-min-v1-';
 export const LENS_KEY = 'tether-lens';
 /** localStorage: this viewer's sidebar, `{ open, fold: ['links' | 'focus'] }`. One for every board. */
 export const SIDE_KEY = 'tether-side';
+/** localStorage: ids of the groupings this viewer folded in the boards list. */
+export const GROUP_FOLD_KEY = 'tether-group-fold';
 /** localStorage: id of the board opened last. */
 export const LAST_KEY = 'tether-last-board';
 /** localStorage prefix: `tether-seen-v1-<boardId>` holds the comments this viewer has seen. */

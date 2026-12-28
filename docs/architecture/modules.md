@@ -34,6 +34,7 @@ src/
   tidy/tidy.ts               layout, snapshot, restore, easing (pure)
   groups/groups.ts           groupings of boards: which hold, what to store (pure; added after v1, §3.16)
   sync/sync.ts               write-error, snapshot, local-store and board-order decisions (pure)
+  lock/                      lock.ts, words.ts: when a board is locked, and what the lock says (pure; added after v1, §3.12)
   store/store.ts             the one `store` object, its types and the selectors (`cardById`, `hasCard`, ...)
   features/
     shell/shell.ts           status line, toast
@@ -48,6 +49,7 @@ src/
     field/results.ts         the bar's text box and results list (the rules are in src/search/search.ts)
     history/history-ui.ts    undo/redo UI (the rules are in src/history/history.ts)
     tidy/tidy-ui.ts          tidy UI (the layout is in src/tidy/tidy.ts)
+    sheets/                  boards grouped as sheets: breadcrumb, menus, forms (added after v1, §5.31)
     global/global.ts         document/window-level listeners: outside press, shortcuts, resize, new-card buttons
   styles/app.css
 ```
@@ -362,6 +364,7 @@ export function laneStop(segs, id: string): string | null; // the lane where a s
 ```ts
 export function lockOf(doc: unknown): boolean;
 ```
+- `words.ts` (row 27B): `lockWords(locked, sheet)` gives every text about the lock; with a sheet it says "sheet" and names the board whose other sheets stay open.
 
 ### 3.13 `scanner`
 - Added after v1 (docs/workflow-map.md row 16, `docs/proposals/scanner.md`). Pure, no state. `travel.ts`: speed, limits, glide. `heat.ts`: a heatmap's scale and curve, what the crosshair's line lights and crosses, and the item under a point. `jump.ts`: the next item for an arrow key, and the one a press on a heatmap means. An item (`ScanItem`) is a card, or a tile standing for `n` cards. Tests: `tests/unit/scanner/`.
@@ -381,11 +384,20 @@ export function duplicateCards(board: Board, ids: Iterable<string>, newId: () =>
 ```
 
 ### 3.16 `groups`
-- Added after v1 (docs/workflow-map.md row 27A, `docs/proposals/board-sheets.md`). Pure, no state. `cleanGroup` is in `schema/group.ts`. Tests: `tests/unit/groups/`, e2e `groups`.
+- Added after v1 (docs/workflow-map.md row 27A, `docs/proposals/board-sheets.md`). Pure, no state. `cleanGroup` is in `schema/group.ts`. Tests: `tests/unit/groups/`, e2e `groups`, `sheets`.
 ```ts
 export function groupsFrom(docs: Iterable<readonly [id: string, data: unknown]>): Map<string, GroupEntry>;
 export function visibleGroups(groups: ReadonlyMap<string, GroupEntry>, hasBoard: (id: string) => boolean): GroupEntry[]; // oldest first; a board claimed twice goes to the older
 export function groupToStore(g: GroupDoc, hasBoard: (id: string) => boolean): GroupDoc | null; // null: no sheet left
+// Row 27B: the boards list and what the interface changes
+export function listEntries<B extends { id: string }>(...): ListEntry<B>[];  // a grouping stands where its oldest sheet stood
+export function sheetAfter(groups, hasBoard, gone: string): string | undefined; // the sheet to open when `gone` is deleted
+export function withoutSheet(g: GroupDoc, id: string): GroupDoc;
+export function renameSheet(g: GroupDoc, id: string, name: string): GroupDoc;
+export function moveSheet(g: GroupDoc, id: string, before: string | null): GroupDoc;
+export function applyForm(g: GroupDoc, name, sheets, shown): GroupDoc;       // keeps sheets added elsewhere while the form was open
+export function suggestBoardName(name: string): string;
+export function suggestSheetName(name: string, group: string): string;
 ```
 
 ## 4. Store
@@ -435,6 +447,8 @@ export function currentBody(): string;
 export function sortedBoards(): BoardEntry[];
 export function cardCount(b: BoardEntry): number;
 ```
+
+- **Groupings (row 27B):** `groupFold` holds the folded headings (localStorage `tether-group-fold`), and `groupHooks.changed` lets `features/persistence/groups.ts` ask for a redraw without importing the interface. Selectors: `shownGroups()`, `groupOf(boardId)`, `openSheet()`, `canGroup()` (may groupings be changed now: not view-only, and both lists confirmed by the store), `boardAfter(gone)` (what opens when the open board is deleted: another sheet, else the oldest board).
 
 Private feature state stays in its feature (only one module reads it): `hotPinEls` (pins), `cleanArm` (images), `popMode` (tags), `filterActive` (filter-ui), `pointers`/`pan`/`pinch`/`viewSaveTimer` (canvas), `hoverOutTimer` (links), `toastTimer` (shell), `ioMsgEl` (io), and the cached element lookups every feature keeps in a private `els()`/`cached` (v1 looked them up once at load). The expando caches of v1-map §1.1 kept their lifetimes: `_tagSig` (on the card element, cards), `_sig` (on `.pins`/`.pin-notes`, pins), `img.dataset.asset` (pins); `g.geo` became the typed `LinkEls.geo`. The write-only `animateCards.running` flag was dropped.
 
@@ -773,6 +787,7 @@ export function createBoard(name: string, quiet?: boolean): Promise<void>;
 export function renameBoard(id: string, raw: string): Promise<void>;
 export function deleteBoard(id: string): Promise<void>;
 ```
+- Row 27B: draws groupings through `features/sheets/rows.ts`; `createBoard` resolves with the new board's id; `boardLocked` is exported.
 - Risks: `renderBoardUI` returns early while the rename input has focus; `openBoard` order (flush, then replace, then `clearCanvas`, `syncAll`, `histReset`, hash, view); `createBoard('…', true)` leaves the board unsaved; db `delete()` (2693) is in `docs/runtime/README.md` since the Phase 1 review; `openBoard` leaves `tidyUndo` and the status alone (bugs 2, 46); `deleteBoard` drops pending edits before trying the delete and retries nothing (bugs 14, 47).
 
 ### 5.15 `features/io`
@@ -831,7 +846,7 @@ export function isRecord(v: unknown): v is Record<string, unknown>;   // truthy 
 
 ### 5.19 `main.ts`
 
-Boot only; v1's script ran as one IIFE at module scope now (same statement order). It imports `styles/app.css` first (the build puts it back in `<head>`), then calls `initTheme()` (new since v1, first so nothing is drawn in the wrong theme; §5.20), then, in v1's registration order: `initFrames()`, `initLinks()`, `initTidy()`, `initCards()`, `initTags()`, `initOutsidePress()`, `initHistory()`, `initFilter()`, `initBoards()`, `initIo()`, `initCleanImages()`, `initCanvas()`, `initNewCardButton()`, `initImages()`, `initEmptyNewButton()`, `initZoomControls()`, `initGlobal()`; then `setupDesktop()` (unawaited); then the initial `store.view`, `applyView()`, `syncAll()`; then the `claude.use` calls in the order `downloads`, `assets`, `db` (a missing `db` or a rejection runs `startLocal()`, otherwise `startDb(database)`), or `startLocal()` when `window.claude` is absent. Listener order matters only where two listeners share a target and event (`#viewport` `pointermove`: canvas, then `images`' `lastClient`; `window` `keydown` capture in frames vs bubble in global; the `document` capture `pointerdown`), but keeping the whole order is cheapest. The v1 lines each init stands for: frames 1516–1637, links incl. markers 1651–1845, tidy 1989–1990, cards 2163–2257, tags 2280–2383, outside press 2384, history 2460–2461, filter 2546–2565, boards 2641–2643 and 2779, io 2716 and 2744, clean-images 2743, canvas 2788–2833, `#new-card` 2836, images 2837–2859, `#empty-new` 2860, zoom 2861–2865, global 2866–2886.
+Boot only; v1's script ran as one IIFE at module scope now (same statement order). It imports `styles/app.css` first (the build puts it back in `<head>`), then calls `initTheme()` (new since v1, first so nothing is drawn in the wrong theme; §5.20), then, in v1's registration order: `initFrames()`, `initLinks()`, `initTidy()`, `initCards()`, `initTags()`, `initOutsidePress()`, `initHistory()`, `initFilter()`, `initBoards()`, `initSheets()` (row 27B), `initIo()`, `initCleanImages()`, `initCanvas()`, `initNewCardButton()`, `initImages()`, `initEmptyNewButton()`, `initZoomControls()`, `initGlobal()`; then `setupDesktop()` (unawaited); then the initial `store.view`, `applyView()`, `syncAll()`; then the `claude.use` calls in the order `downloads`, `assets`, `db` (a missing `db` or a rejection runs `startLocal()`, otherwise `startDb(database)`), or `startLocal()` when `window.claude` is absent. Listener order matters only where two listeners share a target and event (`#viewport` `pointermove`: canvas, then `images`' `lastClient`; `window` `keydown` capture in frames vs bubble in global; the `document` capture `pointerdown`), but keeping the whole order is cheapest. The v1 lines each init stands for: frames 1516–1637, links incl. markers 1651–1845, tidy 1989–1990, cards 2163–2257, tags 2280–2383, outside press 2384, history 2460–2461, filter 2546–2565, boards 2641–2643 and 2779, io 2716 and 2744, clean-images 2743, canvas 2788–2833, `#new-card` 2836, images 2837–2859, `#empty-new` 2860, zoom 2861–2865, global 2866–2886.
 
 ### 5.20 `features/theme`
 - New since v1 (no v1 lines). The colour theme: System, Light or Dark, cycled by `#theme-btn` in the action list, which names it in `#theme-name`. `app.css` reads `<html data-theme="light|dark">`; no attribute is System, where its `prefers-color-scheme` rule follows the OS live. The choice is the viewer's, kept in localStorage `tether-theme` (`'light'` or `'dark'`; System removes the key; any other value reads as System), never in a board document. Works the same in db and local mode, and in a view-only board.
@@ -940,6 +955,7 @@ export function initLanes(): void;
 ```ts
 export function initLockUI(): void;
 export function showLockNote(): void;   // only when locked, not view-only
+export function paintLockWords(): void; // the texts of src/lock/words.ts, for a board or a sheet
 export function hideLockNote(): void;
 ```
 
@@ -980,6 +996,14 @@ export function duplicate(ids: Iterable<string>): void;
 export function duplicateSelected(): void; // a toast when no card is selected
 export function initDuplicate(): void;
 ```
+
+### 5.31 `features/sheets`
+- Added after v1 (docs/workflow-map.md row 27B; `docs/proposals/board-sheets.md`, mockups 1–4b). Boards grouped as the sheets of one board: `sheets.ts` (breadcrumb `#sheet-crumb` and the sheet menu), `add-menu.ts` (Add a sheet), `rows.ts` (groupings in the boards list, "Group with other boards" and its tip), `forms.ts` (`#group-form`: group, and Manage sheets), `popup.ts` (`#sheet-menu` and `#sheet-sub`, one beside the other), `dom.ts` and `icons.ts` (shared parts), `actions.ts` (every change).
+- **What writes what.** Every change to a grouping goes through `changeGroup` and writes only `groups`. `actions.ts` writes a board in three cases: a never-saved board before it is grouped, the lock of a sheet, and Delete sheet, the only one that removes cards. A board is always written or deleted before the grouping.
+- `renderBoardUI()` calls `renderSheets()`, and a change from the store reaches it through `groupHooks`. An open menu is redrawn in place and keeps its focus; an open form is not redrawn, and `applyForm` merges what changed meanwhile.
+- Without `canGroup()` the menu only switches sheets. A locked sheet can't be renamed or deleted, but can be moved, taken out and unlocked.
+- Names are set with `textContent` or `value` only.
+- Tests: e2e `sheets`; unit `groups/list`, `lock/words`.
 
 ## 6. Cross-cutting risks
 
