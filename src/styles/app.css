@@ -535,14 +535,15 @@ textarea:focus { outline: none; background: var(--hover); box-shadow: 0 0 0 3px 
 .md-task[aria-checked="true"] { background: var(--done); border-color: var(--done); }
 .md-task[aria-checked="true"] svg { opacity: 1; }
 .md-task:disabled { cursor: default; }
+/* A clamped description fills what the card leaves it, three lines at least; the fade is the last 55% of three lines. */
 .card.clamped:not(.desc-open) .desc-view {
-  max-height: calc(1.5em * 3); flex: none; overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent); mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  min-height: calc(1.5em * 3); flex: 1 1 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.475em), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 2.475em), transparent);
 }
 .card.clamped.desc-edit .desc-more { display: none; }
 .card.clamped:not(.desc-open) .desc:not(:focus) {
-  max-height: calc(1.5em * 3); flex: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent); mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  min-height: calc(1.5em * 3); flex: 1 1 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.475em), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 2.475em), transparent);
 }
 .desc-more {
   display: none; align-self: flex-start; align-items: center; gap: 3px; height: 20px; margin: -2px 0 0 20px; padding: 0 4px;
