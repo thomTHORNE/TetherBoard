@@ -1,7 +1,7 @@
 // Storage keys and the db collection are behaviour (CLAUDE.md → Hard
 // requirements): v1's saved data lives under exactly these names.
 
-/** localStorage: `{ boards: { <id>: <body> } }`. */
+/** localStorage: `{ boards: { <id>: <body> }, groups?: { <id>: <grouping> } }`. */
 export const LOCAL_KEY = 'tether-boards-v2';
 /** localStorage: the single-board format before v2; read once for migration, never written. */
 export const OLD_LOCAL_KEY = 'tether-board-v1';
@@ -24,3 +24,5 @@ export const SEEN_KEY = 'tether-seen-v1-';
 export const IMG_KEY = 'tether-img-';
 /** db collection; one document per board at `boards/<id>`. */
 export const BOARDS_COLLECTION = 'boards';
+/** db collection; one document per grouping of boards at `groups/<id>`. */
+export const GROUPS_COLLECTION = 'groups';

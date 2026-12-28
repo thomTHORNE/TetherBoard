@@ -44,6 +44,7 @@ import { sleep } from '../../util/async';
 import { stopLaneEditing } from '../lanes/lanes-ui';
 import { noticeRemoved } from '../comments/removed';
 import { renderComments } from '../comments/popover';
+import { loadLocalGroups, watchGroups } from './groups';
 
 interface PersistenceEls {
   app: HTMLElement;
@@ -411,6 +412,7 @@ export function startLocal(): void {
   store.sync = { mode: 'local' };
   const parsed = parseLocalStore(lsGet(LOCAL_KEY), lsGet(OLD_LOCAL_KEY));
   store.localStore = parsed;
+  loadLocalGroups();
   // v1-quirk: `{"boards": null}` passes parseLocalStore and throws here, after
   // `sync` and `localStore` are set and before finishLoad (bug 9). The list is
   // filled one entry at a time (not from entriesFromLocal) so that a body whose
@@ -418,6 +420,7 @@ export function startLocal(): void {
   Object.keys(parsed.boards).forEach((id) => {
     store.boards.set(id, entryFromDoc(id, parsed.boards[id]));
   });
+  store.boardsConfirmed = true;
   // Not awaited, as in v1 (v1-map section 7, T16).
   finishLoad();
 }
@@ -457,6 +460,7 @@ export function startDb(database: DB): void {
       );
       const hadCurrent = !!(store.currentId && store.boards.has(store.currentId));
       store.boards = next;
+      if (!snap.metadata.fromCache) store.boardsConfirmed = true;
       if (!store.loaded) {
         finishLoad();
         return;
@@ -491,6 +495,7 @@ export function startDb(database: DB): void {
     },
     (err: unknown) => {
       clearTimeout(timer);
+      store.boardsConfirmed = false;
       // Before load, fall back to local first; a permission error then also
       // makes the local boards view-only.
       if (!store.loaded) startLocal();
@@ -501,4 +506,5 @@ export function startDb(database: DB): void {
       else setStatus('error', 'Live sync stopped, reload to reconnect');
     },
   );
+  watchGroups(database);
 }

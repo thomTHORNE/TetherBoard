@@ -13,6 +13,7 @@ Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `co
 - The app never rejects a document. It repairs it on load (`clean()`) and silently drops what it can't use. Check section 8 for what gets dropped.
 - A board with `"lock": true` is locked by the user (section 4). Change nothing on it: tell the user and wait until they switch it to Edit. Never add or remove `lock` yourself.
 - Cards can carry a conversation between the user and you (section 5, Comment). Read `comments`, and answer with the op `addComment` (section 7a). When you write a whole board, keep every comment exactly as it is.
+- Boards can be grouped as the sheets of one board, by a separate document at `groups/<id>` (section 11). The boards themselves don't change.
 - Put `"contributed": true` on every card you add when you write a whole board (section 5, Card). The change inbox does it for you.
 - Keep every card's `num` unique and `seq` at least as large as the biggest `num`.
 - Keep the document well under 256 KiB.
@@ -27,7 +28,7 @@ Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `co
 | Document path | `boards/<id>` |
 | Document body | a JSON object: the board (section 4) |
 | Board list | every document in the collection is one board, sorted by `createdAt` ascending, then by `name` |
-| Local fallback | outside Claude the same bodies are stored in `localStorage` key `tether-boards-v2` as `{"boards": {"<id>": <body>}}` |
+| Local fallback | outside Claude the same bodies are stored in `localStorage` key `tether-boards-v2` as `{"boards": {"<id>": <body>}}`, with groupings beside them under `groups` |
 
 ### Ids
 
@@ -551,6 +552,40 @@ The Export button writes one JSON file with every board, and Import reads it. It
 | `format` | `1`. |
 | `exportedAt` | ISO 8601 time. |
 | `boards` | Array of `{id, name, createdAt, cards, seq, frames, links}`. Import gives each board a new id unless the exported id is free and matches `[A-Za-z0-9_-]{1,64}`, and always sets a new `createdAt`. A name that is already taken gets ` (imported)` added. |
+| `groups` | Optional, left out when no board is grouped. The groupings (section 11), oldest first, each with its `id`, and only with sheets that are in `boards`. Import makes a new grouping of each from the boards it imported, under a new id, leaves out sheets that aren't in the file, and never changes an existing grouping. A board an existing grouping already lists stays with that one. A name another grouping has gets ` (imported)` added. An import that stops partway groups nothing. |
 | `images` | Optional map of asset id to data URL. |
 
 Import refuses files over 96 MiB and files with no boards.
+
+## 11. Groupings: boards as sheets
+
+A document at `groups/<id>` (constant `GROUPS_COLLECTION`) groups boards under one name: they are the **sheets** of that board. It holds no cards. Each sheet stays a board of its own at `boards/<id>`, with its own name, lock, card numbers and size limit, so everything above applies to it unchanged. The app stores and exports groupings; its interface does not show them yet.
+
+```json
+{
+  "name": "Auburn",
+  "createdAt": 1798460000000,
+  "sheets": [
+    { "id": "3f9a1c07be", "name": "Visual" },
+    { "id": "77b0e2d41a", "name": "Architecture" }
+  ]
+}
+```
+
+| Field | Type | Meaning |
+|---|---|---|
+| `name` | string, 1–80 | The name of the grouped board. Blank becomes `Untitled board` |
+| `createdAt` | number (ms) | When it was grouped. Anything but a finite number counts as 0 |
+| `sheets` | array | The sheets, in order |
+| `sheets[].id` | string | The id of a document in `boards` |
+| `sheets[].name` | string, 1–80 | The sheet's name. The board's own `name` is separate and stays as it is. Blank becomes `Untitled sheet` |
+
+- Reading repairs and never writes: entries without a string id are dropped, and a repeated board keeps its first place. Unknown keys are dropped at the next change.
+- A sheet whose board doesn't exist is not shown, but stays stored until the grouping is next changed.
+- A board belongs to one grouping. If two list it, the older one (`createdAt`, then id) has it.
+- A grouping without sheets is deleted, not stored empty.
+- Writes are whole documents and the last writer wins. There is no change inbox for groupings: read the document just before you change it.
+- **Change groupings only when the user asks.** To find the sheets that belong with a board, look for its id in `groups`.
+- Never delete a board to ungroup it. Delete the `groups` document, or take the entry out.
+
+Schema: `docs/schema/group.schema.json`.
