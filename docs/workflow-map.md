@@ -147,3 +147,13 @@ Requested by the user after opening the Stem board. Saved descriptions stay the 
 | 26A | Descriptions: fenced code blocks, tables with whole words that scroll sideways when too wide, links to files shown by their label, `####` headings and `---` rules; comments get the same | Light | Only how saved text is drawn: no format, saving or sync change | Agreed | [#61](https://github.com/thomTHORNE/TetherBoard/pull/61) |
 | 26B | Clicking a formatted description puts the caret where the click was, not at the end | Light | Interaction only: no format, saving or sync change | Agreed | [#61](https://github.com/thomTHORNE/TetherBoard/pull/61) |
 | 26C | A shortened description fills a card resized taller, line by line, and "Show more" hides once the whole description fits | Light | Only how a description is drawn in its card: the card's saved size, the format, saving and sync stay the same | Agreed | [#64](https://github.com/thomTHORNE/TetherBoard/pull/64) |
+
+## Board sheets (proposed 2026-12-28)
+
+Design: `docs/proposals/board-sheets.md`, mockups on the canvas "TetherBoard board sheets". The user approved the screens on 2026-12-28. The saving format (a new `groups` collection; board documents don't change) and decisions D1–D6 need the user's approval. Each row starts after the one before it merges.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 27A | Board sheets: saving format (`groups`), reading, writing and sync of groupings, local storage, export and import, board format doc, schema, Claude guide | Medium | A new saved document beside the boards, and changes to loading and import; one reviewer checks that no grouping action writes a board. Not full: a mistake can lose a grouping, not cards | Proposed | |
+| 27B | Sheets interface: breadcrumb and sheet menu, grouped boards list, group, manage and ungroup, lock wording, design pass against 1–4b | Medium | Adds, takes out and deletes sheets; one reviewer checks that only Delete sheet can remove cards | Proposed | |
+| 27C | Search finds cards on the other sheets of the open board, design pass against 5 | Light | Only reads boards in memory: no format, saving or sync change | Proposed | |
