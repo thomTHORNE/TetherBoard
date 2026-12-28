@@ -91,17 +91,34 @@ function contentHeight(el: HTMLElement): number {
   return h;
 }
 
-/** Sizes a textarea to its content (no-op while hidden); a description also sets `.clamped` on its card past three lines. */
+/** Sizes a textarea to its content (no-op while hidden); a description also sets `.clamped` on its card (setClamped). */
 export function autosize(t: HTMLTextAreaElement): void {
   if (t.offsetParent === null) return;
   t.style.height = 'auto';
   const h = contentHeight(t);
   t.style.height = h + 'px';
-  if (t.classList.contains('desc')) {
-    const lh = parseFloat(getComputedStyle(t).lineHeight) || 20;
-    // A description is always inside its card (createCardEl).
-    (t.closest('.card') as Element).classList.toggle('clamped', h > lh * 3 + 2);
+  // A description is always inside its card (createCardEl).
+  if (t.classList.contains('desc')) setClamped(t.closest('.card') as HTMLElement, t, h);
+}
+
+/**
+ * Sets `.clamped` on the card when its description, `h` px tall, is past three
+ * lines and taller than the room the clamped card leaves it: a card resized
+ * past its text shows it all and needs no "Show more". The room is read with
+ * the card clamped and closed; a card without a saved height leaves three
+ * lines, and a description being typed is not clamped, so neither is read.
+ */
+function setClamped(el: HTMLElement, box: HTMLElement, h: number): void {
+  const lh = parseFloat(getComputedStyle(box).lineHeight) || 20;
+  let clamped = h > lh * 3 + 2;
+  if (clamped && el.style.minHeight && document.activeElement !== box) {
+    const open = el.classList.contains('desc-open');
+    el.classList.add('clamped');
+    el.classList.remove('desc-open');
+    clamped = h > box.clientHeight + 1;
+    el.classList.toggle('desc-open', open);
   }
+  el.classList.toggle('clamped', clamped);
 }
 
 /** Opens or collapses the card's description. */
@@ -118,7 +135,8 @@ export function toggleDesc(el: HTMLElement, open: boolean): void {
  * Draws the description's formatted view (only when its text changed) and
  * shows it in place of the textarea when there is text. A description being
  * edited is left alone unless `blurred` (its focusout, where focus has not
- * moved yet). Past three lines the view clamps the card, as the textarea does.
+ * moved yet). Past three lines the view clamps the card, as the textarea does
+ * (setClamped).
  */
 function renderDesc(el: HTMLElement, card: Card, blurred = false): void {
   // Every card element has both (createCardEl).
@@ -132,10 +150,7 @@ function renderDesc(el: HTMLElement, card: Card, blurred = false): void {
     view._mdSrc = card.desc;
     renderMarkdown(view, parseMarkdown(card.desc), !canEdit());
   }
-  if (md && view.offsetParent !== null) {
-    const lh = parseFloat(getComputedStyle(view).lineHeight) || 20;
-    el.classList.toggle('clamped', contentHeight(view) > lh * 3 + 2);
-  }
+  if (md && view.offsetParent !== null) setClamped(el, view, contentHeight(view));
 }
 
 /** Swaps the formatted view for the textarea and puts the caret at the end of the text. */
@@ -332,7 +347,6 @@ export function updateCardEl(card: Card): HTMLElement {
   (el.querySelector('.from') as HTMLElement).hidden = card.contributed !== true;
   autosize(title);
   autosize(desc);
-  renderDesc(el, card);
   el.classList.toggle('done', card.done);
   const st = cardStatus(card);
   el.classList.toggle('st-focus', st === 'focus');
@@ -354,6 +368,8 @@ export function updateCardEl(card: Card): HTMLElement {
   renderTags(el, card);
   renderTab(el, card);
   renderImage(el, card);
+  // After the tags and the image, which take room from a clamped description.
+  renderDesc(el, card);
   el.classList.toggle('match', matchesFilter(card, store.filterKeys));
   return el;
 }
@@ -573,6 +589,7 @@ export function startResize(
     card.h = Math.round(Math.max(60, h0 + (ev.clientY - sy) / store.view.k));
     sizeCardEl(el, card);
     el.querySelectorAll('textarea').forEach(autosize);
+    renderDesc(el, card);
     renderLinks(new Set([id]));
   };
   const up = (): void => {
