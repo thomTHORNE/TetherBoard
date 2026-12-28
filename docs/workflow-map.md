@@ -146,3 +146,4 @@ Requested by the user after opening the Stem board. Saved descriptions stay the 
 |---|---|---|---|---|---|
 | 26A | Descriptions: fenced code blocks, tables with whole words that scroll sideways when too wide, links to files shown by their label, `####` headings and `---` rules; comments get the same | Light | Only how saved text is drawn: no format, saving or sync change | Agreed | [#61](https://github.com/thomTHORNE/TetherBoard/pull/61) |
 | 26B | Clicking a formatted description puts the caret where the click was, not at the end | Light | Interaction only: no format, saving or sync change | Agreed | [#61](https://github.com/thomTHORNE/TetherBoard/pull/61) |
+| 26C | A shortened description fills a card resized taller, line by line, and "Show more" hides once the whole description fits | Light | Only how a description is drawn in its card: the card's saved size, the format, saving and sync stay the same | Proposed | |
