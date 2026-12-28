@@ -702,7 +702,7 @@ export function addFilter(key: string): void;
 export function removeFilter(key: string): void;
 ```
 
-**`features/field` (`results.ts`)**, added after v1 (docs/workflow-map.md row 14A; design `docs/proposals/toolbar.md` §5, mockup Desktop 3). The text box's keys and the results list in `#filter-menu`. What a text finds, and in which order, is `search()` in `src/search/search.ts` (pure).
+**`features/field` (`results.ts`)**, added after v1 (docs/workflow-map.md row 14A; design `docs/proposals/toolbar.md` §5, mockup Desktop 3). The text box's keys and the results list in `#filter-menu`. What a text finds, and in which order, is `search()` in `src/search/search.ts` (pure). On a board with other sheets (row 27C) it also gets their cards, read from the stored boards (`cardsOf`, once per stored body), lists them after everything found on the open sheet, and `goToSheet` opens the sheet before it goes to the card.
 - State: R `state`, `boards`, `currentId`, `filterKeys`, `filterTags`. Private: `els`, `active` (the highlighted row's id), `wasEmpty`, `full` (categories shown in full). Nothing is saved.
 - Rows are `.filter-opt` buttons; `data-key` is the row's id: a filter's key, or `card:`, `frame:`, `lane:`, `link:`, `note:`, `board:`, `goto:` with an id, or `more:` with a category's label.
 - Going somewhere is the owner's function: `goToCard`, `goToFrame`, `goToLane`, `goToLink`, `flashPin`, `openBoard`.

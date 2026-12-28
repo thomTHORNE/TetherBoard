@@ -599,6 +599,98 @@ test('a sheet deleted in another tab: the next sheet opens', async ({ tb }) => {
   expect(await tb.fake.writes()).toEqual([]);
 });
 
+test.describe('search', () => {
+  const input = (tb: Tether) => tb.page.locator('#filter-input');
+  const find = async (tb: Tether, text: string) => {
+    await input(tb).click();
+    await input(tb).fill(text);
+  };
+  const heads = (tb: Tether) => tb.page.locator('#filter-menu h3');
+  const far = boardDoc('Suntorn', 4, [
+    cardDoc('s1', 1, 0, 0, 'Watch'),
+    cardDoc('a1', 2, 4000, 3000, 'Host of faces'),
+  ]);
+
+  test('finds cards on the other sheets, and Enter opens the sheet at the card', async ({
+    tb,
+    page,
+  }) => {
+    // Its id is also a card's on the open sheet: the sheet decides which is meant.
+    await boot(tb, auburn(), {
+      'boards/suntorn': far,
+      'boards/stem': boardDoc('Stem', 1, [cardDoc('x', 1, 0, 0, 'Host outside')]),
+    });
+    await find(tb, 'host');
+    await expect(heads(tb)).toHaveText(['Architecturethis sheet', 'Suntorn']);
+    const rows = page.locator('#filter-menu .filter-opt');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(1)).toContainText('#2 Host of faces');
+    await expect(rows.nth(1).locator('.filter-verb')).toHaveText('open sheet');
+    await expect(page.locator('#filter-menu .filter-foot')).toHaveText(
+      'Every sheet of Auburn is searched · Enter goes there',
+    );
+    await find(tb, '#1');
+    await expect(page.locator('#filter-menu .filter-foot')).toContainText('#12 goes to card 12');
+    await find(tb, 'host');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(crumb(tb)).toHaveText('Suntorn');
+    await expect(tb.card('a1')).toHaveClass(/selected/);
+    await expect(tb.card('a1')).toBeInViewport();
+    expect(await tb.fake.writes()).toEqual([]);
+  });
+
+  test('an edit just made is saved before the sheet changes, and is found from there', async ({
+    tb,
+    page,
+  }) => {
+    await boot(tb);
+    await tb.typeTitle('a1', ' archive');
+    await find(tb, 'watch');
+    await page.keyboard.press('Enter');
+    await expect(crumb(tb)).toHaveText('Suntorn');
+    await find(tb, 'archive');
+    await expect(heads(tb)).toHaveText(['Architecture']);
+    await page.locator('#filter-menu .filter-opt').click();
+    await expect(crumb(tb)).toHaveText('Architecture');
+    await expect(tb.card('a1')).toHaveClass(/selected/);
+  });
+
+  test('on a phone the sheet’s name stands above its cards', async ({ tb, page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await boot(tb);
+    await find(tb, 'watch');
+    const head = (await heads(tb).boundingBox())!;
+    const first = (await page.locator('#filter-menu .filter-opt').first().boundingBox())!;
+    expect(first.y).toBeGreaterThanOrEqual(head.y + head.height);
+    expect(first.x).toBeLessThan(head.x + 10);
+  });
+
+  test('a card that is gone from the sheet by then is not gone to', async ({ tb, page }) => {
+    await boot(tb);
+    await find(tb, 'watch');
+    await tb.fake.remoteSet('boards/suntorn', boardDoc('Suntorn', 4));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#filter-menu')).toContainText('Nothing matches');
+    await expect(crumb(tb)).toHaveText('Architecture');
+  });
+
+  test('names are text; an ungrouped board searches itself, as before', async ({ tb, page }) => {
+    const evil = '<img src=x>';
+    await boot(tb, { ...auburn(ARCH, { id: 'suntorn', name: evil }), name: evil });
+    await find(tb, 'watch');
+    await expect(heads(tb)).toHaveText([evil]);
+    await expect(page.locator('#filter-menu .filter-foot')).toContainText(evil);
+    await expect(page.locator('img[src="x"]')).toHaveCount(0);
+    await tb.fake.remoteDelete('groups/g');
+    await find(tb, 'watch ');
+    await expect(page.locator('#filter-menu')).toContainText('Nothing matches');
+    await find(tb, 'host');
+    await expect(heads(tb)).toHaveText(['Cards']);
+    await expect(page.locator('#filter-menu .filter-foot')).toContainText('#12 goes to card 12');
+  });
+});
+
 test('view only: sheets switch, and nothing that changes a grouping is offered', async ({
   tb,
   page,
