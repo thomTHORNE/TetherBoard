@@ -552,7 +552,7 @@ The Export button writes one JSON file with every board, and Import reads it. It
 | `format` | `1`. |
 | `exportedAt` | ISO 8601 time. |
 | `boards` | Array of `{id, name, createdAt, cards, seq, frames, links}`. Import gives each board a new id unless the exported id is free and matches `[A-Za-z0-9_-]{1,64}`, and always sets a new `createdAt`. A name that is already taken gets ` (imported)` added. |
-| `groups` | Optional, left out when no board is grouped. The groupings (section 11), oldest first, each with its `id`, and only with sheets that are in `boards`. Import makes a new grouping of each from the boards it imported, under a new id, leaves out sheets that aren't in the file, and never changes an existing grouping. A name another grouping has gets ` (imported)` added. |
+| `groups` | Optional, left out when no board is grouped. The groupings (section 11), oldest first, each with its `id`, and only with sheets that are in `boards`. Import makes a new grouping of each from the boards it imported, under a new id, leaves out sheets that aren't in the file, and never changes an existing grouping. A board an existing grouping already lists stays with that one. A name another grouping has gets ` (imported)` added. An import that stops partway groups nothing. |
 | `images` | Optional map of asset id to data URL. |
 
 Import refuses files over 96 MiB and files with no boards.

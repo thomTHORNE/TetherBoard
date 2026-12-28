@@ -420,6 +420,7 @@ export function startLocal(): void {
   Object.keys(parsed.boards).forEach((id) => {
     store.boards.set(id, entryFromDoc(id, parsed.boards[id]));
   });
+  store.boardsConfirmed = true;
   // Not awaited, as in v1 (v1-map section 7, T16).
   finishLoad();
 }
@@ -459,6 +460,7 @@ export function startDb(database: DB): void {
       );
       const hadCurrent = !!(store.currentId && store.boards.has(store.currentId));
       store.boards = next;
+      if (!snap.metadata.fromCache) store.boardsConfirmed = true;
       if (!store.loaded) {
         finishLoad();
         return;
@@ -493,6 +495,7 @@ export function startDb(database: DB): void {
     },
     (err: unknown) => {
       clearTimeout(timer);
+      store.boardsConfirmed = false;
       // Before load, fall back to local first; a permission error then also
       // makes the local boards view-only.
       if (!store.loaded) startLocal();

@@ -26,6 +26,7 @@ beforeEach(() => {
   store.boards = new Map(['a', 'b', 'c'].map((id) => [id, board(id)]));
   store.groups = new Map();
   store.groupsReady = false;
+  store.boardsConfirmed = true;
   store.groupQueue = Promise.resolve();
   store.readOnly = false;
   store.localStore = { boards: {} };
@@ -105,6 +106,15 @@ describe('in the db', () => {
     control.failListeners('unavailable');
     await expect(changeGroup('h', () => doc('X', 'a'))).rejects.toThrow();
     expect(control.writes()).toEqual([]);
+  });
+
+  it('refuses while the board list is not confirmed, so no sheet is lost', async () => {
+    const control = await start({ docs: { 'groups/g': doc('Auburn', 'a', 'late') } });
+    store.boardsConfirmed = false;
+    store.boards = new Map();
+    await expect(changeGroup('g', (g) => ({ ...g!, name: 'New' }))).rejects.toThrow();
+    expect(control.writes()).toEqual([]);
+    expect(control.serverDocs('groups')).toEqual({ g: doc('Auburn', 'a', 'late') });
   });
 
   it('ignores the db once the boards fell back to localStorage', async () => {

@@ -90,7 +90,7 @@ Outside Claude, groupings go under a new top-level key `groups` in `tether-board
 - A board never saved so far is saved before it is grouped.
 - Taking out or deleting the last sheet deletes the grouping.
 
-Groupings can be changed once the store has confirmed them; a cached copy is only shown. If `groups` can't be read, boards show as separate, the grouping controls stay off, and boards keep saving. It must not trigger the switch to local storage that a failing `boards` subscription does.
+Groupings can be changed once the store has confirmed both them and the board list, or a board still to arrive would count as gone; a cached copy is only shown. If `groups` can't be read, boards show as separate, the grouping controls stay off, and boards keep saving. It must not trigger the switch to local storage that a failing `boards` subscription does.
 
 **Export file.** An optional `groups` array, each entry the document plus its `id`; `format` stays `1`, and older versions ignore it. Import maps sheet ids to the ids the imported boards got, leaves out boards that weren't imported, and adds " (imported)" to a taken name. It never changes an existing grouping: each imported one gets a new id.
 
@@ -128,7 +128,7 @@ Known bugs nearby: 14 and 47 (a board delete that fails) now also apply to Delet
 | Row | What | Workflow |
 |---|---|---|
 | 27A | Saving format, reading and writing groupings, local storage, export and import, docs and schema. Nothing visible yet | Medium |
-| 27B | Breadcrumb, boards list, grouping, managing, ungrouping, lock wording; design pass against 1–4b | Medium |
+| 27B | Breadcrumb, boards list, grouping, managing, ungrouping, lock wording, saving a never-saved board before it is grouped; design pass against 1–4b | Medium |
 | 27C | Search across sheets; design pass against 5 | Light |
 
 Each row starts after the one before it merges. Dark and phone are drawn only for the breadcrumb and its menu; 27B shows the user the other forms in dark and on a phone in its design pass.

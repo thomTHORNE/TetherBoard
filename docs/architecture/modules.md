@@ -410,7 +410,9 @@ export interface LinkEls {
 }
 export interface Store {
   multi: Set<string>; filterTags: FilterTag[]; filterKeys: Set<string>;
-  boards: Map<string, BoardEntry>; currentId: string | null; meta: BoardMeta; state: Board; view: View;
+  boards: Map<string, BoardEntry>; boardsConfirmed: boolean;
+  groups: Map<string, GroupEntry>; groupsReady: boolean; groupQueue: Promise<void>;
+  currentId: string | null; meta: BoardMeta; state: Board; view: View;
   selected: Selection; hoverCard: string | null; hoverLink: string | null; dragCardId: string | null; resizingId: string | null;
   connecting: Connecting | null; readOnly: boolean; loaded: boolean; sync: SyncMode; localStore: LocalStore;
   lastSavedJson: string | null; dirty: boolean; writing: boolean; again: boolean;
@@ -488,7 +490,7 @@ export function startDb(database: DB): void;   // DB from types/claude.d.ts
 
 #### `groups.ts`
 - Added after v1 (docs/workflow-map.md row 27A). Reads and writes groupings, apart from the boards: it writes no board and never touches the status or view-only mode. `startLocal` calls `loadLocalGroups()`, `startDb` ends with `watchGroups(db)`, which does nothing once the app runs on localStorage.
-- State: W `groups`, `groupsReady` (false until the store confirmed them, and after a listener error), `groupQueue` (changes run one at a time), `localStore.groups`.
+- State: R `boardsConfirmed` (set by `startDb` and `startLocal`, cleared by a listener error: a partial board list must not prune sheets); W `groups`, `groupsReady` (false until the store confirmed them, and after a listener error), `groupQueue` (changes run one at a time), `localStore.groups`.
 ```ts
 export function loadLocalGroups(): void;
 export function watchGroups(db: DB): void;

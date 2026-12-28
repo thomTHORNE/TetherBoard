@@ -133,18 +133,20 @@ function isImportFile(v: unknown): v is ImportFile {
 /**
  * Groups the imported boards as they were in the file; `ids` maps the file's
  * board ids to the imported ones. Every grouping is a new one, so an existing
- * one never changes. Returns false if a grouping could not be written.
+ * one never changes, and a board one already lists (it was deleted, and this
+ * import brings it back) is left to it. Returns false if a grouping could not be written.
  */
 async function importGroups(src: unknown, ids: ReadonlyMap<string, string>): Promise<boolean> {
   if (!Array.isArray(src)) return true;
   const names = new Set([...store.groups.values()].map((g) => g.name));
+  const listed = new Set([...store.groups.values()].flatMap((g) => g.sheets.map((s) => s.id)));
   const at = Date.now();
   let i = 0;
   for (const raw of src as unknown[]) {
     const g = cleanGroup(raw);
     const sheets = g.sheets.flatMap((s) => {
       const id = ids.get(s.id);
-      return id === undefined ? [] : [{ id, name: s.name }];
+      return id === undefined || listed.has(id) ? [] : [{ id, name: s.name }];
     });
     if (!sheets.length) continue;
     const suffix = ' (imported)';

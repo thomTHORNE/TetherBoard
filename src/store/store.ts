@@ -138,6 +138,8 @@ export interface Store {
   filterTags: FilterTag[];
   filterKeys: Set<string>;
   boards: Map<string, BoardEntry>;
+  /** Whether `boards` is the whole list: not a cached copy, and still followed. */
+  boardsConfirmed: boolean;
   /** Groupings of boards as stored; `visibleGroups` (groups/groups.ts) says which hold. */
   groups: Map<string, GroupEntry>;
   /** Whether groupings are read and may be changed. */
@@ -219,6 +221,7 @@ export const store: Store = {
   filterTags: [],
   filterKeys: new Set(),
   boards: new Map(),
+  boardsConfirmed: false,
   groups: new Map(),
   groupsReady: false,
   groupQueue: Promise.resolve(),

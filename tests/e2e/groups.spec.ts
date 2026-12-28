@@ -102,6 +102,41 @@ test('import groups the new boards under their new ids and leaves the existing g
   expect(await fake.serverDocs('boards')).toMatchObject({ visual, arch, stem });
 });
 
+test('import: a board two groupings of the file claim stays with the first', async ({ tb }) => {
+  const fake = await boot(tb);
+  const claim = (name: string) => ({ name, sheets: [{ id: 'new', name: 'Stem' }] });
+  await importFile(tb, jsonFile('b.json', file([claim('First'), claim('Second')])));
+  await expect(ioMsg(tb)).toHaveText('Imported 2 boards.');
+  const ages = Object.values(await fake.serverDocs('groups')).map((g) => [g.name, g.createdAt]);
+  expect(ages).toEqual([
+    ['First', FIXED_NOW],
+    ['Second', FIXED_NOW + 1],
+  ]);
+});
+
+test('import brings back a deleted board: the grouping that still lists it has it, with no copy', async ({
+  tb,
+}) => {
+  const kept = { ...auburn, sheets: [{ id: 'new', name: 'Stem' }] };
+  const fake = await boot(tb, { 'groups/g': kept });
+  await importFile(tb, jsonFile('b.json', file([{ id: 'g', ...kept }])));
+  await expect(ioMsg(tb)).toHaveText('Imported 2 boards.');
+  expect(await fake.serverDocs('groups')).toEqual({ g: kept });
+});
+
+test('once live sync stopped, groupings are not changed; importing boards still works', async ({
+  tb,
+}) => {
+  const fake = await tb.boot({
+    hash: 'b-visual',
+    claude: { db: { docs: { ...boards, 'groups/g': auburn } } },
+  });
+  await fake.failListeners('unavailable');
+  await importFile(tb, jsonFile('b.json', file([{ ...auburn, id: 'g' }])));
+  await expect(ioMsg(tb)).toHaveText('Imported 2 boards, but not how they were grouped.');
+  expect(await fake.serverDocs('groups')).toEqual({ g: auburn });
+});
+
 test('a grouping that can’t be written: the boards are imported, and it says so', async ({
   tb,
 }) => {

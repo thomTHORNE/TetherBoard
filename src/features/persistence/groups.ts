@@ -63,7 +63,9 @@ async function writeGroup(
   id: string,
   change: (g: GroupDoc | undefined) => GroupDoc | null,
 ): Promise<void> {
-  if (store.readOnly || !store.groupsReady) throw new Error('Groupings can\u2019t be changed now');
+  // Without the whole board list, a board still to arrive would count as gone.
+  if (store.readOnly || !store.groupsReady || !store.boardsConfirmed)
+    throw new Error('Groupings can\u2019t be changed now');
   const old = store.groups.get(id);
   const next = change(old);
   const doc = next && groupToStore(next, (b) => store.boards.has(b));

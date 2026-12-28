@@ -126,7 +126,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 - `clean()` drops unknown fields on every save.
 - `v1-quirk` behaviour is pinned by tests.
 - Screenshots compare in CI only; `__snapshots__` files are megabytes.
-- The change inbox is a second db listener (`boards/<id>/changes`), only in db mode, not view-only; tests that count listeners expect it.
+- In db mode there are three db listeners: `boards`, `groups`, and the change inbox `boards/<id>/changes` (not when view-only). Tests that count listeners expect them.
 - A parked remote body is merged against `pendingRemote.base` (the board as saved when it was parked), not `lastSavedJson`; the user's side wins conflicts (`sync/merge.ts`).
 - A remote body can't take away `contributed`: `keepMarks` (`sync/contributed.ts`) puts a lost mark back and saves it once. On a locked board it stays in memory until the save that unlocks it, so a reload before that loses it.
 - Undo never touches comments: `commit` ignores a change to comments alone, and applying a snapshot keeps the comments of every card that exists now (`keepComments`). Code that changes comments (`change()` in `features/comments/popover.ts`) calls `histCheckpoint()` right after, or a card deleted within 500 ms comes back without the newest one.
