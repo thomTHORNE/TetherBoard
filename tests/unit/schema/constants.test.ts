@@ -15,6 +15,7 @@ import {
 } from '../../../src/schema/constants';
 import {
   BOARDS_COLLECTION,
+  GROUPS_COLLECTION,
   IMG_KEY,
   LAST_KEY,
   LOCAL_KEY,
@@ -72,6 +73,7 @@ describe('storage keys and db path', () => {
 
   it('BOARDS_COLLECTION is the collection v1 opens (v1 has no constant for it)', () => {
     expect(BOARDS_COLLECTION).toBe('boards');
+    expect(GROUPS_COLLECTION).toBe('groups'); // added after v1 (row 27A)
     // Every db call in the app names the collection through the constant (or,
     // for the change inbox, through changesPath(), which builds on the same
     // 'boards/' prefix), so these are the only places the path can drift.
@@ -87,6 +89,8 @@ describe('storage keys and db path', () => {
     };
     walk(join(import.meta.dirname, '../../../src'));
     expect(calls.length).toBeGreaterThan(0);
-    expect(new Set(calls)).toEqual(new Set(['BOARDS_COLLECTION', 'changesPath']));
+    expect(new Set(calls)).toEqual(
+      new Set(['BOARDS_COLLECTION', 'GROUPS_COLLECTION', 'changesPath']),
+    );
   });
 });

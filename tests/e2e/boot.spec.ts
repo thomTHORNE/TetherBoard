@@ -128,9 +128,7 @@ test.describe('db mode', () => {
     expect(await tb.statusLog()).toEqual([STATUS.opening, STATUS.loading, STATUS.saved]);
     expect(await fake.useCalls()).toEqual(['desktop', 'downloads', 'assets', 'db']);
     // The empty cached snapshot is ignored; the confirmed one loads the board.
-    const boards = (await fake.deliveries()).filter(
-      (d) => 'collection' in d && d.collection === 'boards',
-    );
+    const boards = (await fake.deliveries()).filter((d) => d.collection === 'boards');
     expect(boards).toEqual([
       {
         listener: 1,
