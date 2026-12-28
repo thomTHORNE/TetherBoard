@@ -45,8 +45,8 @@ Design: `docs/proposals/agent-change-inbox.md`. Step 0 (a spike on the real plat
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
-| 9 | Change inbox: agents write small change documents; the open app applies them on top of local state, saves, then acknowledges | Full | Changes saving and sync and adds a saved db path; a mistake loses user or agent edits | Agreed | [#64](https://github.com/thomTHORNE/TetherBoard/pull/64) |
-| 10 | Merge parked remote bodies instead of replacing local state (fixes bug 50) | Full | Changes how remote bodies replace local state; bug 50 is a data-loss bug | Agreed | [#64](https://github.com/thomTHORNE/TetherBoard/pull/64) |
+| 9 | Change inbox: agents write small change documents; the open app applies them on top of local state, saves, then acknowledges | Full | Changes saving and sync and adds a saved db path; a mistake loses user or agent edits | Agreed | |
+| 10 | Merge parked remote bodies instead of replacing local state (fixes bug 50) | Full | Changes how remote bodies replace local state; bug 50 is a data-loss bug | Agreed | |
 
 ## Design fixes: match the approved mockups (planned 2026-12-13)
 
