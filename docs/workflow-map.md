@@ -45,8 +45,8 @@ Design: `docs/proposals/agent-change-inbox.md`. Step 0 (a spike on the real plat
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
-| 9 | Change inbox: agents write small change documents; the open app applies them on top of local state, saves, then acknowledges | Full | Changes saving and sync and adds a saved db path; a mistake loses user or agent edits | Agreed | |
-| 10 | Merge parked remote bodies instead of replacing local state (fixes bug 50) | Full | Changes how remote bodies replace local state; bug 50 is a data-loss bug | Agreed | |
+| 9 | Change inbox: agents write small change documents; the open app applies them on top of local state, saves, then acknowledges | Full | Changes saving and sync and adds a saved db path; a mistake loses user or agent edits | Agreed | [#64](https://github.com/thomTHORNE/TetherBoard/pull/64) |
+| 10 | Merge parked remote bodies instead of replacing local state (fixes bug 50) | Full | Changes how remote bodies replace local state; bug 50 is a data-loss bug | Agreed | [#64](https://github.com/thomTHORNE/TetherBoard/pull/64) |
 
 ## Design fixes: match the approved mockups (planned 2026-12-13)
 
@@ -146,4 +146,4 @@ Requested by the user after opening the Stem board. Saved descriptions stay the 
 |---|---|---|---|---|---|
 | 26A | Descriptions: fenced code blocks, tables with whole words that scroll sideways when too wide, links to files shown by their label, `####` headings and `---` rules; comments get the same | Light | Only how saved text is drawn: no format, saving or sync change | Agreed | [#61](https://github.com/thomTHORNE/TetherBoard/pull/61) |
 | 26B | Clicking a formatted description puts the caret where the click was, not at the end | Light | Interaction only: no format, saving or sync change | Agreed | [#61](https://github.com/thomTHORNE/TetherBoard/pull/61) |
-| 26C | A shortened description fills a card resized taller, line by line, and "Show more" hides once the whole description fits | Light | Only how a description is drawn in its card: the card's saved size, the format, saving and sync stay the same | Agreed | |
+| 26C | A shortened description fills a card resized taller, line by line, and "Show more" hides once the whole description fits | Light | Only how a description is drawn in its card: the card's saved size, the format, saving and sync stay the same | Agreed | [#64](https://github.com/thomTHORNE/TetherBoard/pull/64) |
