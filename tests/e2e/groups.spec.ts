@@ -1,6 +1,6 @@
 // Groupings of boards (docs/proposals/board-sheets.md section 3): export and
 // import carry them, and neither they nor their failures touch a board.
-// Nothing in the interface shows them yet (workflow map row 27B).
+// The interface to them is in sheets.spec.ts.
 import { readFileSync } from 'node:fs';
 import { boardDoc, cardDoc, expect, FIXED_NOW, KEYS, STATUS, test, type Tether } from './fixtures';
 import { clickExport, importFile, ioMsg, jsonFile } from './helpers/media';
@@ -36,9 +36,7 @@ test('grouped boards load, edit and save as before, and the grouping is not rewr
   tb,
 }) => {
   const fake = await boot(tb, { 'groups/g': auburn });
-  await expect(tb.boardName).toHaveText('Auburn [visual]');
-  await tb.openBoardPanel();
-  expect(await tb.boardNames()).toEqual(['Auburn [visual]', 'Auburn [architecture]', 'Stem']);
+  await expect(tb.boardName).toHaveText('Auburn');
   await tb.typeTitle('v1', '!');
   await tb.leaveField();
   await tb.expectSaved('visual', boardDoc('Auburn [visual]', 1, [cardDoc('v1', 1, 0, 0, 'Look!')]));

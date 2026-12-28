@@ -219,8 +219,10 @@ export type FakeClaudeControl = {
   /** Another viewer deletes a document. */
   remoteDelete(path: string): void;
   /** The store answers: every listener still on the cache gets its first
-   * confirmed snapshot, and later listeners start confirmed. Idempotent. */
-  confirm(): void;
+   * confirmed snapshot, and later listeners start confirmed. Idempotent.
+   * With `collection`, only that collection's listeners hear it: the rest wait
+   * for a `confirm()` without one. */
+  confirm(collection?: string): void;
   /** Switch holding of new writes on or off. Already-held writes stay held
    * until `releaseWrites`. */
   holdWrites(on: boolean): void;
@@ -236,9 +238,10 @@ export type FakeClaudeControl = {
   failNext(spec: FailureSpec): void;
   /** Drop every queued failure. */
   clearFailures(): void;
-  /** Deliver a terminal error to every live listener's error callback.
+  /** Deliver a terminal error to the error callback of every live listener, or
+   * of one collection's.
    * Returns how many listeners it ended. */
-  failListeners(code: FakeDbErrorCode, message?: string): number;
+  failListeners(code: FakeDbErrorCode, message?: string, collection?: string): number;
   /** The view loses the store: every listener gets a terminal `revoked`,
    * unconfirmed writes fail with `revoked`, and every later db call fails
    * with `revoked`. */

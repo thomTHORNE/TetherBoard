@@ -25,6 +25,7 @@ import { toggleSidebar } from '../sidebar/sidebar';
 import { escapeComments, placeComments, toggleComments } from '../comments/popover';
 import { openActions } from '../field/action-list';
 import { deleteLane, laneEscape, startPlacing } from '../lanes/lanes-ui';
+import { closeInnerPopup } from '../sheets/popup';
 import { query } from '../../util/dom';
 
 /**
@@ -39,7 +40,14 @@ export function initOutsidePress(): void {
     (e) => {
       closeTagPopOnOutsidePress(e.target);
       const target = e.target as Node | null; // a document listener only sees Node targets; v1 passed it unchecked, so no narrowing
-      if (!boardPanel.hidden && !boardPanel.contains(target) && !boardBtn.contains(target))
+      // A menu opened from the panel lies outside it.
+      const inPopup = target instanceof Element && !!target.closest('.sheet-pop');
+      if (
+        !boardPanel.hidden &&
+        !boardPanel.contains(target) &&
+        !boardBtn.contains(target) &&
+        !inPopup
+      )
         closeBoardPanel();
     },
     true,
@@ -76,6 +84,7 @@ export function initGlobal(): void {
     const typing = a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT');
     if (e.key === 'Escape') {
       if (store.editingTag) closeTagPop();
+      else if (closeInnerPopup()) return;
       else if (!boardPanel.hidden) closeBoardPanel();
       else if (closeFrameMenu() || closeStatusMenu() || escapeComments()) return;
       else if (store.annotating && !typing) setAnnotating(null);

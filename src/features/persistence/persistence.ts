@@ -23,13 +23,13 @@ import {
 import { keepMarks } from '../../sync/contributed';
 import { mergeBoards } from '../../sync/merge';
 import {
+  boardAfter,
   canEdit,
   cardById,
   currentBody,
   frameById,
   inboxHooks,
   lockedNow,
-  sortedBoards,
   store,
 } from '../../store/store';
 import { savedStatus, setStatus } from '../shell/shell';
@@ -45,6 +45,7 @@ import { stopLaneEditing } from '../lanes/lanes-ui';
 import { noticeRemoved } from '../comments/removed';
 import { renderComments } from '../comments/popover';
 import { loadLocalGroups, watchGroups } from './groups';
+import { paintLockWords } from '../lock/lock-ui';
 
 interface PersistenceEls {
   app: HTMLElement;
@@ -216,12 +217,7 @@ export function applyEditable(): void {
     else el.removeAttribute('aria-current');
   }
   query('#lock-toggle', HTMLButtonElement).disabled = store.readOnly || !store.loaded;
-  query('#lock-toggle-text', HTMLElement).textContent = locked
-    ? 'Edit (unlock the board)'
-    : 'Read (lock the board)';
-  query('#actions-foot', HTMLElement).textContent = locked
-    ? 'Locked for everyone: Make and Arrange are off until Edit'
-    : 'A key runs its row \u00b7 Space searches \u00b7 \u2191 \u2193 Enter also work \u00b7 Esc closes';
+  paintLockWords();
   if (!locked) query('#lock-note', HTMLElement).hidden = true;
   query('#new-card', HTMLButtonElement).disabled = off || !store.loaded;
   query('#tidy', HTMLButtonElement).disabled = off || !store.loaded;
@@ -479,8 +475,8 @@ export function startDb(database: DB): void {
         busy: !!(store.dirty || store.writing || interacting()),
       });
       if (action.kind === 'reopen') {
+        const first = boardAfter(store.currentId);
         store.currentId = null;
-        const first = sortedBoards()[0];
         if (first) openBoard(first.id);
         else createBoard('Untitled board', true);
         return;
@@ -503,7 +499,11 @@ export function startDb(database: DB): void {
       const code =
         err !== null && typeof err === 'object' ? (err as Partial<DbError>).code : undefined;
       if (code === 'revoked' || code === 'not_granted') setReadOnly(true);
-      else setStatus('error', 'Live sync stopped, reload to reconnect');
+      else {
+        setStatus('error', 'Live sync stopped, reload to reconnect');
+        // The list just lost what changes a grouping.
+        renderBoardUI();
+      }
     },
   );
   watchGroups(database);

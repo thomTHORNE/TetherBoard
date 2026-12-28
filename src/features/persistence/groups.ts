@@ -5,7 +5,7 @@ import type { DB } from '../../types/claude';
 import type { GroupDoc } from '../../schema/types';
 import { GROUPS_COLLECTION, LOCAL_KEY } from '../../schema/keys';
 import { groupsFrom, groupToStore } from '../../groups/groups';
-import { store } from '../../store/store';
+import { canGroup, groupHooks, store } from '../../store/store';
 import { lsSet } from '../../util/storage';
 
 // `groups` in the local store as an object; anything else counts as none.
@@ -18,6 +18,7 @@ function localGroups(): Record<string, unknown> {
 export function loadLocalGroups(): void {
   store.groups = groupsFrom(Object.entries(localGroups()));
   store.groupsReady = true;
+  groupHooks.changed();
 }
 
 /** Follows the groupings in the db. If they can't be read, boards show as separate and `groupsReady` stays false. */
@@ -33,9 +34,12 @@ export function watchGroups(db: DB): void {
         store.groups = groupsFrom(snap.docs.map((d) => [d.id, d.data()] as const));
         // A cached copy may be old: enough to show, not to change.
         if (!snap.metadata.fromCache) store.groupsReady = true;
+        groupHooks.changed();
       },
       () => {
-        if (inDb()) store.groupsReady = false;
+        if (!inDb()) return;
+        store.groupsReady = false;
+        groupHooks.changed();
       },
     );
   } catch {
@@ -64,8 +68,7 @@ async function writeGroup(
   change: (g: GroupDoc | undefined) => GroupDoc | null,
 ): Promise<void> {
   // Without the whole board list, a board still to arrive would count as gone.
-  if (store.readOnly || !store.groupsReady || !store.boardsConfirmed)
-    throw new Error('Groupings can\u2019t be changed now');
+  if (!canGroup()) throw new Error('Groupings can\u2019t be changed now');
   const old = store.groups.get(id);
   const next = change(old);
   const doc = next && groupToStore(next, (b) => store.boards.has(b));

@@ -359,15 +359,15 @@ export function createFakeClaudeRuntime(
     }
   };
 
-  const confirm = (): void => {
-    live = true;
+  const confirm = (collection?: string): void => {
+    if (!collection) live = true;
     persist(); // the page has now seen the whole store
     if (!reachable) {
       reachable = true;
       for (const w of pending.filter((p) => p.waiting)) settleWrite(w);
     }
     for (const l of listeners) {
-      if (l.dead || l.confirmed) continue;
+      if (l.dead || l.confirmed || (collection && l.collection !== collection)) continue;
       l.confirmed = true;
       l.started = true;
       const snap = nextSnapshot(l);
@@ -790,8 +790,10 @@ export function createFakeClaudeRuntime(
     clearFailures: () => {
       failures = [];
     },
-    failListeners: (code: string, message?: string) => {
-      const ended = listeners.filter((l) => !l.dead);
+    failListeners: (code: string, message?: string, collection?: string) => {
+      const ended = listeners.filter(
+        (l) => !l.dead && (!collection || l.collection === collection),
+      );
       for (const l of ended) terminate(l, makeError(code, message));
       return ended.length;
     },

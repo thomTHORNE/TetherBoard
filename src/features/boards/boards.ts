@@ -6,10 +6,12 @@ import { LAST_KEY, LOCAL_KEY, VIEW_KEY, BOARDS_COLLECTION } from '../../schema/k
 import { clean } from '../../schema/clean';
 import { bodyOf } from '../../schema/body';
 import {
+  boardAfter,
   cardCount,
   currentBody,
   inboxHooks,
   lockedNow,
+  shownGroups,
   sortedBoards,
   store,
 } from '../../store/store';
@@ -33,6 +35,11 @@ import { uid } from '../../util/id';
 import { lsRemove, lsSet } from '../../util/storage';
 import { sleep } from '../../util/async';
 import { plural } from '../../util/text';
+import { listEntries } from '../../groups/groups';
+import { closeForm, formOpen } from '../sheets/forms';
+import { closePopup, popupAnchor, holdRedraw } from '../sheets/popup';
+import { groupButton, groupRows, hideTip } from '../sheets/rows';
+import { renderSheets } from '../sheets/sheets';
 
 interface BoardsEls {
   boardBtn: HTMLButtonElement;
@@ -72,20 +79,32 @@ export function renderBoardUI(): void {
   boardBtn.title = store.currentId
     ? 'Board: ' + store.meta.name + ' (switch board)'
     : 'Switch board';
-  if (boardPanel.hidden) return;
+  // In a grouping, its name takes the board's place and the sheet gets its own button.
+  renderSheets();
+  if (boardPanel.hidden || formOpen()) return;
   // A rebuild would replace the rename input under the user's cursor.
   const typing = boardList.querySelector('.row-edit input');
   if (
     store.boardEdit &&
-    store.boardEdit.kind === 'rename' &&
+    (store.boardEdit.kind === 'rename' || store.boardEdit.kind === 'group-rename') &&
     typing &&
     typing === document.activeElement
   )
     return;
-  const list = sortedBoards();
+  // So would a new sheet's name lose the row its menu belongs to.
+  if (boardPanel.contains(popupAnchor('sheet-sub')) && holdRedraw()) return;
+  // The rows a menu or the tooltip points at are about to be replaced.
+  if (boardPanel.contains(popupAnchor('sheet-sub'))) closePopup('sheet-sub');
+  hideTip();
+  const list = listEntries(sortedBoards(), shownGroups());
   query('#board-count', HTMLElement).textContent = plural(list.length, 'board', 'boards');
   boardList.textContent = '';
-  list.forEach((b) => {
+  list.forEach((entry) => {
+    if ('group' in entry) {
+      boardList.append(...groupRows(entry.group));
+      return;
+    }
+    const b = entry.board;
     const li = document.createElement('li');
     li.className = 'board-row' + (b.id === store.currentId ? ' current' : '');
     const name = b.id === store.currentId ? store.meta.name : b.name;
@@ -173,6 +192,9 @@ export function renderBoardUI(): void {
         openBoard(b.id);
       });
       li.appendChild(open);
+      // Also on a locked board: grouping changes nothing in it.
+      const group = groupButton(b.id);
+      if (group) li.append(group);
       if (!store.readOnly && !boardLocked(b)) {
         const ren = document.createElement('button');
         ren.type = 'button';
@@ -202,7 +224,7 @@ export function renderBoardUI(): void {
 }
 
 /** Whether a board is locked: the open one by its meta, any other by its stored body. */
-function boardLocked(b: BoardEntry): boolean {
+export function boardLocked(b: BoardEntry): boolean {
   return b.id === store.currentId ? lockedNow() : lockOf(b.data);
 }
 
@@ -212,7 +234,7 @@ export function placeBoardPanel(): void {
   const r = boardBtn.getBoundingClientRect();
   boardPanel.style.left =
     Math.min(Math.max(8, r.left), window.innerWidth - boardPanel.offsetWidth - 8) + 'px';
-  boardPanel.style.top = r.bottom + 8 + 'px';
+  boardPanel.style.top = r.bottom + 7 + 'px';
 }
 
 /** Opens the board panel (not before the board list has loaded). */
@@ -220,6 +242,7 @@ export function openBoardPanel(): void {
   if (!store.loaded) return;
   const { boardBtn, boardPanel } = els();
   store.boardEdit = null;
+  closeForm();
   boardPanel.hidden = false;
   boardBtn.setAttribute('aria-expanded', 'true');
   renderBoardUI();
@@ -231,6 +254,9 @@ export function closeBoardPanel(): void {
   const { boardBtn, boardPanel } = els();
   if (boardPanel.hidden) return;
   boardPanel.hidden = true;
+  closeForm();
+  closePopup('sheet-sub');
+  hideTip();
   boardBtn.setAttribute('aria-expanded', 'false');
   store.boardEdit = null;
 }
@@ -277,9 +303,9 @@ export async function openBoard(id: string): Promise<void> {
 
 /**
  * Adds an empty board and opens it. A `quiet` board stays unsaved (nothing is
- * written) until its first edit.
+ * written) until its first edit. Resolves with its id once it is open.
  */
-export function createBoard(name: string, quiet?: boolean): Promise<void> {
+export function createBoard(name: string, quiet?: boolean): Promise<string> {
   // Not async: the entry is added and openBoard starts synchronously, and the
   // returned promise is openBoard's chained once, as in v1.
   const id = uid();
@@ -292,6 +318,7 @@ export function createBoard(name: string, quiet?: boolean): Promise<void> {
   });
   return openBoard(id).then(() => {
     if (!quiet) scheduleSave();
+    return id;
   });
 }
 
@@ -328,13 +355,17 @@ export async function renameBoard(id: string, raw: string): Promise<void> {
 
 /**
  * Deletes a board (its document, or its local entry, and its saved view). If
- * it was open, the first remaining board opens, or a new empty one.
+ * it was open, the next sheet of its board opens, else the first remaining
+ * board, or a new empty one. Resolves with whether the board is gone.
  */
-export async function deleteBoard(id: string): Promise<void> {
+export async function deleteBoard(id: string): Promise<boolean> {
   store.boardEdit = null;
   const b = store.boards.get(id);
-  if (!b) return;
-  if (boardLocked(b)) return renderBoardUI();
+  if (!b) return true;
+  if (boardLocked(b)) {
+    renderBoardUI();
+    return false;
+  }
   if (id === store.currentId) {
     // v1-quirk: the pending save is dropped before the delete is tried, so if
     // the delete fails the board stays with its unsaved edits never written
@@ -357,7 +388,7 @@ export async function deleteBoard(id: string): Promise<void> {
     // v1-quirk: the retry is a no-op, so a transient failure shows "Not
     // saved, retrying" while nothing retries; the board stays listed.
     handleWriteError(err, () => {});
-    return;
+    return false;
   }
   if (id === store.currentId) inboxHooks.removed();
   store.boards.delete(id);
@@ -366,12 +397,13 @@ export async function deleteBoard(id: string): Promise<void> {
   forgetSeen(id);
   if (id === store.currentId) {
     store.currentId = null;
-    const next = sortedBoards()[0];
+    const next = boardAfter(id);
     if (next) await openBoard(next.id);
     else await createBoard('Untitled board', true);
   }
   renderBoardUI();
   savedStatus();
+  return true;
 }
 
 /**

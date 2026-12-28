@@ -2,7 +2,8 @@
 // the Edit/Read switch, the action list row and the refusal note. What a lock
 // stops is decided by `canEdit()` (row 13A); `applyEditable()` paints the
 // switch, the row and the chip, so a lock from another tab shows too.
-import { lockedNow, store } from '../../store/store';
+import { lockedNow, openSheet, store } from '../../store/store';
+import { lockWords } from '../../lock/words';
 import { query } from '../../util/dom';
 import type { Point } from '../../schema/types';
 import { grabBoard, isBackground } from '../canvas/canvas';
@@ -29,6 +30,27 @@ export function showLockNote(): void {
   query('#lock-note', HTMLElement).hidden = false;
   clearTimeout(noteTimer);
   noteTimer = setTimeout(hideLockNote, NOTE_MS);
+}
+
+/** Words the lock's controls for the open board, or for the open sheet of a board. */
+export function paintLockWords(): void {
+  const locked = lockedNow() && !store.readOnly;
+  const w = lockWords(locked, openSheet());
+  const set = (id: string, text: string): void => {
+    query(id, HTMLElement).textContent = text;
+  };
+  set('#lock-chip-text', w.chip);
+  set('#lock-note-text', w.note);
+  set('#lock-toggle-text', w.row);
+  set(
+    '#actions-foot',
+    locked
+      ? w.foot
+      : 'A key runs its row \u00b7 Space searches \u00b7 \u2191 \u2193 Enter also work \u00b7 Esc closes',
+  );
+  if (!w.tip) return;
+  set('#mode-tip b', w.tip.title);
+  set('#mode-tip span', w.tip.text);
 }
 
 function unlock(): void {

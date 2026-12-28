@@ -33,8 +33,9 @@
         <span id="board-name">Boards</span>
         <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 5.5l3 3 3-3"/></svg>
       </button>
+      <span class="sheet-crumb" id="sheet-crumb" hidden><span class="crumb-slash" aria-hidden="true">/</span><button class="board-btn sheet-btn" id="sheet-btn" type="button" aria-haspopup="menu" aria-expanded="false"><span id="sheet-name"></span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 5.5l3 3 3-3"/></svg></button></span>
       <span class="status" id="status" data-kind="idle">Opening boards…</span>
-      <span class="lock-chip" id="lock-chip"><svg viewBox="0 0 14 14" aria-hidden="true"><rect class="lock-body" x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></svg>Locked for everyone</span>
+      <span class="lock-chip" id="lock-chip"><svg viewBox="0 0 14 14" aria-hidden="true"><rect class="lock-body" x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></svg><span id="lock-chip-text">Locked for everyone</span></span>
     </div>
     <div class="tag-filter" id="tag-filter" role="search">
       <svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-find"/></svg>
@@ -102,7 +103,8 @@
   </div>
 
   <div class="board-panel" id="board-panel" role="dialog" aria-label="Boards" hidden>
-    <header><h2>Boards</h2><span id="board-count"></span></header>
+    <header><h2 id="board-title">Boards</h2><span id="board-count"></span></header>
+    <form class="group-form" id="group-form" hidden></form>
     <ul class="board-list" id="board-list"></ul>
     <form class="board-new" id="board-new">
       <input type="text" id="board-new-name" maxlength="80" placeholder="New board, e.g. a story name" autocomplete="off" aria-label="New board name">
@@ -191,7 +193,7 @@
     <button type="button" data-act="delete" class="danger" title="Delete lane (Del)" aria-label="Delete lane"><svg viewBox="0 0 14 14"><path d="M4 4l6 6M10 4l-6 6"/></svg></button>
   </div>
 
-  <div class="lock-note" id="lock-note" role="status" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><rect class="lock-body" x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></svg><span>The board is locked</span><button type="button" id="lock-note-edit">Switch to Edit</button></div>
+  <div class="lock-note" id="lock-note" role="status" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><rect class="lock-body" x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></svg><span id="lock-note-text">The board is locked</span><button type="button" id="lock-note-edit">Switch to Edit</button></div>
   <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" class="mini" id="toast-undo">Undo</button><button type="button" class="mini" id="toast-save" hidden>Save picture</button></div>
 
   <div class="paste-pop" id="paste-pop" role="dialog" aria-label="Paste a picture" tabindex="-1" hidden>
