@@ -1,6 +1,6 @@
 # Proposal: board sheets
 
-Status: **proposed 2026-12-28.** The user chose the breadcrumb and approved the screens on that day. The saved format (section 3), the decisions in section 5 and rows 27A–27C in `docs/workflow-map.md` still need the user's approval. Nothing is built until then.
+Status: **approved by the user 2026-12-28**: the breadcrumb and the screens, the saved format (section 3), decisions D1–D6 as recommended (section 5) and rows 27A–27C in `docs/workflow-map.md`. Nothing is built yet.
 
 Several boards can be grouped under one name and become the **sheets** of that board: "Auburn [visual]", "Auburn [architecture]" and "Suntorn" become the sheets Visual, Architecture and Suntorn of Auburn.
 
@@ -47,7 +47,7 @@ This is not `board-views.md`: views show the **same** cards arranged differently
 - **Search.** The open sheet's results come first, then the other sheets' cards under their sheet's name; Enter opens that sheet at that card. `#12`, `is:` filters and tags stay on the open sheet, since each sheet numbers its own cards. Cards of boards outside the group are not searched.
 - **View only.** Switching, folding and search work; everything that changes a grouping is hidden.
 
-## 3. Saved format (needs approval)
+## 3. Saved format (approved 2026-12-28)
 
 **No board document changes.** Each sheet stays the board it is today, at `boards/<id>`, with its own name, lock, cards, numbering and size limit. A grouping is one new small document in a new collection, `groups/<id>`:
 
@@ -112,9 +112,9 @@ Tests that must exist: no grouping action writes a `boards` document (byte for b
 
 Known bugs nearby: 14 and 47 (a board delete that fails) now also apply to Delete sheet. They stay separate fixes; the grouping must keep its entry when the delete fails.
 
-## 5. Decisions for the user
+## 5. Decisions (agreed 2026-12-28)
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|---|---|
 | D1 | The saved format in section 3 | A separate `groups` document, so no saved board is rewritten |
 | D2 | Can a board be a sheet of two boards? | No. It keeps "which board am I in" and ungrouping simple |
