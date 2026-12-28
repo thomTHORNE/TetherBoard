@@ -37,7 +37,7 @@ import { sleep } from '../../util/async';
 import { plural } from '../../util/text';
 import { listEntries } from '../../groups/groups';
 import { closeForm, formOpen } from '../sheets/forms';
-import { closePopup, popupAnchor, typingInSub } from '../sheets/popup';
+import { closePopup, popupAnchor, holdRedraw } from '../sheets/popup';
 import { groupButton, groupRows, hideTip } from '../sheets/rows';
 import { renderSheets } from '../sheets/sheets';
 
@@ -92,7 +92,7 @@ export function renderBoardUI(): void {
   )
     return;
   // So would a new sheet's name lose the row its menu belongs to.
-  if (boardPanel.contains(popupAnchor('sheet-sub')) && typingInSub()) return;
+  if (boardPanel.contains(popupAnchor('sheet-sub')) && holdRedraw()) return;
   // The rows a menu or the tooltip points at are about to be replaced.
   if (boardPanel.contains(popupAnchor('sheet-sub'))) closePopup('sheet-sub');
   hideTip();

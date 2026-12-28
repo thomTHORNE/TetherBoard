@@ -23,7 +23,7 @@ import {
   popupOpen,
   rowButton,
   separator,
-  typingInSub,
+  holdRedraw,
 } from './popup';
 
 const MENU = 'sheet-menu';
@@ -58,7 +58,7 @@ export function renderSheets(): void {
   boardBtn.title = 'Board: ' + g.name + ' (switch board)';
   query('#sheet-name', HTMLElement).textContent = sheet.name;
   query('#sheet-btn', HTMLButtonElement).title = 'Sheet: ' + sheet.name + ' (switch sheet)';
-  if (popupOpen(MENU) && !dragging && !edit && !typingInSub() && look(g) !== drawn) redraw(g);
+  if (popupOpen(MENU) && !dragging && !edit && !holdRedraw() && look(g) !== drawn) redraw(g);
 }
 
 // Everything the menu shows, to redraw it only when that changed.

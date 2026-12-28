@@ -376,9 +376,31 @@ test.describe('one sheet', () => {
       await expect(input).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(sub(tb)).toBeHidden();
+      await expect(
+        from === 'boards list'
+          ? page.locator('.group-row .sheet-more')
+          : item(menu(tb), 'Add a sheet'),
+      ).toBeFocused();
       // What changed meanwhile shows once the name is out of the way.
       if (from === 'boards list') expect(await tb.boardNames()).toEqual(['Stem', 'Late']);
       else await expect(row(tb, 'Visual')).toContainText('0 cards');
+    });
+
+  for (const changed of [false, true])
+    test(`one click leaves a new sheet’s name for another board (list ${changed ? 'changed' : 'unchanged'})`, async ({
+      tb,
+      page,
+    }) => {
+      await boot(tb);
+      await groupMenu(tb, 'Add a sheet');
+      await item(sub(tb), 'New empty sheet').click();
+      await page.locator('#sheet-sub input').fill('Costs');
+      if (changed) await tb.fake.remoteSet('boards/late', boardDoc('Late', 5));
+      await page.locator('.sheet-open', { hasText: 'Suntorn' }).click();
+      await expect(crumb(tb)).toHaveText('Suntorn');
+      await expect(tb.boardPanel).toBeHidden();
+      await tb.openBoardPanel();
+      expect(await tb.boardNames()).toEqual(changed ? ['Stem', 'Late'] : ['Stem']);
     });
 
   test('taking out the last sheet removes the grouping', async ({ tb, page }) => {

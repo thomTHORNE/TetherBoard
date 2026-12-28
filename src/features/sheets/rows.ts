@@ -72,6 +72,7 @@ function headRow(g: GroupEntry, folded: boolean): HTMLElement {
   const more = iconButton('sheet-more', 'more', 'Actions for ' + g.name);
   more.setAttribute('aria-haspopup', 'menu');
   more.setAttribute('aria-expanded', 'false');
+  more.dataset.key = 'group-' + g.id;
   more.addEventListener('click', () => {
     if (popupAnchor('sheet-sub') === more) closePopup('sheet-sub', true);
     else openGroupMenu(g, more);

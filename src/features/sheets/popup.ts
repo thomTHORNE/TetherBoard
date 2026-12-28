@@ -70,10 +70,23 @@ export function popupOpen(name: Name): boolean {
   return !!p && !p.el.hidden;
 }
 
-/** Is a name being typed in the smaller menu? A redraw then leaves it, and the rows under it, alone. */
-export function typingInSub(): boolean {
+// A redraw came while a name was typed in the smaller menu, and waits for it to close.
+let held = false;
+let pressing = false;
+
+/** Is a name being typed in the smaller menu? The redraw asking then leaves it, and the rows under it, alone until it closes. */
+export function holdRedraw(): boolean {
   const a = document.activeElement;
-  return popupOpen('sheet-sub') && a instanceof HTMLInputElement && !!a.closest('#sheet-sub');
+  const typing =
+    popupOpen('sheet-sub') && a instanceof HTMLInputElement && !!a.closest('#sheet-sub');
+  if (typing) held = true;
+  return typing;
+}
+
+function drawHeld(): void {
+  if (!held) return;
+  held = false;
+  groupHooks.changed();
 }
 
 /** The control a popup was opened from, while it is open. */
@@ -126,10 +139,15 @@ export function closePopup(name: Name, back = false): boolean {
   if (!p || p.el.hidden) return false;
   p.el.hidden = true;
   p.anchor?.setAttribute('aria-expanded', 'false');
-  if (back) p.anchor?.focus();
+  const { anchor } = p;
   p.anchor = null;
-  // What changed while a name was typed in it is not drawn yet.
-  if (p.el.querySelector('input')) groupHooks.changed();
+  // A press outside must still find, at its click, the row it was on.
+  if (!pressing) drawHeld();
+  if (!back) return true;
+  const key = anchor?.dataset.key;
+  // The redraw may have replaced the control.
+  if (anchor?.isConnected) anchor.focus();
+  else if (key) document.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)?.focus();
   return true;
 }
 
@@ -151,8 +169,19 @@ export function initPopups(): void {
         return !!p && (p.el.contains(t) || !!p.anchor?.contains(t));
       };
       if (inside('sheet-sub')) return;
+      pressing = true;
       closePopup('sheet-sub');
       if (!inside('sheet-menu')) closePopup('sheet-menu');
+      pressing = false;
+      if (!held) return;
+      const after = (): void => {
+        window.removeEventListener('pointerup', after, true);
+        window.removeEventListener('pointercancel', after, true);
+        // The click comes right after the pointer goes up.
+        setTimeout(drawHeld, 0);
+      };
+      window.addEventListener('pointerup', after, true);
+      window.addEventListener('pointercancel', after, true);
     },
     true,
   );
