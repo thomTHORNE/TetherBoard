@@ -136,5 +136,5 @@ Each row starts after the one before it merges. Dark and phone are drawn only fo
 ## 7. Later, not proposed now
 
 - All sheets at a glance (artboard 6).
-- A link from a card to a card on another sheet (artboard 7). This would change the format of links and has its own proposal, not approved yet: `links-between-sheets.md`.
+- A link from a card to a card on another sheet (artboard 7). It has its own proposal, approved 2026-12-29: `links-between-sheets.md`.
 - Moving cards between sheets.

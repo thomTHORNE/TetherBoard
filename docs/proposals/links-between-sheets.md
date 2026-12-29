@@ -1,6 +1,6 @@
 # Proposal: links between sheets
 
-Status: **look and behaviour agreed 2026-12-29** (round 5 and decisions D1–D7). **Waiting for the user:** the saved format (section 6) and rows 28A–28C in `docs/workflow-map.md`. Nothing is built. The user reviewed round 1 on 2026-12-29 and wasn't fully satisfied with any of its looks; from round 2 the user settled on 12b, a drawer under the card (round 3), and from round 4 on **25, a pin and a panel like the comments ones**, which replaces it. The user agrees with 25's features as drawn; round 5 settled the pin and the colours. The newest round wins where they differ: round 5, round 4, round 3, then round 2 (section 0), then round 1 (sections 1–4).
+Status: **approved by the user 2026-12-29**: the look (round 5), decisions D1–D7 (section 5), the saved format (section 6) and rows 28A–28C in `docs/workflow-map.md`. Nothing is built yet. The user reviewed round 1 on 2026-12-29 and wasn't fully satisfied with any of its looks; from round 2 the user settled on 12b, a drawer under the card (round 3), and from round 4 on **25, a pin and a panel like the comments ones**, which replaces it. The user agrees with 25's features as drawn; round 5 settled the pin and the colours. The newest round wins where they differ: round 5, round 4, round 3, then round 2 (section 0), then round 1 (sections 1–4).
 
 A card on one sheet of a board can be linked to a card on another sheet of the same board (`board-sheets.md`). Today a link joins two cards of one sheet.
 
@@ -126,7 +126,7 @@ The other card shows the link too, pointing at it. Where a side already has a li
 | D6 | Does duplicating a card copy its links to other boards? | No. Duplicating copies only links between the duplicated cards today (`src/duplicate/duplicate.ts`), and this stays the same |
 | D7 | Dark and phone; making one by keyboard or touch | Drawn. **+ Link** and the panel's field need no drag, so they work by keyboard and touch |
 
-## 6. Saved format (proposed 2026-12-29, needs the user's approval)
+## 6. Saved format (approved 2026-12-29)
 
 **No board document changes.** A link between two boards is one small document in a new collection, `crosslinks/<id>`. It isn't called `links`, because each board already has a `links` list for the links inside it.
 
