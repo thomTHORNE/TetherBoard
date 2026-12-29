@@ -1,10 +1,23 @@
 # Proposal: links between sheets
 
-Status: **in design, not approved.** Mockups only: nothing is built. The user reviewed round 1 on 2026-12-29 and wasn't fully satisfied with any of its looks; round 2 answers those notes and is waiting for a choice. Sections 1–4 record round 1; section 0 wins where they differ.
+Status: **in design, not approved.** Mockups only: nothing is built. The user reviewed round 1 on 2026-12-29 and wasn't fully satisfied with any of its looks; from round 2 the user settled on **12b, the drawer under the card**. Round 3 works that out and is still brainstorming. The newest round wins where they differ: round 3, then round 2 (section 0), then round 1 (sections 1–4).
 
 A card on one sheet of a board can be linked to a card on another sheet of the same board (`board-sheets.md`). Today a link joins two cards of one sheet.
 
 Mockups: the design canvas "TetherBoard board sheets" (https://claude.ai/artifact/U7hQgJNxFfk9G3SJnctEUH, private to the user), page **"Links between sheets"**. It grew out of artboard 7 on the page "Switcher at the top". The pictures here are the same mockups redrawn with an invented board, a bakery with the sheets Menu, Kitchen and Opening, because this repository is public: **never commit the canvas's own pictures, they show the user's real cards.**
+
+## Round 3: the drawer (2026-12-29)
+
+Mockups: the same canvas, page **"Links, round 3: the drawer"**. Settled by the user: the look, 12b. Everything else here is a suggestion.
+
+- **Closed**, the drawer is a strip that slides out from under the card: arrow, label, board breadcrumb, number, title, and a button that goes straight to the card. Three versions show the direction: 17a as chosen, 17b with the label on the seam, 17c with an arrow block on the left (recommended).
+- **Open** (a click), it adds the type and the description, **Go to card**, and the link's tools: reverse, label, arrow style, delete. It covers what is below until closed.
+- **Several links** share one drawer: a count and the titles. Closed, it is always the same height, so it never covers more of the board. Open, it is a list, and one card in it can be opened.
+- **The card's own size never changes.** The drawer hangs below it and isn't part of its saved height; links that end at the card's bottom end at the drawer instead.
+- **Making a link:** while a card of another board is highlighted in the search, the drawer already previews it. A card of this board gets a normal link. The label is typed in the drawer.
+- **Sidebar** rows and the **deleted card** use the same strip; a deleted one is grey, with Delete link.
+
+Open: 17a, 17b or 17c; what a drawer does when the board is zoomed far out; whether an open drawer stays open when another one is opened.
 
 ## 0. Round 2 (2026-12-29)
 
@@ -21,7 +34,7 @@ Mockups: the same canvas, page **"Links, round 2: external cards"**. No example 
 
 **The user dropped:** the padlock for a sheet in Read, and any sign of whether the other end is a board or a sheet. Only the breadcrumb title stays.
 
-**Looks (open: the user chooses).** Each has a short and a detailed state, opened by a click.
+**Looks (the user chose 12b).** Each has a short and a detailed state, opened by a click.
 
 | | What it is | Con |
 |---|---|---|
@@ -83,7 +96,7 @@ The other card shows the link too, pointing at it. Where a side already has a li
 
 | # | Question | Recommendation |
 |---|---|---|
-| D1 | Which look: 12a, 12b or 12c? | 12a |
+| D1 | Which look? | **Settled: 12b, the drawer.** Its direction mark is open: 17c recommended |
 | D2 | Where is a link saved? | Once, on the sheet where it was made. The other sheet only displays it, read from the boards in memory. No action then writes two boards, and a card on a sheet in Read can be linked to without changing that sheet |
 | D3 | Which boards can be linked to? | All of them: the user asked for a general search (round 2). A link follows its board when it is grouped, ungrouped or renamed |
 | D4 | The other card, or its whole board, is deleted | The link stays, greyed, with Delete link (section 0). Undoing the delete brings it back |
@@ -108,8 +121,8 @@ Code to reuse:
 
 ## 7. Picking this up again
 
-1. Open the round 2 page on the canvas and ask the user for D1.
-2. Settle D2–D7, and draw phone (dark is drawn for 12a).
+1. Open the round 3 page on the canvas and settle its open points.
+2. Settle D2–D7 (dark and phone are drawn).
 3. Design the saved shape, and get the user's approval of the format.
 4. Then row 28 in `docs/workflow-map.md` can become Agreed. It is Proposed: don't start before that. It will probably be split, saving first, as rows 27A–27C were.
 
