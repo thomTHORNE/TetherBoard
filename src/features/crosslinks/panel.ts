@@ -11,15 +11,26 @@ import { cardType } from '../../schema/tags';
 import type { Card } from '../../schema/types';
 import { searchCards } from '../../search/search';
 import type { Group, Hit } from '../../search/search';
-import { canEdit, cardById, groupOf, minFrameOf, sortedBoards, store } from '../../store/store';
+import {
+  canCrosslink,
+  canEdit,
+  cardById,
+  groupOf,
+  minFrameOf,
+  sortedBoards,
+  store,
+} from '../../store/store';
 import { storedCards } from '../../store/stored-cards';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
+import { toScreenPoint } from '../canvas/canvas';
 import { renderMarkdown } from '../cards/markdown-view';
 import { closeCommentsPopover } from '../comments/popover';
 import { addLink, goToLink } from '../links/links';
+import type { LooseEnd } from '../links/links';
 import { setSelected } from '../selection/selection';
-import { byFinger, keepInView, narrow, placeBeside } from '../shell/beside-card';
+import { byFinger, keepInView, narrow, placeBeside, placeUnder } from '../shell/beside-card';
+import { openSideLinks } from '../sidebar/sidebar';
 import { changeLink, deleteLink, makeLink } from './change';
 import { follow } from './follow';
 import { hidePreview } from './pin';
@@ -51,6 +62,8 @@ const MORE = 'more:';
 // drawn; and the search's highlighted row and the boards it lists in full.
 let cached: Els | null = null;
 let shown: string | null = null;
+// The line of a drag that ended in empty space: the panel only searches, and stands at its end.
+let line: LooseEnd | null = null;
 let board: string | null = null;
 let opened: string | null = null;
 let labelling: { id: string; field: HTMLInputElement; old: string } | null = null;
@@ -77,18 +90,32 @@ function els(): Els {
 
 /** Opens the card's links to other boards, or closes them if they show. */
 export function toggleCrosslinks(id: string): void {
+  if (shown === id && !line) closeCrosslinks();
+  else open(id);
+}
+
+/** A link dragged from the card ended in empty space: searches for the card it is to go to. */
+export function openForDrag(id: string, end: LooseEnd): void {
+  open(id, end);
+  if (line !== end) end.remove();
+}
+
+/** Whether the field can find a card to link to; after a drag also without links between boards, on this board. */
+const canSearch = (): boolean => canLink() || (!!line && canEdit());
+
+function open(id: string, end: LooseEnd | null = null): void {
   // A focused pin is inside #cards, which would hold back changes to the board.
   const a = document.activeElement;
   if (a instanceof HTMLElement && a.closest('#cards')) a.blur();
   hidePreview();
-  if (shown === id) return closeCrosslinks();
   const links = linksOf(id);
-  if (!cardById(id) || (!links.length && !canLink())) return;
+  if (!cardById(id) || (end ? !canEdit() : !links.length && !canLink())) return;
   closeCrosslinks();
   closeCommentsPopover();
   if (!(store.selected?.type === 'card' && store.selected.id === id))
     setSelected({ type: 'card', id });
   shown = id;
+  line = end;
   board = store.currentId;
   // The one the pin names.
   opened = links.find((l) => !farCard(l.far).gone)?.id ?? null;
@@ -96,7 +123,7 @@ export function toggleCrosslinks(id: string): void {
   box.hidden = false;
   update();
   if (narrow()) keepInView(store.cardEls.get(id), box);
-  if (!links.length && !narrow() && !byFinger()) input.focus({ preventScroll: true });
+  if ((end || !links.length) && !narrow() && !byFinger()) input.focus({ preventScroll: true });
   else box.focus({ preventScroll: true });
 }
 
@@ -105,6 +132,7 @@ export function closeCrosslinks(): void {
   // Its blur would save a label into a panel that is gone.
   endLabel(true);
   shown = opened = active = null;
+  dropLine();
   drawn = '';
   full = new Set();
   const { box, list, results, input } = els();
@@ -113,6 +141,11 @@ export function closeCrosslinks(): void {
   input.value = '';
   list.replaceChildren();
   results.replaceChildren();
+}
+
+function dropLine(): void {
+  line?.remove();
+  line = null;
 }
 
 /** Esc: leaves the label, or clears the search, or closes the panel. False if it wasn't open. */
@@ -141,13 +174,16 @@ const besideCard = (): boolean =>
 /** Brings the panel in line with the links, the boards and the selection, or closes it. */
 export function renderCrosslinks(): void {
   if (!shown) return;
-  if (besideCard() && (linksOf(shown).length || canLink())) update();
+  if (besideCard() && (linksOf(shown).length || canSearch())) update();
   else closeCrosslinks();
 }
 
 export function placeCrosslinks(): void {
   hidePreview();
-  if (shown) placeBeside(els().box, store.cardEls.get(shown), 0);
+  if (!shown) return;
+  line?.redraw();
+  if (line && !narrow()) placeUnder(els().box, toScreenPoint(line.at));
+  else placeBeside(els().box, store.cardEls.get(shown), 0);
 }
 
 // ---------------------------------------------------------------- drawing
@@ -269,12 +305,12 @@ function update(): void {
     (!canLink() || (writing.field.isConnected && !links.some((l) => l.id === writing.id)))
   )
     labelling = null;
-  const searching = canLink() && !!input.value.trim();
-  name.textContent = searching || !links.length ? 'Link to a card' : 'Other boards';
+  const searching = canSearch() && !!input.value.trim();
+  name.textContent = searching || line || !links.length ? 'Link to a card' : 'Other boards';
   num.textContent = '#' + card.num;
   box.setAttribute('aria-label', name.textContent + ', card #' + card.num);
-  field.hidden = !canLink();
-  list.hidden = searching || !links.length;
+  field.hidden = !canSearch();
+  list.hidden = searching || !!line || !links.length;
   results.hidden = !searching;
   link.hidden = !searching || !active;
   const sig = JSON.stringify([
@@ -346,7 +382,8 @@ function endLabel(save: boolean): void {
 function searched(): { id: string; label: string; cards: readonly Card[] }[] {
   const here = store.currentId ?? '';
   const sheets = groupOf(here)?.sheets.map((s) => s.id) ?? [];
-  const ids = new Set([here, ...sheets, ...sortedBoards().map((b) => b.id)]);
+  const others = canCrosslink() ? [...sheets, ...sortedBoards().map((b) => b.id)] : [];
+  const ids = new Set([here, ...others]);
   return [...ids].map((id) => ({
     id,
     label: boardLabel(id),
@@ -433,8 +470,9 @@ function linkTo(toBoard: string, toCard: string): void {
   if (toBoard === store.currentId) {
     // On one board it is a link like any other.
     if (!cardById(toCard)) return;
-    addLink(from.id, toCard);
-    const l = store.state.links.find((x) => sameEnds(x, from.id, toCard, null, null));
+    const pin = line?.pin ?? null;
+    addLink(from.id, toCard, line?.side, null, pin);
+    const l = store.state.links.find((x) => sameEnds(x, from.id, toCard, pin, null));
     closeCrosslinks();
     if (l) goToLink(l.id);
     return;
@@ -443,6 +481,7 @@ function linkTo(toBoard: string, toCard: string): void {
   if (!card || !canLink()) return;
   input.value = '';
   active = null;
+  dropLine();
   const there = linksOf(from.id).find((l) => l.far.board === toBoard && l.far.card === toCard);
   if (there) {
     opened = there.id;
@@ -472,6 +511,10 @@ function onClick(e: MouseEvent): void {
   if (!(e.target instanceof Element) || !shown) return;
   const t = e.target;
   if (t.closest('#xlinks-close')) return closeCrosslinks();
+  if (t.closest('#xlinks-expand')) {
+    closeCrosslinks();
+    return openSideLinks();
+  }
   if (t.closest('#xlinks-link')) return pick(active);
   const btn = t.closest<HTMLElement>('[data-act]');
   if (btn?.dataset.act === 'pick') return pick(btn.dataset.key ?? null);

@@ -1,13 +1,14 @@
 // Links to cards on other boards, as the user meets them
-// (docs/proposals/links-between-sheets.md, row 28B): the pin, its preview, the
+// (docs/proposals/links-between-sheets.md, rows 28B and 28C): the pin, its preview, the
 // panel, going there and back, making, changing and deleting one, and a
 // deleted card. No change to a link may write a board.
 import { boardDoc, cardDoc, expect, STATUS, test, type Tether } from './fixtures';
 
 const type = { id: 't', prop: 'type', label: 'Action', color: '#50946e' };
+const jam = cardDoc('jam', 8, 100, 420, 'Jam');
 const menu = boardDoc('Menu', 1, [
   cardDoc('rolls', 7, 100, 200, 'Bake the rolls', { desc: 'Two trays.', tags: [type] }),
-  cardDoc('jam', 8, 100, 420, 'Jam'),
+  jam,
 ]);
 const opening = boardDoc('Opening', 2, [
   cardDoc('breakfast', 3, 0, 0, 'Breakfast', { desc: 'From **seven**.', tags: [type] }),
@@ -312,4 +313,156 @@ test('text from other boards is never markup', async ({ tb }) => {
   await pin(tb).click();
   await expect(panel(tb).locator('.xl-meta')).toContainText(evil);
   await expect(panel(tb).locator('img')).toHaveCount(0);
+});
+
+test.describe('a drag that ends in empty space (28C)', () => {
+  const line = (tb: Tether) => tb.page.locator('#links-front .link-temp');
+  /** Drags from the right edge of "Bake the rolls" to a point in the window. */
+  async function dragTo(tb: Tether, x: number, y: number): Promise<void> {
+    await tb.card('rolls').hover();
+    const a = await tb.card('rolls').locator('.anchor[data-side="right"]').boundingBox();
+    if (!a) throw new Error('no anchor');
+    await tb.page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await tb.page.mouse.down();
+    await tb.page.mouse.move(x, y, { steps: 6 });
+    await tb.page.mouse.up();
+  }
+
+  test('opens the search where it ended; the line stays until the panel closes', async ({
+    tb,
+    page,
+  }) => {
+    await boot(tb, { 'crosslinks/l': link });
+    await dragTo(tb, 900, 300);
+    await expect(input(tb)).toBeFocused();
+    await expect(page.locator('#xlinks-name')).toHaveText('Link to a card');
+    // The card's own links are not what was asked for.
+    await expect(panel(tb).locator('.xl-link')).toBeHidden();
+    await expect(line(tb)).toHaveCount(1);
+    // Once it has slid in: just under the end of the line.
+    await expect
+      .poll(async () => {
+        const box = await panel(tb).boundingBox();
+        return box && [box.x, box.y];
+      })
+      .toEqual([876, 314]);
+    await page.keyboard.press('Escape');
+    await expect(panel(tb)).toBeHidden();
+    await expect(line(tb)).toHaveCount(0);
+    await expect(page.locator('#links-front .temp-dot')).toHaveCount(0);
+
+    await dragTo(tb, 900, 300);
+    await page.mouse.click(100, 650);
+    await expect(panel(tb)).toBeHidden();
+    await expect(line(tb)).toHaveCount(0);
+    expect(await tb.fake.writes()).toEqual([]);
+  });
+
+  test('a card of this board gets a normal link from the side dragged from', async ({
+    tb,
+    page,
+  }) => {
+    await boot(tb);
+    await dragTo(tb, 900, 300);
+    await page.keyboard.type('jam');
+    await page.keyboard.press('Enter');
+    await expect(panel(tb)).toBeHidden();
+    await expect(line(tb)).toHaveCount(0);
+    await expect
+      .poll(async () => (await tb.fake.serverDoc('boards/menu'))?.links)
+      .toMatchObject([{ a: 'rolls', b: 'jam', as: 'right', dir: 'forward' }]);
+    expect(await stored(tb)).toEqual([]);
+  });
+
+  test('a card of another board gets a link between boards, with its label next', async ({
+    tb,
+    page,
+  }) => {
+    await boot(tb);
+    await dragTo(tb, 900, 300);
+    await page.keyboard.type('chairs');
+    await page.keyboard.press('Enter');
+    await expect(panel(tb).locator('.xl-label')).toBeFocused();
+    await expect(line(tb)).toHaveCount(0);
+    await expect(pin(tb)).toHaveText('Chairs out');
+    await expect.poll(() => stored(tb)).toHaveLength(1);
+    expect(await written(tb)).toEqual(['crosslinks']);
+  });
+
+  test('without links between boards it searches this board only', async ({ tb, page }) => {
+    await boot(tb);
+    await tb.fake.failListeners('unavailable', undefined, 'crosslinks');
+    await dragTo(tb, 900, 300);
+    await page.keyboard.type('a');
+    await expect(panel(tb).locator('h4')).toHaveText(['Bakery / Menu \u00b7 this board']);
+  });
+
+  test('back on its own card, or over the bar, the drag is cancelled', async ({ tb, page }) => {
+    await boot(tb);
+    const card = await tb.card('rolls').boundingBox();
+    await dragTo(tb, card!.x + 60, card!.y + 30);
+    await expect(panel(tb)).toBeHidden();
+    const bar = await page.locator('.toolbar .bar-left').boundingBox();
+    await dragTo(tb, bar!.x + 20, bar!.y + 10);
+    await expect(panel(tb)).toBeHidden();
+    await expect(line(tb)).toHaveCount(0);
+  });
+
+  test('deleting the card elsewhere closes the search and takes the line away', async ({ tb }) => {
+    await boot(tb);
+    await dragTo(tb, 900, 300);
+    await expect(line(tb)).toHaveCount(1);
+    await tb.fake.remoteSet('boards/menu', { ...menu, cards: [jam] });
+    await expect(tb.card('rolls')).toHaveCount(0);
+    await expect(panel(tb)).toBeHidden();
+    await expect(line(tb)).toHaveCount(0);
+  });
+});
+
+test.describe('the sidebar (28C)', () => {
+  const far = (tb: Tether) => tb.page.locator('#side-links .side-far');
+  const heads = (tb: Tether) => tb.page.locator('#side-links h4');
+
+  test('lists them under their own heading; a click goes there, with Back to', async ({ tb }) => {
+    await boot(tb, { 'crosslinks/l': link });
+    await tb.selectCard('rolls');
+    await tb.page.keyboard.press('s');
+    await expect(heads(tb)).toHaveText(['On other boards 1']);
+    await expect(tb.page.locator('#side-links .side-count')).toHaveText('1');
+    await expect(far(tb)).toHaveText('needed for\u00b7 Bakery / Opening day#3 Breakfast');
+    // A change arrives while it is open.
+    await tb.fake.remoteSet('crosslinks/l', { ...link, label: 'feeds' });
+    await expect(far(tb)).toContainText('feeds');
+    await far(tb).click();
+    await expect(tb.card('breakfast')).toHaveClass(/selected/);
+    await expect(far(tb)).toContainText('#7 Bake the rolls');
+    await expect(tb.page.locator('#xlinks-back')).toBeVisible();
+  });
+
+  test('a deleted card is struck through, and a click opens the panel', async ({ tb }) => {
+    await boot(tb, {
+      'crosslinks/l': { ...link, b: end('opening', 'gone', 9, 'Tea') },
+    });
+    await tb.selectCard('rolls');
+    await tb.page.keyboard.press('s');
+    await expect(far(tb).locator('s')).toHaveText('Tea');
+    await far(tb).click();
+    await expect(act(tb, 'delete')).toHaveText('Delete link');
+  });
+
+  test('the panel\u2019s button opens the sidebar in its place, with Links unfolded', async ({
+    tb,
+    page,
+  }) => {
+    await boot(tb, { 'crosslinks/l': link });
+    await tb.selectCard('rolls');
+    await page.keyboard.press('s');
+    await page.locator('#side-links .side-head').click();
+    await page.keyboard.press('s');
+    await pin(tb).click();
+    await page.locator('#xlinks-expand').click();
+    await expect(panel(tb)).toBeHidden();
+    await expect(far(tb)).toBeVisible();
+    await expect(page.locator('#side-links .side-head')).toBeFocused();
+  });
 });

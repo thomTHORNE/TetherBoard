@@ -42,6 +42,15 @@ export function placeBeside(box: HTMLElement, el: HTMLElement | undefined, up: n
   box.style.top = Math.round(Math.max(58, y)) + 'px';
 }
 
+/** Puts the panel under a point of the window, or as near as it fits. */
+export function placeUnder(box: HTMLElement, at: { x: number; y: number }): void {
+  box.style.bottom = box.style.maxHeight = '';
+  const x = Math.min(at.x - 24, freeWidth() - box.offsetWidth - 12);
+  const y = Math.min(at.y + 14, window.innerHeight - box.offsetHeight - 12);
+  box.style.left = Math.round(Math.max(12, x)) + 'px';
+  box.style.top = Math.round(Math.max(58, y)) + 'px';
+}
+
 /** Moves the board so the card stands between the top edge and the sheet. */
 export function keepInView(el: HTMLElement | undefined, box: HTMLElement): void {
   if (!el) return;

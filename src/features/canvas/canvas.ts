@@ -165,6 +165,13 @@ export function toWorld(cx: number, cy: number): Point {
   return screenToWorld(store.view, { x: r.left, y: r.top }, cx, cy);
 }
 
+/** The window's coordinates of a point on the board. */
+export function toScreenPoint(p: Point): Point {
+  const { x, y, k } = store.view;
+  const r = query('#viewport', HTMLElement).getBoundingClientRect();
+  return { x: p.x * k + x + r.left, y: p.y * k + y + r.top };
+}
+
 export function zoomAt(cx: number, cy: number, factor: number): void {
   stopFlight();
   const r = els().viewport.getBoundingClientRect();

@@ -628,7 +628,7 @@ export function goToLink(id: string): void;   // flies to its two cards and sele
 export function editLinkLabel(id: string): void;
 export function endLabelEdit(commit: boolean): void;
 export function dragLine(e: PointerEvent, capEl: HTMLElement, fromId: string, fromSide: Side | null | undefined,
-  onDrop: (target: string, side: Side, tpin: string | null) => void, fromPin?: string | null): void;
+  onDrop: (target: string, side: Side, tpin: string | null) => void, fromPin?: string | null, onEmpty?: (line: LooseEnd) => void): void;  // onEmpty (row 28C): dropped on empty board space, the line stays until it is removed
 export function startConnect(e: PointerEvent, fromId: string, anchorEl: HTMLElement): void;
 export function jumpTo(id: string): void;               // flies to the card and selects it
 ```
@@ -1001,6 +1001,7 @@ Added after v1 (docs/workflow-map.md row 17A; design `docs/proposals/links-focus
 - **Redraw.** `refreshHighlights` calls `renderSidebar`, which every selection, link, status, title and sync redraw reaches. It compares what the rows show with what was drawn last and rebuilds only on a difference; during a card drag or resize it does nothing. "off screen" is worked out on a rebuild and once the view settles (`sideViewSettled`, from `applyView`), never per frame.
 - **Dot.** `.side-dot` is filled with the colour of the card's type tag (`cardType`, `--type-c`), hollow without one; `data-status` adds the Focus ring or fades a dropped card's. A done row ends in `.side-tick`.
 - **Comments (row 24C).** Comments holds what `features/comments/popover.ts` puts there: `sideComments()` names the card while the sidebar is open with Comments unfolded, `openSideComments()` is the popover's expand button. Open comments lists `openConversations`, with how many are new; after a comment is read or changed the popover calls `renderSidebar()` itself.
+- **Links to other boards (row 28C).** `.side-far` rows under "On other boards", after the card's own links and counted with them; a click follows the link, or opens the panel if the card there was deleted. `refreshCrosslinks` redraws them. `openSideLinks()` is the panel's button.
 - **Hover.** `store.sideHover` is the row under the pointer or the keyboard. With a link, `linkHighlighted` lights that link alone; `.side-hit` rings the card, or the tile it is behind.
 - **Room.** `sideWidth()` is what it covers. `freeWidth()` (`features/canvas`) is the rest, which flying, fitting, zoom buttons, `goToCard` and a new card use.
 - **State.** `tether-side`: `open` and `fold`, for every board. Below 760 px it covers the window, closes before a row flies, and is never restored open. Nothing is written into a board.
@@ -1050,14 +1051,15 @@ export function initDuplicate(): void;
 
 ### 5.33 `features/crosslinks`
 
-- Added after v1 (row 28B; `docs/proposals/links-between-sheets.md` round 5). Links to cards on other boards. Nothing here writes a board: every change goes through `changeCrosslink`. A card of the open board picked in the panel gets a normal link (`addLink`).
+- Added after v1 (rows 28B and 28C; `docs/proposals/links-between-sheets.md` round 5). Links to cards on other boards. Nothing here writes a board: every change goes through `changeCrosslink`. A card of the open board picked in the panel gets a normal link (`addLink`).
 - `view.ts`: `linksOf(cardId)` (none while `crosslinksReady` is false), `farCard(end)` (the other card as it is now; `gone` only when `boardsConfirmed`), `boardLabel(id)`, `canLink()`.
 - `pin.ts`: `PIN_HTML`, `renderPin(el, card)` (from `updateCardEl`), `renderPins()`, and the preview `#xlinks-tip`, which hides when the view moves.
 - `panel.ts`: `#xlinks`, in the comments popover's frame and place. It and the popover close each other. `toggleCrosslinks`, `closeCrosslinks`, `escapeCrosslinks`, `renderCrosslinks` (from `refreshHighlights` and the refresh below; rebuilds only what changed), `placeCrosslinks` (from `applyView` and resize). The label's field is one element kept across redraws.
+- `openForDrag(id, line)` (`panel.ts`, row 28C): a link dragged into empty space. The panel stands at the line's end (`placeUnder`) and only searches; it owns the line and removes it when it closes or a card is picked. A card of the open board is linked from the side or image pin dragged from. If links between boards can't be read, it searches the open board alone.
 - `follow.ts`: `goToSheet(board, card)` (also used by the search), `follow(to, from)`, and "Back to" (`#xlinks-back`), which ends when another board opens.
 - `change.ts`: make, change, delete, each with its message; Undo on the shared `#toast-undo`, as in `comments/removed.ts`.
-- `crosslinks.ts`: `initCrosslinks()`; `refreshCrosslinks()` redraws pins, panel and Back, from `crosslinkHooks`, `renderBoardUI` and `applyEditable`.
-- Shared with others: `src/store/stored-cards.ts` (`storedCards(id)`, a stored board's cleaned cards, cached by body) and `features/shell/beside-card.ts` (`placeBeside`, `keepInView`, `keyboardHeight`, also used by the comments).
+- `crosslinks.ts`: `initCrosslinks()`; `refreshCrosslinks()` redraws pins, panel, sidebar and Back, from `crosslinkHooks`, `renderBoardUI` and `applyEditable`.
+- Shared with others: `src/store/stored-cards.ts` (`storedCards(id)`, a stored board's cleaned cards, cached by body) and `features/shell/beside-card.ts` (`placeBeside`, `placeUnder`, `keepInView`, `keyboardHeight`, also used by the comments).
 
 ## 6. Cross-cutting risks
 
