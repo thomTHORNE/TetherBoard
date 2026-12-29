@@ -38,6 +38,7 @@ import { plural } from '../../util/text';
 import { listEntries } from '../../groups/groups';
 import { closeForm, formOpen } from '../sheets/forms';
 import { closeReview, reviewOpen } from '../change-file/change-file';
+import { renderExportOpen } from '../io/io';
 import { closePopup, popupAnchor, holdRedraw } from '../sheets/popup';
 import { groupButton, groupRows, hideTip } from '../sheets/rows';
 import { renderSheets } from '../sheets/sheets';
@@ -82,6 +83,7 @@ export function renderBoardUI(): void {
     : 'Switch board';
   // In a grouping, its name takes the board's place and the sheet gets its own button.
   renderSheets();
+  renderExportOpen();
   if (boardPanel.hidden || formOpen() || reviewOpen()) return;
   // A rebuild would replace the rename input under the user's cursor.
   const typing = boardList.querySelector('.row-edit input');

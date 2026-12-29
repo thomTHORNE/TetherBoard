@@ -544,7 +544,7 @@ To add a card to this board: `seq` becomes 5, and the new card gets `"num": 5` a
 
 ## 10. Export file
 
-The Export button writes one JSON file with every board, and Import reads it. It is not the db format, but each entry in `boards` is the document body plus an `id`.
+**Export all boards** writes one JSON file with every board, and Import reads it. **Export with pictures** writes the same file with only the open board and no `groups`, so importing it adds a board of its own under the board's own name. It is not the db format, but each entry in `boards` is the document body plus an `id`.
 
 | Field | Meaning |
 |---|---|
@@ -572,6 +572,19 @@ For an agent that can't write to the db: a JSON file the user imports with the s
 - `base`: optional, copied unchanged from the export the agent worked from. If the board has changed since, the preview says so. Leave it out rather than make one up.
 - When it doesn't fit, nothing changes and the user can copy a report for the agent. Fix the op it names and send the whole file again.
 - An agent that can write to the db uses the change inbox (7a) instead.
+
+## 10b. Export for an agent
+
+**Export for an agent** writes the open board for an agent that can't write to the db. The agent answers with a change file (10a). Import refuses this file and says to import the answer.
+
+| Field | Meaning |
+|---|---|
+| `app`, `kind`, `v` | `"tether-board"`, `"for-agent"`, `1`. |
+| `exportedAt` | ISO 8601 time. |
+| `instructions` | `task`, `rules`, `board` (what the fields mean), `operations` (each of section 7a's ops with an example), and `answer`: the change file to send back, with `board` and `base` filled in and `ops` empty. |
+| `board` | `{id, name}`, then `sheet` and `sheetOf` (the sheet's name and its board's) when it is a sheet, then the document body. Image cards keep `image` without the picture. |
+
+The words are in `src/changes/agent-file.ts`. A new or changed op also needs its example there.
 
 ## 11. Groupings: boards as sheets
 

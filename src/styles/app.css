@@ -950,7 +950,7 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 @keyframes pulse { 50% { opacity: .35; } }
 
 .board-panel {
-  position: fixed; z-index: 260; width: min(320px, calc(100vw - 20px)); max-height: min(70vh, 520px);
+  position: fixed; z-index: 260; width: min(320px, calc(100vw - 20px)); max-height: min(606px, calc(100vh - 62px)); max-height: min(606px, calc(100dvh - 62px));
   display: flex; flex-direction: column; border-radius: 8px; background: var(--pop);
   box-shadow: var(--shadow-pop); animation: pop-in .12s var(--ease); overflow: hidden;
 }
@@ -996,7 +996,8 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .board-io { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 10px 10px; }
 .board-io .mini { display: inline-flex; align-items: center; color: var(--muted); }
 .board-io .mini:hover { color: var(--fg); }
-.io-msg { flex: 1 1 100%; font-size: 12px; color: var(--muted); }
+.io-head { flex: 1 1 100%; font-size: 12px; font-weight: 500; color: var(--sheet-muted); overflow-wrap: anywhere; }
+.io-msg { flex: 1 1 100%; font-size: 12px; color: var(--sheet-muted); }
 .io-msg:empty { display: none; }
 .io-msg[data-kind="error"] { color: var(--danger); }
 .app.readonly #import-label { display: none; }

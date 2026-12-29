@@ -165,4 +165,4 @@ Design: `docs/proposals/change-files.md`, mockups on the canvas "TetherBoard cha
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
 | 29A | Import a change file into one board: preview, apply as one undo step, report for the agent, design pass against 1–3c | Full | It writes into saved boards, where a mistake can lose content; the user asked for the full workflow | Agreed | [#71](https://github.com/thomTHORNE/TetherBoard/pull/71) |
-| 29B | Export one board: for an agent (instructions, no pictures) and complete with pictures, design pass against 4 and 4b | Light | Only reads the board | Agreed | |
+| 29B | Export one board: for an agent (instructions, no pictures) and complete with pictures, design pass against 4 and 4b | Light | Only reads the board | Agreed | [#72](https://github.com/thomTHORNE/TetherBoard/pull/72) |

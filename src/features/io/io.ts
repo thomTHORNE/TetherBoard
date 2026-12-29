@@ -1,4 +1,4 @@
-// Export and import of every board as one JSON file, and the message line
+// Export of every board or the open one, import, and the message line
 // under those buttons (docs/architecture/modules.md section 5.15). The image
 // half (collecting and re-storing images, "Clean up images") stays in images.
 import type { ExportedBoard, ExportFile, GroupEntry } from '../../schema/types';
@@ -6,10 +6,11 @@ import { clean } from '../../schema/clean';
 import { cleanGroup } from '../../schema/group';
 import { visibleGroups } from '../../groups/groups';
 import { bodyOf, nameOf } from '../../schema/body';
-import { lockedNow, sortedBoards, store } from '../../store/store';
+import { lockedNow, openSheet, sortedBoards, store } from '../../store/store';
 import { lockOf } from '../../lock/lock';
 import { collectImages, importImages } from '../images/images';
 import { openBoard, renderBoardUI } from '../boards/boards';
+import { agentFile, isAgentFile } from '../../changes/agent-file';
 import { isChangeFile } from '../../changes/change-file';
 import { openChangeFile } from '../change-file/change-file';
 import { changeGroup } from '../persistence/groups';
@@ -62,9 +63,11 @@ function exportedGroups(list: readonly ExportedBoard[]): GroupEntry[] {
   return visibleGroups(store.groups, (id) => ids.has(id)).filter((g) => g.sheets.length);
 }
 
-async function exportBoards(): Promise<void> {
-  const list = snapshotAll();
-  ioNote('Preparing export\u2026');
+/** An export file of `list`, and the number of images it had to leave out. */
+async function exportText(
+  list: ExportedBoard[],
+  groups: GroupEntry[],
+): Promise<{ payload: string; missing: number }> {
   const { images, missing } = await collectImages(list);
   // Key order (app, format, exportedAt, boards, groups, images) is part of the file format.
   const body: ExportFile = {
@@ -73,22 +76,25 @@ async function exportBoards(): Promise<void> {
     exportedAt: new Date().toISOString(),
     boards: list,
   };
-  const groups = exportedGroups(list);
   if (groups.length) body.groups = groups;
   if (Object.keys(images).length) body.images = images;
-  const payload = JSON.stringify(body, null, 2);
+  return { payload: JSON.stringify(body, null, 2), missing };
+}
+
+function noteMissing(missing: number): void {
   if (missing)
     setTimeout(
       () => ioNote(plural(missing, 'image', 'images') + ' couldn\u2019t be included.', 'error'),
       2500,
     );
-  // The date is UTC, like exportedAt.
-  const filename = 'tether-boards-' + new Date().toISOString().slice(0, 10) + '.json';
-  const n = plural(list.length, 'board', 'boards');
+}
+
+/** Hands the file to the viewer and says `done`, or why it couldn't. */
+async function saveFile(filename: string, payload: string, done: string): Promise<void> {
   if (store.downloadsCap) {
     try {
       await store.downloadsCap.save({ filename, data: payload });
-      ioNote('Exported ' + n + ' to ' + filename + '.');
+      ioNote(done);
     } catch (err) {
       const code: unknown = err && (err as { code?: unknown }).code;
       if (code === 'declined') ioNote('Export cancelled.');
@@ -115,7 +121,62 @@ async function exportBoards(): Promise<void> {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
-  ioNote('Exported ' + n + ' to ' + filename + '.');
+  ioNote(done);
+}
+
+/** The date is UTC, like exportedAt. */
+const dated = (name: string): string => `${name}-${new Date().toISOString().slice(0, 10)}.json`;
+
+async function exportBoards(): Promise<void> {
+  const list = snapshotAll();
+  ioNote('Preparing export\u2026');
+  const { payload, missing } = await exportText(list, exportedGroups(list));
+  noteMissing(missing);
+  const filename = dated('tether-boards');
+  const n = plural(list.length, 'board', 'boards');
+  await saveFile(filename, payload, 'Exported ' + n + ' to ' + filename + '.');
+}
+
+/** The open board as the user knows it: a sheet by its sheet name. */
+const openName = (): string => openSheet()?.name ?? store.meta.name;
+
+/** A name as part of a file name: letters and digits every system takes. */
+function fileName(name: string): string {
+  const ascii = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+  const words = ascii.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  return 'tether-' + (words.join('-').slice(0, 40).replace(/-$/, '') || 'board');
+}
+
+/** The open board as an export file of one, which import adds as a board of its own. */
+async function exportOpen(): Promise<void> {
+  const list = snapshotAll().filter((b) => b.id === store.currentId);
+  if (!list.length) return;
+  // The board can be switched while its pictures are fetched.
+  const name = openName();
+  ioNote('Preparing export\u2026');
+  const { payload, missing } = await exportText(list, []);
+  noteMissing(missing);
+  const filename = dated(fileName(name));
+  await saveFile(filename, payload, 'Exported ' + name + ' to ' + filename + '.');
+}
+
+async function exportForAgent(): Promise<void> {
+  const id = store.currentId;
+  if (!id) return;
+  const name = openName();
+  const file = agentFile(id, store.meta, store.state, openSheet(), Date.now());
+  await saveFile(
+    dated(fileName(name) + '-for-agent'),
+    JSON.stringify(file, null, 2),
+    `Exported ${name} for an agent. It has no pictures, so it isn\u2019t a backup.`,
+  );
+}
+
+/** Names the open board above its export buttons, which are there only with one open. */
+export function renderExportOpen(): void {
+  query('#io-open', HTMLElement).hidden = !store.currentId;
+  query('#io-open-name', HTMLElement).textContent =
+    (openSheet() ? 'This sheet: ' : 'This board: ') + openName();
 }
 
 /** An export file as far as import checks it. */
@@ -183,6 +244,13 @@ async function importBoards(input: HTMLInputElement): Promise<void> {
   }
   // Changes for one board, not boards to add: previewed in the panel, not told here.
   if (isChangeFile(parsed)) return openChangeFile(parsed);
+  if (isAgentFile(parsed)) {
+    ioNote(
+      'This is the export for an agent. Import the change file the agent answers with.',
+      'error',
+    );
+    return;
+  }
   if (!isImportFile(parsed) || !parsed.boards.length) {
     ioNote('No Tether boards found in that file.', 'error');
     return;
@@ -247,9 +315,11 @@ async function importBoards(input: HTMLInputElement): Promise<void> {
   }
 }
 
-/** Registers the Export button and the import file picker (v1's export/import section). */
+/** Registers the export buttons and the import file picker (v1's export/import section). */
 export function initIo(): void {
   query('#export-boards', HTMLElement).addEventListener('click', () => void exportBoards());
+  query('#export-agent', HTMLElement).addEventListener('click', () => void exportForAgent());
+  query('#export-open', HTMLElement).addEventListener('click', () => void exportOpen());
   const input = query('#import-file', HTMLInputElement);
   input.addEventListener('change', () => void importBoards(input));
 }
