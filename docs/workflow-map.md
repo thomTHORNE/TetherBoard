@@ -158,6 +158,16 @@ Design: `docs/proposals/board-sheets.md`, mockups on the canvas "TetherBoard boa
 | 27B | Sheets interface: breadcrumb and sheet menu, grouped boards list, group, manage and ungroup, lock wording, design pass against 1–4b | Medium | Adds, takes out and deletes sheets; one reviewer checks that only Delete sheet can remove cards | Agreed | [#67](https://github.com/thomTHORNE/TetherBoard/pull/67) |
 | 27C | Search finds cards on the other sheets of the open board, design pass against 5 | Light | Only reads boards in memory: no format, saving or sync change | Agreed | [#69](https://github.com/thomTHORNE/TetherBoard/pull/69) |
 
+## Links between sheets (agreed 2026-12-29)
+
+Exploration: `docs/proposals/links-between-sheets.md`, mockups on the canvas "TetherBoard board sheets", pages "Links between sheets" "Links, round 2: external cards", "Links, round 3: the drawer", "Links, round 4: like comments" and "Links, round 5: the pin". The user approved the look (round 5), decisions D1–D7, the saved format (section 6) and these rows on 2026-12-29. Each row starts after the one before it merges.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 28A | Links between boards: saving format (`crosslinks`), reading, writing and sync, local storage, export and import, board format doc, schema, Claude guide | Medium | A new saved document beside the boards, and changes to loading and import, as 27A; one reviewer checks that no link action writes a board. Not full: a mistake can lose a link, not cards | Agreed | |
+| 28B | Pin, preview and panel: read, follow and come back, make, label, direction, delete with Undo, deleted cards; dark and phone; design pass against 33a–38a, 38c, 40 and 41 | Light | Writes only link documents, through 28A's reviewed code; no format, board saving or sync change | Agreed | |
+| 28C | Drag into empty space opens the panel, and the sidebar lists links to other boards; design pass against 38b and 39 | Light | Interaction and display only: a link to a card on the same board is made as today | Agreed | |
+
 ## Change files (agreed 2026-12-29)
 
 Design: `docs/proposals/change-files.md`, mockups on the canvas "TetherBoard change files". The user agreed to both rows on 2026-12-29 (as 28A and 28B in the conversation; 28 is taken by links between sheets). The user approved the mockups the same day. 29B starts after 29A merges.
