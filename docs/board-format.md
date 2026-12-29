@@ -14,6 +14,7 @@ Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `co
 - A board with `"lock": true` is locked by the user (section 4). Change nothing on it: tell the user and wait until they switch it to Edit. Never add or remove `lock` yourself.
 - Cards can carry a conversation between the user and you (section 5, Comment). Read `comments`, and answer with the op `addComment` (section 7a). When you write a whole board, keep every comment exactly as it is.
 - Boards can be grouped as the sheets of one board, by a separate document at `groups/<id>` (section 11). The boards themselves don't change.
+- A link inside a board is in its `links`. A link between cards of **two** boards is a separate document at `crosslinks/<id>` (section 12): never put one in a board's `links`, where it is dropped.
 - Put `"contributed": true` on every card you add when you write a whole board (section 5, Card). The change inbox does it for you.
 - Keep every card's `num` unique and `seq` at least as large as the biggest `num`.
 - Keep the document well under 256 KiB.
@@ -28,7 +29,7 @@ Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `co
 | Document path | `boards/<id>` |
 | Document body | a JSON object: the board (section 4) |
 | Board list | every document in the collection is one board, sorted by `createdAt` ascending, then by `name` |
-| Local fallback | outside Claude the same bodies are stored in `localStorage` key `tether-boards-v2` as `{"boards": {"<id>": <body>}}`, with groupings beside them under `groups` |
+| Local fallback | outside Claude the same bodies are stored in `localStorage` key `tether-boards-v2` as `{"boards": {"<id>": <body>}}`, with groupings beside them under `groups` and links between boards under `crosslinks` |
 
 ### Ids
 
@@ -544,7 +545,7 @@ To add a card to this board: `seq` becomes 5, and the new card gets `"num": 5` a
 
 ## 10. Export file
 
-**Export all boards** writes one JSON file with every board, and Import reads it. **Export with pictures** writes the same file with only the open board and no `groups`, so importing it adds a board of its own under the board's own name. It is not the db format, but each entry in `boards` is the document body plus an `id`.
+**Export all boards** writes one JSON file with every board, and Import reads it. **Export with pictures** writes the same file with only the open board and no `groups` or `crosslinks`, so importing it adds a board of its own under the board's own name. It is not the db format, but each entry in `boards` is the document body plus an `id`.
 
 | Field | Meaning |
 |---|---|
@@ -553,6 +554,7 @@ To add a card to this board: `seq` becomes 5, and the new card gets `"num": 5` a
 | `exportedAt` | ISO 8601 time. |
 | `boards` | Array of `{id, name, createdAt, cards, seq, frames, links}`. Import gives each board a new id unless the exported id is free and matches `[A-Za-z0-9_-]{1,64}`, and always sets a new `createdAt`. A name that is already taken gets ` (imported)` added. |
 | `groups` | Optional, left out when no board is grouped. The groupings (section 11), oldest first, each with its `id`, and only with sheets that are in `boards`. Import makes a new grouping of each from the boards it imported, under a new id, leaves out sheets that aren't in the file, and never changes an existing grouping. A board an existing grouping already lists stays with that one. A name another grouping has gets ` (imported)` added. An import that stops partway groups nothing. |
+| `crosslinks` | Optional, left out when there are none. The links between boards (section 12), oldest first, each with its `id`, and only with both boards in `boards`. Import makes a new link of each under a new id, joined to the boards it imported, and leaves out one whose boards weren't both imported. A link that already joins the same cards with the same direction and label isn't added again. An import that stops partway adds none. |
 | `images` | Optional map of asset id to data URL. |
 
 Import refuses files over 96 MiB and files with no boards.
@@ -618,3 +620,35 @@ A document at `groups/<id>` (constant `GROUPS_COLLECTION`) groups boards under o
 - Never delete a board to ungroup it. Delete the `groups` document, or take the entry out.
 
 Schema: `docs/schema/group.schema.json`.
+
+## 12. Links between boards
+
+A document at `crosslinks/<id>` (constant `CROSSLINKS_COLLECTION`) links a card on one board to a card on another. The two boards can be sheets of one board or not related at all. Neither board holds the link or changes with it, so a card on a locked board can be linked to. The app stores, exports and imports these links; its interface does not show them yet.
+
+```json
+{
+  "a": { "board": "3f9a1c07be", "card": "c1a2b3", "num": 7, "title": "Bake the rolls" },
+  "b": { "board": "77b0e2d41a", "card": "d4e5f6", "num": 3, "title": "Breakfast" },
+  "dir": "forward",
+  "label": "needed for",
+  "createdAt": 1798550000000
+}
+```
+
+| Field | Type | Meaning |
+|---|---|---|
+| `a`, `b` | object | The two cards, on two different boards. `a` is the card the link was made from |
+| `a.board`, `a.card` | string | The id of a document in `boards`, and the id of a card on it. Required |
+| `a.num` | integer | The card's number when the link was last changed. Anything but a positive integer counts as 0, unknown |
+| `a.title` | string, 0–80 | The card's title when the link was last changed. Cut to 80 |
+| `dir` | `"forward"`, `"both"` or `"none"` | `forward` points from `a` to `b`. Anything else counts as `none` |
+| `label` | string, 1–60 | Optional. Trimmed and cut; left out when blank |
+| `createdAt` | number (ms) | When it was made. Anything but a finite number counts as 0 |
+
+- `num` and `title` are only a memory for when the card is gone. For a card that exists, read them from its board. The app refreshes them each time it writes the link.
+- Reading repairs and never writes. A document without two usable ends, or with both on one board, is ignored and stays stored. Unknown keys are dropped at the next change.
+- A link whose card, or whole board, was deleted stays. Undoing the deletion makes it whole again. Once both cards are gone, the app deletes the link the next time the user changes any link between boards, but not while undo or redo can still bring a card back.
+- Writes are whole documents and the last writer wins. The change inbox and change files don't cover these links: read the document just before you change it.
+- **Add, change or delete these links only when the user asks.** To find a card's links to other boards, look for its board and card id in `a` and in `b`.
+
+Schema: `docs/schema/crosslink.schema.json`.

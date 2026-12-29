@@ -1,6 +1,6 @@
 # Proposal: links between sheets
 
-Status: **approved by the user 2026-12-29**: the look (round 5), decisions D1–D7 (section 5), the saved format (section 6) and rows 28A–28C in `docs/workflow-map.md`. Nothing is built yet. The user reviewed round 1 on 2026-12-29 and wasn't fully satisfied with any of its looks; from round 2 the user settled on 12b, a drawer under the card (round 3), and from round 4 on **25, a pin and a panel like the comments ones**, which replaces it. The user agrees with 25's features as drawn; round 5 settled the pin and the colours. The newest round wins where they differ: round 5, round 4, round 3, then round 2 (section 0), then round 1 (sections 1–4).
+Status: **approved by the user 2026-12-29**: the look (round 5), decisions D1–D7 (section 5), the saved format (section 6) and rows 28A–28C in `docs/workflow-map.md`. 28A is built (`docs/board-format.md` §12); nothing is visible until 28B. The user reviewed round 1 on 2026-12-29 and wasn't fully satisfied with any of its looks; from round 2 the user settled on 12b, a drawer under the card (round 3), and from round 4 on **25, a pin and a panel like the comments ones**, which replaces it. The user agrees with 25's features as drawn; round 5 settled the pin and the colours. The newest round wins where they differ: round 5, round 4, round 3, then round 2 (section 0), then round 1 (sections 1–4).
 
 A card on one sheet of a board can be linked to a card on another sheet of the same board (`board-sheets.md`). Today a link joins two cards of one sheet.
 
@@ -165,7 +165,7 @@ What follows from it:
 
 **Outside Claude** they go under a new top-level key `crosslinks` in `tether-boards-v2`, beside `boards` and `groups`. The current version keeps top-level keys it doesn't know.
 
-**Export file.** An optional `crosslinks` array, each entry the document plus its `id`; `format` stays `1`. Import gives each a new id and maps both ends to the ids the imported boards got. A link with an end that wasn't imported is left out, so exporting one board leaves these links behind.
+**Export file.** An optional `crosslinks` array, each entry the document plus its `id`; `format` stays `1`. Import gives each a new id and maps both ends to the ids the imported boards got. A link with a board that wasn't imported is left out, and so is one that already joins the same cards with the same direction and label. Exporting one board leaves these links behind.
 
 **Claude** reads the collection, and makes or changes these links only when the user asks. The change inbox and change files cover one board, so they don't include them.
 

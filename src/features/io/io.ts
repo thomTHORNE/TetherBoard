@@ -1,9 +1,11 @@
 // Export of every board or the open one, import, and the message line
 // under those buttons (docs/architecture/modules.md section 5.15). The image
 // half (collecting and re-storing images, "Clean up images") stays in images.
-import type { ExportedBoard, ExportFile, GroupEntry } from '../../schema/types';
+import type { CrosslinkEntry, ExportedBoard, ExportFile, GroupEntry } from '../../schema/types';
 import { clean } from '../../schema/clean';
+import { cleanCrosslink } from '../../schema/crosslink';
 import { cleanGroup } from '../../schema/group';
+import { linkKey } from '../../crosslinks/crosslinks';
 import { visibleGroups } from '../../groups/groups';
 import { bodyOf, nameOf } from '../../schema/body';
 import { lockedNow, openSheet, sortedBoards, store } from '../../store/store';
@@ -13,6 +15,7 @@ import { openBoard, renderBoardUI } from '../boards/boards';
 import { agentFile, isAgentFile } from '../../changes/agent-file';
 import { isChangeFile } from '../../changes/change-file';
 import { openChangeFile } from '../change-file/change-file';
+import { changeCrosslink } from '../persistence/crosslinks';
 import { changeGroup } from '../persistence/groups';
 import { handleWriteError, writeBoard } from '../persistence/persistence';
 import { query } from '../../util/dom';
@@ -63,13 +66,23 @@ function exportedGroups(list: readonly ExportedBoard[]): GroupEntry[] {
   return visibleGroups(store.groups, (id) => ids.has(id)).filter((g) => g.sheets.length);
 }
 
+/** The links between the exported boards, without those whose two cards are both gone. */
+function exportedCrosslinks(list: readonly ExportedBoard[]): CrosslinkEntry[] {
+  const cards = new Map(list.map((b) => [b.id, new Set(b.cards.map((c) => c.id))]));
+  return [...store.crosslinks.values()].filter(({ a, b }) => {
+    const [onA, onB] = [cards.get(a.board), cards.get(b.board)];
+    return onA && onB && (onA.has(a.card) || onB.has(b.card));
+  });
+}
+
 /** An export file of `list`, and the number of images it had to leave out. */
 async function exportText(
   list: ExportedBoard[],
   groups: GroupEntry[],
+  crosslinks: CrosslinkEntry[],
 ): Promise<{ payload: string; missing: number }> {
   const { images, missing } = await collectImages(list);
-  // Key order (app, format, exportedAt, boards, groups, images) is part of the file format.
+  // Key order (app, format, exportedAt, boards, groups, crosslinks, images) is part of the file format.
   const body: ExportFile = {
     app: 'tether-board',
     format: 1,
@@ -77,6 +90,7 @@ async function exportText(
     boards: list,
   };
   if (groups.length) body.groups = groups;
+  if (crosslinks.length) body.crosslinks = crosslinks;
   if (Object.keys(images).length) body.images = images;
   return { payload: JSON.stringify(body, null, 2), missing };
 }
@@ -130,7 +144,11 @@ const dated = (name: string): string => `${name}-${new Date().toISOString().slic
 async function exportBoards(): Promise<void> {
   const list = snapshotAll();
   ioNote('Preparing export\u2026');
-  const { payload, missing } = await exportText(list, exportedGroups(list));
+  const { payload, missing } = await exportText(
+    list,
+    exportedGroups(list),
+    exportedCrosslinks(list),
+  );
   noteMissing(missing);
   const filename = dated('tether-boards');
   const n = plural(list.length, 'board', 'boards');
@@ -154,7 +172,7 @@ async function exportOpen(): Promise<void> {
   // The board can be switched while its pictures are fetched.
   const name = openName();
   ioNote('Preparing export\u2026');
-  const { payload, missing } = await exportText(list, []);
+  const { payload, missing } = await exportText(list, [], []);
   noteMissing(missing);
   const filename = dated(fileName(name));
   await saveFile(filename, payload, 'Exported ' + name + ' to ' + filename + '.');
@@ -184,6 +202,7 @@ interface ImportFile {
   app: 'tether-board';
   boards: unknown[];
   groups?: unknown;
+  crosslinks?: unknown;
   images?: unknown;
 }
 
@@ -219,6 +238,31 @@ async function importGroups(src: unknown, ids: ReadonlyMap<string, string>): Pro
     const createdAt = at + i++;
     try {
       await changeGroup(uid(), () => ({ name, createdAt, sheets }));
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Adds the file's links between boards that were both imported; `ids` as for
+ * groupings. Each is a new one, except that a link which already joins the
+ * same cards in the same way (its boards were deleted, and this import brings
+ * them back) isn't added twice. Returns false if one could not be written.
+ */
+async function importCrosslinks(src: unknown, ids: ReadonlyMap<string, string>): Promise<boolean> {
+  if (!Array.isArray(src)) return true;
+  const there = new Set([...store.crosslinks.values()].map(linkKey));
+  for (const raw of src as unknown[]) {
+    const link = cleanCrosslink(raw);
+    const a = link && ids.get(link.a.board);
+    const b = link && ids.get(link.b.board);
+    if (!a || !b) continue;
+    const doc = { ...link, a: { ...link.a, board: a }, b: { ...link.b, board: b } };
+    if (there.has(linkKey(doc))) continue;
+    try {
+      await changeCrosslink(uid(), () => doc);
     } catch {
       return false;
     }
@@ -307,8 +351,11 @@ async function importBoards(input: HTMLInputElement): Promise<void> {
     }
   }
   const imported = 'Imported ' + plural(created.length, 'board', 'boards');
-  if (await importGroups(parsed.groups, ids)) ioNote(imported + '.');
-  else ioNote(imported + ', but not how they were grouped.', 'error');
+  const lost: string[] = [];
+  if (!(await importGroups(parsed.groups, ids))) lost.push('how they were grouped');
+  if (!(await importCrosslinks(parsed.crosslinks, ids))) lost.push('the links between them');
+  if (lost.length) ioNote(imported + ', but not ' + lost.join(' or ') + '.', 'error');
+  else ioNote(imported + '.');
   renderBoardUI();
   if (created[0]) {
     await openBoard(created[0]);

@@ -14,6 +14,7 @@ import type {
   Card,
   FilterTag,
   Frame,
+  CrosslinkEntry,
   GroupEntry,
   LinkGeometry,
   LocalStore,
@@ -152,6 +153,12 @@ export interface Store {
   groupsReady: boolean;
   /** Settles when the last change to a grouping has been written (or failed). */
   groupQueue: Promise<void>;
+  /** The usable links between boards, oldest first. */
+  crosslinks: Map<string, CrosslinkEntry>;
+  /** Whether links between boards are read and may be changed. */
+  crosslinksReady: boolean;
+  /** Settles when the last change to a link between boards has been written (or failed). */
+  crosslinkQueue: Promise<void>;
   /** Ids of the groupings folded in the boards list (kept in this browser). */
   groupFold: Set<string>;
   currentId: string | null;
@@ -234,6 +241,9 @@ export const store: Store = {
   groups: new Map(),
   groupsReady: false,
   groupQueue: Promise.resolve(),
+  crosslinks: new Map(),
+  crosslinksReady: false,
+  crosslinkQueue: Promise.resolve(),
   groupFold: new Set(),
   currentId: null,
   meta: { name: 'Untitled board', createdAt: 0 },
@@ -369,6 +379,11 @@ export function openSheet(): { name: string; board: string; others: boolean } | 
 /** Whether groupings may be changed: not view-only, and both lists are confirmed. */
 export function canGroup(): boolean {
   return !store.readOnly && store.groupsReady && store.boardsConfirmed;
+}
+
+/** Whether links between boards may be changed: not view-only, and both lists are confirmed. The open board's lock is the interface's to check. */
+export function canCrosslink(): boolean {
+  return !store.readOnly && store.crosslinksReady && store.boardsConfirmed;
 }
 
 export function sortedBoards(): BoardEntry[] {

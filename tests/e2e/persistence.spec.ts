@@ -370,8 +370,8 @@ test.describe('listener errors after load', () => {
     tb,
   }) => {
     const fake = await tb.boot({ claude: { db: { docs: { 'boards/alpha': alpha } } } });
-    // Three listeners: the board list, the groupings and the open board's change inbox.
-    expect(await fake.failListeners('unavailable')).toBe(3);
+    // Four listeners: the board list, the groupings, the links between boards and the open board's change inbox.
+    expect(await fake.failListeners('unavailable')).toBe(4);
     await expect(tb.status).toHaveText(STATUS.syncStopped);
     await expect(tb.status).toHaveAttribute('data-kind', 'error');
     await tb.expectEditable();
@@ -390,8 +390,8 @@ test.describe('listener errors after load', () => {
   for (const code of ['revoked', 'not_granted'] as const) {
     test(`a ${code} listener error switches to view-only`, async ({ tb }) => {
       const fake = await tb.boot({ claude: { db: { docs: { 'boards/alpha': alpha } } } });
-      // Three listeners: the board list, the groupings and the open board's change inbox.
-      expect(await fake.failListeners(code)).toBe(3);
+      // Four listeners: the board list, the groupings, the links between boards and the open board's change inbox.
+      expect(await fake.failListeners(code)).toBe(4);
       await tb.expectViewOnly();
       expect(await fake.writes()).toEqual([]);
     });

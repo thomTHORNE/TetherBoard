@@ -66,8 +66,8 @@ test('a terminal revoked on the listener puts the page in view-only mode', async
   const fake = await installFakeClaude(page);
   await page.goto('');
   await expect(status(page)).toHaveText('Saved');
-  // The board list and the groupings.
-  expect(await fake.failListeners('revoked')).toBe(2);
+  // The board list, the groupings and the links between boards.
+  expect(await fake.failListeners('revoked')).toBe(3);
   await expect(status(page)).toHaveText('View only');
   await expect(page.locator('#new-card')).toBeDisabled();
 });
