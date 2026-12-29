@@ -132,7 +132,7 @@ A card is **named** `#12 Login flow`, or just its title when it is new in `after
 
 The review takes the boards list's place in `#board-panel`, as the group form does: `#board-panel[data-form="changes"]`, opened if it was closed. Its content is `#change-review`, hidden otherwise. `#board-title` and `#board-count` hold the two header texts. Every text from the file or a board is set with `textContent`.
 
-"Sheet" and "board": a board in a shown grouping is a **sheet** and is called by its sheet name; any other is a **board**, called by its own name (the open one by `store.meta.name`). A sheet of another grouping than the open board's is called `Visual in Auburn` **(O)**.
+"Sheet" and "board": a board in a shown grouping is a **sheet** and is called by its sheet name; any other is a **board**, called by its own name (the open one by `store.meta.name`). The texts below say “sheet”; for a board every one of them says “board” instead. A sheet of another grouping than the open board's is called `Visual in Auburn` **(O)**.
 
 Which screen, first match wins (`data-state` on `#change-review`):
 
@@ -151,6 +151,8 @@ Which screen, first match wins (`data-state` on `#change-review`):
 **Preview**: the note box `Note from the agent: <note>` when there is a note; the warning `This sheet changed after it was exported for the agent. Check the old text below before you apply.` when `base` is given and differs from `boardStamp` of the open board; then the headings `Added`, `Changed`, `Removed` with their counts, each only when it has rows. For a renamed board that is a sheet, the row gets one more line: `The sheet keeps its own name.` Foot: `Undo takes it all back.`; with kept things `Undo takes it all back, except the comment.` / `the comments` / `the name` / `the comment and the name`; when nothing is undoable `Undo doesn’t take this back.`
 
 **Markup** (class names the tests use): `.chg-note`, `.chg-warn`, `.chg-box`, `.chg-head`, `.chg-row[data-kind="added|changed|removed"]` with `.chg-title`, `.chg-num`, `.chg-line`, `.chg-old`, `.chg-new`, `.chg-reason`; `#change-ok` is the blue button (`Apply…`, `Open…`, `Copy report`), `#change-cancel` the other.
+
+Settled after the app tests: the number follows the count (`1 change`, `Applied 1 change`); a screen with one button has no `#change-ok` in view; `.chg-warn` for a changed board shows on whatever screen Apply then finds; a change that arrives from elsewhere also counts as "changed since" for the toast's Undo; `.chg-num` reads `#12`.
 
 **Behaviour**
 
