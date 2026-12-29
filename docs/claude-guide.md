@@ -79,6 +79,8 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 
 To change a board that may be open, write a change document to `boards/<id>/changes` (format §7a): the open app applies its ops on top of the user's work, as one undo step, and marks it `applied` or `rejected`. Create a new board with a whole-document `set`. A whole-document write to an open board is applied live when the user is idle, or parked and merged three ways when they are busy (the user wins conflicts), and is lost if the app never receives it (format §7). Either way every viewer sees the result.
 
+Without access to the db, answer with a change file instead (format §10a): the same ops in a JSON file that the user imports into the board and sees as a preview first. Start from the user's Export for an agent (format §10b), which holds the board, the instructions and the answer to fill in.
+
 The board lock (`"lock": true`) is shared state the user sets with the Edit/Read switch. While it is on, every change document is rejected with `locked` and no whole-document write may be made: tell the user, and send the change after they switch back to Edit. Never add or remove `lock`.
 
 A card an agent adds has `"contributed": true`. The app sets it on every `addCard`; in a whole document set it yourself on each card you add. Never remove it, and never set it on a card the user made.
@@ -98,7 +100,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 7. **Change not shown after a remote update.** `applyRemote`, `interacting()`, `maybeApplyPending` in `features/persistence/persistence.ts`; bugs 5, 13, 50.
 8. **Change a board as an agent, or in a test:** first read the board; if it has `"lock": true`, change nothing and ask the user to switch to Edit. Then a change document (format §7a) for an open board, a whole document (format §7–§9) for a new one, with `"contributed": true` on the cards you add; e2e fixtures in `tests/e2e/fixtures.ts`.
 9. **Find a bug.** Its row in `docs/bugs.md`, `rg "bug <n>" src tests`, `rg v1-quirk src`.
-10. **New change op.** `SPECS`, `step`, `targetsOf` in `src/changes/changes.ts`; op table in format §7a and the spec; unit changes.
+10. **New change op.** `SPECS`, `step`, `targetsOf` in `src/changes/changes.ts`; op table in format §7a and the spec. For change files also: its name for the rejection report (`LABELS` in `src/changes/change-file.ts`), its example for agents (`OPERATIONS` in `src/changes/agent-file.ts`), and that the preview shows all it does (`src/changes/diff.ts`: a difference no line describes says only `Changed` on a card, and nothing on a frame or lane). Unit changes.
 11. **Checks.** Copy the commands from CLAUDE.md, Checks.
 
 ## 6. Glossary
@@ -111,6 +113,8 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 - column, swimlane, divider → lane
 - AI card, agent card, not mine, letterhead → contributed card
 - comment, reply, thread, discussion, feedback on a card → card comments; not a link's label or an image note
+- changeset, handoff file, patch file, an agent's answer → change file; not the change inbox, which needs the db
+- backup, save one board → Export with pictures; Export for an agent has no pictures
 - copy a card, clone → Duplicate
 - number, ref → `num`, Copy reference; arrow, connection → link
 - type, colour → first tag; auto-layout, arrange → Tidy

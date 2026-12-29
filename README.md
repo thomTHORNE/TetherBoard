@@ -12,6 +12,7 @@ An infinite-canvas thinking board (cards, links, frames, image pins, tags, multi
 - Read, on the switch at the top right, locks the board for everyone: nothing saved in it changes and Claude's changes are refused until someone switches back to Edit. Looking still works (select, Show, filter, minimize). The lock is saved in the board (`"lock": true`).
 - A card an AI agent added carries a grey "Contributed" band and never becomes yours, whatever you do to it. The mark is saved in the board (`"contributed": true`).
 - Claude collaborates by reading those board documents and changing them: an open board through small change documents in `boards/<id>/changes` (the change inbox), a new board by writing it whole. Both are in [`docs/board-format.md`](docs/board-format.md).
+- An AI agent that can't write to the db changes a board through files. In the boards panel, "Export for an agent" saves the open board with instructions; the agent answers with a change file, and "Import file" shows a preview before anything is applied. "Export with pictures" saves a complete copy of the open board.
 
 Status: v1 (tag `v1`) has been refactored into typed modules with the same behaviour. Work now is bug fixes and features; known bugs are in [`docs/bugs.md`](docs/bugs.md).
 
