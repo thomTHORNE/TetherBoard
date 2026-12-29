@@ -42,7 +42,8 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 | Links and Focus sidebar | S, or Space then S: `#side` lists the selected card's links (out, in, both ways or no arrow) and comments, and the board's open conversations and Focus cards; a row's dot is the card's type (hollow: none), ringed in Focus, and a done row has a tick; hover lights the link and rings the card, a click flies there; the headings fold; keeps the last card when nothing is selected | localStorage `tether-side` (`open`, `fold`), all boards | no | `features/sidebar`, `graph` (`neighbours`) | e2e sidebar; unit graph, status | `docs/proposals/links-focus-sidebar.md` |
 | Tidy | `#tidy` lays cards out in columns; toast Undo | memory `tidyUndo` | no | `tidy`, `features/tidy` | e2e tidy; unit tidy | modules §5.13 |
 | Undo, redo | `#undo`, `#redo` and keys | memory `history` | no | `history`, `features/history` | e2e history; unit history | modules §5.12 |
-| Import, export | Panel: Export all boards, Import file | none (writes boards and groupings) | — | `features/io` | e2e io | format §10 |
+| Import, export | Panel: Export all boards, Import file; for the open board, Export for an agent (instructions, no pictures) and Export with pictures | none (writes boards and groupings) | — | `features/io`, `changes/agent-file.ts` | e2e io, board-export; unit changes | format §10, §10b |
+| Change files | Import file also takes a change file (`"kind": "changes"`) for one board, from an AI agent that can't write to the db: a preview in the boards panel (`#change-review`), then Apply as one undo step. Nothing is written before Apply; a file that doesn't fit offers a report for the agent | none (Apply writes the open board) | yes | `changes` (`change-file.ts`, `diff.ts`), `features/change-file`, `features/io` | e2e change-files; unit changes | format §10a, `docs/specs/change-files.md` |
 | Theme | `#theme-btn`: System, Light, Dark | localStorage `tether-theme` | no | `features/theme` | e2e theme | modules §5.20 |
 | Desktop app | `#install-app`, `use('desktop')` | none | — | `features/desktop` | e2e desktop | `docs/runtime/` |
 | Change inbox | Agents add documents to `boards/<id>/changes`; the open board applies them (ops, all or nothing), waits while the user holds a touched card, one undo step; `Contributed: <note>` toast | db `boards/<id>/changes` (app marks `applied`/`rejected`, deletes later) | yes | `changes`, `features/changes` | e2e changes; unit changes | format §7a, `docs/specs/changes.md` |
@@ -78,6 +79,8 @@ State: `board` is saved in the board document and shared with every viewer; `loc
 
 To change a board that may be open, write a change document to `boards/<id>/changes` (format §7a): the open app applies its ops on top of the user's work, as one undo step, and marks it `applied` or `rejected`. Create a new board with a whole-document `set`. A whole-document write to an open board is applied live when the user is idle, or parked and merged three ways when they are busy (the user wins conflicts), and is lost if the app never receives it (format §7). Either way every viewer sees the result.
 
+Without access to the db, answer with a change file instead (format §10a): the same ops in a JSON file that the user imports into the board and sees as a preview first. Start from the user's Export for an agent (format §10b), which holds the board, the instructions and the answer to fill in.
+
 The board lock (`"lock": true`) is shared state the user sets with the Edit/Read switch. While it is on, every change document is rejected with `locked` and no whole-document write may be made: tell the user, and send the change after they switch back to Edit. Never add or remove `lock`.
 
 A card an agent adds has `"contributed": true`. The app sets it on every `addCard`; in a whole document set it yourself on each card you add. Never remove it, and never set it on a card the user made.
@@ -97,7 +100,7 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 7. **Change not shown after a remote update.** `applyRemote`, `interacting()`, `maybeApplyPending` in `features/persistence/persistence.ts`; bugs 5, 13, 50.
 8. **Change a board as an agent, or in a test:** first read the board; if it has `"lock": true`, change nothing and ask the user to switch to Edit. Then a change document (format §7a) for an open board, a whole document (format §7–§9) for a new one, with `"contributed": true` on the cards you add; e2e fixtures in `tests/e2e/fixtures.ts`.
 9. **Find a bug.** Its row in `docs/bugs.md`, `rg "bug <n>" src tests`, `rg v1-quirk src`.
-10. **New change op.** `SPECS`, `step`, `targetsOf` in `src/changes/changes.ts`; op table in format §7a and the spec; unit changes.
+10. **New change op.** `SPECS`, `step`, `targetsOf` in `src/changes/changes.ts`; op table in format §7a and the spec. For change files also: its name for the rejection report (`LABELS` in `src/changes/change-file.ts`), its example for agents (`OPERATIONS` in `src/changes/agent-file.ts`), and that the preview shows all it does (`src/changes/diff.ts`: a difference no line describes says only `Changed` on a card, and nothing on a frame or lane). Unit changes.
 11. **Checks.** Copy the commands from CLAUDE.md, Checks.
 
 ## 6. Glossary
@@ -110,6 +113,8 @@ Neither kind of write can set per-viewer state: lens, filter, minimized frames a
 - column, swimlane, divider → lane
 - AI card, agent card, not mine, letterhead → contributed card
 - comment, reply, thread, discussion, feedback on a card → card comments; not a link's label or an image note
+- changeset, handoff file, patch file, an agent's answer → change file; not the change inbox, which needs the db
+- backup, save one board → Export with pictures; Export for an agent has no pictures
 - copy a card, clone → Duplicate
 - number, ref → `num`, Copy reference; arrow, connection → link
 - type, colour → first tag; auto-layout, arrange → Tidy

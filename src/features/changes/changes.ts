@@ -17,6 +17,7 @@ import {
   targetsOf,
 } from '../../changes/changes';
 import type { Change, ChangeError, Targets } from '../../changes/changes';
+import type { Board, BoardMeta } from '../../schema/types';
 import type { DocumentReference, QuerySnapshot } from '../../types/claude';
 import { currentBody, inboxHooks, lockedNow, store } from '../../store/store';
 import type { InboxEntry } from '../../store/store';
@@ -208,15 +209,26 @@ function applyOne(e: InboxEntry & { change: Change }): void {
     else if (store.writing && currentBody() === store.inbox.sent) e.mark = store.inbox.writes - 1;
     return;
   }
+  replaceBoard(r.board, r.meta);
+  if (change.note) showToast('Contributed: ' + change.note, false);
+}
+
+/**
+ * Puts what a change gave in place of the open board, as one undo step, and
+ * saves it: for the inbox and for an imported change file. False when it left
+ * no step to undo (only comments or the name differ, or drawing undid it).
+ */
+export function replaceBoard(board: Board, meta: BoardMeta): boolean {
   histCheckpoint();
-  store.state = r.board;
-  store.meta = r.meta;
+  const before = store.history.snap;
+  store.state = board;
+  store.meta = meta;
   prune();
   syncAll();
   renderBoardUI();
   histRemote();
   scheduleSave();
-  if (change.note) showToast('Contributed: ' + change.note, false);
+  return store.history.undo.at(-1) === before;
 }
 
 /** After a remote body replaced the board: puts the unacknowledged changes on top again. */

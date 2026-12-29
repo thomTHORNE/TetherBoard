@@ -206,13 +206,14 @@ function opProblem(o: unknown): string | null {
 export function parseChange(
   id: string,
   data: unknown,
+  maxOps = MAX_OPS,
 ): { ok: true; change: Change } | { ok: false; error: ChangeError } {
   const fail = (op: number, reason: string) => ({ ok: false as const, error: { op, reason } });
   if (!isRec(data)) return fail(-1, 'not a change');
   if (data.v !== 1) return fail(-1, 'unsupported version');
   if (!isStr(data.at)) return fail(-1, 'bad field: at');
   const ops = data.ops;
-  if (!Array.isArray(ops) || !ops.length || ops.length > MAX_OPS) return fail(-1, 'bad field: ops');
+  if (!Array.isArray(ops) || !ops.length || ops.length > maxOps) return fail(-1, 'bad field: ops');
   for (let i = 0; i < ops.length; i++) {
     const reason = opProblem(ops[i]);
     if (reason) return fail(i, reason);

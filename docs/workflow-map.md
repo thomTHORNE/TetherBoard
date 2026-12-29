@@ -158,10 +158,19 @@ Design: `docs/proposals/board-sheets.md`, mockups on the canvas "TetherBoard boa
 | 27B | Sheets interface: breadcrumb and sheet menu, grouped boards list, group, manage and ungroup, lock wording, design pass against 1–4b | Medium | Adds, takes out and deletes sheets; one reviewer checks that only Delete sheet can remove cards | Agreed | [#67](https://github.com/thomTHORNE/TetherBoard/pull/67) |
 | 27C | Search finds cards on the other sheets of the open board, design pass against 5 | Light | Only reads boards in memory: no format, saving or sync change | Agreed | [#69](https://github.com/thomTHORNE/TetherBoard/pull/69) |
 
-## Links between sheets (planned 2026-12-29, parked)
+## Links between sheets (planned 2026-12-29)
 
-Exploration: `docs/proposals/links-between-sheets.md`, mockups on the canvas "TetherBoard board sheets", page "Links between sheets". The user parked it on 2026-12-29 before choosing a look. Nothing here is agreed.
+Exploration: `docs/proposals/links-between-sheets.md`, mockups on the canvas "TetherBoard board sheets", pages "Links between sheets" and "Links, round 2: external cards". The user is choosing a look; nothing here is agreed.
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
-| 28 | Link a card to a card on another sheet of the same board; to be split when the saved shape is designed | Medium | Board format change: `clean()` drops links whose cards aren't both on the board, so a mistake erases them from saved boards; one reviewer checks that old boards load unchanged and links survive a save | Proposed (parked) | |
+| 28 | Link a card to a card on another board or sheet; to be split when the saved shape is designed | Medium | Board format change: `clean()` drops links whose cards aren't both on the board, so a mistake erases them from saved boards; one reviewer checks that old boards load unchanged and links survive a save | Proposed | |
+
+## Change files (agreed 2026-12-29)
+
+Design: `docs/proposals/change-files.md`, mockups on the canvas "TetherBoard change files". The user agreed to both rows on 2026-12-29 (as 28A and 28B in the conversation; 28 is taken by links between sheets). The user approved the mockups the same day. 29B starts after 29A merges.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 29A | Import a change file into one board: preview, apply as one undo step, report for the agent, design pass against 1–3c | Full | It writes into saved boards, where a mistake can lose content; the user asked for the full workflow | Agreed | [#71](https://github.com/thomTHORNE/TetherBoard/pull/71) |
+| 29B | Export one board: for an agent (instructions, no pictures) and complete with pictures, design pass against 4 and 4b | Light | Only reads the board | Agreed | [#72](https://github.com/thomTHORNE/TetherBoard/pull/72) |

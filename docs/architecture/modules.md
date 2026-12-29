@@ -801,6 +801,7 @@ export function ioNote(text: string, kind?: 'error'): void;
 export function snapshotAll(): ExportedBoard[];
 ```
 - Added after v1 (row 27A): `exportedGroups` and `importGroups` carry the groupings; a file without them, and an export without any, are as before.
+- Added after v1 (row 29B): `exportOpen` (an export file of the open board) and `exportForAgent` (`changes/agent-file.ts`, pure: the board, the instructions and the answer to fill in). `renderExportOpen()` names the open board above their buttons; `renderBoardUI` calls it. The three exports share `saveFile`.
 - Risks: payload key order and 2-space formatting; filename date in UTC; `declined`/`rate_limited` messages; import id/name rules and sequential writes (v1-map §6.4); a failed import write retries nothing (bug 47).
 
 ### 5.16 `features/desktop`
@@ -1004,6 +1005,14 @@ export function initDuplicate(): void;
 - Without `canGroup()` the menu only switches sheets. A locked sheet can't be renamed or deleted, but can be moved, taken out and unlocked.
 - Names are set with `textContent` or `value` only.
 - Tests: e2e `sheets`; unit `groups/list`, `lock/words`.
+
+### 5.32 `features/change-file`
+- Added after v1 (docs/workflow-map.md row 29A, spec `docs/specs/change-files.md`). `screen.ts` works out the screen to show as plain data from the file and the boards as they are now; `draw.ts` turns it into elements (text only); `change-file.ts` holds the file under review, Apply, and the toast's Undo.
+- Pure parts in `src/changes/`: `change-file.ts` (parsing, `boardStamp`, the words and the report) and `diff.ts` (the preview's rows). `util/canon.ts` gives JSON with sorted keys.
+- **What writes what.** Nothing before Apply. Apply builds the screen again and, when it reads differently from the one shown, shows the new one instead. Otherwise `replaceBoard` (`features/changes`, shared with the inbox) puts the result in place as one undo step and saves it.
+- `boards.ts` drops the review whenever the panel opens or closes, and doesn't redraw the list under it. `io.ts` hands a file over once `isChangeFile` says so.
+- The toast's Undo acts only while its own toast shows and the board is as Apply left it.
+- Tests: e2e `change-files`; unit `changes/change-file`, `changes/diff`.
 
 ## 6. Cross-cutting risks
 

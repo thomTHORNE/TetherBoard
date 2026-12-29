@@ -48,6 +48,7 @@ import { initScanner } from './features/scanner/scanner';
 import { initChanges } from './features/changes/changes';
 import { initComments } from './features/comments/popover';
 import { initRemoved } from './features/comments/removed';
+import { initChangeFile } from './features/change-file/change-file';
 import { query } from './util/dom';
 
 const viewport = query('#viewport', HTMLElement);
@@ -113,6 +114,8 @@ initSheets();
 
 /* ---------- export / import ---------- */
 initIo();
+// New since v1: one more listener on the toast's Undo, after an imported change file.
+initChangeFile();
 initCleanImages();
 
 /* ---------- canvas: pan, pinch, wheel, create ---------- */

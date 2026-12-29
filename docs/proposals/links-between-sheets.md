@@ -1,12 +1,39 @@
 # Proposal: links between sheets
 
-Status: **parked by the user 2026-12-29, not approved.** Mockups only: nothing is built, and no decision below is settled. Section 7 says how to pick it up.
+Status: **in design, not approved.** Mockups only: nothing is built. The user reviewed round 1 on 2026-12-29 and wasn't fully satisfied with any of its looks; round 2 answers those notes and is waiting for a choice. Sections 1–4 record round 1; section 0 wins where they differ.
 
 A card on one sheet of a board can be linked to a card on another sheet of the same board (`board-sheets.md`). Today a link joins two cards of one sheet.
 
 Mockups: the design canvas "TetherBoard board sheets" (https://claude.ai/artifact/U7hQgJNxFfk9G3SJnctEUH, private to the user), page **"Links between sheets"**. It grew out of artboard 7 on the page "Switcher at the top". The pictures here are the same mockups redrawn with an invented board, a bakery with the sheets Menu, Kitchen and Opening, because this repository is public: **never commit the canvas's own pictures, they show the user's real cards.**
 
-## 1. What the link looks like (open: the user chooses)
+## 0. Round 2 (2026-12-29)
+
+Mockups: the same canvas, page **"Links, round 2: external cards"**. No example pictures here yet: they come once a look is chosen.
+
+**The user asked for**
+
+- The other card's board breadcrumb and number; the link's direction and its label.
+- A short preview first, then a detailed one (type and description), with a way to go straight to the card.
+- The linked card looks unlike every card of this board, so it is clear that it lives elsewhere.
+- It is listed in the sidebar.
+- A deleted card is reported, with a button to delete the stale link.
+- A drag into empty space searches all cards, of this board and of the others (8a).
+
+**The user dropped:** the padlock for a sheet in Read, and any sign of whether the other end is a board or a sheet. Only the breadcrumb title stays.
+
+**Looks (open: the user chooses).** Each has a short and a detailed state, opened by a click.
+
+| | What it is | Con |
+|---|---|---|
+| **12a, external card** (recommended) | A flat, square-cornered card in the links' own gold, at the end of a normal link: line, arrow and label work as today | Needs free space beside the card |
+| **12b, drawer** | A strip that slides out from under the card, with the label and arrow inside | Covers what is close below; direction is only a small arrow |
+| **12c, signpost** | A dark pointer on the card's edge; its shape shows the direction | Heavy when a card has several |
+
+The rest of the page is drawn with 12a: the whole path (13), search and label (14), sidebar (15), deleted card (16).
+
+**Both ends and stale links (recommended, not agreed).** One link is saved once and drawn on both boards, so it is two-way without a second copy, and deleting it on either board removes it from both. When the card that holds the link is deleted, the link goes with it and nothing stale is left. When the other card is deleted, the link stays, greyed, with Delete link: removing it silently would hide that something it relied on is gone, and would lose it for good if the delete is undone. To name the deleted card, the link needs a saved copy of its title.
+
+## 1. Round 1: what the link looks like
 
 | | Pro | Con |
 |---|---|---|
@@ -56,10 +83,10 @@ The other card shows the link too, pointing at it. Where a side already has a li
 
 | # | Question | Recommendation |
 |---|---|---|
-| D1 | Which look: 7a, 7b or 7c? | 7a |
+| D1 | Which look: 12a, 12b or 12c? | 12a |
 | D2 | Where is a link saved? | Once, on the sheet where it was made. The other sheet only displays it, read from the boards in memory. No action then writes two boards, and a card on a sheet in Read can be linked to without changing that sheet |
-| D3 | Which boards can be linked to? | Only sheets of the same board. A link already made keeps working if its sheet leaves the board, and then shows the board's own name |
-| D4 | The other card, or its whole sheet, is deleted | The link stays, greyed, as "a deleted card", with Remove link. Undoing the delete brings it back |
+| D3 | Which boards can be linked to? | All of them: the user asked for a general search (round 2). A link follows its board when it is grouped, ungrouped or renamed |
+| D4 | The other card, or its whole board, is deleted | The link stays, greyed, with Delete link (section 0). Undoing the delete brings it back |
 | D5 | Can the link be edited or deleted from the other end? | Yes, when the sheet that saves it is in Edit. It writes that sheet, so this needs care: see section 6 |
 | D6 | Does duplicating a card copy its links to other sheets? | Not discussed yet |
 | D7 | Dark and phone; making one by keyboard or touch | Not drawn yet |
@@ -81,9 +108,9 @@ Code to reuse:
 
 ## 7. Picking this up again
 
-1. Open the canvas page above, or the pictures here, and ask the user for D1.
-2. Settle D2–D7, and draw dark and phone.
+1. Open the round 2 page on the canvas and ask the user for D1.
+2. Settle D2–D7, and draw phone (dark is drawn for 12a).
 3. Design the saved shape, and get the user's approval of the format.
-4. Then row 28 in `docs/workflow-map.md` can become Agreed. It is Proposed and parked: don't start before that. It will probably be split, saving first, as rows 27A–27C were.
+4. Then row 28 in `docs/workflow-map.md` can become Agreed. It is Proposed: don't start before that. It will probably be split, saving first, as rows 27A–27C were.
 
 For the design pass, read exact sizes and colours from the canvas's artboards, not from the pictures.
