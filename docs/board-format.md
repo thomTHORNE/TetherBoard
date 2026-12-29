@@ -304,7 +304,7 @@ Prefer the change inbox (section 7a) for any board that may be open. The rest of
 
 ## 7a. Changing a board that may be open: the change inbox
 
-The recommended way to change an existing board: write a small change document; the open app applies it on top of what the user is doing. Nothing is overwritten.
+The recommended way to change an existing board: write a small change document; the open app applies it on top of what the user is doing. Nothing is overwritten. If you can't write to the db, put the same ops in a change file for the user to import (section 10a).
 
 | Field | Meaning |
 |---|---|
@@ -588,7 +588,7 @@ The words are in `src/changes/agent-file.ts`. A new or changed op also needs its
 
 ## 11. Groupings: boards as sheets
 
-A document at `groups/<id>` (constant `GROUPS_COLLECTION`) groups boards under one name: they are the **sheets** of that board. It holds no cards. Each sheet stays a board of its own at `boards/<id>`, with its own name, lock, card numbers and size limit, so everything above applies to it unchanged. The app stores and exports groupings; its interface does not show them yet.
+A document at `groups/<id>` (constant `GROUPS_COLLECTION`) groups boards under one name: they are the **sheets** of that board. It holds no cards. Each sheet stays a board of its own at `boards/<id>`, with its own name, lock, card numbers and size limit, so everything above applies to it unchanged. The app shows a grouping as one board with its sheets.
 
 ```json
 {
