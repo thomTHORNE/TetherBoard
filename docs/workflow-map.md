@@ -160,9 +160,9 @@ Design: `docs/proposals/board-sheets.md`, mockups on the canvas "TetherBoard boa
 
 ## Change files (agreed 2026-12-29)
 
-Design: `docs/proposals/change-files.md`, mockups on the canvas "TetherBoard change files". The user agreed to both rows on 2026-12-29 (as 28A and 28B in the conversation; 28 is taken by links between sheets). Development starts once the user approves the mockups. 29B starts after 29A merges.
+Design: `docs/proposals/change-files.md`, mockups on the canvas "TetherBoard change files". The user agreed to both rows on 2026-12-29 (as 28A and 28B in the conversation; 28 is taken by links between sheets). The user approved the mockups the same day. 29B starts after 29A merges.
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
-| 29A | Import a change file into one board: preview, apply as one undo step, report for the agent, design pass against 1–3c | Full | It writes into saved boards, where a mistake can lose content; the user asked for the full workflow | Agreed | |
+| 29A | Import a change file into one board: preview, apply as one undo step, report for the agent, design pass against 1–3c | Full | It writes into saved boards, where a mistake can lose content; the user asked for the full workflow | Agreed | [#71](https://github.com/thomTHORNE/TetherBoard/pull/71) |
 | 29B | Export one board: for an agent (instructions, no pictures) and complete with pictures, design pass against 4 and 4b | Light | Only reads the board | Agreed | |

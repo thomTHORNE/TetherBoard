@@ -1,6 +1,6 @@
 # Proposal: change files
 
-Status: **approach, file format, rows 29A and 29B agreed by the user 2026-12-29. The mockups and the decisions in section 6 wait for approval; development starts after that.**
+Status: **approved by the user 2026-12-29**: the approach, the file format, the mockups, decisions D1 and D2, and rows 29A and 29B. Contract for 29A: `docs/specs/change-files.md`.
 
 An AI agent that can't write to the db updates one board through a file. The user exports a board or sheet for the agent, the agent answers with a change file, and the user imports it into that same board. Today's import can only add boards.
 
@@ -49,6 +49,8 @@ Mockups: the design canvas "TetherBoard change files" (https://claude.ai/artifac
 
 `base` is a short fingerprint of the board, made at export. The agent copies it into its file. If the board differs at import, the preview says so (1b), but doesn't refuse: `editText` checks the old text itself, while `patchCard` overwrites. Importing the same file twice gives the same warning. Without `base` there is no warning.
 
+A board keeps its id when it is grouped, moved to another grouping or taken out, so a file made before still finds it, without a warning. A sheet has two names; `renameBoard` changes only the board's own, and both the preview and the agent's instructions say so.
+
 ## 5. Code
 
 - `src/changes/` (pure): read the file, compare two boards for the preview, write the report. `applyChange` is reused; `parseChange` gets the limit as a parameter.
@@ -57,9 +59,9 @@ Mockups: the design canvas "TetherBoard change files" (https://claude.ai/artifac
 
 Tests that must exist: cancelling leaves the board byte for byte as it was; a failing op changes nothing; no other board is written; one undo restores the board; a locked board is unchanged; text from the file is never markup; old export files import as before.
 
-## 6. Decisions waiting for the user
+## 6. Decisions (agreed 2026-12-29)
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|---|---|
 | D1 | The optional field `base` and its warning (section 4). It came up after the format was agreed | Yes |
 | D2 | The screens | As drawn |
