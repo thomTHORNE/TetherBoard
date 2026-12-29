@@ -25,14 +25,15 @@ import { lockWords } from '../../lock/words';
 import { copyText } from '../../util/clipboard';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
-import { flyTo, freeWidth } from '../canvas/canvas';
 import { updateCardEl } from '../cards/cards';
 import { renderMarkdown } from '../cards/markdown-view';
+import { closeCrosslinks } from '../crosslinks/panel';
 import { histCheckpoint } from '../history/history-ui';
 import { renderFilter } from '../filter/filter-ui';
 import { jumpTo } from '../links/links';
 import { flushNow, scheduleSave } from '../persistence/persistence';
 import { setSelected } from '../selection/selection';
+import { byFinger, keepInView, keyboardHeight, narrow, placeBeside } from '../shell/beside-card';
 import { showToast } from '../shell/shell';
 import { openSideComments, renderSidebar, sideComments } from '../sidebar/sidebar';
 import { noticeDeleted } from './removed';
@@ -100,9 +101,6 @@ function els(): Els {
   return cached;
 }
 
-const narrow = (): boolean => window.matchMedia('(max-width: 759px)').matches;
-const byFinger = (): boolean => window.matchMedia('(pointer: coarse)').matches;
-
 function draft(): Draft {
   const key = board + '/' + shown;
   let d = drafts.get(key);
@@ -148,8 +146,10 @@ export function toggleComments(id: string): void {
     setSelected({ type: 'card', id });
   // Selecting it brought it into the sidebar, if that shows comments.
   if (!sideComments()) {
+    // They stand in the same place.
+    closeCrosslinks();
     show(id, false);
-    if (narrow()) keepCardInView();
+    if (narrow()) keepInView(store.cardEls.get(id), els().box);
   }
   focusField();
 }
@@ -180,6 +180,11 @@ function close(): void {
     (document.activeElement as HTMLElement).blur();
   box.hidden = warn.hidden = sideResolve.hidden = true;
   list.replaceChildren();
+}
+
+/** Closes the popover; comments in the sidebar stay. */
+export function closeCommentsPopover(): void {
+  if (!inSide) close();
 }
 
 /** Esc: leaves the edit, or hides the comment's buttons, or closes the popover. False if there was none of these. */
@@ -520,52 +525,11 @@ function setActive(id: string | null): void {
 
 // ---------------------------------------------------------------- place
 
-/** Beside the card, to the right if there is room; as a sheet, above the on-screen keyboard. */
+/** Beside the card, or as a sheet; in the sidebar only clear of the keyboard. */
 export function placeComments(): void {
   if (!shown) return;
-  const { box } = els();
-  if (narrow()) {
-    box.style.left = box.style.top = '';
-    const vv = window.visualViewport;
-    const hidden = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-    // Browsers also shrink the view a little for their own bars; a keyboard is taller.
-    const writing = hidden > 100;
-    if (inSide) {
-      query('#side', HTMLElement).style.bottom = (writing ? hidden : 0) + 'px';
-      return;
-    }
-    box.style.bottom = (writing ? hidden : 0) + 'px';
-    box.style.maxHeight =
-      writing && vv ? vv.height - 56 + 'px' : Math.round(window.innerHeight * 0.57) + 'px';
-    return;
-  }
-  box.style.bottom = box.style.maxHeight = '';
-  const el = !inSide && store.cardEls.get(shown);
-  if (!el) return;
-  const card = el.getBoundingClientRect();
-  const tab = el.querySelector('.cmt-tab')?.getBoundingClientRect() ?? card;
-  const w = box.offsetWidth,
-    h = box.offsetHeight;
-  const right = Math.max(card.right, tab.right) + 12;
-  const room = freeWidth() - w - 12;
-  const left = card.left - w - 22;
-  const x = right <= room ? right : left >= 12 ? left : room;
-  const y = Math.min(card.top - 38, window.innerHeight - h - 12);
-  box.style.left = Math.round(Math.max(12, x)) + 'px';
-  box.style.top = Math.round(Math.max(58, y)) + 'px';
-}
-
-/** Moves the board so the card stands between the top edge and the sheet. */
-function keepCardInView(): void {
-  const el = shown && store.cardEls.get(shown);
-  if (!el) return;
-  const r = el.getBoundingClientRect();
-  const TOP = 108;
-  const { k, x, y } = store.view;
-  const dy = r.top < TOP - 12 || r.bottom > els().box.offsetTop - 12 ? TOP - r.top : 0;
-  const dx =
-    r.left < 8 || r.right > window.innerWidth - 8 ? (window.innerWidth - r.width) / 2 - r.left : 0;
-  if (dx || dy) flyTo({ k, x: x + dx, y: y + dy });
+  if (!inSide) placeBeside(els().box, store.cardEls.get(shown), 38);
+  else if (narrow()) query('#side', HTMLElement).style.bottom = keyboardHeight() + 'px';
 }
 
 // ---------------------------------------------------------------- listeners

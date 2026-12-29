@@ -3,16 +3,17 @@
 import type { DB } from '../../types/claude';
 import type { Card, CrosslinkDoc } from '../../schema/types';
 import { crosslinksFrom, orphans, withCurrentCards } from '../../crosslinks/crosslinks';
-import { clean } from '../../schema/clean';
 import { cleanCrosslink } from '../../schema/crosslink';
 import { CROSSLINKS_COLLECTION } from '../../schema/keys';
-import { canCrosslink, store } from '../../store/store';
+import { canCrosslink, crosslinkHooks, store } from '../../store/store';
+import { storedCards } from '../../store/stored-cards';
 import { localDocs, putLocal, watchDocs } from './beside';
 
 /** Takes the links between boards from the local store (called when the app runs on localStorage). */
 export function loadLocalCrosslinks(): void {
   store.crosslinks = crosslinksFrom(localDocs('crosslinks'));
   store.crosslinksReady = true;
+  crosslinkHooks.changed();
 }
 
 /** Follows the links between boards in the db. If they can't be read, none can be changed. */
@@ -22,9 +23,11 @@ export function watchCrosslinks(db: DB): void {
     (docs, confirmed) => {
       store.crosslinks = crosslinksFrom(docs);
       if (confirmed) store.crosslinksReady = true;
+      crosslinkHooks.changed();
     },
     () => {
       store.crosslinksReady = false;
+      crosslinkHooks.changed();
     },
   );
 }
@@ -78,8 +81,7 @@ async function put(id: string, doc: CrosslinkDoc | null): Promise<void> {
 }
 
 function currentCard(board: string, card: string): Card | undefined {
-  const cards =
-    board === store.currentId ? store.state.cards : clean(store.boards.get(board)?.data).cards;
+  const cards = board === store.currentId ? store.state.cards : storedCards(board);
   return cards.find((c) => c.id === card);
 }
 
@@ -88,16 +90,10 @@ function currentCard(board: string, card: string): Card | undefined {
  * includes what isn't saved yet and what undo or redo holds.
  */
 function cardKeeper(): (board: string, card: string) => boolean {
-  const stored = new Map<string, Set<string>>();
   const { undo, redo, snap } = store.history;
   const past = [...undo, ...redo, snap ?? ''];
   return (board, card) => {
-    let ids = stored.get(board);
-    if (!ids) {
-      ids = new Set(clean(store.boards.get(board)?.data).cards.map((c) => c.id));
-      stored.set(board, ids);
-    }
-    if (ids.has(card)) return true;
+    if (storedCards(board).some((c) => c.id === card)) return true;
     if (board !== store.currentId) return false;
     if (store.state.cards.some((c) => c.id === card)) return true;
     // Snapshots are JSON: finding the id anywhere in one is enough to keep the link.

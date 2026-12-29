@@ -320,3 +320,33 @@ export function search(input: SearchInput): Group[] {
       return { ...g, hits: shown, more: g.hits.length - shown.length };
     });
 }
+
+/** The cards of these boards that `text` finds, a category for each board; `#12` or `12` also finds that number on each. */
+export function searchCards(
+  boards: readonly { id: string; label: string; cards: readonly Card[] }[],
+  text: string,
+  all?: ReadonlySet<string>,
+): Group[] {
+  const q = fold(text.trim());
+  if (!q) return [];
+  const num = Number(/^#?(\d+)$/.exec(q)?.[1] ?? NaN);
+  return boards.flatMap(({ id, label, cards }) => {
+    const numbered = cards.filter((c) => c.num === num);
+    const hits = [
+      ...numbered.map((c) => cardHit(c, '')),
+      ...cardHits(
+        cards.filter((c) => !numbered.includes(c)),
+        q,
+      ),
+      // Next to a title goes only where in the description the text is.
+    ].map((h) => ({
+      ...h,
+      id: `${id}/${h.target}`,
+      board: id,
+      sub: h.at || !h.subAt ? '' : h.sub,
+    }));
+    if (!hits.length) return [];
+    const shown = all?.has(id) ? hits : hits.slice(0, MAX_ROWS);
+    return [{ key: id, label, hits: shown, more: hits.length - shown.length }];
+  });
+}

@@ -408,6 +408,10 @@ export function crosslinksFrom(docs: Iterable<readonly [id: string, data: unknow
 export function withCurrentCards(link: CrosslinkDoc, cardOf): CrosslinkDoc;  // refreshes num and title of the cards that exist
 export function orphans(links, hasCard): string[];                           // both cards gone
 export function linkKey(l: CrosslinkDoc): string;                            // equal: same cards, direction and label
+// card-links.ts (row 28B): the same links as one card sees them, and the changes the panel makes
+export function linksByCard(links): Map<string, CardLink[]>;                 // by cardKey(board, card)
+export function commonWay(links: readonly CardLink[]): Way;                  // out, in, both or none
+export function reversed(l), restyled(l), labelled(l, text): CrosslinkDoc;
 ```
 
 ## 4. Store
@@ -524,7 +528,7 @@ export function changeGroup(id: string, change: (g: GroupDoc | undefined) => Gro
 
 #### `crosslinks.ts`
 - Added after v1 (docs/workflow-map.md row 28A). Reads and writes links between boards; it writes no board. Loaded and followed right after the groupings. After each change it deletes the links whose two cards are both gone, unless the open board's unsaved state, undo or redo still holds one of them; a failed clean-up is left for the next change.
-- After a listener error `crosslinks` keeps the last list and only `crosslinksReady` turns false: the interface (row 28B) must check it, as no pins show when links can't be read.
+- After a listener error `crosslinks` keeps the last list and only `crosslinksReady` turns false: the interface checks it (`linksOf`), as no pins show when links can't be read. Every new list calls `crosslinkHooks.changed`.
 - State: R `boards`, `boardsConfirmed`, `currentId`, `state`, `history`; W `crosslinks`, `crosslinksReady`, `crosslinkQueue`, `localStore.crosslinks`.
 ```ts
 export function loadLocalCrosslinks(): void;
@@ -1043,6 +1047,17 @@ export function initDuplicate(): void;
 - `boards.ts` drops the review whenever the panel opens or closes, and doesn't redraw the list under it. `io.ts` hands a file over once `isChangeFile` says so.
 - The toast's Undo acts only while its own toast shows and the board is as Apply left it.
 - Tests: e2e `change-files`; unit `changes/change-file`, `changes/diff`.
+
+### 5.33 `features/crosslinks`
+
+- Added after v1 (row 28B; `docs/proposals/links-between-sheets.md` round 5). Links to cards on other boards. Nothing here writes a board: every change goes through `changeCrosslink`. A card of the open board picked in the panel gets a normal link (`addLink`).
+- `view.ts`: `linksOf(cardId)` (none while `crosslinksReady` is false), `farCard(end)` (the other card as it is now; `gone` only when `boardsConfirmed`), `boardLabel(id)`, `canLink()`.
+- `pin.ts`: `PIN_HTML`, `renderPin(el, card)` (from `updateCardEl`), `renderPins()`, and the preview `#xlinks-tip`, which hides when the view moves.
+- `panel.ts`: `#xlinks`, in the comments popover's frame and place. It and the popover close each other. `toggleCrosslinks`, `closeCrosslinks`, `escapeCrosslinks`, `renderCrosslinks` (from `refreshHighlights` and the refresh below; rebuilds only what changed), `placeCrosslinks` (from `applyView` and resize). The label's field is one element kept across redraws.
+- `follow.ts`: `goToSheet(board, card)` (also used by the search), `follow(to, from)`, and "Back to" (`#xlinks-back`), which ends when another board opens.
+- `change.ts`: make, change, delete, each with its message; Undo on the shared `#toast-undo`, as in `comments/removed.ts`.
+- `crosslinks.ts`: `initCrosslinks()`; `refreshCrosslinks()` redraws pins, panel and Back, from `crosslinkHooks`, `renderBoardUI` and `applyEditable`.
+- Shared with others: `src/store/stored-cards.ts` (`storedCards(id)`, a stored board's cleaned cards, cached by body) and `features/shell/beside-card.ts` (`placeBeside`, `keepInView`, `keyboardHeight`, also used by the comments).
 
 ## 6. Cross-cutting risks
 

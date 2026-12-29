@@ -44,6 +44,7 @@ import { sleep } from '../../util/async';
 import { stopLaneEditing } from '../lanes/lanes-ui';
 import { noticeRemoved } from '../comments/removed';
 import { renderComments } from '../comments/popover';
+import { refreshCrosslinks } from '../crosslinks/crosslinks';
 import { loadLocalCrosslinks, watchCrosslinks } from './crosslinks';
 import { loadLocalGroups, watchGroups } from './groups';
 import { paintLockWords } from '../lock/lock-ui';
@@ -251,6 +252,7 @@ export function applyEditable(): void {
   });
   if (off) closeTagPop(true);
   renderComments();
+  refreshCrosslinks();
 }
 
 /**

@@ -1,6 +1,6 @@
 // Links between boards (docs/proposals/links-between-sheets.md section 6):
 // export and import carry them, and neither they nor their failures touch a
-// board. Nothing shows them yet (row 28B).
+// board. The interface is in crosslinks-ui.spec.ts.
 import { readFileSync } from 'node:fs';
 import { boardDoc, cardDoc, expect, KEYS, STATUS, test, type Tether } from './fixtures';
 import { clickExport, importFile, ioMsg, jsonFile } from './helpers/media';

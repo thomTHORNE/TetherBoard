@@ -48,6 +48,7 @@ import { initScanner } from './features/scanner/scanner';
 import { initChanges } from './features/changes/changes';
 import { initComments } from './features/comments/popover';
 import { initRemoved } from './features/comments/removed';
+import { initCrosslinks } from './features/crosslinks/crosslinks';
 import { initChangeFile } from './features/change-file/change-file';
 import { query } from './util/dom';
 
@@ -102,6 +103,10 @@ initLanes();
 // New since v1: listeners on the popover, and on the toast's Undo.
 initComments();
 initRemoved();
+
+/* ---------- links to other boards ---------- */
+// New since v1: listeners on its own elements and the card layer, and on the toast's Undo.
+initCrosslinks();
 
 /* ---------- change inbox ---------- */
 // New since v1: only registers its hooks; it listens once a board is open.

@@ -3,7 +3,13 @@
 import { describe, expect, test } from 'vitest';
 import { clean } from '../../../src/schema/clean';
 import type { Board } from '../../../src/schema/types';
-import { MAX_ROWS, search, type Group, type SearchInput } from '../../../src/search/search';
+import {
+  MAX_ROWS,
+  search,
+  searchCards,
+  type Group,
+  type SearchInput,
+} from '../../../src/search/search';
 
 const tag = (id: string, label: string, prop = 'custom') => ({ id, prop, label, color: '#50946e' });
 const card = (id: string, num: number, title: string, more: object = {}) => ({
@@ -307,5 +313,53 @@ describe('sheets', () => {
 
   test('no text: only the open sheet\u2019s tags', () => {
     expect(shape(inSheets(''))).toEqual(shape(run('')));
+  });
+});
+
+describe('cards of every board, to link to', () => {
+  const cards = (...c: unknown[]) => clean({ cards: c }).cards;
+  const boards = [
+    {
+      id: 'menu',
+      label: 'Bakery / Menu',
+      cards: cards(card('r', 7, 'Rolls'), card('j', 8, 'Jam', { desc: 'Goes with the rolls.' })),
+    },
+    { id: 'staff', label: 'Staff', cards: cards(card('x', 1, 'Rota'), card('y', 7, 'Holidays')) },
+  ];
+  const of = (text: string) =>
+    searchCards(boards, text).map((g) => [g.key, ...g.hits.map((h) => h.label)]);
+
+  test('grouped by board in the order given; boards without a match are left out', () => {
+    expect(of('ro')).toEqual([
+      ['menu', '#7 Rolls', '#8 Jam'],
+      ['staff', '#1 Rota'],
+    ]);
+    expect(of('jam')).toEqual([['menu', '#8 Jam']]);
+    expect(of('zzz')).toEqual([]);
+    expect(of('  ')).toEqual([]);
+  });
+
+  test('a number finds that card on every board', () => {
+    expect(of('#7')).toEqual([
+      ['menu', '#7 Rolls'],
+      ['staff', '#7 Holidays'],
+    ]);
+    expect(of('7')).toEqual(of('#7'));
+  });
+
+  test('a row names its board and card, and says where in the description the text is', () => {
+    const [rolls, jam] = searchCards(boards, 'rolls')[0]!.hits;
+    expect(rolls).toMatchObject({ id: 'menu/r', board: 'menu', target: 'r', sub: '' });
+    expect(jam).toMatchObject({ id: 'menu/j', board: 'menu', target: 'j' });
+    expect(jam!.sub).toContain('rolls');
+  });
+
+  test('five rows a board, then the rest when asked', () => {
+    const many = cards(...Array.from({ length: 7 }, (_, i) => card('m' + i, i + 1, 'Tray')));
+    const one = [{ id: 'b', label: 'B', cards: many }];
+    expect(searchCards(one, 'tray')).toMatchObject([{ more: 2, hits: { length: 5 } }]);
+    expect(searchCards(one, 'tray', new Set(['b']))).toMatchObject([
+      { more: 0, hits: { length: 7 } },
+    ]);
   });
 });

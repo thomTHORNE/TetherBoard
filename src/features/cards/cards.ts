@@ -26,6 +26,8 @@ import { closeTagPop, openTagPop } from '../tags/tags';
 import { showToast } from '../shell/shell';
 import { closeBoardPanel } from '../boards/boards';
 import { toggleComments } from '../comments/popover';
+import { toggleCrosslinks } from '../crosslinks/panel';
+import { PIN_HTML, renderPin } from '../crosslinks/pin';
 import { TAB_HTML, renderTab, watchTab } from '../comments/tab';
 import { openStatusMenu } from '../status/status-ui';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
@@ -252,6 +254,7 @@ export function createCardEl(card: Card): HTMLElement {
     '<button class="notes-more" type="button"><span></span></button>' +
     '<div class="tags"></div>' +
     TAB_HTML +
+    PIN_HTML +
     '<span class="resize" title="Drag to resize, double-click to reset" aria-hidden="true"><svg viewBox="0 0 9 9"><path d="M8 2L2 8M8 5.5L5.5 8"/></svg></span>' +
     '<span class="anchor" data-side="top"></span><span class="anchor" data-side="right"></span>' +
     '<span class="anchor" data-side="bottom"></span><span class="anchor" data-side="left"></span>';
@@ -367,6 +370,7 @@ export function updateCardEl(card: Card): HTMLElement {
   el.classList.toggle('multi', store.multi.has(card.id));
   renderTags(el, card);
   renderTab(el, card);
+  renderPin(el, card);
   renderImage(el, card);
   // After the tags and the image, which take room from a clamped description.
   renderDesc(el, card);
@@ -832,6 +836,10 @@ function onClick(e: MouseEvent): void {
   }
   if (target.closest('.cmt-tab')) {
     toggleComments(card.id);
+    return;
+  }
+  if (target.closest('.xl-pin')) {
+    toggleCrosslinks(card.id);
     return;
   }
   if (target.closest('.desc-more')) {
