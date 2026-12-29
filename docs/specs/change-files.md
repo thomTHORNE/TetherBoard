@@ -63,6 +63,7 @@ export function rejectReport(board: { id: string | null; name: string | null }, 
 | `lane not kept` | The lane has no title or no valid place. |
 | `comment too long` | The comment is too long. |
 | `board too large` | It would be too large to save. |
+| `bad value` (op -1, the app's: applying the ops threw) | It has a value the app can’t read. |
 | `unsupported version` | The file is in a version this app doesn’t know. |
 | `bad op` | The app doesn’t know this operation. |
 | `bad field: X` | “X” is missing or not valid. |

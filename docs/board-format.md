@@ -557,6 +557,22 @@ The Export button writes one JSON file with every board, and Import reads it. It
 
 Import refuses files over 96 MiB and files with no boards.
 
+## 10a. Change file
+
+For an agent that can't write to the db: a JSON file the user imports with the same Import button. It changes one existing board after the user has seen a preview.
+
+```json
+{ "app": "tether-board", "kind": "changes", "v": 1, "board": "<board id>", "base": "<stamp>",
+  "at": "2026-12-29T10:00:00Z", "note": "Close the login work",
+  "ops": [{ "op": "setStatus", "id": "wk9b3d1e03", "status": "done" }] }
+```
+
+- `ops`: section 7a's, with the same rules, all or nothing; up to 500. `v` and `note` as there; `at` may be left out.
+- `board`: the id of the board's document. A sheet is a board of its own. Grouping a board or renaming a sheet doesn't change its id; `renameBoard` changes the board's own name, never a sheet's.
+- `base`: optional, copied unchanged from the export the agent worked from. If the board has changed since, the preview says so. Leave it out rather than make one up.
+- When it doesn't fit, nothing changes and the user can copy a report for the agent. Fix the op it names and send the whole file again.
+- An agent that can write to the db uses the change inbox (7a) instead.
+
 ## 11. Groupings: boards as sheets
 
 A document at `groups/<id>` (constant `GROUPS_COLLECTION`) groups boards under one name: they are the **sheets** of that board. It holds no cards. Each sheet stays a board of its own at `boards/<id>`, with its own name, lock, card numbers and size limit, so everything above applies to it unchanged. The app stores and exports groupings; its interface does not show them yet.
