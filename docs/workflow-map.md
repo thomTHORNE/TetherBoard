@@ -160,7 +160,7 @@ Design: `docs/proposals/board-sheets.md`, mockups on the canvas "TetherBoard boa
 
 ## Links between sheets (planned 2026-12-29)
 
-Exploration: `docs/proposals/links-between-sheets.md`, mockups on the canvas "TetherBoard board sheets", pages "Links between sheets" "Links, round 2: external cards", "Links, round 3: the drawer" and "Links, round 4: like comments". The user chose the drawer (12b); the rest is being designed, and this row isn't agreed.
+Exploration: `docs/proposals/links-between-sheets.md`, mockups on the canvas "TetherBoard board sheets", pages "Links between sheets" "Links, round 2: external cards", "Links, round 3: the drawer", "Links, round 4: like comments" and "Links, round 5: the pin". The user chose a pin and a panel like comments (25); the rest is being designed, and this row isn't agreed.
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
