@@ -10,11 +10,11 @@ Mockups: the design canvas "TetherBoard board sheets" (https://claude.ai/artifac
 
 Mockups: the same canvas, page **"Links, round 5: the pin"**. The user wants the neutral of the comments pin; the rest is suggested.
 
-- **The pin** has the comments pin's grey, text size, height (20 px), icon size and ring, and one sharp corner that points into the card. It sits halfway over the card's bottom edge, 14 px from the left. Three versions: 33a fully neutral with the sheet's name and the number (recommended), 33b with a gold arrow, 33c only an arrow and a count, above the comments pin.
-- **States:** out, in, several (a count), a long name (cut short, the number stays), pointed at (darker, with a preview of label, board, number and title), card selected, linked card deleted (outline only, struck through), no link yet (**+ Link**, when the card is pointed at or selected).
+- **The pin** has the comments pin's grey, text size, height (20 px), icon size and ring, and one sharp corner that points into the card. It sits halfway over the card's bottom edge, 14 px from the left. Three versions: 33a fully neutral with a name (chosen), 33b with a gold arrow, 33c only an arrow and a count, above the comments pin.
+- **States:** out, in, several (a count), a long title (cut short), pointed at (darker, with a preview of label, board, number and title), card selected, linked card deleted (outline only, struck through), no link yet (**+ Link**, when the card is pointed at or selected).
 - **The panel** uses the comments' bubbles: links going out are white with an outline, like the author's; links coming in are grey, like the contributor's. Only **Go to card**, the field's button and the focus ring are blue.
 
-The user chose **33a**. Open: what the pin says (mockups 42 and 43). 42a, the board's name and the card's number; 42b, the linked card's title (recommended), with several links as the first title and "+2"; 42c, the number and the title. Only links to other boards get a pin, so the pin itself says that the card is elsewhere; the title says what it is. The board's name stays in the preview and the panel. The pin ends before the card's bottom link handle, so a long title is cut at about 15 letters on a card of normal width.
+The user chose **33a** with the linked card's **title and no number** (42b). Several links show the first title and "+2". Only links to other boards get a pin, so the pin itself says that the card is elsewhere. The board's name and the number are in the preview and the panel. The pin ends before the card's bottom link handle, so its longest width follows the card's: about 15 letters on a card of normal width, fewer on a narrower one.
 
 A phone has no pointer, so there the label and the board show only in the panel.
 
@@ -118,17 +118,25 @@ The other card shows the link too, pointing at it. Where a side already has a li
 
 | # | Question | Recommendation |
 |---|---|---|
-| D1 | Which look? | **Settled: 25, a pin and a panel like comments, in neutral.** The pin is 33a; what it says is open: the card's title recommended |
-| D2 | Where is a link saved? | Once, on the sheet where it was made. The other sheet only displays it, read from the boards in memory. No action then writes two boards, and a card on a sheet in Read can be linked to without changing that sheet |
+| D1 | Which look? | **Settled: 25, a pin and a panel like comments, in neutral.** The pin is 33a and shows the card's title |
+| D2 | Where is a link saved? | In a document of its own, `links/<id>`, beside the boards, as groupings are in `groups/<id>` (section 6). Neither board document changes. This replaces the earlier idea of saving it on the sheet where it was made |
 | D3 | Which boards can be linked to? | All of them: the user asked for a general search (round 2). A link follows its board when it is grouped, ungrouped or renamed |
-| D4 | The other card, or its whole board, is deleted | The link stays, greyed, with Delete link (section 0). Undoing the delete brings it back |
-| D5 | Can the link be edited or deleted from the other end? | Yes, when the sheet that saves it is in Edit. It writes that sheet, so this needs care: see section 6 |
-| D6 | Does duplicating a card copy its links to other sheets? | Not discussed yet |
-| D7 | Dark and phone; making one by keyboard or touch | Not drawn yet |
+| D4 | One of the two cards, or its whole board, is deleted | The card that is left keeps the greyed pin with Delete link, whichever side it is on. Undoing the delete brings the link back. When both cards are gone, the app removes the link by itself |
+| D5 | From which side can the link be edited or deleted? | From both, when the sheet you are on is in Edit |
+| D6 | Does duplicating a card copy its links to other boards? | No. Duplicating copies only links between the duplicated cards today (`src/duplicate/duplicate.ts`), and this stays the same |
+| D7 | Dark and phone; making one by keyboard or touch | Drawn. **+ Link** and the panel's field need no drag, so they work by keyboard and touch |
 
 ## 6. What building it would touch
 
-This is a **board format change** and needs the user's approval (`CLAUDE.md`, hard requirement 3).
+Saving needs the user's approval (`CLAUDE.md`, hard requirement 3), whichever shape is chosen.
+
+**Recommended (2026-12-29, not approved): a document per link, `links/<id>`**, with both ends (board id and card id), direction, label, arrow style and `createdAt`.
+
+- Board documents don't change, so an older open tab can't erase these links and old boards load as they are. This avoids the risk in the first point below.
+- The link is saved once and belongs to neither board, so both sides show and edit the same one, and linking never writes to a board.
+- To work out: undo (Ctrl+Z covers one board's changes, so making or deleting such a link would offer Undo in a message, as groupings do), export and import, local storage, how Claude makes one, and what the db allows for a new collection.
+
+If links were saved inside a board instead:
 
 - `clean()` keeps a link only when both `a` and `b` are cards of the same board, and drops keys it doesn't know. An app version from before the change, still open in a tab, would therefore **erase these links at its next save**, whichever shape they are saved in. The proposal must say how that risk is handled.
 - The shape is not designed. It needs at least the other board's id and card id, beside today's `dir`, `label` and side.
@@ -143,9 +151,9 @@ Code to reuse:
 
 ## 7. Picking this up again
 
-1. Open the round 5 page on the canvas and settle its open points.
-2. Settle D2–D7 (dark and phone are drawn).
-3. Design the saved shape, and get the user's approval of the format.
+1. Open the round 5 page on the canvas: the look is settled there.
+2. Get the user's answer on D2–D6.
+3. Write out the saved shape, and get the user's approval of the format.
 4. Then row 28 in `docs/workflow-map.md` can become Agreed. It is Proposed: don't start before that. It will probably be split, saving first, as rows 27A–27C were.
 
 For the design pass, read exact sizes and colours from the canvas's artboards, not from the pictures.
