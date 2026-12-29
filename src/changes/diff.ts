@@ -171,6 +171,7 @@ export function diffBoards(
         title: cardTitle(c),
         lines: [
           text(frame ? `New card in the frame ${frameName(frame)}` : 'New card'),
+          ...(c.desc.trim() ? [{ label: 'Description', old: '', new: c.desc }] : []),
           ...(c.comments ?? []).map((k) => text(`Comment: “${k.text}”`)),
         ],
       });

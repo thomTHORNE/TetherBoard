@@ -202,6 +202,19 @@ test.describe('the preview', () => {
     await expectNothingWritten(tb, before);
   });
 
+  test('a new card shows its whole description, as text', async ({ tb }) => {
+    await boot(tb);
+    const desc = 'Five tries a minute\n<b>per address</b>';
+    const card = { id: 'n1', x: 100, y: 500, title: 'Rate limits', desc };
+    await openFile(tb, changes([{ op: 'addCard', card }]), 'preview');
+    const added = rowsOf(tb, 'added');
+    await expect(added.locator('.chg-line')).toHaveText(['New card', 'Description']);
+    expect(await added.locator('.chg-new').textContent()).toBe(desc);
+    await expect(added.locator('.chg-old')).toHaveCount(0);
+    await ok(tb).click();
+    await expect(tb.card('n1').locator('textarea.desc')).toHaveValue(desc);
+  });
+
   test('one change: singular button, only its section, no note', async ({ tb }) => {
     await boot(tb);
     await openFile(tb, changes([editDesc('c1', 'beta', 'gamma')]), 'preview');

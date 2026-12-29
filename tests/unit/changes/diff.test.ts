@@ -113,8 +113,30 @@ describe('nothing to show', () => {
 describe('cards added', () => {
   it('is a row with the title and no number', () => {
     const d = diff(base(), [{ op: 'addCard', card: { id: 'n1', title: 'Fresh', desc: 'text' } }]);
-    expect(d).toEqual(want({ added: [added('Fresh', t('New card'))] }));
+    expect(d).toEqual(
+      want({
+        added: [added('Fresh', t('New card'), { label: 'Description', old: '', new: 'text' })],
+      }),
+    );
     expect(d.added[0].num).toBeUndefined();
+  });
+
+  it('gives the whole description, before the comments, and no line for a blank one', () => {
+    const desc = '# Limits\n\n- 5 a minute\n- 50 a day';
+    const d = diff(base(), [
+      { op: 'addCard', card: { id: 'n1', title: 'Fresh', desc } },
+      say('n1', 'k1', 'why'),
+      { op: 'addCard', card: { id: 'n2', title: 'Blank', desc: ' \n ' } },
+    ]);
+    expect(d.added).toEqual([
+      added(
+        'Fresh',
+        t('New card'),
+        { label: 'Description', old: '', new: desc },
+        t('Comment: “why”'),
+      ),
+      added('Blank', t('New card')),
+    ]);
   });
 
   it('calls a blank title Untitled card and trims a title', () => {
