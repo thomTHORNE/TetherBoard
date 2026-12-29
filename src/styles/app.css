@@ -1002,9 +1002,9 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .app.readonly #import-label { display: none; }
 
 /* Board sheets (docs/proposals/board-sheets.md; mockups 1-4b). The greys, blue and red are the mockups', read on white and on the panel. */
-:root { --sheet-muted: #6f6c67; --sheet-faint: #8b8883; --sheet-ink: var(--cmt-link); --sheet-danger: #b9423a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sheet-muted: #ada9a3; --sheet-faint: #8f8b85; --sheet-danger: #e8776f; } }
-:root[data-theme="dark"] { --sheet-muted: #ada9a3; --sheet-faint: #8f8b85; --sheet-danger: #e8776f; }
+:root { --sheet-muted: #6f6c67; --sheet-faint: #8b8883; --sheet-ink: var(--cmt-link); --sheet-danger: #b9423a; --chg-new: #e6f2ea; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sheet-muted: #ada9a3; --sheet-faint: #8f8b85; --sheet-danger: #e8776f; --chg-new: #22392c; } }
+:root[data-theme="dark"] { --sheet-muted: #ada9a3; --sheet-faint: #8f8b85; --sheet-danger: #e8776f; --chg-new: #22392c; }
 .sheet-crumb { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; }
 .crumb-slash { color: var(--sheet-faint); margin: 0 1px 0 -3px; }
 .app.grouped .board-btn { min-width: 58px; }
@@ -1130,6 +1130,40 @@ label.pick { cursor: pointer; }
 .board-panel .mini:not(.ok, .danger, :hover) { color: var(--sheet-muted); }
 .board-new { margin: 0; }
 .mini:disabled { opacity: .45; cursor: default; }
+/* The review of a change file takes the list's place too (mockups "TetherBoard change files" 1-3c). */
+.board-panel[data-form="changes"] { width: min(400px, calc(100vw - 20px)); max-height: min(640px, calc(100vh - 62px)); max-height: min(640px, calc(100dvh - 62px)); }
+.board-panel[data-form="changes"]:has(> #change-review:is([data-state="preview"], [data-state="rejected"])) { width: min(440px, calc(100vw - 20px)); }
+.board-panel[data-form="changes"] h2 { min-width: 0; overflow-wrap: anywhere; }
+.board-panel[data-form="changes"] header span { white-space: nowrap; }
+#change-review { display: flex; flex-direction: column; min-height: 0; overflow-wrap: anywhere; }
+#change-review > * { flex: none; }
+#change-review > .chg-rows { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 6px; }
+.chg-note, .chg-warn, .chg-box { margin: 2px 10px 6px; padding: 7px 10px; border-radius: 6px; background: var(--sunken); color: var(--soft); font-size: 13px; line-height: 1.45; }
+.chg-note span { color: var(--sheet-muted); }
+.chg-warn, .chg-box.warn { background: var(--lock-soft); color: var(--lock-ink); }
+.chg-box.danger { background: var(--danger-soft); color: var(--fg); }
+.chg-box b { font-weight: 600; }
+.chg-head { display: flex; justify-content: space-between; padding: 8px 14px 2px; font-size: 12px; font-weight: 600; color: var(--sheet-muted); }
+.chg-head span + span { font-weight: 400; }
+.chg-row { display: flex; gap: 10px; padding: 5px 14px; }
+.chg-ico { display: grid; flex: none; height: 21px; align-items: center; color: var(--sheet-ink); }
+.chg-ico.added { color: var(--cmt-ok); }
+.chg-ico.removed { color: var(--sheet-danger); }
+.chg-ico svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.chg-body { flex: 1; min-width: 0; }
+.chg-num { color: var(--sheet-muted); font-variant-numeric: tabular-nums; }
+.chg-title { font-weight: 500; }
+.chg-line, .chg-reason { font-size: 12.5px; color: var(--sheet-muted); white-space: pre-wrap; }
+.chg-reason { color: var(--sheet-danger); }
+.chg-diff { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; font-size: 12.5px; }
+.chg-old, .chg-new { padding: 2px 8px; border-radius: 4px; color: var(--fg); white-space: pre-wrap; }
+.chg-old { background: var(--danger-soft); text-decoration: line-through; }
+.chg-new { background: var(--chg-new); }
+.chg-foot { display: flex; align-items: center; gap: 6px; padding: 8px 14px 10px; border-top: 1px solid var(--line); }
+.chg-foot span { flex: 1; min-width: 0; font-size: 12px; line-height: 1.4; color: var(--sheet-muted); }
+.chg-foot .mini { flex: none; }
+/* A long sheet name is cut, so the button keeps beside Cancel. */
+.chg-foot #change-ok { max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
 /* A finger has no hover: the actions stay beside the count. */
 @media (pointer: coarse) {
   .row-group, .group-row > .sheet-more, .board-panel .row-btn { opacity: 1; }

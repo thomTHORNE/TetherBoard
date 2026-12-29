@@ -105,6 +105,7 @@
   <div class="board-panel" id="board-panel" role="dialog" aria-label="Boards" hidden>
     <header><h2 id="board-title">Boards</h2><span id="board-count"></span></header>
     <form class="group-form" id="group-form" hidden></form>
+    <div id="change-review" hidden></div>
     <ul class="board-list" id="board-list"></ul>
     <form class="board-new" id="board-new">
       <input type="text" id="board-new-name" maxlength="80" placeholder="New board, e.g. a story name" autocomplete="off" aria-label="New board name">
@@ -112,7 +113,7 @@
     </form>
     <div class="board-io">
       <button type="button" class="mini" id="export-boards" title="Save every board to a .json file you can keep anywhere">Export all boards</button>
-      <label class="mini" id="import-label" title="Load boards from an exported .json file">Import file<input type="file" id="import-file" accept=".json,application/json" hidden></label>
+      <label class="mini" id="import-label" title="Load boards from an exported .json file, or an agent’s changes to one board">Import file<input type="file" id="import-file" accept=".json,application/json" hidden></label>
       <button type="button" class="mini" id="clean-images" title="Delete stored images that no board uses any more">Clean up images</button>
       <span class="io-msg" id="io-msg" role="status"></span>
     </div>
