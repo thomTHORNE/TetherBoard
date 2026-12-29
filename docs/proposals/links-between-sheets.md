@@ -1,10 +1,22 @@
 # Proposal: links between sheets
 
-Status: **in design, not approved.** Mockups only: nothing is built. The user reviewed round 1 on 2026-12-29 and wasn't fully satisfied with any of its looks; from round 2 the user settled on **12b, the drawer under the card**. Round 3 works that out and is still brainstorming. The newest round wins where they differ: round 3, then round 2 (section 0), then round 1 (sections 1–4).
+Status: **in design, not approved.** Mockups only: nothing is built. The user reviewed round 1 on 2026-12-29 and wasn't fully satisfied with any of its looks; from round 2 the user settled on **12b, the drawer under the card**. Round 3 worked that out; round 4 keeps two of its versions (17a, 17b) and adds one modelled on comments (25). Still brainstorming. The newest round wins where they differ: round 4, round 3, then round 2 (section 0), then round 1 (sections 1–4).
 
 A card on one sheet of a board can be linked to a card on another sheet of the same board (`board-sheets.md`). Today a link joins two cards of one sheet.
 
 Mockups: the design canvas "TetherBoard board sheets" (https://claude.ai/artifact/U7hQgJNxFfk9G3SJnctEUH, private to the user), page **"Links between sheets"**. It grew out of artboard 7 on the page "Switcher at the top". The pictures here are the same mockups redrawn with an invented board, a bakery with the sheets Menu, Kitchen and Opening, because this repository is public: **never commit the canvas's own pictures, they show the user's real cards.**
+
+## Round 4: like comments (2026-12-29)
+
+Mockups: the same canvas, page **"Links, round 4: like comments"**. The user keeps 17a and 17b in the running, dropped 17c, and asked for a third version inspired by comments. That is 25; nothing is chosen yet.
+
+- **Closed**, a small gold tab sits on the card's bottom edge at the left (the comments tab is at the bottom right): the direction arrow, the sheet's name and the card's number. With several links it shows a count.
+- **Open**, a panel beside the card, where the comments panel opens (from the bottom on a phone). Each link is a bubble: links going out on the right, links coming in on the left, with the label and board above it like a comment's author and time.
+- **A bubble** shows the number and title; a click adds the type, the description, **Go to card** and the link's tools.
+- **Making a link:** the field at the bottom of the panel searches this board and the others. Dragging into empty space opens the same panel.
+- **Against the drawer:** the closed tab covers almost nothing and needs no room below the card, but the linked card's title and the label show only after a click.
+
+Open: 17a, 17b or 25; whether hovering the tab shows the title and label.
 
 ## Round 3: the drawer (2026-12-29)
 
@@ -96,7 +108,7 @@ The other card shows the link too, pointing at it. Where a side already has a li
 
 | # | Question | Recommendation |
 |---|---|---|
-| D1 | Which look? | **Settled: 12b, the drawer.** Its direction mark is open: 17c recommended |
+| D1 | Which look? | **Settled: 12b, the drawer.** Which version is open: 17a, 17b or 25 (round 4) |
 | D2 | Where is a link saved? | Once, on the sheet where it was made. The other sheet only displays it, read from the boards in memory. No action then writes two boards, and a card on a sheet in Read can be linked to without changing that sheet |
 | D3 | Which boards can be linked to? | All of them: the user asked for a general search (round 2). A link follows its board when it is grouped, ungrouped or renamed |
 | D4 | The other card, or its whole board, is deleted | The link stays, greyed, with Delete link (section 0). Undoing the delete brings it back |
@@ -121,7 +133,7 @@ Code to reuse:
 
 ## 7. Picking this up again
 
-1. Open the round 3 page on the canvas and settle its open points.
+1. Open the round 4 page on the canvas and settle its open points.
 2. Settle D2–D7 (dark and phone are drawn).
 3. Design the saved shape, and get the user's approval of the format.
 4. Then row 28 in `docs/workflow-map.md` can become Agreed. It is Proposed: don't start before that. It will probably be split, saving first, as rows 27A–27C were.
