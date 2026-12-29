@@ -412,6 +412,19 @@ test.describe('a rejected file', () => {
     await expect(review(tb).locator('.chg-reason')).toHaveText('There is no such card on it.');
   });
 
+  test('a value that can’t be read is a rejection, not a silent failure', async ({ tb }) => {
+    await boot(tb);
+    const before = await everyDoc(tb);
+    // JSON can hold an object that JavaScript can't turn into text.
+    const title = { toString: 1, valueOf: 1 };
+    await openFile(tb, changes([{ op: 'patchCard', id: 'c1', set: { title } }]), 'rejected');
+    await expect(review(tb).locator('.chg-box')).toContainText('This file can’t be used.');
+    await expect(review(tb).locator('.chg-reason')).toHaveText(
+      'It has a value the app can’t read.',
+    );
+    await expectNothingWritten(tb, before);
+  });
+
   test('a file that doesn’t parse: only the reason, and its report', async ({ tb, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await boot(tb);
@@ -995,7 +1008,8 @@ test.describe('markup in the file or the board is shown as text', () => {
     await expect(review(tb).locator('.chg-note')).toHaveText('Note from the agent: ' + img);
     await expect(rowsOf(tb, 'added').locator('.chg-title')).toHaveText(img);
     await expect(rowsOf(tb, 'removed').locator('.chg-title')).toHaveText(img);
-    await expect(rowsOf(tb, 'changed')).toContainText(['→ ' + img, bold, 'Tag added: <i>x</i>']);
+    await expect(rowsOf(tb, 'changed')).toContainText(['→ ' + img, img, 'Tag added: <i>x</i>']);
+    await expect(rowsOf(tb, 'changed').last().locator('.chg-title')).toHaveText(bold);
     await expect(review(tb).locator('.chg-new').first()).toContainText(img);
     await noMarkup(tb);
   });
