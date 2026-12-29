@@ -149,6 +149,33 @@ export interface GroupEntry extends GroupDoc {
   id: string;
 }
 
+/** One card a link between boards joins. */
+export interface CrosslinkEnd {
+  /** The id of the card's board in `boards`. */
+  board: string;
+  /** The card's id. */
+  card: string;
+  /** The card's number when the link was last changed, 0 if unknown. Shown only once the card is gone. */
+  num: number;
+  /** The card's title when the link was last changed. Shown only once the card is gone. */
+  title: string;
+}
+
+/** A link between cards of two boards (`crosslinks/<id>`). Neither board holds it. Key order: a, b, dir, label, createdAt. */
+export interface CrosslinkDoc {
+  /** The card the link was made from; `forward` points from a to b. */
+  a: CrosslinkEnd;
+  b: CrosslinkEnd;
+  dir: LinkDir;
+  label?: string;
+  /** When it was made. A card's links to other boards are listed oldest first. */
+  createdAt: number;
+}
+
+export interface CrosslinkEntry extends CrosslinkDoc {
+  id: string;
+}
+
 /** One entry of the board list. `data` is the raw body (frozen when it comes from db). */
 export interface BoardEntry {
   id: string;
@@ -220,6 +247,8 @@ export interface LocalStore {
   boards: Record<string, unknown>;
   /** Groupings by id, raw; absent until the first one. */
   groups?: unknown;
+  /** Links between boards by id, raw; absent until the first one. */
+  crosslinks?: unknown;
 }
 
 /** Key order id, name, createdAt, cards, seq, frames, links. */
@@ -233,6 +262,8 @@ export interface ExportFile {
   boards: ExportedBoard[];
   /** Oldest first; absent when no board is grouped. */
   groups?: GroupEntry[];
+  /** Oldest first; absent when there is none between the exported boards. */
+  crosslinks?: CrosslinkEntry[];
   /** Asset id → data URL. */
   images?: Record<string, string>;
 }

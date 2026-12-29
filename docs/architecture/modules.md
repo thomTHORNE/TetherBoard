@@ -33,6 +33,7 @@ src/
   scanner/                   travel.ts, heat.ts, jump.ts: the Scanner's maths (pure; added after v1, §3.13)
   tidy/tidy.ts               layout, snapshot, restore, easing (pure)
   groups/groups.ts           groupings of boards: which hold, what to store (pure; added after v1, §3.16)
+  crosslinks/crosslinks.ts   links between boards: usable, current, orphaned (pure; added after v1, §3.17)
   sync/sync.ts               write-error, snapshot, local-store and board-order decisions (pure)
   lock/                      lock.ts, words.ts: when a board is locked, and what the lock says (pure; added after v1, §3.12)
   store/store.ts             the one `store` object, its types and the selectors (`cardById`, `hasCard`, ...)
@@ -400,6 +401,15 @@ export function suggestBoardName(name: string): string;
 export function suggestSheetName(name: string, group: string): string;
 ```
 
+### 3.17 `crosslinks`
+- Added after v1 (docs/workflow-map.md row 28A, `docs/proposals/links-between-sheets.md`). Links between cards of two boards. Pure, no state. `cleanCrosslink` is in `schema/crosslink.ts`. Tests: `tests/unit/crosslinks/`, e2e `crosslinks`.
+```ts
+export function crosslinksFrom(docs: Iterable<readonly [id: string, data: unknown]>): Map<string, CrosslinkEntry>; // usable ones, oldest first
+export function withCurrentCards(link: CrosslinkDoc, cardOf): CrosslinkDoc;  // refreshes num and title of the cards that exist
+export function orphans(links, hasCard): string[];                           // both cards gone
+export function linkKey(l: CrosslinkDoc): string;                            // equal: same cards, direction and label
+```
+
 ## 4. Store
 
 - **Purpose:** the one home of shared mutable state (all of v1-map §1.1 that more than one module reads), plus selectors over it. One file, `src/store/store.ts`; the selectors are in it.
@@ -424,6 +434,7 @@ export interface Store {
   multi: Set<string>; filterTags: FilterTag[]; filterKeys: Set<string>;
   boards: Map<string, BoardEntry>; boardsConfirmed: boolean;
   groups: Map<string, GroupEntry>; groupsReady: boolean; groupQueue: Promise<void>;
+  crosslinks: Map<string, CrosslinkEntry>; crosslinksReady: boolean; crosslinkQueue: Promise<void>;
   currentId: string | null; meta: BoardMeta; state: Board; view: View;
   selected: Selection; hoverCard: string | null; hoverLink: string | null; dragCardId: string | null; resizingId: string | null;
   connecting: Connecting | null; readOnly: boolean; loaded: boolean; sync: SyncMode; localStore: LocalStore;
@@ -448,7 +459,7 @@ export function sortedBoards(): BoardEntry[];
 export function cardCount(b: BoardEntry): number;
 ```
 
-- **Groupings (row 27B):** `groupFold` holds the folded headings (localStorage `tether-group-fold`), and `groupHooks.changed` lets `features/persistence/groups.ts` ask for a redraw without importing the interface. Selectors: `shownGroups()`, `groupOf(boardId)`, `openSheet()`, `canGroup()` (may groupings be changed now: not view-only, and both lists confirmed by the store), `boardAfter(gone)` (what opens when the open board is deleted: another sheet, else the oldest board).
+- **Groupings (row 27B):** `groupFold` holds the folded headings (localStorage `tether-group-fold`), and `groupHooks.changed` lets `features/persistence/groups.ts` ask for a redraw without importing the interface. Selectors: `shownGroups()`, `groupOf(boardId)`, `openSheet()`, `canGroup()` (may groupings be changed now: not view-only, and both lists confirmed by the store; `canCrosslink()` says the same for links between boards), `boardAfter(gone)` (what opens when the open board is deleted: another sheet, else the oldest board).
 
 Private feature state stays in its feature (only one module reads it): `hotPinEls` (pins), `cleanArm` (images), `popMode` (tags), `filterActive` (filter-ui), `pointers`/`pan`/`pinch`/`viewSaveTimer` (canvas), `hoverOutTimer` (links), `toastTimer` (shell), `ioMsgEl` (io), and the cached element lookups every feature keeps in a private `els()`/`cached` (v1 looked them up once at load). The expando caches of v1-map §1.1 kept their lifetimes: `_tagSig` (on the card element, cards), `_sig` (on `.pins`/`.pin-notes`, pins), `img.dataset.asset` (pins); `g.geo` became the typed `LinkEls.geo`. The write-only `animateCards.running` flag was dropped.
 
@@ -509,6 +520,24 @@ export function startDb(database: DB): void;   // DB from types/claude.d.ts
 export function loadLocalGroups(): void;
 export function watchGroups(db: DB): void;
 export function changeGroup(id: string, change: (g: GroupDoc | undefined) => GroupDoc | null): Promise<void>; // null removes; rejects when it can't write
+```
+
+#### `crosslinks.ts`
+- Added after v1 (docs/workflow-map.md row 28A). Reads and writes links between boards; it writes no board. Loaded and followed right after the groupings. After each change it deletes the links whose two cards are both gone, unless the open board's unsaved state, undo or redo still holds one of them; a failed clean-up is left for the next change.
+- After a listener error `crosslinks` keeps the last list and only `crosslinksReady` turns false: the interface (row 28B) must check it, as no pins show when links can't be read.
+- State: R `boards`, `boardsConfirmed`, `currentId`, `state`, `history`; W `crosslinks`, `crosslinksReady`, `crosslinkQueue`, `localStore.crosslinks`.
+```ts
+export function loadLocalCrosslinks(): void;
+export function watchCrosslinks(db: DB): void;
+export function changeCrosslink(id: string, change: (l: CrosslinkDoc | undefined) => CrosslinkDoc | null): Promise<void>; // null removes; rejects when it can't write
+```
+
+#### `beside.ts`
+- What `groups.ts` and `crosslinks.ts` share: following a collection beside the boards without touching their status or view-only mode, and keeping its documents under their own key in `tether-boards-v2`.
+```ts
+export function localDocs(key): Iterable<readonly [id: string, data: unknown]>;
+export function putLocal(key, id: string, doc: object | null): void;         // null removes
+export function watchDocs(open: () => CollectionReference, take: (docs, confirmed: boolean) => void, lost: () => void): void;
 ```
 
 ### 5.3 `features/canvas`
@@ -801,6 +830,7 @@ export function ioNote(text: string, kind?: 'error'): void;
 export function snapshotAll(): ExportedBoard[];
 ```
 - Added after v1 (row 27A): `exportedGroups` and `importGroups` carry the groupings; a file without them, and an export without any, are as before.
+- Added after v1 (row 28A): `exportedCrosslinks` and `importCrosslinks` do the same for the links between boards. Import doesn't add a link that already joins the same cards with the same direction and label.
 - Added after v1 (row 29B): `exportOpen` (an export file of the open board) and `exportForAgent` (`changes/agent-file.ts`, pure: the board, the instructions and the answer to fill in). `renderExportOpen()` names the open board above their buttons; `renderBoardUI` calls it. The three exports share `saveFile`.
 - Risks: payload key order and 2-space formatting; filename date in UTC; `declined`/`rate_limited` messages; import id/name rules and sequential writes (v1-map §6.4); a failed import write retries nothing (bug 47).
 

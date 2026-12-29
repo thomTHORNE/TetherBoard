@@ -1,50 +1,33 @@
 // Reading and writing groupings (docs/proposals/board-sheets.md section 3).
-// Apart from the boards on purpose: nothing here writes a board, and a
-// failure here never touches the boards' saving, status or view-only mode.
+// Nothing here writes a board.
 import type { DB } from '../../types/claude';
 import type { GroupDoc } from '../../schema/types';
-import { GROUPS_COLLECTION, LOCAL_KEY } from '../../schema/keys';
+import { GROUPS_COLLECTION } from '../../schema/keys';
 import { groupsFrom, groupToStore } from '../../groups/groups';
 import { canGroup, groupHooks, store } from '../../store/store';
-import { lsSet } from '../../util/storage';
-
-// `groups` in the local store as an object; anything else counts as none.
-function localGroups(): Record<string, unknown> {
-  const g: unknown = store.localStore.groups;
-  return g && typeof g === 'object' && !Array.isArray(g) ? (g as Record<string, unknown>) : {};
-}
+import { localDocs, putLocal, watchDocs } from './beside';
 
 /** Takes the groupings from the local store (called when the app runs on localStorage). */
 export function loadLocalGroups(): void {
-  store.groups = groupsFrom(Object.entries(localGroups()));
+  store.groups = groupsFrom(localDocs('groups'));
   store.groupsReady = true;
   groupHooks.changed();
 }
 
 /** Follows the groupings in the db. If they can't be read, boards show as separate and `groupsReady` stays false. */
 export function watchGroups(db: DB): void {
-  // The boards' subscription can fall back to localStorage, at once or later;
-  // the db's groupings then don't belong to the boards shown.
-  const inDb = (): boolean => store.sync.mode === 'db';
-  if (!inDb()) return;
-  try {
-    db.collection(GROUPS_COLLECTION).onSnapshot(
-      (snap) => {
-        if (!inDb()) return;
-        store.groups = groupsFrom(snap.docs.map((d) => [d.id, d.data()] as const));
-        // A cached copy may be old: enough to show, not to change.
-        if (!snap.metadata.fromCache) store.groupsReady = true;
-        groupHooks.changed();
-      },
-      () => {
-        if (!inDb()) return;
-        store.groupsReady = false;
-        groupHooks.changed();
-      },
-    );
-  } catch {
-    // Not ready, as after an error.
-  }
+  watchDocs(
+    () => db.collection(GROUPS_COLLECTION),
+    (docs, confirmed) => {
+      store.groups = groupsFrom(docs);
+      if (confirmed) store.groupsReady = true;
+      groupHooks.changed();
+    },
+    () => {
+      store.groupsReady = false;
+      groupHooks.changed();
+    },
+  );
 }
 
 /**
@@ -80,11 +63,6 @@ async function writeGroup(
     await (doc ? ref.set({ ...doc }) : ref.delete());
     return;
   }
-  const groups = { ...localGroups() };
-  if (doc) groups[id] = doc;
-  else delete groups[id];
-  if (Object.keys(groups).length) store.localStore.groups = groups;
-  else delete store.localStore.groups;
-  lsSet(LOCAL_KEY, JSON.stringify(store.localStore));
+  putLocal('groups', id, doc);
   loadLocalGroups();
 }

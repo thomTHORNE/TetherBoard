@@ -44,6 +44,7 @@ import { sleep } from '../../util/async';
 import { stopLaneEditing } from '../lanes/lanes-ui';
 import { noticeRemoved } from '../comments/removed';
 import { renderComments } from '../comments/popover';
+import { loadLocalCrosslinks, watchCrosslinks } from './crosslinks';
 import { loadLocalGroups, watchGroups } from './groups';
 import { paintLockWords } from '../lock/lock-ui';
 
@@ -409,6 +410,7 @@ export function startLocal(): void {
   const parsed = parseLocalStore(lsGet(LOCAL_KEY), lsGet(OLD_LOCAL_KEY));
   store.localStore = parsed;
   loadLocalGroups();
+  loadLocalCrosslinks();
   // v1-quirk: `{"boards": null}` passes parseLocalStore and throws here, after
   // `sync` and `localStore` are set and before finishLoad (bug 9). The list is
   // filled one entry at a time (not from entriesFromLocal) so that a body whose
@@ -507,4 +509,5 @@ export function startDb(database: DB): void {
     },
   );
   watchGroups(database);
+  watchCrosslinks(database);
 }
