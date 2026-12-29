@@ -1,6 +1,6 @@
 # Proposal: links between sheets
 
-Status: **in design, not approved.** Mockups only: nothing is built. The user reviewed round 1 on 2026-12-29 and wasn't fully satisfied with any of its looks; from round 2 the user settled on 12b, a drawer under the card (round 3), and from round 4 on **25, a pin and a panel like the comments ones**, which replaces it. The user agrees with 25's features as drawn; round 5 designs the pin and the colours. The newest round wins where they differ: round 5, round 4, round 3, then round 2 (section 0), then round 1 (sections 1–4).
+Status: **look and behaviour agreed 2026-12-29** (round 5 and decisions D1–D7). **Waiting for the user:** the saved format (section 6) and rows 28A–28C in `docs/workflow-map.md`. Nothing is built. The user reviewed round 1 on 2026-12-29 and wasn't fully satisfied with any of its looks; from round 2 the user settled on 12b, a drawer under the card (round 3), and from round 4 on **25, a pin and a panel like the comments ones**, which replaces it. The user agrees with 25's features as drawn; round 5 settled the pin and the colours. The newest round wins where they differ: round 5, round 4, round 3, then round 2 (section 0), then round 1 (sections 1–4).
 
 A card on one sheet of a board can be linked to a card on another sheet of the same board (`board-sheets.md`). Today a link joins two cards of one sheet.
 
@@ -114,46 +114,82 @@ The other card shows the link too, pointing at it. Where a side already has a li
 
 ![Several links from one side; the other sheet in Read; the other card deleted; the sheet no longer in this board](links-between-sheets/11-special-cases.png)
 
-## 5. Open decisions
+## 5. Decisions (agreed 2026-12-29)
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|---|---|
 | D1 | Which look? | **Settled: 25, a pin and a panel like comments, in neutral.** The pin is 33a and shows the card's title |
-| D2 | Where is a link saved? | In a document of its own, `links/<id>`, beside the boards, as groupings are in `groups/<id>` (section 6). Neither board document changes. This replaces the earlier idea of saving it on the sheet where it was made |
+| D2 | Where is a link saved? | In a document of its own, `crosslinks/<id>`, beside the boards, as groupings are in `groups/<id>` (section 6). Neither board document changes. This replaces the earlier idea of saving it on the sheet where it was made |
 | D3 | Which boards can be linked to? | All of them: the user asked for a general search (round 2). A link follows its board when it is grouped, ungrouped or renamed |
-| D4 | One of the two cards, or its whole board, is deleted | The card that is left keeps the greyed pin with Delete link, whichever side it is on. Undoing the delete brings the link back. When both cards are gone, the app removes the link by itself |
+| D4 | One of the two cards, or its whole board, is deleted | The card that is left keeps the greyed pin with Delete link, whichever side it is on. Undoing the delete brings the link back. When both cards are gone, the app removes the link by itself (section 6, cleaning up) |
 | D5 | From which side can the link be edited or deleted? | From both, when the sheet you are on is in Edit |
 | D6 | Does duplicating a card copy its links to other boards? | No. Duplicating copies only links between the duplicated cards today (`src/duplicate/duplicate.ts`), and this stays the same |
 | D7 | Dark and phone; making one by keyboard or touch | Drawn. **+ Link** and the panel's field need no drag, so they work by keyboard and touch |
 
-## 6. What building it would touch
+## 6. Saved format (proposed 2026-12-29, needs the user's approval)
 
-Saving needs the user's approval (`CLAUDE.md`, hard requirement 3), whichever shape is chosen.
+**No board document changes.** A link between two boards is one small document in a new collection, `crosslinks/<id>`. It isn't called `links`, because each board already has a `links` list for the links inside it.
 
-**Recommended (2026-12-29, not approved): a document per link, `links/<id>`**, with both ends (board id and card id), direction, label, arrow style and `createdAt`.
+```json
+{
+  "a": { "board": "<board id>", "card": "<card id>", "num": 7, "title": "Bake the rolls" },
+  "b": { "board": "<board id>", "card": "<card id>", "num": 3, "title": "Breakfast" },
+  "dir": "forward",
+  "label": "needed for",
+  "createdAt": 1798550000000
+}
+```
 
-- Board documents don't change, so an older open tab can't erase these links and old boards load as they are. This avoids the risk in the first point below.
-- The link is saved once and belongs to neither board, so both sides show and edit the same one, and linking never writes to a board.
-- To work out: undo (Ctrl+Z covers one board's changes, so making or deleting such a link would offer Undo in a message, as groupings do), export and import, local storage, how Claude makes one, and what the db allows for a new collection.
+| Field | Meaning |
+|---|---|
+| `a`, `b` | The two cards. `a` is where the link was made; `forward` points from `a` to `b` |
+| `a.num`, `a.title` | The card's number and title when the link was last changed. Shown only when the card is gone; a card that exists always shows its current ones. The title is cut at 80 characters |
+| `dir` | `forward`, `both` or `none`, as for a link inside a board |
+| `label` | Optional, at most 60 characters, as for a link inside a board |
+| `createdAt` | When it was made. Decides the order in the panel, and which title the pin shows when there are several |
 
-If links were saved inside a board instead:
+What follows from it:
 
-- `clean()` keeps a link only when both `a` and `b` are cards of the same board, and drops keys it doesn't know. An app version from before the change, still open in a tab, would therefore **erase these links at its next save**, whichever shape they are saved in. The proposal must say how that risk is handled.
-- The shape is not designed. It needs at least the other board's id and card id, beside today's `dir`, `label` and side.
-- Import can give a board a new id, so links to it must be rewritten, as `importGroups` already does for groupings.
-- `mergeBoards`, the change inbox (`addLink`, `patchLink`, `removeLink` check that both cards exist), undo, `docs/board-format.md` and the schema.
+- Making, changing or deleting such a link writes only its own document. A mistake there can lose a link, never a card.
+- An older version of the app, or an old tab still open, ignores the collection and can't erase it. Inside a board it would: `clean()` drops links whose cards aren't both on the board.
+- A card on a sheet in Read can be linked to: nothing on that sheet changes.
+- Renaming, grouping or ungrouping a board changes nothing here: names are read from the boards.
 
-Code to reuse:
+**Reading** never fails and never writes. A document without two usable ends, or with both ends on one board, isn't shown. A card counts as deleted only once the store has confirmed the board list; before that, or from a cached copy, its link isn't marked. If `crosslinks` can't be read, no pins show, and boards keep saving.
 
-- `search()` in `src/search/search.ts` already finds cards on the other sheets (`sheets` in its input), and `goToSheet` in `src/features/field/results.ts` opens a sheet at a card.
-- `dragLine` in `src/features/links/links.ts` is where a drag that ends over nothing is cancelled today.
-- `neighbours` in `src/graph/` and `src/features/sidebar/` list a card's links.
+**Writing** follows the groupings' rules: one write at a time, only after the user's action, based on the newest version. If two people change one link at the same moment, the last one wins.
 
-## 7. Picking this up again
+**Undo.** Ctrl+Z covers one board's changes and never touches these links. Deleting one, or making one, shows a message with Undo. Undoing the deletion of a card brings its links back, because they were never removed.
 
-1. Open the round 5 page on the canvas: the look is settled there.
-2. Get the user's answer on D2–D6.
-3. Write out the saved shape, and get the user's approval of the format.
-4. Then row 28 in `docs/workflow-map.md` can become Agreed. It is Proposed: don't start before that. It will probably be split, saving first, as rows 27A–27C were.
+**Cleaning up.** A link whose two cards are both gone is removed at the user's next change to any of these links, not when the second card is deleted, and never while a deletion made in this tab can still be undone.
+
+**Outside Claude** they go under a new top-level key `crosslinks` in `tether-boards-v2`, beside `boards` and `groups`. The current version keeps top-level keys it doesn't know.
+
+**Export file.** An optional `crosslinks` array, each entry the document plus its `id`; `format` stays `1`. Import gives each a new id and maps both ends to the ids the imported boards got. A link with an end that wasn't imported is left out, so exporting one board leaves these links behind.
+
+**Claude** reads the collection, and makes or changes these links only when the user asks. The change inbox and change files cover one board, so they don't include them.
+
+**Checked on 2026-12-29:** the live artifact's database has no access rules, so the new collection needs no change there.
+
+## 7. Code
+
+- `src/schema/`: the types, a `cleanCrosslink()` and the collection name; the schema file and `docs/board-format.md`.
+- `src/crosslinks/` (new, pure): a card's links to other boards in order, what the pin says, deleted ends, which links to clean up.
+- `src/store/` and `src/features/persistence/`: the third subscription, local storage, writing one, modelled on `groups.ts`.
+- `src/features/crosslinks/` (new): pin, preview, panel. `features/comments/` is the model for where the panel opens and how it closes.
+- `src/search/search.ts` already finds cards on other sheets; it needs all boards. `goToSheet` in `src/features/field/results.ts` opens a sheet at a card.
+- `dragLine` in `src/features/links/links.ts` cancels a drag that ends over nothing today. `src/features/sidebar/` lists a card's links.
+
+Tests that must exist: making, changing and deleting a link between boards writes no `boards` document (byte for byte); an old export and an old local store load unchanged; a failing `crosslinks` subscription leaves saving boards alone; a board that hasn't arrived yet is never shown as deleted; delete a card, undo, and its link is back.
+
+## 8. Build order
+
+| Row | What | Workflow |
+|---|---|---|
+| 28A | Saving format: reading, writing, local storage, export and import, docs and schema. Nothing visible yet | Medium |
+| 28B | Pin, preview and panel: read a link, go to the card and back, make one from the panel's field, label, direction, delete with Undo, deleted card, clean-up; dark and phone; design pass against 33a–38a, 38c, 40 and 41 | Light |
+| 28C | Drag into empty space opens the panel (38b), and the sidebar lists these links (39); design pass | Light |
+
+Each row starts after the one before it merges, and the live app is updated only when the user asks.
 
 For the design pass, read exact sizes and colours from the canvas's artboards, not from the pictures.

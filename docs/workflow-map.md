@@ -160,11 +160,13 @@ Design: `docs/proposals/board-sheets.md`, mockups on the canvas "TetherBoard boa
 
 ## Links between sheets (planned 2026-12-29)
 
-Exploration: `docs/proposals/links-between-sheets.md`, mockups on the canvas "TetherBoard board sheets", pages "Links between sheets" "Links, round 2: external cards", "Links, round 3: the drawer", "Links, round 4: like comments" and "Links, round 5: the pin". The user chose a pin and a panel like comments (25); the rest is being designed, and this row isn't agreed.
+Exploration: `docs/proposals/links-between-sheets.md`, mockups on the canvas "TetherBoard board sheets", pages "Links between sheets" "Links, round 2: external cards", "Links, round 3: the drawer", "Links, round 4: like comments" and "Links, round 5: the pin". The user agreed to the look (round 5) and decisions D1–D7 on 2026-12-29. The saved format (section 6) and these rows wait for the user. Each row starts after the one before it merges.
 
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
-| 28 | Link a card to a card on another board or sheet; to be split when the saved shape is designed | Medium | Board format change: `clean()` drops links whose cards aren't both on the board, so a mistake erases them from saved boards; one reviewer checks that old boards load unchanged and links survive a save | Proposed | |
+| 28A | Links between boards: saving format (`crosslinks`), reading, writing and sync, local storage, export and import, board format doc, schema, Claude guide | Medium | A new saved document beside the boards, and changes to loading and import, as 27A; one reviewer checks that no link action writes a board. Not full: a mistake can lose a link, not cards | Proposed | |
+| 28B | Pin, preview and panel: read, follow and come back, make, label, direction, delete with Undo, deleted cards; dark and phone; design pass against 33a–38a, 38c, 40 and 41 | Light | Writes only link documents, through 28A's reviewed code; no format, board saving or sync change | Proposed | |
+| 28C | Drag into empty space opens the panel, and the sidebar lists links to other boards; design pass against 38b and 39 | Light | Interaction and display only: a link to a card on the same board is made as today | Proposed | |
 
 ## Change files (agreed 2026-12-29)
 
