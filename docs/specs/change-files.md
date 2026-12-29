@@ -122,7 +122,8 @@ A card is **named** `#12 Login flow`, or just its title when it is new in `after
 - A link that went because one of its cards went has no row of its own.
 - In a changed link, cards are named as in `after`; in a removed one, as in `before`.
 - A `{label, old, new}` line holds only the lines of text that differ: the common first and last lines are left out, and so may either side be `''`.
-- `kept.comments`: comments added or edited on cards that are in `before`. `kept.name`: the name changed. `undoable`: any row, or any line, other than those.
+- `kept.comments`: comments added or edited on cards that are in `before`. `kept.name`: the name changed. `undoable`: any row, or any line, other than those and `Conversation reopened`, since undo leaves the resolved mark alone too.
+- Settled after the unit tests: a card in a blank frame is `New card in the frame Untitled frame`; an absent label is `none` without quotes; a link removed by an op along with its card has no row of its own either; duplicate ids compare like with like, so a board never differs from itself.
 - Differences only in `seq` or the order of a list give no row.
 
 ## 3. The app: `src/features/change-file/` (new)
