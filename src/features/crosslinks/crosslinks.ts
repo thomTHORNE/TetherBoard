@@ -1,6 +1,7 @@
-// Links to cards on other boards (docs/proposals/links-between-sheets.md, row
-// 28B): starts the pin, the panel, "Back to" and the messages with Undo.
+// Links to cards on other boards (docs/proposals/links-between-sheets.md, rows
+// 28B and 28C): starts the pin, the panel, "Back to" and the messages with Undo.
 import { crosslinkHooks } from '../../store/store';
+import { renderSidebar } from '../sidebar/sidebar';
 import { initChange } from './change';
 import { initFollow, renderBack } from './follow';
 import { initPanel, renderCrosslinks } from './panel';
@@ -10,6 +11,7 @@ import { initPins, renderPins } from './pin';
 export function refreshCrosslinks(): void {
   renderPins();
   renderCrosslinks();
+  renderSidebar();
   renderBack();
 }
 

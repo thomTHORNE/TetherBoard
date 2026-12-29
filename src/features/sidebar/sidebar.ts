@@ -15,8 +15,12 @@ import { query } from '../../util/dom';
 import { lsGet, lsSet } from '../../util/storage';
 import { openConversations } from '../../comments/comments';
 import { rectOf } from '../canvas/canvas';
+import type { CardLink } from '../../crosslinks/card-links';
 import { renderComments } from '../comments/popover';
 import { unseen } from '../comments/seen';
+import { follow } from '../crosslinks/follow';
+import { toggleCrosslinks } from '../crosslinks/panel';
+import { farCard, linksOf, WAY_ICON } from '../crosslinks/view';
 import { jumpTo, refreshHighlights } from '../links/links';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -26,6 +30,7 @@ const ICON = {
   both: 'M2 7h10M4.5 4.5L2 7l2.5 2.5M9.5 4.5L12 7l-2.5 2.5',
   none: 'M2 7h10',
   done: 'M3 7.5l2.7 2.7L11 4.5',
+  go: 'M4.5 9.5l5-5M5.5 4.5h4v4',
 } as const;
 const PARTS = ['links', 'comments', 'open', 'focus'] as const;
 type Part = (typeof PARTS)[number];
@@ -75,6 +80,14 @@ export function openSideComments(): void {
   setOpen(true);
 }
 
+/** Opens the sidebar at the selected card's links. */
+export function openSideLinks(): void {
+  setFolded('links', false);
+  setOpen(true);
+  // For the keyboard, which was in the panel this replaces.
+  query('#side-links .side-head', HTMLElement).focus({ preventScroll: true });
+}
+
 function setFolded(p: Part, folded: boolean): void {
   part(p).classList.toggle('folded', folded);
   query(`#side-${p} .side-head`, HTMLElement).setAttribute('aria-expanded', String(!folded));
@@ -90,11 +103,11 @@ function make(tag: string, cls: string, text = ''): HTMLElement {
 
 const titleOf = (c: Card): string => c.title.trim() || 'Untitled card';
 
-function svgEl(icon: keyof typeof ICON): SVGSVGElement {
+function svgEl(d: string): SVGSVGElement {
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 14 14');
   const p = document.createElementNS(NS, 'path');
-  p.setAttribute('d', ICON[icon]);
+  p.setAttribute('d', d);
   svg.appendChild(p);
   return svg;
 }
@@ -105,7 +118,7 @@ function rowEl(card: Card, icon?: keyof typeof ICON, link?: Neighbour['link']): 
   b.dataset.card = card.id;
   b.title = titleOf(card) + (link?.label ? ' (' + link.label + ')' : '');
   if (icon) {
-    const svg = svgEl(icon);
+    const svg = svgEl(ICON[icon]);
     svg.setAttribute('aria-hidden', 'true');
     b.appendChild(svg);
   }
@@ -128,11 +141,41 @@ function rowEl(card: Card, icon?: keyof typeof ICON, link?: Neighbour['link']): 
     b.appendChild(link.label ? make('small', '', link.label) : make('small', 'side-off'));
   }
   if (st === 'done') {
-    const tick = svgEl('done');
+    const tick = svgEl(ICON.done);
     tick.classList.add('side-tick');
     tick.setAttribute('role', 'img');
     tick.setAttribute('aria-label', 'Done');
     b.appendChild(tick);
+  }
+  return b;
+}
+
+/** A link to a card on another board: a click goes there, or to the panel if that card was deleted. */
+function farRow(l: CardLink): HTMLElement {
+  const far = farCard(l.far);
+  const b = make('button', 'side-far');
+  b.setAttribute('type', 'button');
+  b.dataset.far = l.id;
+  b.title = far.gone ? 'This card was deleted' : far.title;
+  const meta = make('span', 'xl-meta');
+  const arrow = svgEl(WAY_ICON[l.way]);
+  arrow.setAttribute('aria-hidden', 'true');
+  meta.append(arrow);
+  if (l.label) meta.append(make('b', '', l.label));
+  meta.append(make('span', '', (l.label ? '\u00b7 ' : '') + far.board));
+  const title = make('span', 'side-far-title');
+  title.append(
+    make('span', 'xl-n', '#' + far.num),
+    ' ',
+    make(far.gone ? 's' : 'span', '', far.title),
+  );
+  const text = make('span', '');
+  text.append(meta, title);
+  b.append(text);
+  if (!far.gone) {
+    const go = svgEl(ICON.go);
+    go.setAttribute('aria-hidden', 'true');
+    b.append(go);
   }
   return b;
 }
@@ -218,6 +261,7 @@ export function renderSidebar(): void {
     return;
   }
   const near = neighbours(card ? store.state.links : [], card ? card.id : '');
+  const away = card ? linksOf(card.id) : [];
   const focus = focusCards(store.state.cards);
   const open = openConversations(store.state.cards);
   const face = (c: Card | undefined): unknown =>
@@ -230,6 +274,7 @@ export function renderSidebar(): void {
     rows(near.out),
     rows(near.in),
     rows(near.loose),
+    away.map((l) => [l, { ...farCard(l.far), card: null }]),
     focus.map(face),
     card?.comments?.length,
     open.map((c) => [c.id, c.num, c.title, c.comments?.length, unseen(c).length]),
@@ -237,7 +282,7 @@ export function renderSidebar(): void {
   ]);
   if (sig !== drawn) {
     drawn = sig;
-    draw(card, near, focus, open);
+    draw(card, near, away, focus, open);
   }
   paintRing();
 }
@@ -245,12 +290,14 @@ export function renderSidebar(): void {
 function draw(
   card: Card | null,
   near: ReturnType<typeof neighbours>,
+  away: readonly CardLink[],
   focus: Card[],
   open: Card[],
 ): void {
   // Rebuilding drops the focused row; the keyboard goes on from the same card's, or the top.
   const active = document.activeElement;
-  const from = active instanceof HTMLElement && active.closest('.side-row') ? active : null;
+  const from =
+    active instanceof HTMLElement && active.closest('.side-row, .side-far') ? active : null;
   const home = from?.closest('section')?.id;
   // The rows under the pointer are new: it enters them again if it is still there.
   store.sideHover = null;
@@ -281,6 +328,10 @@ function draw(
     group('Out', near.out, () => 'out');
     group('In', near.in, () => 'in');
     group('Both ways or no arrow', near.loose, (n) => (n.link.dir === 'both' ? 'both' : 'none'));
+    if (away.length) {
+      count += away.length;
+      list.push(make('h4', '', 'On other boards ' + away.length), ...away.map(farRow));
+    }
     if (!count) {
       const p = make('p', 'side-empty', 'No links yet.');
       p.appendChild(make('span', 'side-how', ' Drag from the edge of the card to make one.'));
@@ -306,8 +357,11 @@ function draw(
   );
   paintOffScreen();
   if (from) {
-    const same = [...side().querySelectorAll<HTMLElement>('.side-row')].find(
-      (r) => r.dataset.card === from.dataset.card && r.closest('section')?.id === home,
+    const same = [...side().querySelectorAll<HTMLElement>('.side-row, .side-far')].find(
+      (r) =>
+        r.dataset.card === from.dataset.card &&
+        r.dataset.far === from.dataset.far &&
+        r.closest('section')?.id === home,
     );
     (same ?? top).focus({ preventScroll: !same });
   }
@@ -363,6 +417,15 @@ export function initSidebar(): void {
   });
   el.addEventListener('focusout', () => setHover(null));
   el.addEventListener('click', (e) => {
+    const away = e.target instanceof Element && e.target.closest<HTMLElement>('.side-far');
+    const link = away && shown && linksOf(shown).find((l) => l.id === away.dataset.far);
+    if (link && shown) {
+      const from = shown;
+      if (narrow()) setOpen(false);
+      if (!farCard(link.far).gone) return void follow(link.far, from);
+      jumpTo(from);
+      return toggleCrosslinks(from);
+    }
     const row = e.target instanceof Element ? e.target.closest('.side-row, #side-card') : null;
     const id = row instanceof HTMLElement && (row.dataset.card ?? shown);
     if (!id) return;

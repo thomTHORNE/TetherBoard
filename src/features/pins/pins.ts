@@ -6,6 +6,7 @@
 import type { Card, Pin, PinRect, PinRef } from '../../schema/types';
 import type { PinRectOf } from '../../geometry/measure';
 import { canEdit, cardById, pinOf, store } from '../../store/store';
+import { openForDrag } from '../crosslinks/panel';
 import { addLink, dragLine, refreshHighlights, renderLinks } from '../links/links';
 import { setSelected } from '../selection/selection';
 import { assetUrl } from '../images/images';
@@ -370,6 +371,7 @@ export function startPinConnect(e: PointerEvent, cardId: string, pinT: HTMLEleme
     null,
     (target, side, tpin) => addLink(cardId, target, null, side, pid, tpin),
     pid,
+    (line) => openForDrag(cardId, line),
   );
 }
 

@@ -728,8 +728,8 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .cmt #comments-resolve { padding: 0 8px; }
 .cmt.resolved #comments-resolve svg, #side-resolve.resolved svg { display: none; }
 .cmt .cmt-x { width: 28px; height: 28px; padding: 0; border-radius: 5px; display: grid; place-items: center; color: var(--soft); }
-.cmt .cmt-x:hover, .cmt #comments-expand { background: var(--hover); }
-.cmt #comments-expand:hover { background: var(--line); }
+.cmt .cmt-x:hover, .cmt :is(#comments-expand, #xlinks-expand) { background: var(--hover); }
+.cmt :is(#comments-expand, #xlinks-expand):hover { background: var(--line); }
 .cmt-x svg { width: 14px; height: 14px; stroke-width: 1.3; }
 .cmt-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
 .cmt-talk.resolved .cmt-turn, .cmt-talk.resolved .cmt-day { opacity: .75; }
@@ -782,7 +782,7 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
   .cmt::before { content: ""; flex: none; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: var(--line-strong); }
   .cmt #comments-resolve { height: 40px; }
   .cmt .cmt-x { width: 44px; height: 44px; }
-  .cmt #comments-expand { display: none; }
+  .cmt :is(#comments-expand, #xlinks-expand) { display: none; }
   .cmt-bubble { max-width: 300px; font-size: 15px; }
   /* 16 px: below it, a phone zooms the page when the field gets the focus. */
   .author > .cmt-bubble.editing { width: 300px; font-size: 16px; }
@@ -830,6 +830,7 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .xl:focus { outline: none; }
 .xl .cmt-head { padding-bottom: 2px; }
 .xl .cmt-x svg { stroke-width: 1.5; }
+.xl #xlinks-expand svg { width: 13px; height: 13px; stroke-width: 1.4; }
 .xl-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .xl:has(> .xl-field[hidden]) .xl-list { padding-bottom: 12px; }
 .xl-link { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 9px 12px 0; }
@@ -964,6 +965,18 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
 .side-row.done .side-title { color: var(--muted); }
 .side .side-tick { color: color-mix(in srgb, var(--ok) 70%, var(--fg)); }
 /* The card's type, hollow without one: solid grey is Context (mockups Desktop 5D, option A, and 5E). */
+/* A link to a card on another board (mockup 39). */
+.side .side-far { display: flex; align-items: center; gap: 9px; width: calc(100% - 12px); margin: 3px 6px; padding: 7px 10px 8px; border-radius: 10px; background: var(--hover); }
+.side .side-far:hover { background: var(--line); }
+.side-far > span { flex: 1; min-width: 0; }
+.side-far .xl-meta { line-height: 17px; }
+.side-far .xl-meta > * { flex: none; }
+.side-far .xl-meta b { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-far .xl-meta span { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side .side-far .xl-meta svg { width: 13px; height: 13px; stroke-width: 1.7; color: var(--soft); }
+.side-far-title { display: block; font-size: 13.5px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-far s { color: var(--cmt-ink); }
+.side .side-far > svg { width: 15px; height: 15px; stroke-width: 1.7; color: var(--soft); }
 .side-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--faint); }
 .side-dot.typed { background: var(--type-c); box-shadow: none; }
 .side-dot[data-status="focus"] { outline: 1.5px solid var(--accent); outline-offset: 2px; }
