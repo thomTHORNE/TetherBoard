@@ -107,7 +107,7 @@ A card is **named** `#12 Login flow`, or just its title when it is new in `after
 | Row | `num` | `title` | `lines`, in this order, only those that apply |
 |---|---|---|---|
 | Card added | – | its title | `New card`, or `New card in the frame Security`; one `Comment: “…”` per comment |
-| Card changed | its number | its title in `after` | `{label:'Title'}` diff; `{label:'Description'}` diff; `Status: Active → Done`; `Tag added: x` each; `Tag removed: x` each; `Frame: none → Security`; `Moved`; `Resized`; `New comment: “…”` each; `{label:'Comment'}` diff for each edited one; `Conversation reopened`; if it differs and no line says how: `Changed` |
+| Card changed | its number | its title in `after` | `{label:'Title'}` diff; `{label:'Description'}` diff; `Status: Active → Done`; `Tag added: x` each; `Tag removed: x` each; `Frame: none → Security`; `Moved`; `Resized`; `Picture removed` (`changed`, `added`); `Image notes removed` (`changed`); `Number: #14 → #54`; `New comment: “…”` each; `{label:'Comment'}` diff for each edited one; `Conversation reopened`; if it differs and no line says how: `Changed` |
 | Card removed | its number | its title | `Its link goes too` or `Its 2 links go too` (links of it in `before` that are gone in `after`); `Its comment goes too` or `Its 3 comments go too` |
 | Link added, removed | – | `Link` | `A → B` (`dir` both: `↔`, none: `–`), then ` · “label”` when it has one |
 | Link changed | – | `Link` | the line above, as in `after`; `Label: “a” → “b”` (`none` when absent); `Direction changed`; `Attachment changed` (`as bs am bm`) |
@@ -125,6 +125,7 @@ A card is **named** `#12 Login flow`, or just its title when it is new in `after
 - A `{label, old, new}` line holds only the lines of text that differ: the common first and last lines are left out, and so may either side be `''`.
 - `kept.comments`: comments added or edited on cards that are in `before`. `kept.name`: the name changed. `undoable`: any row, or any line, other than those and `Conversation reopened`, since undo leaves the resolved mark alone too.
 - Settled after the unit tests: a card in a blank frame is `New card in the frame Untitled frame`; an absent label is `none` without quotes; a link removed by an op along with its card has no row of its own either; duplicate ids compare like with like, so a board never differs from itself.
+- Pictures, image notes and numbers can differ only when a file removes a card and adds it again under its id. Added after the review, so the preview never hides such a loss.
 - Differences only in `seq` or the order of a list give no row.
 
 ## 3. The app: `src/features/change-file/` (new)

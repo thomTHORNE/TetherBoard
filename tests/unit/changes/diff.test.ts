@@ -391,23 +391,28 @@ describe('cards changed', () => {
         image: { asset: 'asset-1', w: 800, h: 600 },
         marks: [{ id: 'p1', n: 1, x: 0.1, y: 0.2, note: 'pin' }],
       });
-    const changed = want({ changed: [card(1, 'One', t('Changed'))] });
+    const says = (text: string) => want({ changed: [card(1, 'One', t(text))] });
 
-    it('says Changed for another picture, pin or resolved flag', () => {
-      const b = picture();
-      const other = patched(b, 'cards', 'c1', { image: { asset: 'asset-2', w: 800, h: 600 } });
-      expect(between(b, other)).toEqual(changed);
-      const note = patched(b, 'cards', 'c1', { marks: [{ ...b.cards[0].marks?.[0], note: 'n' }] });
-      expect(between(b, note)).toEqual(changed);
+    it('says Changed for the resolved flag', () => {
       const open = patched(base(), 'cards', 'c1', { comments: [comment('k1', 'a')] });
       const closed = patched(open, 'cards', 'c1', { commentsResolved: true });
-      expect(between(open, closed)).toEqual(changed);
+      expect(between(open, closed)).toEqual(says('Changed'));
     });
 
-    it('says nothing extra when another line is there', () => {
+    it('names another picture and another pin', () => {
+      const b = picture();
+      const other = patched(b, 'cards', 'c1', { image: { asset: 'asset-2', w: 800, h: 600 } });
+      expect(between(b, other)).toEqual(says('Picture changed'));
+      const note = patched(b, 'cards', 'c1', { marks: [{ ...b.cards[0].marks?.[0], note: 'n' }] });
+      expect(between(b, note)).toEqual(says('Image notes changed'));
+    });
+
+    it('names lost pins beside another line', () => {
       const b = picture();
       const after = patched(b, 'cards', 'c1', { x: 99, marks: [] });
-      expect(between(b, after).changed).toEqual([card(1, 'One', t('Moved'))]);
+      expect(between(b, after).changed).toEqual([
+        card(1, 'One', t('Moved'), t('Image notes removed')),
+      ]);
     });
   });
 });
@@ -807,5 +812,39 @@ describe('generated boards', () => {
       expect(between(b, b), `board ${i}`).toEqual(NOTHING);
       expect(between(b, structuredClone(b)), `board ${i}`).toEqual(NOTHING);
     }
+  });
+});
+
+describe('a card removed and added again under its id', () => {
+  const pictured = () =>
+    patched(board(), 'cards', 'c1', {
+      image: { asset: 'a1', w: 100, h: 80 },
+      marks: [{ id: 'p1', n: 1, x: 0.5, y: 0.5, note: 'here' }],
+      mseq: 1,
+    });
+
+  it('says that its picture, image notes and number went, beside its other changes', () => {
+    const before = clean(pictured());
+    const { board: after } = ok(before, [
+      { op: 'removeCard', id: 'c1' },
+      { op: 'addCard', card: { id: 'c1', x: 10, y: 20, title: 'One', desc: 'new' } },
+    ]);
+    const [row] = diffBoards(before, after, NAMES).changed;
+    expect(row.lines).toEqual(
+      expect.arrayContaining([
+        { label: 'Description', old: 'alpha beta', new: 'new' },
+        { text: 'Picture removed' },
+        { text: 'Image notes removed' },
+        { text: 'Number: #1 → #4' },
+      ]),
+    );
+  });
+
+  it('says nothing of a picture that stays', () => {
+    const before = clean(pictured());
+    const { board: after } = ok(before, [{ op: 'patchCard', id: 'c1', set: { title: 'Uno' } }]);
+    expect(diffBoards(before, after, NAMES).changed[0].lines).toEqual([
+      { label: 'Title', old: 'One', new: 'Uno' },
+    ]);
   });
 });

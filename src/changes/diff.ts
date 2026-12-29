@@ -105,6 +105,12 @@ function cardLines(
     );
   if (a.x !== b.x || a.y !== b.y) lines.push(text('Moved'));
   if (a.w !== b.w || a.h !== b.h) lines.push(text('Resized'));
+  // A card removed and added again under its id: what it lost must show.
+  if (canon(a.image) !== canon(b.image))
+    lines.push(text(!b.image ? 'Picture removed' : a.image ? 'Picture changed' : 'Picture added'));
+  if (canon(a.marks) !== canon(b.marks))
+    lines.push(text(b.marks?.length ? 'Image notes changed' : 'Image notes removed'));
+  if (a.num !== b.num) lines.push(text(`Number: #${a.num} → #${b.num}`));
   const old = new Map((a.comments ?? []).map((c) => [c.id, c.text]));
   const said = lines.length;
   const added: DiffLine[] = [];
