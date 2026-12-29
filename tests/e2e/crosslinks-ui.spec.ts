@@ -40,8 +40,13 @@ const link = {
   createdAt: 9,
 };
 
-const boot = (tb: Tether, docs: object = {}, hash = 'b-menu') =>
-  tb.boot({ hash, claude: { db: { docs: { ...boards, ...groups, ...docs } } } });
+async function boot(tb: Tether, docs: object = {}, hash = 'b-menu') {
+  await tb.boot({ hash, claude: { db: { docs: { ...boards, ...groups, ...docs } } } });
+  // The board zooms to fit in the next frame: a place measured before that is another card's after it.
+  await tb.page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+}
 const pin = (tb: Tether, id = 'rolls') => tb.card(id).locator('.xl-pin');
 const panel = (tb: Tether) => tb.page.locator('#xlinks');
 const act = (tb: Tether, name: string) => panel(tb).locator(`[data-act="${name}"]`);
