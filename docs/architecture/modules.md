@@ -1005,6 +1005,14 @@ export function initDuplicate(): void;
 - Names are set with `textContent` or `value` only.
 - Tests: e2e `sheets`; unit `groups/list`, `lock/words`.
 
+### 5.32 `features/change-file`
+- Added after v1 (docs/workflow-map.md row 29A, spec `docs/specs/change-files.md`). `screen.ts` works out the screen to show as plain data from the file and the boards as they are now; `draw.ts` turns it into elements (text only); `change-file.ts` holds the file under review, Apply, and the toast's Undo.
+- Pure parts in `src/changes/`: `change-file.ts` (parsing, `boardStamp`, the words and the report) and `diff.ts` (the preview's rows). `util/canon.ts` gives JSON with sorted keys.
+- **What writes what.** Nothing before Apply. Apply builds the screen again and, when it reads differently from the one shown, shows the new one instead. Otherwise `replaceBoard` (`features/changes`, shared with the inbox) puts the result in place as one undo step and saves it.
+- `boards.ts` drops the review whenever the panel opens or closes, and doesn't redraw the list under it. `io.ts` hands a file over once `isChangeFile` says so.
+- The toast's Undo acts only while its own toast shows and the board is as Apply left it.
+- Tests: e2e `change-files`; unit `changes/change-file`, `changes/diff`.
+
 ## 6. Cross-cutting risks
 
 | Risk | Where | Why it matters |

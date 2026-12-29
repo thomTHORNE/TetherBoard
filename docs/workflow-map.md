@@ -157,3 +157,12 @@ Design: `docs/proposals/board-sheets.md`, mockups on the canvas "TetherBoard boa
 | 27A | Board sheets: saving format (`groups`), reading, writing and sync of groupings, local storage, export and import, board format doc, schema, Claude guide | Medium | A new saved document beside the boards, and changes to loading and import; one reviewer checks that no grouping action writes a board. Not full: a mistake can lose a grouping, not cards | Agreed | [#66](https://github.com/thomTHORNE/TetherBoard/pull/66) |
 | 27B | Sheets interface: breadcrumb and sheet menu, grouped boards list, group, manage and ungroup, lock wording, design pass against 1–4b | Medium | Adds, takes out and deletes sheets; one reviewer checks that only Delete sheet can remove cards | Agreed | [#67](https://github.com/thomTHORNE/TetherBoard/pull/67) |
 | 27C | Search finds cards on the other sheets of the open board, design pass against 5 | Light | Only reads boards in memory: no format, saving or sync change | Agreed | [#69](https://github.com/thomTHORNE/TetherBoard/pull/69) |
+
+## Change files (agreed 2026-12-29)
+
+Design: `docs/proposals/change-files.md`, mockups on the canvas "TetherBoard change files". The user agreed to both rows on 2026-12-29 (as 28A and 28B in the conversation; 28 is taken by links between sheets). The user approved the mockups the same day. 29B starts after 29A merges.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 29A | Import a change file into one board: preview, apply as one undo step, report for the agent, design pass against 1–3c | Full | It writes into saved boards, where a mistake can lose content; the user asked for the full workflow | Agreed | [#71](https://github.com/thomTHORNE/TetherBoard/pull/71) |
+| 29B | Export one board: for an agent (instructions, no pictures) and complete with pictures, design pass against 4 and 4b | Light | Only reads the board | Agreed | |

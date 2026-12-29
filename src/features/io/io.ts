@@ -10,6 +10,8 @@ import { lockedNow, sortedBoards, store } from '../../store/store';
 import { lockOf } from '../../lock/lock';
 import { collectImages, importImages } from '../images/images';
 import { openBoard, renderBoardUI } from '../boards/boards';
+import { isChangeFile } from '../../changes/change-file';
+import { openChangeFile } from '../change-file/change-file';
 import { changeGroup } from '../persistence/groups';
 import { handleWriteError, writeBoard } from '../persistence/persistence';
 import { query } from '../../util/dom';
@@ -179,6 +181,8 @@ async function importBoards(input: HTMLInputElement): Promise<void> {
     ioNote('That file isn\u2019t valid JSON.', 'error');
     return;
   }
+  // Changes for one board, not boards to add: previewed in the panel, not told here.
+  if (isChangeFile(parsed)) return openChangeFile(parsed);
   if (!isImportFile(parsed) || !parsed.boards.length) {
     ioNote('No Tether boards found in that file.', 'error');
     return;

@@ -101,3 +101,18 @@ export function bad(b: Board, ops: readonly unknown[], meta: BoardMeta = META): 
 export function bodyBytes(b: Board, meta: BoardMeta = META): number {
   return new TextEncoder().encode(bodyOf(meta.name, meta.createdAt, b)).length;
 }
+
+/**
+ * A cleaned copy of `b` with `patch` merged into one item of one of its lists,
+ * for differences no op can make. A key set to undefined is left out by clean().
+ */
+export function patched(
+  b: Board,
+  list: 'cards' | 'links' | 'frames' | 'lanes',
+  id: string,
+  patch: Raw,
+): Board {
+  const items: readonly { id: string }[] = b[list] ?? [];
+  if (!items.some((x) => x.id === id)) throw new Error(`no ${list} ${id}`);
+  return clean({ ...b, [list]: items.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
+}

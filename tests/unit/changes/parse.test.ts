@@ -221,6 +221,40 @@ describe('parseChange: note', () => {
   });
 });
 
+describe('parseChange: the op limit', () => {
+  const many = (n: number): Raw[] => Array.from({ length: n }, (_, i) => rm(`c${i}`));
+  const tooMany = { ok: false, error: { op: -1, reason: 'bad field: ops' } };
+
+  it('stays 50 when no limit is given', () => {
+    expect(parseChange('c', doc({ ops: many(50) })).ok).toBe(true);
+    expect(parseChange('c', doc({ ops: many(51) }))).toEqual(tooMany);
+    expect(parseChange('c', doc({ ops: many(51) }), undefined)).toEqual(tooMany);
+  });
+
+  it('takes up to 500 ops when the limit is 500', () => {
+    for (const n of [51, 500]) {
+      const r = parseChange('c', deepFreeze(doc({ ops: many(n) })), 500);
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(r.change.ops).toHaveLength(n);
+    }
+    expect(parseChange('c', doc({ ops: many(501) }), 500)).toEqual(tooMany);
+  });
+
+  it('applies a smaller limit too', () => {
+    expect(parseChange('c', doc({ ops: many(2) }), 2).ok).toBe(true);
+    expect(parseChange('c', doc({ ops: many(3) }), 2)).toEqual(tooMany);
+  });
+
+  it('still rejects an empty list and checks every op under a higher limit', () => {
+    expect(parseChange('c', doc({ ops: [] }), 500)).toEqual(tooMany);
+    const ops = [...many(399), { op: 'nope' }];
+    expect(parseChange('c', doc({ ops }), 500)).toEqual({
+      ok: false,
+      error: { op: 399, reason: 'bad op' },
+    });
+  });
+});
+
 // One valid op per kind, and ways to break each (docs/specs/changes.md section 2).
 const VALID: Record<string, Raw> = {
   addCard: { op: 'addCard', card: { id: 'n1' } },

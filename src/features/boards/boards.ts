@@ -37,6 +37,7 @@ import { sleep } from '../../util/async';
 import { plural } from '../../util/text';
 import { listEntries } from '../../groups/groups';
 import { closeForm, formOpen } from '../sheets/forms';
+import { closeReview, reviewOpen } from '../change-file/change-file';
 import { closePopup, popupAnchor, holdRedraw } from '../sheets/popup';
 import { groupButton, groupRows, hideTip } from '../sheets/rows';
 import { renderSheets } from '../sheets/sheets';
@@ -81,7 +82,7 @@ export function renderBoardUI(): void {
     : 'Switch board';
   // In a grouping, its name takes the board's place and the sheet gets its own button.
   renderSheets();
-  if (boardPanel.hidden || formOpen()) return;
+  if (boardPanel.hidden || formOpen() || reviewOpen()) return;
   // A rebuild would replace the rename input under the user's cursor.
   const typing = boardList.querySelector('.row-edit input');
   if (
@@ -243,6 +244,7 @@ export function openBoardPanel(): void {
   const { boardBtn, boardPanel } = els();
   store.boardEdit = null;
   closeForm();
+  closeReview();
   boardPanel.hidden = false;
   boardBtn.setAttribute('aria-expanded', 'true');
   renderBoardUI();
@@ -255,6 +257,7 @@ export function closeBoardPanel(): void {
   if (boardPanel.hidden) return;
   boardPanel.hidden = true;
   closeForm();
+  closeReview();
   closePopup('sheet-sub');
   hideTip();
   boardBtn.setAttribute('aria-expanded', 'false');
