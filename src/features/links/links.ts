@@ -23,6 +23,7 @@ import { refreshScan } from '../scanner/scanner';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { renderSidebar } from '../sidebar/sidebar';
 import { renderComments } from '../comments/popover';
+import { renderCrosslinks } from '../crosslinks/panel';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 
@@ -465,6 +466,7 @@ export function refreshHighlights(): void {
   const { linkTools, endA, endB } = els();
   renderSidebar();
   renderComments();
+  renderCrosslinks();
   const focus = chainFocus();
   const lineage = focus ? lineageLinks(store.state.links, focus) : null;
   store.state.links.forEach((l) => {

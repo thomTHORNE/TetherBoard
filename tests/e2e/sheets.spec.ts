@@ -453,9 +453,12 @@ test.describe('one sheet', () => {
     await page.keyboard.press('Enter');
     await expect(crumb(tb)).toHaveText('Costs');
     const id = tb.ids[0]!;
+    // The name shows from the page's own write, a moment before the server has it.
+    await expect
+      .poll(async () => (await groups(tb)).g)
+      .toEqual(auburn(VISUAL, ARCH, SUNTORN, sheet(id, 'Costs')));
     expect((await tb.fake.writes()).map((w) => w.path)).toEqual(['boards/' + id, 'groups/g']);
     expect(await tb.fake.serverDoc('boards/' + id)).toEqual(boardDoc('Costs', FIXED_NOW));
-    expect((await groups(tb)).g).toEqual(auburn(VISUAL, ARCH, SUNTORN, sheet(id, 'Costs')));
     expect(await tb.fake.serverDocs('boards')).toMatchObject(docs);
   });
 

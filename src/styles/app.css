@@ -30,6 +30,8 @@
   /* The board lock's amber (mockups L2, Desktop 8). */
   /* Card comments (mockups Q2, S1, K6): link and send button, the tab with new ones, the resolved note. */
   --cmt-link: #1f73c7; --cmt-fill: #1f73c7; --cmt-new: #e5f2fc; --cmt-new-ink: #1f73c7; --cmt-ok: #3b7a58; --cmt-ink: #6a6763;
+  /* Links to other boards (mockups 34 to 41): Delete link, and a result's number. */
+  --xl-danger: #b9423a; --xl-faint: #6f6c67;
   --lock-ink: #8a5a12;
   --lock-soft: #fbf1df;
   /* A contributed card's band and its row label (mockups Letterhead 1, 7). */
@@ -55,7 +57,7 @@
     --line: #383836; --line-strong: #5f5e59; --fg: #f0efed; --muted: #ada9a3; --faint: #7d7a75;
     --accent: #2783de; --accent-hover: #3b8fe4; --accent-ink: #ffffff; --accent-soft: #233850; --link: #9f7c36; --link-hi: #d5a33e; --done: #2783de;
     --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525; --lock-ink: #e0b25a; --lock-soft: #3d311d;
-    --cmt-link: #5aa6ee; --cmt-new: #1f4d7d; --cmt-new-ink: #b9dcfb; --cmt-ok: #7fc09b; --cmt-ink: #ada9a3;
+    --cmt-link: #5aa6ee; --cmt-new: #1f4d7d; --cmt-new-ink: #b9dcfb; --cmt-ok: #7fc09b; --cmt-ink: #ada9a3; --xl-danger: #e8776f; --xl-faint: #ada9a3;
     --from: #4a4945; --from-ink: #f0efed; --from-focus: #a5d0f8; --from-hover: #5f5e59;
     --scan-line: #343432; --scan-tick: #55544f; --scan-heat: #ada9a3;
     --lane: #75726c; --lane-pill: #3c3b38; --lane-ink: #d6d3cd; --lane-sub-ink: #c9c6c0; --lane-sub-edge: #6a6762;
@@ -71,7 +73,7 @@
   --line: #383836; --line-strong: #5f5e59; --fg: #f0efed; --muted: #ada9a3; --faint: #7d7a75;
   --accent: #2783de; --accent-hover: #3b8fe4; --accent-ink: #ffffff; --accent-soft: #233850; --link: #9f7c36; --link-hi: #d5a33e; --done: #2783de;
   --danger: #cf5148; --danger-soft: #502c29; --warn: #cb9434; --ok: #50946e; --panel: #202020; --pop: #252525; --lock-ink: #e0b25a; --lock-soft: #3d311d;
-    --cmt-link: #5aa6ee; --cmt-new: #1f4d7d; --cmt-new-ink: #b9dcfb; --cmt-ok: #7fc09b; --cmt-ink: #ada9a3;
+    --cmt-link: #5aa6ee; --cmt-new: #1f4d7d; --cmt-new-ink: #b9dcfb; --cmt-ok: #7fc09b; --cmt-ink: #ada9a3; --xl-danger: #e8776f; --xl-faint: #ada9a3;
   --from: #4a4945; --from-ink: #f0efed; --from-focus: #a5d0f8; --from-hover: #5f5e59;
   --scan-line: #343432; --scan-tick: #55544f; --scan-heat: #ada9a3;
   --lane: #75726c; --lane-pill: #3c3b38; --lane-ink: #d6d3cd; --lane-sub-ink: #c9c6c0; --lane-sub-edge: #6a6762;
@@ -796,6 +798,119 @@ body.connecting .card.drop-target .anchor { opacity: 1 !important; transform: sc
   .cmt-tab::after { content: ""; position: absolute; inset: -12px -6px; }
 }
 
+/* Links to other boards (mockups 33a to 41): the pin on the card's bottom edge. It ends before the bottom link handle. */
+.xl-pin {
+  position: absolute; left: 14px; bottom: -10px; max-width: calc(50% - 26px); height: 20px; padding: 0 8px 0 7px; border: 0; box-sizing: border-box;
+  display: inline-flex; align-items: center; gap: 4px; border-radius: 3px 10px 10px 10px;
+  background: var(--line); color: var(--soft); box-shadow: 0 0 0 2px var(--card); font-size: 11.5px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer;
+}
+.xl-pin[hidden] { display: none; }
+.xl-pin svg { flex: none; width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* The line box is taller than the text, or the cut would take the tails of its letters. */
+.xl-pin span { overflow: hidden; text-overflow: ellipsis; line-height: 16px; }
+.xl-pin:hover { background: var(--line-strong); }
+.xl-pin[data-kind="gone"] { background: var(--card); color: var(--cmt-ink); box-shadow: 0 0 0 2px var(--card), inset 0 0 0 1px var(--line-strong); }
+.xl-pin[data-kind="gone"] span { text-decoration: line-through; }
+.xl-pin[data-kind="none"] { opacity: 0; pointer-events: none; transition: opacity .15s; }
+.card:hover .xl-pin, .card.selected .xl-pin, .xl-pin:focus-visible { opacity: 1; pointer-events: auto; }
+:is(body.connecting, body.resizing) .xl-pin[data-kind="none"] { display: none; }
+
+/* The preview while a pin is pointed at (mockup 34). */
+.xl-tip {
+  position: fixed; z-index: 158; max-width: min(320px, calc(100vw - 16px)); box-sizing: border-box; padding: 6px 10px 7px; border-radius: 8px; background: var(--pop);
+  box-shadow: var(--shadow-pop); color: var(--fg); font-size: 12.5px; line-height: 18px; pointer-events: none;
+}
+.xl-tip > div + div { margin-top: 5px; }
+.xl-tip div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xl-tip span { color: var(--cmt-ink); }
+.xl-tip b { font-weight: 600; }
+.xl-tip .gone b { color: var(--cmt-ink); text-decoration: line-through; }
+
+/* The panel (mockups 36 to 38, 40, 41), in the comments popover's frame. */
+.xl:focus { outline: none; }
+.xl .cmt-head { padding-bottom: 2px; }
+.xl .cmt-x svg { stroke-width: 1.5; }
+.xl-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.xl:has(> .xl-field[hidden]) .xl-list { padding-bottom: 12px; }
+.xl-link { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 9px 12px 0; }
+.xl-link.out { align-items: flex-end; }
+.xl-meta { display: flex; align-items: center; gap: 5px; max-width: 100%; font-size: 12px; line-height: 18px; color: var(--cmt-ink); }
+.xl-meta b { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; font-weight: 500; color: var(--soft); }
+.xl .xl-meta svg { width: 13px; height: 13px; stroke-width: 1.7; color: var(--soft); }
+.xl-label { width: 104px; height: 24px; box-sizing: border-box; padding: 0 7px; border: 0; border-radius: 5px; outline: 0; background: var(--pop); box-shadow: inset 0 0 0 2px var(--cmt-link); color: var(--fg); font: inherit; font-size: 12.5px; }
+.xl-bubble { max-width: 256px; box-sizing: border-box; padding: 8px 11px 9px; border-radius: 10px; background: var(--hover); font-size: 13.5px; line-height: 20px; overflow-wrap: anywhere; }
+.out > .xl-bubble:not(.gone) { background: var(--pop); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.xl-bubble b { font-weight: 600; }
+.xl-n { font-size: 12px; color: var(--soft); }
+.xl-bubble.gone { padding: 7px 10px 8px; }
+.xl-bubble.gone :is(s, .xl-n) { color: var(--cmt-ink); }
+.xl-bubble.short { display: flex; padding: 0; }
+.xl-open { min-width: 0; padding: 7px 0 7px 11px; color: inherit; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xl-go { flex: none; width: 32px; padding: 0; display: grid; place-items: center; border-radius: 0 10px 10px 0; color: var(--soft); }
+.xl .xl-go svg { width: 15px; height: 15px; stroke-width: 1.7; }
+.xl-go:hover { background: var(--hover); }
+.xl-type { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--soft); }
+.xl-desc { max-height: 180px; margin-top: 2px; overflow-y: auto; scrollbar-width: thin; color: var(--soft); }
+.xl-tools { display: flex; gap: 5px; margin-top: 2px; }
+.xl-btn { height: 28px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; border-radius: 5px; background: var(--hover); font-size: 12.5px; font-weight: 500; line-height: 20px; white-space: nowrap; }
+.xl .xl-btn.go { background: var(--cmt-fill); color: #ffffff; }
+.xl .xl-btn.go:hover, .xl-field button:hover { background: color-mix(in srgb, var(--cmt-fill) 88%, #000000); }
+.xl .xl-btn svg { width: 13px; height: 13px; stroke-width: 1.7; }
+.xl .xl-btn.danger { color: var(--xl-danger); }
+.xl-tool { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 5px; background: var(--hover); color: var(--soft); }
+.xl .xl-tool svg { width: 13px; height: 13px; }
+.xl-tool:hover, .xl .xl-btn.danger:hover { background: var(--line); }
+.xl-results { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 8px; }
+.xl-results h4 { margin: 0; padding: 10px 8px 3px; font-size: 12px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+.xl-results h4 span { color: var(--xl-faint); font-weight: 400; }
+.xl-results p { margin: 0; padding: 10px 8px 0; font-size: 13.5px; color: var(--cmt-ink); }
+.xl-row { width: 100%; height: 32px; padding: 0 8px; display: flex; align-items: center; gap: 8px; border-radius: 6px; color: var(--fg); font-size: 13.5px; text-align: left; white-space: nowrap; }
+.xl-row:hover { background: var(--hover); }
+.xl-row.on { background: var(--accent-soft); }
+.xl-row.more { color: var(--xl-faint); padding-left: 42px; }
+.xl-row > span { overflow: hidden; text-overflow: ellipsis; }
+.xl-row .xl-row-n { flex: none; min-width: 26px; font-size: 12.5px; color: var(--xl-faint); }
+.xl-row .xl-row-t { flex: 0 1 auto; }
+.xl-row .xl-row-s { flex: 1 9999 0; min-width: 0; font-size: 12.5px; color: var(--xl-faint); }
+.xl-row .xl-row-v { flex: none; font-size: 12px; color: var(--xl-faint); }
+.xl-row kbd { flex: none; height: 20px; padding: 0 5px; border-radius: 4px; background: var(--hover); box-shadow: inset 0 0 0 1px var(--line); font: inherit; font-size: 11.5px; font-weight: 500; line-height: 20px; }
+.xl-field { flex: none; display: flex; align-items: center; gap: 7px; margin: 12px 8px 8px; padding: 0 4px 0 10px; min-height: 36px; border-radius: 6px; background: var(--hover); font-size: 13.5px; }
+.xl-field[hidden] { display: none; }
+.xl-field:focus-within { box-shadow: inset 0 0 0 2px var(--cmt-link); }
+.xl .xl-field svg { width: 14px; height: 14px; stroke-width: 1.5; color: var(--cmt-ink); }
+.xl-field input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0; background: transparent; color: var(--fg); font: inherit; }
+.xl-field input::placeholder { color: var(--cmt-ink); }
+.xl-field button { flex: none; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 5px; background: var(--cmt-fill); }
+.xl-field button[hidden] { display: none; }
+.xl .xl-field button svg { stroke-width: 1.7; color: #ffffff; }
+
+/* Back to the card a link was followed from (mockup 35). A message stands above it. */
+.xl-back {
+  position: fixed; z-index: 157; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); height: 44px; max-width: calc(100vw - 24px); box-sizing: border-box;
+  padding: 0 16px 0 12px; border: 0; border-radius: 8px; display: flex; align-items: center; gap: 9px; background: var(--pop); box-shadow: var(--shadow-pop); color: var(--fg); font: inherit; font-size: 13.5px; white-space: nowrap; cursor: pointer;
+}
+.xl-back[hidden] { display: none; }
+.xl-back:hover { background: linear-gradient(var(--hover), var(--hover)), var(--pop); }
+.xl-back svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.xl-back span { overflow: hidden; text-overflow: ellipsis; }
+.xl-back b { font-weight: 600; }
+.xl-back small { font-size: inherit; color: var(--xl-faint); }
+.app:has(> .xl-back:not([hidden])) .toast { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 759px) {
+  .xl-bubble { max-width: 300px; font-size: 15px; line-height: 22px; }
+  .xl-label { width: 160px; height: 32px; font-size: 16px; }
+  .xl-row { height: 44px; font-size: 15px; }
+  .xl-field { min-height: 44px; font-size: 16px; }
+  .xl-field button { width: 36px; height: 36px; }
+  /* A finger gets 44 px around each tool. */
+  :is(.xl-tool, .xl-btn) { position: relative; }
+  :is(.xl-tool, .xl-btn)::after { content: ""; position: absolute; inset: -8px -2px; }
+}
+@media (max-width: 759px), (pointer: coarse) {
+  .xl-pin::after { content: ""; position: absolute; inset: -12px -6px; }
+  .xl-pin span { position: relative; }
+}
+
 /* The links and Focus sidebar (mockups Desktop 5A, 5C): over the canvas, under the edge's controls and every menu. */
 .side {
   --side-ink: color-mix(in srgb, var(--soft) 35%, var(--muted));
@@ -1376,7 +1491,7 @@ button.act:disabled kbd { color: inherit; }
 /* Scanner (docs/proposals/scanner.md, mockups Desktop 6, 6b and 6c, B). The view is under the top edge's controls; the layer, over everything, takes the pointer. */
 #scan-view { position: fixed; z-index: 160; inset: 0; pointer-events: none; }
 /* The sidebar covers the right heatmap: out of sight while scanning, still open after. */
-.app:has(> #scan-view:not([hidden])) :is(.side, .cmt) { visibility: hidden; }
+.app:has(> #scan-view:not([hidden])) :is(.side, .cmt, .xl-tip, .xl-back) { visibility: hidden; }
 #scan-view svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
 .scan-lines { stroke: var(--scan-line); }
 .scan-ticks { stroke: var(--scan-tick); stroke-width: 2; }

@@ -21,6 +21,7 @@ import { clearCanvas, restoreView, syncAll } from '../canvas/canvas';
 import { forgetMinimized, loadMinimized } from '../minimize/minimize-ui';
 import { closeTagPop } from '../tags/tags';
 import { forgetSeen } from '../comments/seen';
+import { refreshCrosslinks } from '../crosslinks/crosslinks';
 import { histReset } from '../history/history-ui';
 import { savedStatus } from '../shell/shell';
 import {
@@ -84,6 +85,7 @@ export function renderBoardUI(): void {
   // In a grouping, its name takes the board's place and the sheet gets its own button.
   renderSheets();
   renderExportOpen();
+  refreshCrosslinks();
   if (boardPanel.hidden || formOpen() || reviewOpen()) return;
   // A rebuild would replace the rename input under the user's cursor.
   const typing = boardList.querySelector('.row-edit input');

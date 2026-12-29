@@ -315,6 +315,9 @@ export const inboxHooks: InboxHooks = {
 
 export const groupHooks: GroupHooks = { changed() {} };
 
+/** Lets features/persistence/crosslinks.ts ask for a redraw without importing the interface. */
+export const crosslinkHooks: GroupHooks = { changed() {} };
+
 // v1-quirk: with duplicate ids (clean() keeps them) these find the first match.
 export function cardById(id: string): Card | undefined {
   return store.state.cards.find((c) => c.id === id);

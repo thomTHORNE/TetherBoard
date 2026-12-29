@@ -22,6 +22,7 @@ import { addCardAtCenter, deleteCard } from '../cards/cards';
 import { STATUSES } from '../../status/status';
 import { closeStatusMenu, setCardsStatus } from '../status/status-ui';
 import { toggleSidebar } from '../sidebar/sidebar';
+import { escapeCrosslinks, placeCrosslinks } from '../crosslinks/panel';
 import { escapeComments, placeComments, toggleComments } from '../comments/popover';
 import { openActions } from '../field/action-list';
 import { deleteLane, laneEscape, startPlacing } from '../lanes/lanes-ui';
@@ -86,7 +87,8 @@ export function initGlobal(): void {
       if (store.editingTag) closeTagPop();
       else if (closeInnerPopup()) return;
       else if (!boardPanel.hidden) closeBoardPanel();
-      else if (closeFrameMenu() || closeStatusMenu() || escapeComments()) return;
+      else if (closeFrameMenu() || closeStatusMenu() || escapeComments() || escapeCrosslinks())
+        return;
       else if (store.annotating && !typing) setAnnotating(null);
       else if (store.solo && !typing) endSolo();
       else if (store.selected || store.multi.size) setSelected(null);
@@ -284,5 +286,6 @@ export function initGlobal(): void {
     if (store.editingTag) placePop();
     if (!boardPanel.hidden) placeBoardPanel();
     placeComments();
+    placeCrosslinks();
   });
 }

@@ -4,14 +4,14 @@
 // rings are in features/filter/filter-ui.ts.
 import { search, searchesSheets } from '../../search/search';
 import type { Group, Hit, HitKind, Range, SearchInput } from '../../search/search';
-import { clean } from '../../schema/clean';
-import type { Card } from '../../schema/types';
 import { cardById, groupOf, store } from '../../store/store';
+import { storedCards } from '../../store/stored-cards';
 import { query } from '../../util/dom';
 import { openBoard } from '../boards/boards';
 import { goToCard } from '../cards/cards';
 import { contributedTag } from '../cards/contributed';
 import { goToComment } from '../comments/popover';
+import { goToSheet } from '../crosslinks/follow';
 import { addFilter, removeFilter } from '../filter/filter-ui';
 import { goToFrame } from '../frames/frames';
 import { goToLane } from '../lanes/lanes-ui';
@@ -63,18 +63,6 @@ function ui(): FieldEls {
   return els;
 }
 
-// The cards of other sheets' stored bodies, read once per body: a save or a
-// remote change brings a new one, and every key typed searches them all.
-const stored = new WeakMap<object, readonly Card[]>();
-
-function cardsOf(id: string): readonly Card[] {
-  const data = store.boards.get(id)?.data;
-  if (typeof data !== 'object' || data === null) return [];
-  let cards = stored.get(data);
-  if (!cards) stored.set(data, (cards = clean(data).cards));
-  return cards;
-}
-
 /** The open board's grouping, when it has other sheets to search. */
 function sheets(): (SearchInput['sheets'] & { board: string }) | undefined {
   const g = groupOf(store.currentId);
@@ -82,7 +70,7 @@ function sheets(): (SearchInput['sheets'] & { board: string }) | undefined {
   if (!g || !open || g.sheets.length < 2) return undefined;
   const others = g.sheets
     .filter((s) => s !== open)
-    .map((s) => ({ id: s.id, name: s.name, cards: cardsOf(s.id) }));
+    .map((s) => ({ id: s.id, name: s.name, cards: storedCards(s.id) }));
   return { board: g.name, open: open.name, others };
 }
 
@@ -226,13 +214,6 @@ function run(id: string | null): void {
   }
   close();
   goTo(hit);
-}
-
-async function goToSheet(board: string, cardId: string): Promise<void> {
-  await openBoard(board);
-  // Saving the board left behind takes a moment: another may have been opened since, or the card deleted.
-  const card = store.currentId === board && cardById(cardId);
-  if (card) goToCard(card);
 }
 
 function goTo(hit: Hit): void {

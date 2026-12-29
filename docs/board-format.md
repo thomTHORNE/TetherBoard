@@ -623,7 +623,7 @@ Schema: `docs/schema/group.schema.json`.
 
 ## 12. Links between boards
 
-A document at `crosslinks/<id>` (constant `CROSSLINKS_COLLECTION`) links a card on one board to a card on another. The two boards can be sheets of one board or not related at all. Neither board holds the link or changes with it, so a card on a locked board can be linked to. The app stores, exports and imports these links; its interface does not show them yet.
+A document at `crosslinks/<id>` (constant `CROSSLINKS_COLLECTION`) links a card on one board to a card on another. The two boards can be sheets of one board or not related at all. Neither board holds the link or changes with it, so a card on a locked board can be linked to. The app shows such a link as a pin on both cards, and stores, exports and imports it.
 
 ```json
 {
@@ -637,7 +637,7 @@ A document at `crosslinks/<id>` (constant `CROSSLINKS_COLLECTION`) links a card 
 
 | Field | Type | Meaning |
 |---|---|---|
-| `a`, `b` | object | The two cards, on two different boards. `a` is the card the link was made from |
+| `a`, `b` | object | The two cards, on two different boards. `a` is the card the link was made from, until someone reverses it |
 | `a.board`, `a.card` | string | The id of a document in `boards`, and the id of a card on it. Required |
 | `a.num` | integer | The card's number when the link was last changed. Anything but a positive integer counts as 0, unknown |
 | `a.title` | string, 0–80 | The card's title when the link was last changed. Cut to 80 |
