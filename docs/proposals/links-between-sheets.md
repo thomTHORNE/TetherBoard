@@ -14,7 +14,9 @@ Mockups: the same canvas, page **"Links, round 5: the pin"**. The user wants the
 - **States:** out, in, several (a count), a long name (cut short, the number stays), pointed at (darker, with a preview of label, board, number and title), card selected, linked card deleted (outline only, struck through), no link yet (**+ Link**, when the card is pointed at or selected).
 - **The panel** uses the comments' bubbles: links going out are white with an outline, like the author's; links coming in are grey, like the contributor's. Only **Go to card**, the field's button and the focus ring are blue.
 
-Open: 33a, 33b or 33c. A phone has no pointer, so there the label and title show only in the panel.
+The user chose **33a**. Open: what the pin says (mockups 42 and 43). 42a, the board's name and the card's number; 42b, the linked card's title (recommended), with several links as the first title and "+2"; 42c, the number and the title. Only links to other boards get a pin, so the pin itself says that the card is elsewhere; the title says what it is. The board's name stays in the preview and the panel. The pin ends before the card's bottom link handle, so a long title is cut at about 15 letters on a card of normal width.
+
+A phone has no pointer, so there the label and the board show only in the panel.
 
 ## Round 4: like comments (2026-12-29)
 
@@ -116,7 +118,7 @@ The other card shows the link too, pointing at it. Where a side already has a li
 
 | # | Question | Recommendation |
 |---|---|---|
-| D1 | Which look? | **Settled: 25, a pin and a panel like comments, in neutral.** The pin's version is open: 33a recommended |
+| D1 | Which look? | **Settled: 25, a pin and a panel like comments, in neutral.** The pin is 33a; what it says is open: the card's title recommended |
 | D2 | Where is a link saved? | Once, on the sheet where it was made. The other sheet only displays it, read from the boards in memory. No action then writes two boards, and a card on a sheet in Read can be linked to without changing that sheet |
 | D3 | Which boards can be linked to? | All of them: the user asked for a general search (round 2). A link follows its board when it is grouped, ungrouped or renamed |
 | D4 | The other card, or its whole board, is deleted | The link stays, greyed, with Delete link (section 0). Undoing the delete brings it back |
