@@ -111,7 +111,13 @@
       <input type="text" id="board-new-name" maxlength="80" placeholder="New board, e.g. a story name" autocomplete="off" aria-label="New board name">
       <button type="submit" class="mini ok">Create</button>
     </form>
+    <div class="board-io" id="io-open" hidden>
+      <span class="io-head" id="io-open-name"></span>
+      <button type="button" class="mini" id="export-agent" title="Save this board with instructions, so an AI agent can answer with a file of changes to import">Export for an agent</button>
+      <button type="button" class="mini" id="export-open" title="Save this board and its pictures to a .json file you can keep anywhere">Export with pictures</button>
+    </div>
     <div class="board-io">
+      <span class="io-head">All boards</span>
       <button type="button" class="mini" id="export-boards" title="Save every board to a .json file you can keep anywhere">Export all boards</button>
       <label class="mini" id="import-label" title="Load boards from an exported .json file, or an agent’s changes to one board">Import file<input type="file" id="import-file" accept=".json,application/json" hidden></label>
       <button type="button" class="mini" id="clean-images" title="Delete stored images that no board uses any more">Clean up images</button>

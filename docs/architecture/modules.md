@@ -801,6 +801,7 @@ export function ioNote(text: string, kind?: 'error'): void;
 export function snapshotAll(): ExportedBoard[];
 ```
 - Added after v1 (row 27A): `exportedGroups` and `importGroups` carry the groupings; a file without them, and an export without any, are as before.
+- Added after v1 (row 29B): `exportOpen` (an export file of the open board) and `exportForAgent` (`changes/agent-file.ts`, pure: the board, the instructions and the answer to fill in). `renderExportOpen()` names the open board above their buttons; `renderBoardUI` calls it. The three exports share `saveFile`.
 - Risks: payload key order and 2-space formatting; filename date in UTC; `declined`/`rate_limited` messages; import id/name rules and sequential writes (v1-map §6.4); a failed import write retries nothing (bug 47).
 
 ### 5.16 `features/desktop`
