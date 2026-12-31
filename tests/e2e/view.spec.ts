@@ -5,6 +5,8 @@
 // made by fitAll gets k,x,y.
 import type { CDPSession, Page } from '@playwright/test';
 import { boardDoc, cardDoc, expect, KEYS, test, type Tether } from './fixtures';
+import { CONTROL_GLOBAL } from '../support/fake-claude/init-script';
+import type { FakeClaudeControl } from '../support/fake-claude/types';
 import { addTag, BOARD, bootBoard } from './helpers/editing';
 
 const doc = boardDoc('View', 1, [cardDoc('v1', 1, 100, 200, 'One')]);
@@ -303,15 +305,19 @@ test('a board changed while the page is hidden is drawn again when it shows (bug
         return [r.left, r.right];
       }),
     }));
-  const show = (on: boolean) =>
-    page.evaluate((v) => {
-      document.documentElement.style.display = v ? '' : 'none';
-    }, on);
   await bootBoard(tb, board(['a', 'b']));
-  await show(false);
-  await tb.fake.remoteSet('boards/' + BOARD, board(['a', 'b', 'c', 'd']));
+  // In one task, so no frame is drawn while hidden: a slow machine does the same.
+  await page.evaluate(
+    ({ name, path, doc }) => {
+      const page = document.documentElement;
+      const fake = (window as unknown as Record<string, FakeClaudeControl>)[name];
+      page.style.display = 'none';
+      fake.remoteSet(path, doc);
+      page.style.display = '';
+    },
+    { name: CONTROL_GLOBAL, path: 'boards/' + BOARD, doc: board(['a', 'b', 'c', 'd']) },
+  );
   await expect(page.locator('.card')).toHaveCount(4);
-  await show(true);
   await expect.poll(async () => (await drawn()).lanes).toEqual([[-12, 1292]]);
   const shown = await drawn();
   // As a page that was never hidden draws it.

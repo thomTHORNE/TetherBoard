@@ -47,6 +47,8 @@ let pan: { x: number; y: number; vx: number; vy: number } | null = null;
 let pinch: { d: number; k: number } | null = null;
 // The animation frame of a running flyTo; any other change of view stops it.
 let flight = 0;
+/** True while redrawWhenShown waits for the page to show. */
+let awaitingSize = false;
 
 function els(): CanvasEls {
   cached ??= {
@@ -254,18 +256,22 @@ function unscroll(): void {
 }
 
 /**
- * Draws the board again when its page is shown after being hidden, such as by
- * a closed panel. Whatever changed meanwhile was measured with no size: links
- * met at the cards' corners, titles showed one line, lanes had no length (bug
- * 76). No resize event tells of it, since the window kept its size.
+ * Draws the board again once its page is shown, for a board drawn while the
+ * page was hidden, such as by a closed panel. It was measured with no size:
+ * links met at the cards' corners, titles showed one line, lanes had no length
+ * (bug 76). No resize event tells of it, since the window kept its size. A new
+ * observer reports as soon as the viewport has a size; one that was already
+ * watching misses a page hidden and shown between two frames.
  */
 function redrawWhenShown(): void {
   const { viewport } = els();
-  let hidden = !viewport.clientWidth;
-  new ResizeObserver(() => {
-    const was = hidden;
-    hidden = !viewport.clientWidth;
-    if (was && !hidden && store.loaded) syncAll();
+  if (viewport.clientWidth || awaitingSize) return;
+  awaitingSize = true;
+  new ResizeObserver((_, observer) => {
+    if (!viewport.clientWidth) return;
+    observer.disconnect();
+    awaitingSize = false;
+    if (store.loaded) syncAll();
   }).observe(viewport);
 }
 
@@ -358,6 +364,7 @@ export function syncAll(): void {
       ? 'Start your map'
       : 'Start \u201c' + store.meta.name + '\u201d';
   renderLanes();
+  redrawWhenShown();
 }
 
 /**
@@ -445,7 +452,6 @@ function endPointer(e: PointerEvent): void {
 export function initCanvas(): void {
   const { viewport } = els();
   viewport.addEventListener('scroll', unscroll);
-  redrawWhenShown();
   viewport.addEventListener('pointerdown', (e) => {
     const t = e.target;
     // Only the link hit paths renderLinks draws carry this class; each has data-link.
