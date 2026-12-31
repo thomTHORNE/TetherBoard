@@ -724,3 +724,32 @@ test.describe('popups close on presses that stop propagation', () => {
     expect(await tb.fake.writes()).toEqual([]);
   });
 });
+
+// A quick flick, or a busy machine: the browser reports the release where no
+// move was reported before it.
+test('a line let go over a card links to it, though no move was seen there (bug 55)', async ({
+  tb,
+  page,
+}) => {
+  await bootBoard(
+    tb,
+    boardDoc('Flick', 1, [cardDoc('f1', 1, 200, 300, 'From'), cardDoc('f2', 2, 800, 200, 'To')]),
+  );
+  await tb.card('f1').hover();
+  const from = await tb.card('f1').locator('.anchor[data-side="right"]').boundingBox();
+  const to = await tb.card('f2').boundingBox();
+  if (!from || !to) throw new Error('missing boxes');
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  // page.mouse always moves before it releases.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseReleased',
+    x: to.x + to.width / 2,
+    y: to.y + 10,
+    button: 'left',
+    clickCount: 1,
+  });
+  await expect(page.locator('#links-back .link-hit')).toHaveCount(1);
+  await expect(page.locator('body')).not.toHaveClass(/\bconnecting\b/);
+});

@@ -680,7 +680,9 @@ export function dragLine(
     dot.setAttribute('cy', String(geo.pb.y));
   };
   const drawTo = (p: Point): void => draw({ ...curve(startOf(p), p, null), pb: p });
+  let last: Point = { x: e.clientX, y: e.clientY };
   const track = (ev: PointerEvent): void => {
+    last = { x: ev.clientX, y: ev.clientY };
     const p = toWorld(ev.clientX, ev.clientY);
     const hit = document.elementFromPoint(ev.clientX, ev.clientY);
     const tCard = hit && hit.closest ? hit.closest('.card') : null;
@@ -750,6 +752,9 @@ export function dragLine(
     maybeApplyPending();
   };
   const up = (ev: PointerEvent): void => {
+    // The release can come where no move was reported before it (bug 55). With
+    // a card deleted mid-drag, track would throw and the drag never end.
+    if ((ev.clientX !== last.x || ev.clientY !== last.y) && cardById(fromId)) track(ev);
     // Not over the bar or a panel, and not back on the card it came from.
     const hit = document.elementFromPoint(ev.clientX, ev.clientY);
     const empty = hit?.closest('#viewport') && !hit.closest('.card');
