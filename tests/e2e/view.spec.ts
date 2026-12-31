@@ -242,3 +242,38 @@ test.describe('pinch', () => {
     await expect(viewport).not.toHaveClass(/\bpanning\b/);
   });
 });
+
+// The browser scrolls #viewport, though its overflow is hidden, to show a caret
+// past the window's edge. The app's own coordinates know nothing of a scroll.
+test('typing past the window’s edge pans the board instead of scrolling it (bug 75)', async ({
+  tb,
+  page,
+}) => {
+  await bootBoard(tb, {
+    ...boardDoc('Edge', 1, [cardDoc('e1', 1, 1130, 300, 'Edge')]),
+    laneDir: 'across',
+    lanes: [{ id: 'l1', title: 'Lane', at: 150 }],
+  });
+  const title = tb.title('e1');
+  const box = await title.boundingBox();
+  if (!box) throw new Error('no title');
+  await page.mouse.click(box.x + 10, box.y + 8);
+  await page.keyboard.press('End');
+  await page.keyboard.type(' of the window and on');
+  const viewport = page.locator('#viewport');
+  // The board moved to show the caret, by the view and not by a scroll.
+  await expect.poll(async () => (await tb.card('e1').boundingBox())?.x).toBeLessThan(1130);
+  await expect.poll(() => viewport.evaluate((v) => [v.scrollLeft, v.scrollTop])).toEqual([0, 0]);
+  // The lane still runs past both edges.
+  const line = await page.locator('.lane-line').boundingBox();
+  if (!line) throw new Error('no lane');
+  expect(line.x).toBeLessThanOrEqual(0);
+  expect(line.x + line.width).toBeGreaterThanOrEqual(1280);
+  // A card is made where it is asked for.
+  const before = await page.locator('.card').count();
+  await page.mouse.dblclick(300, 500);
+  await expect(page.locator('.card')).toHaveCount(before + 1);
+  const made = await page.locator('.card').last().boundingBox();
+  if (!made) throw new Error('no new card');
+  expect(Math.abs(made.x + made.width / 2 - 300)).toBeLessThanOrEqual(2);
+});
