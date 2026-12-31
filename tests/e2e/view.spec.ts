@@ -5,7 +5,7 @@
 // made by fitAll gets k,x,y.
 import type { CDPSession, Page } from '@playwright/test';
 import { boardDoc, cardDoc, expect, KEYS, test, type Tether } from './fixtures';
-import { addTag, bootBoard } from './helpers/editing';
+import { addTag, BOARD, bootBoard } from './helpers/editing';
 
 const doc = boardDoc('View', 1, [cardDoc('v1', 1, 100, 200, 'One')]);
 
@@ -276,4 +276,46 @@ test('typing past the window’s edge pans the board instead of scrolling it (bu
   const made = await page.locator('.card').last().boundingBox();
   if (!made) throw new Error('no new card');
   expect(Math.abs(made.x + made.width / 2 - 300)).toBeLessThanOrEqual(2);
+});
+
+// A closed panel hides the page: nothing in it has a size to measure.
+test('a board changed while the page is hidden is drawn again when it shows (bug 76)', async ({
+  tb,
+  page,
+}) => {
+  const long = 'A title long enough that it has to wrap on to a second line';
+  const board = (cards: string[]) => ({
+    ...boardDoc(
+      'Hidden',
+      1,
+      cards.map((id, i) => cardDoc(id, i + 1, 120 + (i % 2) * 420, 200 + (i >> 1) * 260, long)),
+    ),
+    links: cards.slice(1).map((id) => ({ id: 'l' + id, a: cards[0], b: id, dir: 'forward' })),
+    laneDir: 'across',
+    lanes: [{ id: 'n1', title: 'Lane', at: 150 }],
+  });
+  const drawn = () =>
+    page.evaluate(() => ({
+      cards: [...document.querySelectorAll<HTMLElement>('.card')].map((c) => c.offsetHeight),
+      links: [...document.querySelectorAll('.link-hit')].map((p) => p.getAttribute('d')),
+      lanes: [...document.querySelectorAll('.lane-line')].map((l) => {
+        const r = l.getBoundingClientRect();
+        return [r.left, r.right];
+      }),
+    }));
+  const show = (on: boolean) =>
+    page.evaluate((v) => {
+      document.documentElement.style.display = v ? '' : 'none';
+    }, on);
+  await bootBoard(tb, board(['a', 'b']));
+  await show(false);
+  await tb.fake.remoteSet('boards/' + BOARD, board(['a', 'b', 'c', 'd']));
+  await expect(page.locator('.card')).toHaveCount(4);
+  await show(true);
+  await expect.poll(async () => (await drawn()).lanes).toEqual([[-12, 1292]]);
+  const shown = await drawn();
+  // As a page that was never hidden draws it.
+  await tb.reload();
+  await expect(page.locator('.card')).toHaveCount(4);
+  expect(shown).toEqual(await drawn());
 });

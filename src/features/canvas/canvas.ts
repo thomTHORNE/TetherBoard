@@ -253,6 +253,22 @@ function unscroll(): void {
   applyView();
 }
 
+/**
+ * Draws the board again when its page is shown after being hidden, such as by
+ * a closed panel. Whatever changed meanwhile was measured with no size: links
+ * met at the cards' corners, titles showed one line, lanes had no length (bug
+ * 76). No resize event tells of it, since the window kept its size.
+ */
+function redrawWhenShown(): void {
+  const { viewport } = els();
+  let hidden = !viewport.clientWidth;
+  new ResizeObserver(() => {
+    const was = hidden;
+    hidden = !viewport.clientWidth;
+    if (was && !hidden && store.loaded) syncAll();
+  }).observe(viewport);
+}
+
 /** Restores the current board's saved view, or fits the board on the next frame. */
 export function restoreView(): void {
   stopFlight();
@@ -429,6 +445,7 @@ function endPointer(e: PointerEvent): void {
 export function initCanvas(): void {
   const { viewport } = els();
   viewport.addEventListener('scroll', unscroll);
+  redrawWhenShown();
   viewport.addEventListener('pointerdown', (e) => {
     const t = e.target;
     // Only the link hit paths renderLinks draws carry this class; each has data-link.
