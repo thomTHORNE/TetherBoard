@@ -73,7 +73,7 @@ Ask the user instead of guessing when the intended behaviour is unclear, a fix n
 
 ## Checks
 
-`npm run check` runs: `typecheck`, `lint` (ESLint + Prettier), `schema:check`, `test:unit`, `build`, `check:dist` (one file, no external URLs, the embedded guide and data contract, minified; it prints the size, which every pull request reports), `test:e2e`, `test:harness`. CI runs it on every pull request and on `main`, in Playwright's Docker image.
+`npm run check` runs: `typecheck`, `lint` (ESLint + Prettier), `schema:check`, `test:unit`, `build`, `check:dist` (one file, no external URLs, the embedded guide and data contract, minified; it prints the size, which every pull request reports), `test:harness` (these are `npm run check:fast`), then `test:e2e`. CI runs the same on every pull request and on `main`, in Playwright's Docker image: `check:fast` in one job and `test:e2e` split over four. A new push to a pull request cancels its older run.
 
 Locally, keep output short and run only what the change touches:
 
@@ -82,7 +82,7 @@ Locally, keep output short and run only what the change touches:
 - `npm run typecheck && npm run lint 2>&1 | tail -5` before committing.
 - Run the whole `npm run check` only when the change touches tooling, the build or many areas.
 
-**Screenshots** are compared only in CI (fonts render differently elsewhere; locally `toHaveScreenshot` passes without comparing). Baselines change only for an approved visual change: copy the `*-actual.png` files from the `test-results` artifact a failing CI run uploads over `tests/e2e/__screenshots__/`, after looking at the diffs.
+**Screenshots** are compared only in CI (fonts render differently elsewhere; locally `toHaveScreenshot` passes without comparing). Baselines change only for an approved visual change: copy the `*-actual.png` files from the `test-results-<shard>` artifacts a failing CI run uploads over `tests/e2e/__screenshots__/`, after looking at the diffs.
 
 ## Pull requests (mandatory)
 
