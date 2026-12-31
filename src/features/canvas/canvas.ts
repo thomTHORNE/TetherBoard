@@ -47,6 +47,8 @@ let pan: { x: number; y: number; vx: number; vy: number } | null = null;
 let pinch: { d: number; k: number } | null = null;
 // The animation frame of a running flyTo; any other change of view stops it.
 let flight = 0;
+/** True while redrawWhenShown waits for the page to show. */
+let awaitingSize = false;
 
 function els(): CanvasEls {
   cached ??= {
@@ -233,6 +235,46 @@ export function fitAll(maxK = 1.1): void {
   applyView();
 }
 
+/**
+ * Undoes a scroll of the viewport. Its overflow is hidden, but the browser
+ * still scrolls it to show a focused field or caret past the edge, and nothing
+ * scrolls it back. The view doesn't know of a scroll: lanes would end short of
+ * the edge, and new cards and links land beside the pointer (bug 75). To keep
+ * what has the focus in sight, the view pans by as much instead.
+ */
+function unscroll(): void {
+  const { viewport } = els();
+  const { scrollLeft, scrollTop } = viewport;
+  if (!scrollLeft && !scrollTop) return;
+  viewport.scrollTo(0, 0);
+  if (!viewport.contains(document.activeElement)) return;
+  stopFlight();
+  // In place, as zoomAt: the persisted view keeps its key order.
+  store.view.x -= scrollLeft;
+  store.view.y -= scrollTop;
+  applyView();
+}
+
+/**
+ * Draws the board again once its page is shown, for a board drawn while the
+ * page was hidden, such as by a closed panel. It was measured with no size:
+ * links met at the cards' corners, titles showed one line, lanes had no length
+ * (bug 76). No resize event tells of it, since the window kept its size. A new
+ * observer reports as soon as the viewport has a size; one that was already
+ * watching misses a page hidden and shown between two frames.
+ */
+function redrawWhenShown(): void {
+  const { viewport } = els();
+  if (viewport.clientWidth || awaitingSize) return;
+  awaitingSize = true;
+  new ResizeObserver((_, observer) => {
+    if (!viewport.clientWidth) return;
+    observer.disconnect();
+    awaitingSize = false;
+    if (store.loaded) syncAll();
+  }).observe(viewport);
+}
+
 /** Restores the current board's saved view, or fits the board on the next frame. */
 export function restoreView(): void {
   stopFlight();
@@ -322,6 +364,7 @@ export function syncAll(): void {
       ? 'Start your map'
       : 'Start \u201c' + store.meta.name + '\u201d';
   renderLanes();
+  redrawWhenShown();
 }
 
 /**
@@ -408,6 +451,7 @@ function endPointer(e: PointerEvent): void {
 /** Registers the viewport's pan, pinch, wheel and double-click listeners, in v1's order. */
 export function initCanvas(): void {
   const { viewport } = els();
+  viewport.addEventListener('scroll', unscroll);
   viewport.addEventListener('pointerdown', (e) => {
     const t = e.target;
     // Only the link hit paths renderLinks draws carry this class; each has data-link.
