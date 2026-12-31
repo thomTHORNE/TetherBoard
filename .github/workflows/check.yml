@@ -10,28 +10,54 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels its older run. Each run on main has a
+# group of its own, so none is ever cancelled.
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+# Together the two jobs are `npm run check`, which is check:fast and test:e2e.
 jobs:
-  check:
+  fast:
     runs-on: ubuntu-latest
-    # The screenshot tests compare pixel for pixel and fonts render differently
-    # from machine to machine, so CI runs in Playwright's image (pinned to the
-    # @playwright/test version) and the baselines are recorded in it too.
-    container:
+    container: &playwright
+      # The screenshot tests compare pixel for pixel and fonts render differently
+      # from machine to machine, so CI runs in Playwright's image (pinned to the
+      # @playwright/test version) and the baselines are recorded in it too.
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --user 1001
     steps:
       - uses: actions/checkout@v4
       - run: node --version
       - run: npm ci
-      - run: npm run check
+      - run: npm run check:fast
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-harness
+          path: tests/support/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  e2e:
+    runs-on: ubuntu-latest
+    container: *playwright
+    strategy:
+      # Every shard reports, so one run shows all the failures.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       # On failure, keep what Playwright rendered (actual, expected and diff
       # images), so a screenshot baseline can be checked and re-recorded from it.
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
-          path: |
-            test-results/
-            tests/support/test-results/
+          name: test-results-${{ matrix.shard }}
+          path: test-results/
           if-no-files-found: ignore
           retention-days: 7
