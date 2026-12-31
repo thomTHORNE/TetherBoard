@@ -10,19 +10,23 @@ import { closeTagPop, closeTagPopOnOutsidePress, placePop } from '../tags/tags';
 import { closeBoardPanel, placeBoardPanel } from '../boards/boards';
 import { paintMulti, setMulti, setSelected } from '../selection/selection';
 import { redo, undo } from '../history/history-ui';
+import { duplicateSelected } from '../duplicate/duplicate-ui';
 import { deleteLink } from '../links/links';
 import { addFrame, deleteFrame } from '../frames/frames';
 import { toggleMinimized } from '../minimize/minimize-ui';
 import { endSolo, toggleSolo } from '../minimize/solo';
 import { closeFrameMenu } from '../minimize/frame-menu';
+import { copyPicture } from '../images/copy-picture';
 import { deletePin, setAnnotating } from '../pins/pins';
 import { addCardAtCenter, deleteCard } from '../cards/cards';
 import { STATUSES } from '../../status/status';
 import { closeStatusMenu, setCardsStatus } from '../status/status-ui';
 import { toggleSidebar } from '../sidebar/sidebar';
+import { escapeCrosslinks, placeCrosslinks } from '../crosslinks/panel';
 import { escapeComments, placeComments, toggleComments } from '../comments/popover';
 import { openActions } from '../field/action-list';
 import { deleteLane, laneEscape, startPlacing } from '../lanes/lanes-ui';
+import { closeInnerPopup } from '../sheets/popup';
 import { query } from '../../util/dom';
 
 /**
@@ -37,7 +41,14 @@ export function initOutsidePress(): void {
     (e) => {
       closeTagPopOnOutsidePress(e.target);
       const target = e.target as Node | null; // a document listener only sees Node targets; v1 passed it unchecked, so no narrowing
-      if (!boardPanel.hidden && !boardPanel.contains(target) && !boardBtn.contains(target))
+      // A menu opened from the panel lies outside it.
+      const inPopup = target instanceof Element && !!target.closest('.sheet-pop');
+      if (
+        !boardPanel.hidden &&
+        !boardPanel.contains(target) &&
+        !boardBtn.contains(target) &&
+        !inPopup
+      )
         closeBoardPanel();
     },
     true,
@@ -74,8 +85,10 @@ export function initGlobal(): void {
     const typing = a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT');
     if (e.key === 'Escape') {
       if (store.editingTag) closeTagPop();
+      else if (closeInnerPopup()) return;
       else if (!boardPanel.hidden) closeBoardPanel();
-      else if (closeFrameMenu() || closeStatusMenu() || escapeComments()) return;
+      else if (closeFrameMenu() || closeStatusMenu() || escapeComments() || escapeCrosslinks())
+        return;
       else if (store.annotating && !typing) setAnnotating(null);
       else if (store.solo && !typing) endSolo();
       else if (store.selected || store.multi.size) setSelected(null);
@@ -135,6 +148,25 @@ export function initGlobal(): void {
       if (!e.repeat) toggleComments(store.selected.id);
       return;
     }
+    // Ctrl/Cmd+C copies the selected card's picture, unless there is text to copy.
+    if (
+      (e.key === 'c' || e.key === 'C') &&
+      (e.ctrlKey || e.metaKey) &&
+      !e.altKey &&
+      !e.shiftKey &&
+      !typing &&
+      store.loaded &&
+      store.selected &&
+      store.selected.type === 'card' &&
+      !String(getSelection())
+    ) {
+      const c = cardById(store.selected.id);
+      if (c && c.image) {
+        e.preventDefault();
+        if (!e.repeat) void copyPicture(c);
+        return;
+      }
+    }
     if (typing || store.readOnly || !store.loaded) return;
     // v1-quirk: unlike undo/redo, select-all does not test `!altKey`, so
     // Ctrl+Alt+A also selects every card.
@@ -152,7 +184,7 @@ export function initGlobal(): void {
       if (mod && !e.altKey && 'zZyY'.includes(e.key)) {
         e.preventDefault();
         showLockNote();
-      } else if (!mod && !e.altKey && 'nNfFlLiI'.includes(e.key)) showLockNote();
+      } else if (!mod && !e.altKey && 'nNdDfFlLiI'.includes(e.key)) showLockNote();
       else if (
         (e.key === 'Delete' || e.key === 'Backspace') &&
         (store.selected || store.multi.size || store.selectedLane)
@@ -222,6 +254,11 @@ export function initGlobal(): void {
       e.preventDefault();
       addCardAtCenter();
     }
+    if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      // Held down, it would pile up copies.
+      if (!e.repeat) duplicateSelected();
+    }
     if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       addFrame();
@@ -249,5 +286,6 @@ export function initGlobal(): void {
     if (store.editingTag) placePop();
     if (!boardPanel.hidden) placeBoardPanel();
     placeComments();
+    placeCrosslinks();
   });
 }

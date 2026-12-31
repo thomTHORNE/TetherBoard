@@ -28,9 +28,11 @@ export function savedStatus(): void {
   else if (store.sync.mode === 'local') setStatus('saved', 'Saved in this browser');
 }
 
-export function showToast(text: string, withUndo: boolean): void {
+/** `withSave` shows Save picture (features/images/copy-picture.ts). */
+export function showToast(text: string, withUndo: boolean, withSave = false): void {
   query('#toast-text', HTMLElement).textContent = text;
   query('#toast-undo', HTMLButtonElement).hidden = !withUndo;
+  query('#toast-save', HTMLButtonElement).hidden = !withSave;
   toastEl ??= query('#toast', HTMLElement);
   toastEl.hidden = false;
   // A new toast replaces the one showing and restarts the 9 s countdown.

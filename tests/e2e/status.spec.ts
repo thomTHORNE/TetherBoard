@@ -508,15 +508,15 @@ test.describe('card status design (row 11C)', () => {
     expect(look.dash).toBe('dashed');
   });
 
-  test('the menu: "Copy reference #3", a separator, status icons, plain digits, the checked row tinted', async ({
+  test('the menu: "Copy reference #3", Duplicate, a separator, status icons, plain digits, the checked row tinted', async ({
     tb,
   }) => {
     await bootBoard(tb, typedBoard);
     await num(tb, 'c1').click();
-    await expect(menu(tb).getByRole('menuitem')).toHaveText('Copy reference #3');
+    await expect(menu(tb).getByRole('menuitem')).toHaveText(['Copy reference #3', /^Duplicate/]);
     await expect(menu(tb).locator('.menu-sep')).toHaveCount(1);
     await expect(menu(tb).locator('kbd')).toHaveCount(0);
-    await expect(menu(tb).locator('.kb')).toHaveText(['1', '2', '3', '4']);
+    await expect(menu(tb).locator('.kb')).toHaveText(['D', '1', '2', '3', '4']);
     await expect(menu(tb).locator('.st-ico')).toHaveCount(4);
     const checked = menu(tb).getByRole('menuitemradio', { name: 'Focus' });
     await expect(checked).toHaveAttribute('aria-checked', 'true');

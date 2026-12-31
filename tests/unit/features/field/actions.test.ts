@@ -10,7 +10,7 @@ describe('ACTIONS', () => {
   test('every key and every name is used once', () => {
     for (const all of [keyed.map((a) => a.key), ACTIONS.map((a) => a.name)])
       expect(new Set(all).size).toBe(all.length);
-    expect(keyed.map((a) => a.key).join('')).toBe('nfli v0sxb');
+    expect(keyed.map((a) => a.key).join('')).toBe('nflid v0sxb');
   });
 
   test('each key is the one its row shows', () => {

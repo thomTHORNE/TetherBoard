@@ -23,13 +23,13 @@ import {
 import { keepMarks } from '../../sync/contributed';
 import { mergeBoards } from '../../sync/merge';
 import {
+  boardAfter,
   canEdit,
   cardById,
   currentBody,
   frameById,
   inboxHooks,
   lockedNow,
-  sortedBoards,
   store,
 } from '../../store/store';
 import { savedStatus, setStatus } from '../shell/shell';
@@ -44,6 +44,10 @@ import { sleep } from '../../util/async';
 import { stopLaneEditing } from '../lanes/lanes-ui';
 import { noticeRemoved } from '../comments/removed';
 import { renderComments } from '../comments/popover';
+import { refreshCrosslinks } from '../crosslinks/crosslinks';
+import { loadLocalCrosslinks, watchCrosslinks } from './crosslinks';
+import { loadLocalGroups, watchGroups } from './groups';
+import { paintLockWords } from '../lock/lock-ui';
 
 interface PersistenceEls {
   app: HTMLElement;
@@ -215,15 +219,11 @@ export function applyEditable(): void {
     else el.removeAttribute('aria-current');
   }
   query('#lock-toggle', HTMLButtonElement).disabled = store.readOnly || !store.loaded;
-  query('#lock-toggle-text', HTMLElement).textContent = locked
-    ? 'Edit (unlock the board)'
-    : 'Read (lock the board)';
-  query('#actions-foot', HTMLElement).textContent = locked
-    ? 'Locked for everyone: Make and Arrange are off until Edit'
-    : 'A key runs its row \u00b7 Space searches \u00b7 \u2191 \u2193 Enter also work \u00b7 Esc closes';
+  paintLockWords();
   if (!locked) query('#lock-note', HTMLElement).hidden = true;
   query('#new-card', HTMLButtonElement).disabled = off || !store.loaded;
   query('#tidy', HTMLButtonElement).disabled = off || !store.loaded;
+  query('#duplicate', HTMLButtonElement).disabled = off || !store.loaded;
   query('#add-frame', HTMLButtonElement).disabled = off || !store.loaded;
   query('#add-lane', HTMLButtonElement).disabled = off || !store.loaded;
   if (off) stopLaneEditing();
@@ -231,6 +231,8 @@ export function applyEditable(): void {
   // button is enabled without it and choosing a file ends in a toast
   // (bugs.md bug 23; finishLoad does the same).
   query('#add-image', HTMLButtonElement).disabled = off || !store.loaded;
+  query('#paste-image', HTMLButtonElement).disabled = off || !store.loaded;
+  if (off) query('#paste-pop', HTMLElement).hidden = true;
   if (off && store.annotating) setAnnotating(null);
   syncHistUI();
   query('#empty-new', HTMLButtonElement).hidden = off;
@@ -250,6 +252,7 @@ export function applyEditable(): void {
   });
   if (off) closeTagPop(true);
   renderComments();
+  refreshCrosslinks();
 }
 
 /**
@@ -389,11 +392,13 @@ export async function finishLoad(): Promise<void> {
   store.loaded = true;
   query('#new-card', HTMLButtonElement).disabled = store.readOnly;
   query('#tidy', HTMLButtonElement).disabled = store.readOnly;
+  query('#duplicate', HTMLButtonElement).disabled = store.readOnly;
   query('#add-frame', HTMLButtonElement).disabled = store.readOnly;
   query('#add-lane', HTMLButtonElement).disabled = store.readOnly;
   // v1-quirk: enabled whenever the board is editable, with or without asset
   // access (bugs.md bug 23; see setReadOnly).
   query('#add-image', HTMLButtonElement).disabled = store.readOnly;
+  query('#paste-image', HTMLButtonElement).disabled = store.readOnly;
   syncHistUI();
   const id = pickInitialBoard();
   if (id) await openBoard(id);
@@ -406,6 +411,8 @@ export function startLocal(): void {
   store.sync = { mode: 'local' };
   const parsed = parseLocalStore(lsGet(LOCAL_KEY), lsGet(OLD_LOCAL_KEY));
   store.localStore = parsed;
+  loadLocalGroups();
+  loadLocalCrosslinks();
   // v1-quirk: `{"boards": null}` passes parseLocalStore and throws here, after
   // `sync` and `localStore` are set and before finishLoad (bug 9). The list is
   // filled one entry at a time (not from entriesFromLocal) so that a body whose
@@ -413,6 +420,7 @@ export function startLocal(): void {
   Object.keys(parsed.boards).forEach((id) => {
     store.boards.set(id, entryFromDoc(id, parsed.boards[id]));
   });
+  store.boardsConfirmed = true;
   // Not awaited, as in v1 (v1-map section 7, T16).
   finishLoad();
 }
@@ -452,6 +460,7 @@ export function startDb(database: DB): void {
       );
       const hadCurrent = !!(store.currentId && store.boards.has(store.currentId));
       store.boards = next;
+      if (!snap.metadata.fromCache) store.boardsConfirmed = true;
       if (!store.loaded) {
         finishLoad();
         return;
@@ -470,8 +479,8 @@ export function startDb(database: DB): void {
         busy: !!(store.dirty || store.writing || interacting()),
       });
       if (action.kind === 'reopen') {
+        const first = boardAfter(store.currentId);
         store.currentId = null;
-        const first = sortedBoards()[0];
         if (first) openBoard(first.id);
         else createBoard('Untitled board', true);
         return;
@@ -486,6 +495,7 @@ export function startDb(database: DB): void {
     },
     (err: unknown) => {
       clearTimeout(timer);
+      store.boardsConfirmed = false;
       // Before load, fall back to local first; a permission error then also
       // makes the local boards view-only.
       if (!store.loaded) startLocal();
@@ -493,7 +503,13 @@ export function startDb(database: DB): void {
       const code =
         err !== null && typeof err === 'object' ? (err as Partial<DbError>).code : undefined;
       if (code === 'revoked' || code === 'not_granted') setReadOnly(true);
-      else setStatus('error', 'Live sync stopped, reload to reconnect');
+      else {
+        setStatus('error', 'Live sync stopped, reload to reconnect');
+        // The list just lost what changes a grouping.
+        renderBoardUI();
+      }
     },
   );
+  watchGroups(database);
+  watchCrosslinks(database);
 }

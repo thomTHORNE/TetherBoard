@@ -109,7 +109,7 @@ test('arrows walk the rows that can run, and Enter runs one', async ({ tb }) => 
   await press(tb, 'Space', 'ArrowDown');
   const at = () => tb.page.evaluate(() => document.activeElement?.id);
   const seen = [await at()];
-  for (let i = 0; i < 13; i++) {
+  for (let i = 0; i < 14; i++) {
     await press(tb, 'ArrowDown');
     seen.push(await at());
   }
@@ -119,6 +119,7 @@ test('arrows walk the rows that can run, and Enter runs one', async ({ tb }) => 
     'add-frame',
     'add-lane',
     'add-image',
+    'duplicate',
     'tidy',
     'field-search',
     'lens-step',

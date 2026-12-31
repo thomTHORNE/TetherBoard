@@ -22,12 +22,15 @@ import { applyView, initCanvas, initZoomControls, syncAll } from './features/can
 import { initTags } from './features/tags/tags';
 import { initHistory } from './features/history/history-ui';
 import { initCleanImages, initImages } from './features/images/images';
+import { initCopyPicture } from './features/images/copy-picture';
+import { initPasteBox } from './features/images/paste-box';
 import { initIo } from './features/io/io';
 import { initTidy } from './features/tidy/tidy-ui';
 import { initLinks } from './features/links/links';
 import { initFrames } from './features/frames/frames';
 import { initCards } from './features/cards/cards';
 import { initBoards } from './features/boards/boards';
+import { initSheets } from './features/sheets/sheets';
 import { startDb, startLocal } from './features/persistence/persistence';
 import {
   initEmptyNewButton,
@@ -35,6 +38,7 @@ import {
   initNewCardButton,
   initOutsidePress,
 } from './features/global/global';
+import { initDuplicate } from './features/duplicate/duplicate-ui';
 import { initLockUI } from './features/lock/lock-ui';
 import { initTheme } from './features/theme/theme';
 import { initLens } from './features/status/lens-ui';
@@ -44,6 +48,8 @@ import { initScanner } from './features/scanner/scanner';
 import { initChanges } from './features/changes/changes';
 import { initComments } from './features/comments/popover';
 import { initRemoved } from './features/comments/removed';
+import { initCrosslinks } from './features/crosslinks/crosslinks';
+import { initChangeFile } from './features/change-file/change-file';
 import { query } from './util/dom';
 
 const viewport = query('#viewport', HTMLElement);
@@ -98,15 +104,23 @@ initLanes();
 initComments();
 initRemoved();
 
+/* ---------- links to other boards ---------- */
+// New since v1: listeners on its own elements and the card layer, and on the toast's Undo.
+initCrosslinks();
+
 /* ---------- change inbox ---------- */
 // New since v1: only registers its hooks; it listens once a board is open.
 initChanges();
 
 /* ---------- boards ---------- */
 initBoards();
+// New since v1: its own button and popups, and one more listener on the toast's Undo.
+initSheets();
 
 /* ---------- export / import ---------- */
 initIo();
+// New since v1: one more listener on the toast's Undo, after an imported change file.
+initChangeFile();
 initCleanImages();
 
 /* ---------- canvas: pan, pinch, wheel, create ---------- */
@@ -119,6 +133,9 @@ initScanner();
 /* ---------- toolbar + keys ---------- */
 initNewCardButton();
 initImages();
+initCopyPicture();
+initPasteBox();
+initDuplicate();
 initEmptyNewButton();
 initZoomControls();
 initGlobal();

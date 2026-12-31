@@ -2,13 +2,16 @@
 // section 5): what a text finds, the highlighted row, and what Enter or a
 // click does. The search rules are in src/search/search.ts; the chips and the
 // rings are in features/filter/filter-ui.ts.
-import { search } from '../../search/search';
-import type { Group, Hit, HitKind, Range } from '../../search/search';
-import { cardById, store } from '../../store/store';
+import { search, searchesSheets } from '../../search/search';
+import type { Group, Hit, HitKind, Range, SearchInput } from '../../search/search';
+import { cardById, groupOf, store } from '../../store/store';
+import { storedCards } from '../../store/stored-cards';
 import { query } from '../../util/dom';
 import { openBoard } from '../boards/boards';
 import { goToCard } from '../cards/cards';
 import { contributedTag } from '../cards/contributed';
+import { goToComment } from '../comments/popover';
+import { goToSheet } from '../crosslinks/follow';
 import { addFilter, removeFilter } from '../filter/filter-ui';
 import { goToFrame } from '../frames/frames';
 import { goToLane } from '../lanes/lanes-ui';
@@ -26,6 +29,8 @@ const ICONS: Readonly<Record<HitKind, string>> = {
   lane: '<use href="#i-lane"/>',
   link: '<path d="M6 8a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 8 2.5l-.8.8"/><path d="M8 6a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 6 11.5l.8-.8"/>',
   note: '<path d="M7 12.5S2.8 8.6 2.8 5.7a4.2 4.2 0 0 1 8.4 0C11.2 8.6 7 12.5 7 12.5z"/><circle cx="7" cy="5.7" r="1.2"/>',
+  comment:
+    '<path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h7A1.5 1.5 0 0 1 12 3.5v4A1.5 1.5 0 0 1 10.5 9H7l-3 3V9h-.5A1.5 1.5 0 0 1 2 7.5z"/>',
   board: '<use href="#i-board"/>',
   action: '<path d="M8 1.5L3 8h4l-1 4.5L11 6H7z"/>',
 };
@@ -37,7 +42,7 @@ const VERBS: Readonly<Partial<Record<HitKind, string>>> = {
 };
 const FOOT =
   '↑ ↓ move · Enter does what the row says · #12 goes to card 12, #3.2 to its image note · is:focus filters by status · Esc goes back';
-/** The id of a category's "N more" row is this and the category's label. */
+/** The id of a category's "N more" row is this and the category's key. */
 const MORE = 'more:';
 
 interface FieldEls {
@@ -58,8 +63,20 @@ function ui(): FieldEls {
   return els;
 }
 
+/** The open board's grouping, when it has other sheets to search. */
+function sheets(): (SearchInput['sheets'] & { board: string }) | undefined {
+  const g = groupOf(store.currentId);
+  const open = g?.sheets.find((s) => s.id === store.currentId);
+  if (!g || !open || g.sheets.length < 2) return undefined;
+  const others = g.sheets
+    .filter((s) => s !== open)
+    .map((s) => ({ id: s.id, name: s.name, cards: storedCards(s.id) }));
+  return { board: g.name, open: open.name, others };
+}
+
 const groups = (): Group[] =>
   search({
+    sheets: sheets(),
     board: store.state,
     boards: store.boards.values(),
     currentId: store.currentId,
@@ -70,7 +87,7 @@ const groups = (): Group[] =>
   });
 
 const rowIds = (gs: readonly Group[]): string[] =>
-  gs.flatMap((g) => [...g.hits.map((h) => h.id), ...(g.more ? [MORE + g.label] : [])]);
+  gs.flatMap((g) => [...g.hits.map((h) => h.id), ...(g.more ? [MORE + g.key] : [])]);
 
 function span(cls: string, text: string, at: Range | null = null): HTMLSpanElement {
   const el = document.createElement('span');
@@ -97,8 +114,8 @@ function hitEl(h: Hit): HTMLButtonElement {
   const sub = document.createElement('small');
   sub.append(...span('', h.sub, h.subAt).childNodes);
   b.append(span('tag-label', h.label, h.at), sub);
-  if (h.kind === 'card' && cardById(h.target)?.contributed) b.append(contributedTag());
-  b.append(span('filter-verb', VERBS[h.kind] ?? 'go to'));
+  if (h.kind === 'card' && h.contributed) b.append(contributedTag());
+  b.append(span('filter-verb', h.board ? 'open sheet' : (VERBS[h.kind] ?? 'go to')));
   return b;
 }
 
@@ -119,10 +136,12 @@ function render(): void {
     row.className = 'filter-group';
     const h = document.createElement('h3');
     h.textContent = g.label;
+    if (g.sheet) h.className = 'filter-sheet';
+    if (g.sheet === 'open') h.append(span('', 'this sheet'));
     const rows = document.createElement('div');
     rows.append(...g.hits.map(hitEl));
     if (g.more) {
-      const b = rowEl(MORE + g.label);
+      const b = rowEl(MORE + g.key);
       b.textContent = g.more + ' more';
       rows.append(b);
     }
@@ -141,7 +160,8 @@ function render(): void {
   }
   const foot = document.createElement('div');
   foot.className = 'filter-foot';
-  foot.textContent = FOOT;
+  const board = searchesSheets(input.value) ? sheets()?.board : undefined;
+  foot.textContent = board ? `Every sheet of ${board} is searched · Enter goes there` : FOOT;
   const showing = showingRow();
   if (showing) menu.append(showing);
   menu.append(list, foot);
@@ -176,11 +196,11 @@ function move(by: 1 | -1): void {
 /** Does what the row says: the row is looked up again, as the board may have changed since it was drawn. */
 function run(id: string | null): void {
   const gs = groups();
-  const g = gs.find((x) => MORE + x.label === id);
+  const g = gs.find((x) => MORE + x.key === id);
   if (g) {
     // The highlight goes on to the first row that was folded.
-    full.add(g.label);
-    active = groups().find((x) => x.label === g.label)?.hits[g.hits.length]?.id ?? null;
+    full.add(g.key);
+    active = groups().find((x) => x.key === g.key)?.hits[g.hits.length]?.id ?? null;
     render();
     return;
   }
@@ -202,12 +222,14 @@ function goTo(hit: Hit): void {
   else if (hit.kind === 'link') goToLink(hit.target);
   else if (hit.kind === 'board') void openBoard(hit.target);
   else if (hit.kind === 'action') runAction(hit.target);
+  else if (hit.board) void goToSheet(hit.board, hit.target);
   else {
     const card = cardById(hit.target);
     if (!card) return;
     goToCard(card);
     const pin = (card.marks || []).find((p) => p.id === hit.pinId);
     if (pin) flashPin(card, pin);
+    if (hit.commentId) goToComment(card.id, hit.commentId);
   }
 }
 

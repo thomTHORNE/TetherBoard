@@ -61,6 +61,16 @@ describe('continueList', () => {
   });
 });
 
+describe('continueList, in a code block', () => {
+  it('leaves Enter alone, also before the closing fence is typed', () => {
+    expect(continueList('```\n- a', 7, 7)).toBeNull();
+    expect(continueList('```\n- a\n```', 7, 7)).toBeNull();
+    expect(apply('```\n```\n- a', continueList('```\n```\n- a', 11, 11))).toBe(
+      '```\n```\n- a\n- []',
+    );
+  });
+});
+
 describe('toggleTask', () => {
   it('ticks and clears a box on the given line only', () => {
     expect(toggleTask('- [ ] a\n- [x] b', 0)).toBe('- [x] a\n- [x] b');

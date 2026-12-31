@@ -32,7 +32,10 @@ src/
   history/history.ts         stack rules (pure)
   scanner/                   travel.ts, heat.ts, jump.ts: the Scanner's maths (pure; added after v1, §3.13)
   tidy/tidy.ts               layout, snapshot, restore, easing (pure)
+  groups/groups.ts           groupings of boards: which hold, what to store (pure; added after v1, §3.16)
+  crosslinks/crosslinks.ts   links between boards: usable, current, orphaned (pure; added after v1, §3.17)
   sync/sync.ts               write-error, snapshot, local-store and board-order decisions (pure)
+  lock/                      lock.ts, words.ts: when a board is locked, and what the lock says (pure; added after v1, §3.12)
   store/store.ts             the one `store` object, its types and the selectors (`cardById`, `hasCard`, ...)
   features/
     shell/shell.ts           status line, toast
@@ -47,6 +50,7 @@ src/
     field/results.ts         the bar's text box and results list (the rules are in src/search/search.ts)
     history/history-ui.ts    undo/redo UI (the rules are in src/history/history.ts)
     tidy/tidy-ui.ts          tidy UI (the layout is in src/tidy/tidy.ts)
+    sheets/                  boards grouped as sheets: breadcrumb, menus, forms (added after v1, §5.31)
     global/global.ts         document/window-level listeners: outside press, shortcuts, resize, new-card buttons
   styles/app.css
 ```
@@ -310,8 +314,9 @@ export function keepMarks<T extends Markable>(cards: T[], from: readonly Markabl
 
 ### 3.8 `markdown`
 - Added after v1, for markdown in card descriptions. Pure, no state.
-- `markdown.ts`: `parseMarkdown(src): MdBlock[]` (headings 1-3, paragraphs, quotes, pipe tables with alignment, `ul`/`ol` nested through `MdItem.sub`, checklist items with their source `line`) and `parseInline(s): MdInline[]` (text, code, b, i, s, http(s) links). Conservative so plain text written before stays as typed: closed marks only, no intraword emphasis, single newline = line break.
+- `markdown.ts`: `parseMarkdown(src): MdBlock[]` (headings 1-4, paragraphs, quotes, pipe tables with alignment, fenced code `pre`, dividers `hr`, `ul`/`ol` nested through `MdItem.sub`, checklist items with their source `line`) and `parseInline(s): MdInline[]` (text, code, b, i, s, http(s) links, `file` links shown by their label). `codeEnd` and `inCode` find code blocks for the editing helpers. Conservative so plain text written before stays as typed: closed marks only, no intraword emphasis, single newline = line break.
 - `edit.ts`: `TextEdit` and the editing helpers `wrapSelection`, `insertLink`, `continueList`, `indentItems` (Tab / Shift+Tab on list lines), `toggleTask`, each returning the change to apply to a textarea.
+- `locate.ts`: `sourceOffset(src, runs, run, at)`, from a character the formatted view shows to its place in the source.
 - Tests: `tests/unit/markdown/`.
 
 ### 3.9 `minimize`
@@ -360,6 +365,7 @@ export function laneStop(segs, id: string): string | null; // the lane where a s
 ```ts
 export function lockOf(doc: unknown): boolean;
 ```
+- `words.ts` (row 27B): `lockWords(locked, sheet)` gives every text about the lock; with a sheet it says "sheet" and names the board whose other sheets stay open.
 
 ### 3.13 `scanner`
 - Added after v1 (docs/workflow-map.md row 16, `docs/proposals/scanner.md`). Pure, no state. `travel.ts`: speed, limits, glide. `heat.ts`: a heatmap's scale and curve, what the crosshair's line lights and crosses, and the item under a point. `jump.ts`: the next item for an arrow key, and the one a press on a heatmap means. An item (`ScanItem`) is a card, or a tile standing for `n` cards. Tests: `tests/unit/scanner/`.
@@ -371,6 +377,42 @@ export function lockOf(doc: unknown): boolean;
 - **Pure:** yes; the functions that change a card mutate the card passed in, like `setCardStatus`. Signatures: section 2 of the spec.
 - Beside `comments.ts`: `refs.ts` (`linkCards`: card numbers in parsed text become `{ t: 'card' }`), `turns.ts` (`turnsOf`: name and time once per turn, day lines), `seen-store.ts` (`parseSeen`, `seenText`).
 - **Used by:** `changes` (the two ops), `history` (`withoutComments`), `features/history` (`keepComments`), `features/comments`.
+
+### 3.15 `duplicate`
+- Added after v1 (docs/workflow-map.md row 25A). Pure, no state. Tests: `tests/unit/duplicate/`.
+```ts
+export function duplicateCards(board: Board, ids: Iterable<string>, newId: () => string): Duplicates; // new cards, links between them, frame memberships, seq
+```
+
+### 3.16 `groups`
+- Added after v1 (docs/workflow-map.md row 27A, `docs/proposals/board-sheets.md`). Pure, no state. `cleanGroup` is in `schema/group.ts`. Tests: `tests/unit/groups/`, e2e `groups`, `sheets`.
+```ts
+export function groupsFrom(docs: Iterable<readonly [id: string, data: unknown]>): Map<string, GroupEntry>;
+export function visibleGroups(groups: ReadonlyMap<string, GroupEntry>, hasBoard: (id: string) => boolean): GroupEntry[]; // oldest first; a board claimed twice goes to the older
+export function groupToStore(g: GroupDoc, hasBoard: (id: string) => boolean): GroupDoc | null; // null: no sheet left
+// Row 27B: the boards list and what the interface changes
+export function listEntries<B extends { id: string }>(...): ListEntry<B>[];  // a grouping stands where its oldest sheet stood
+export function sheetAfter(groups, hasBoard, gone: string): string | undefined; // the sheet to open when `gone` is deleted
+export function withoutSheet(g: GroupDoc, id: string): GroupDoc;
+export function renameSheet(g: GroupDoc, id: string, name: string): GroupDoc;
+export function moveSheet(g: GroupDoc, id: string, before: string | null): GroupDoc;
+export function applyForm(g: GroupDoc, name, sheets, shown): GroupDoc;       // keeps sheets added elsewhere while the form was open
+export function suggestBoardName(name: string): string;
+export function suggestSheetName(name: string, group: string): string;
+```
+
+### 3.17 `crosslinks`
+- Added after v1 (docs/workflow-map.md row 28A, `docs/proposals/links-between-sheets.md`). Links between cards of two boards. Pure, no state. `cleanCrosslink` is in `schema/crosslink.ts`. Tests: `tests/unit/crosslinks/`, e2e `crosslinks`.
+```ts
+export function crosslinksFrom(docs: Iterable<readonly [id: string, data: unknown]>): Map<string, CrosslinkEntry>; // usable ones, oldest first
+export function withCurrentCards(link: CrosslinkDoc, cardOf): CrosslinkDoc;  // refreshes num and title of the cards that exist
+export function orphans(links, hasCard): string[];                           // both cards gone
+export function linkKey(l: CrosslinkDoc): string;                            // equal: same cards, direction and label
+// card-links.ts (row 28B): the same links as one card sees them, and the changes the panel makes
+export function linksByCard(links): Map<string, CardLink[]>;                 // by cardKey(board, card)
+export function commonWay(links: readonly CardLink[]): Way;                  // out, in, both or none
+export function reversed(l), restyled(l), labelled(l, text): CrosslinkDoc;
+```
 
 ## 4. Store
 
@@ -394,7 +436,10 @@ export interface LinkEls {
 }
 export interface Store {
   multi: Set<string>; filterTags: FilterTag[]; filterKeys: Set<string>;
-  boards: Map<string, BoardEntry>; currentId: string | null; meta: BoardMeta; state: Board; view: View;
+  boards: Map<string, BoardEntry>; boardsConfirmed: boolean;
+  groups: Map<string, GroupEntry>; groupsReady: boolean; groupQueue: Promise<void>;
+  crosslinks: Map<string, CrosslinkEntry>; crosslinksReady: boolean; crosslinkQueue: Promise<void>;
+  currentId: string | null; meta: BoardMeta; state: Board; view: View;
   selected: Selection; hoverCard: string | null; hoverLink: string | null; dragCardId: string | null; resizingId: string | null;
   connecting: Connecting | null; readOnly: boolean; loaded: boolean; sync: SyncMode; localStore: LocalStore;
   lastSavedJson: string | null; dirty: boolean; writing: boolean; again: boolean;
@@ -417,6 +462,8 @@ export function currentBody(): string;
 export function sortedBoards(): BoardEntry[];
 export function cardCount(b: BoardEntry): number;
 ```
+
+- **Groupings (row 27B):** `groupFold` holds the folded headings (localStorage `tether-group-fold`), and `groupHooks.changed` lets `features/persistence/groups.ts` ask for a redraw without importing the interface. Selectors: `shownGroups()`, `groupOf(boardId)`, `openSheet()`, `canGroup()` (may groupings be changed now: not view-only, and both lists confirmed by the store; `canCrosslink()` says the same for links between boards), `boardAfter(gone)` (what opens when the open board is deleted: another sheet, else the oldest board).
 
 Private feature state stays in its feature (only one module reads it): `hotPinEls` (pins), `cleanArm` (images), `popMode` (tags), `filterActive` (filter-ui), `pointers`/`pan`/`pinch`/`viewSaveTimer` (canvas), `hoverOutTimer` (links), `toastTimer` (shell), `ioMsgEl` (io), and the cached element lookups every feature keeps in a private `els()`/`cached` (v1 looked them up once at load). The expando caches of v1-map §1.1 kept their lifetimes: `_tagSig` (on the card element, cards), `_sig` (on `.pins`/`.pin-notes`, pins), `img.dataset.asset` (pins); `g.geo` became the typed `LinkEls.geo`. The write-only `animateCards.running` flag was dropped.
 
@@ -470,6 +517,33 @@ export function startDb(database: DB): void;   // DB from types/claude.d.ts
 ```
 - Risks: every row of v1-map §7 T1–T11 and T15–T16; `flush`'s `dirty = again`; `finally` order (`again` before `maybeApplyPending`); snapshot error before load runs `startLocal()` **then** possibly `setReadOnly(true)`; `setReadOnly` touches six controls and all card textareas/checks; `startDb`'s 10 s timer is cleared by the first non-cache snapshot or by an error, not when `collection()` throws (bug 48); `startLocal` fills `boards` entry by entry and calls `finishLoad()` unawaited (T16).
 
+#### `groups.ts`
+- Added after v1 (docs/workflow-map.md row 27A). Reads and writes groupings, apart from the boards: it writes no board and never touches the status or view-only mode. `startLocal` calls `loadLocalGroups()`, `startDb` ends with `watchGroups(db)`, which does nothing once the app runs on localStorage.
+- State: R `boardsConfirmed` (set by `startDb` and `startLocal`, cleared by a listener error: a partial board list must not prune sheets); W `groups`, `groupsReady` (false until the store confirmed them, and after a listener error), `groupQueue` (changes run one at a time), `localStore.groups`.
+```ts
+export function loadLocalGroups(): void;
+export function watchGroups(db: DB): void;
+export function changeGroup(id: string, change: (g: GroupDoc | undefined) => GroupDoc | null): Promise<void>; // null removes; rejects when it can't write
+```
+
+#### `crosslinks.ts`
+- Added after v1 (docs/workflow-map.md row 28A). Reads and writes links between boards; it writes no board. Loaded and followed right after the groupings. After each change it deletes the links whose two cards are both gone, unless the open board's unsaved state, undo or redo still holds one of them; a failed clean-up is left for the next change.
+- After a listener error `crosslinks` keeps the last list and only `crosslinksReady` turns false: the interface checks it (`linksOf`), as no pins show when links can't be read. Every new list calls `crosslinkHooks.changed`.
+- State: R `boards`, `boardsConfirmed`, `currentId`, `state`, `history`; W `crosslinks`, `crosslinksReady`, `crosslinkQueue`, `localStore.crosslinks`.
+```ts
+export function loadLocalCrosslinks(): void;
+export function watchCrosslinks(db: DB): void;
+export function changeCrosslink(id: string, change: (l: CrosslinkDoc | undefined) => CrosslinkDoc | null): Promise<void>; // null removes; rejects when it can't write
+```
+
+#### `beside.ts`
+- What `groups.ts` and `crosslinks.ts` share: following a collection beside the boards without touching their status or view-only mode, and keeping its documents under their own key in `tether-boards-v2`.
+```ts
+export function localDocs(key): Iterable<readonly [id: string, data: unknown]>;
+export function putLocal(key, id: string, doc: object | null): void;         // null removes
+export function watchDocs(open: () => CollectionReference, take: (docs, confirmed: boolean) => void, lost: () => void): void;
+```
+
 ### 5.3 `features/canvas`
 - v1: `toWorld` 872, `applyView` 863, `zoomAt` 873, `fitAll` 882, `restoreView` 891, `syncAll` 1302, `clearCanvas` 1294, `rectOf` 1362, `isBackground` 2787, `endPointer` 2815, `zoomCenter` 2861; listeners 2788–2833, 2862–2865.
 - State: R/W `view`, `cardEls`, `linkEls`, `frameEls`, `multi`, `annotating`, `selPin`, `hoverPin`; R `state`, `currentId`, `loaded`, `meta`, `readOnly`, `selected`, `editingTag`. Private: `pointers`, `pan`, `pinch`, `viewSaveTimer` (v1's expando `applyView.t`), `settleTimer` (removes `#world.moving`, which carries `will-change: transform` only while the view moves, 150 ms after the last change; bug 56), `endPointer`, `isSavedView`, `coercesToFinite`; `#zoom-level` and `#empty-title` are looked up on every use.
@@ -503,7 +577,7 @@ export function viewOfCard(id: string): View;           // centres and zooms to 
 - **`initCards()`** registers, in v1's order, the `#cards` listeners `pointerdown`, `dblclick`, `input`, `keydown`, `focusout`, `focusin`, then the pin-hover `pointerover` and `pointerleave` (they call `pins.setHotPin`; the proposal put them in `initPins`, which does not exist), then `click`. The handlers `onPointerDown`, `onDblClick`, `onInput`, `onKeyDown`, `onClick` are private. The toolbar's `#new-card` and the empty board's `#empty-new` clicks are in `features/global`.
 - Exported but used only here: `toggleDesc`, `createCardEl`, `renderTags`, `sizeCardEl`, `startCardDrag`, `startGroupDrag`, `startResize`, `copyRef`. Private: `els()`, the `_tagSig` cache type.
 - Added after v1, **contributed cards** (row 15B, `docs/proposals/contributed-cards.md`): every card has a `.from` band, first in its markup and hidden unless `card.contributed`; `updateCardEl` also sets the class `contributed`. `contributed.ts` holds the band's fixed content and `contributedTag()`, the label for peek and search rows.
-- Added after v1, **markdown descriptions**: each card has a `.desc-view` (tabindex 0) after `textarea.desc`. `renderDesc` (private, from `updateCardEl` and the description's `focusout`) draws it through `markdown-view.ts` `renderMarkdown` (elements and text nodes only, cached by source in `_mdSrc`), sets `.md` on the card when the text is not blank (the view replaces the textarea) and `.clamped` from the view's height. Focusing the view (click or Tab), or Enter in the title, calls `editDesc`, which sets `.desc-edit` and focuses the textarea; leaving it shows the view again. In the textarea, Ctrl/Cmd+B/I/E/K, Enter and Tab/Shift+Tab (list lines only; elsewhere Tab moves focus) apply `markdown/edit.ts` changes through a synthetic `input` event (saved and undoable like typing). A click on a checklist box `.md-task` toggles that line (`toggleTask`) and saves. The pointerdown treats `.desc-view` as content (no drag). `persistence.setReadOnly` disables `.md-task` with `.check`.
+- Added after v1, **markdown descriptions**: each card has a `.desc-view` (tabindex 0) after `textarea.desc`. `renderDesc` (private, from `updateCardEl` and the description's `focusout`) draws it through `markdown-view.ts` `renderMarkdown` (elements and text nodes only, cached by source in `_mdSrc`), sets `.md` on the card when the text is not blank (the view replaces the textarea) and `.clamped` from the view's height. Tab to the view, or Enter in the title, calls `editDesc`, which sets `.desc-edit` and focuses the textarea; a click on the view (`onMouseDown`, `editDescAt`) also puts the caret at the clicked text (`markdown/locate.ts`) and moves the board if the caret would be off screen; leaving it shows the view again. In the textarea, Ctrl/Cmd+B/I/E/K, Enter and Tab/Shift+Tab (list lines only; elsewhere Tab moves focus) apply `markdown/edit.ts` changes through a synthetic `input` event (saved and undoable like typing). A click on a checklist box `.md-task` toggles that line (`toggleTask`) and saves. The pointerdown treats `.desc-view` as content (no drag). `persistence.setReadOnly` disables `.md-task` with `.check`.
 - Imports: canvas, links, frames, pins, selection, tags, shell, boards (`closeBoardPanel`), persistence. Imported by: canvas (`addCard`, `updateCardEl`), filter-ui (`goToCard`), frames (`addCard`), pins (`autosize`, `updateCardEl`), tags (`updateCardEl`), global (`addCardAtCenter`, `deleteCard`).
 ```ts
 export function initCards(): void;
@@ -554,7 +628,7 @@ export function goToLink(id: string): void;   // flies to its two cards and sele
 export function editLinkLabel(id: string): void;
 export function endLabelEdit(commit: boolean): void;
 export function dragLine(e: PointerEvent, capEl: HTMLElement, fromId: string, fromSide: Side | null | undefined,
-  onDrop: (target: string, side: Side, tpin: string | null) => void, fromPin?: string | null): void;
+  onDrop: (target: string, side: Side, tpin: string | null) => void, fromPin?: string | null, onEmpty?: (line: LooseEnd) => void): void;  // onEmpty (row 28C): dropped on empty board space, the line stays until it is removed
 export function startConnect(e: PointerEvent, fromId: string, anchorEl: HTMLElement): void;
 export function jumpTo(id: string): void;               // flies to the card and selects it
 ```
@@ -624,7 +698,15 @@ export function collectImages(list: readonly { cards?: readonly Card[] }[]): Pro
 export function importImages(images: unknown): Promise<Map<string, string>>;
 export function cleanImages(btn: HTMLElement): Promise<void>;
 ```
-- Risks: size/width thresholds per mode; WebP quality; error codes `no_assets`, `local_full`, `rate_limited`; asset id `local:<key>`; `/_blob/` + `encodeURIComponent`; HEAD check on import; `cleanImages` scans undo/redo strings with a regex.
+- Risks: size/width thresholds per mode; WebP quality; error codes `no_assets`, `local_full`, `rate_limited`, `gif_large` (row 25C); asset id `local:<key>`; `/_blob/` + `encodeURIComponent`; HEAD check on import; `cleanImages` scans undo/redo strings with a regex.
+
+#### `copy-picture.ts`
+- Added after v1 (docs/workflow-map.md row 25B). `copyPicture(card)` copies the stored picture as a PNG through `copyImage` (`util/clipboard.ts`) and reports in a toast; refused, the toast's `#toast-save` saves the stored file. Called by `.img-copy` on the picture, Ctrl/Cmd+C (global.ts) and the number menu.
+- Risks: the clipboard write must start inside the click (Safari), so nothing may be awaited before `copyImage`.
+
+#### `paste-box.ts`
+- Added after v1 (docs/workflow-map.md row 25D). `initPasteBox()` shows the action list's `#paste-image` row on touch screens (`pointer: coarse`); it opens `#paste-pop`, whose `#paste-box` takes a paste and gives its pictures to `addImageFiles`, in the middle of the view. `setReadOnly` in persistence closes it.
+- Risks: the box must stay `contenteditable` with selectable text, or phones offer no Paste; it stops the event, or `initImages`'s window paste adds the picture too.
 
 ### 5.10 `features/tags`
 - v1: `syncPopMode` 2299, `currentTag` 2324, `placePop` 2329, `syncPopSwatches` 2339, `openTagPop` 2343, `closeTagPop` 2354, `updateTag` 2366; load-time swatches/types 2280–2297; listeners 2306–2383. The tag half of the document capture `pointerdown` (2384) became `closeTagPopOnOutsidePress`.
@@ -653,7 +735,7 @@ export function addFilter(key: string): void;
 export function removeFilter(key: string): void;
 ```
 
-**`features/field` (`results.ts`)**, added after v1 (docs/workflow-map.md row 14A; design `docs/proposals/toolbar.md` §5, mockup Desktop 3). The text box's keys and the results list in `#filter-menu`. What a text finds, and in which order, is `search()` in `src/search/search.ts` (pure).
+**`features/field` (`results.ts`)**, added after v1 (docs/workflow-map.md row 14A; design `docs/proposals/toolbar.md` §5, mockup Desktop 3). The text box's keys and the results list in `#filter-menu`. What a text finds, and in which order, is `search()` in `src/search/search.ts` (pure). On a board with other sheets (row 27C) it also gets their cards, read from the stored boards (`cardsOf`, once per stored body), lists them after everything found on the open sheet, and `goToSheet` opens the sheet before it goes to the card.
 - State: R `state`, `boards`, `currentId`, `filterKeys`, `filterTags`. Private: `els`, `active` (the highlighted row's id), `wasEmpty`, `full` (categories shown in full). Nothing is saved.
 - Rows are `.filter-opt` buttons; `data-key` is the row's id: a filter's key, or `card:`, `frame:`, `lane:`, `link:`, `note:`, `board:`, `goto:` with an id, or `more:` with a category's label.
 - Going somewhere is the owner's function: `goToCard`, `goToFrame`, `goToLane`, `goToLink`, `flashPin`, `openBoard`.
@@ -734,10 +816,11 @@ export function placeBoardPanel(): void;
 export function openBoardPanel(): void;
 export function closeBoardPanel(): void;
 export function openBoard(id: string): Promise<void>;
-export function createBoard(name: string, quiet?: boolean): Promise<void>;
+export function createBoard(name: string, quiet?: boolean): Promise<string>;
 export function renameBoard(id: string, raw: string): Promise<void>;
-export function deleteBoard(id: string): Promise<void>;
+export function deleteBoard(id: string): Promise<boolean>;    // whether the board is gone
 ```
+- Row 27B: draws groupings through `features/sheets/rows.ts`; `createBoard` resolves with the new board's id; `boardLocked` is exported.
 - Risks: `renderBoardUI` returns early while the rename input has focus; `openBoard` order (flush, then replace, then `clearCanvas`, `syncAll`, `histReset`, hash, view); `createBoard('…', true)` leaves the board unsaved; db `delete()` (2693) is in `docs/runtime/README.md` since the Phase 1 review; `openBoard` leaves `tidyUndo` and the status alone (bugs 2, 46); `deleteBoard` drops pending edits before trying the delete and retries nothing (bugs 14, 47).
 
 ### 5.15 `features/io`
@@ -750,6 +833,9 @@ export function initIo(): void;
 export function ioNote(text: string, kind?: 'error'): void;
 export function snapshotAll(): ExportedBoard[];
 ```
+- Added after v1 (row 27A): `exportedGroups` and `importGroups` carry the groupings; a file without them, and an export without any, are as before.
+- Added after v1 (row 28A): `exportedCrosslinks` and `importCrosslinks` do the same for the links between boards. Import doesn't add a link that already joins the same cards with the same direction and label.
+- Added after v1 (row 29B): `exportOpen` (an export file of the open board) and `exportForAgent` (`changes/agent-file.ts`, pure: the board, the instructions and the answer to fill in). `renderExportOpen()` names the open board above their buttons; `renderBoardUI` calls it. The three exports share `saveFile`.
 - Risks: payload key order and 2-space formatting; filename date in UTC; `declined`/`rate_limited` messages; import id/name rules and sequential writes (v1-map §6.4); a failed import write retries nothing (bug 47).
 
 ### 5.16 `features/desktop`
@@ -795,7 +881,7 @@ export function isRecord(v: unknown): v is Record<string, unknown>;   // truthy 
 
 ### 5.19 `main.ts`
 
-Boot only; v1's script ran as one IIFE at module scope now (same statement order). It imports `styles/app.css` first (the build puts it back in `<head>`), then calls `initTheme()` (new since v1, first so nothing is drawn in the wrong theme; §5.20), then, in v1's registration order: `initFrames()`, `initLinks()`, `initTidy()`, `initCards()`, `initTags()`, `initOutsidePress()`, `initHistory()`, `initFilter()`, `initBoards()`, `initIo()`, `initCleanImages()`, `initCanvas()`, `initNewCardButton()`, `initImages()`, `initEmptyNewButton()`, `initZoomControls()`, `initGlobal()`; then `setupDesktop()` (unawaited); then the initial `store.view`, `applyView()`, `syncAll()`; then the `claude.use` calls in the order `downloads`, `assets`, `db` (a missing `db` or a rejection runs `startLocal()`, otherwise `startDb(database)`), or `startLocal()` when `window.claude` is absent. Listener order matters only where two listeners share a target and event (`#viewport` `pointermove`: canvas, then `images`' `lastClient`; `window` `keydown` capture in frames vs bubble in global; the `document` capture `pointerdown`), but keeping the whole order is cheapest. The v1 lines each init stands for: frames 1516–1637, links incl. markers 1651–1845, tidy 1989–1990, cards 2163–2257, tags 2280–2383, outside press 2384, history 2460–2461, filter 2546–2565, boards 2641–2643 and 2779, io 2716 and 2744, clean-images 2743, canvas 2788–2833, `#new-card` 2836, images 2837–2859, `#empty-new` 2860, zoom 2861–2865, global 2866–2886.
+Boot only; v1's script ran as one IIFE at module scope now (same statement order). It imports `styles/app.css` first (the build puts it back in `<head>`), then calls `initTheme()` (new since v1, first so nothing is drawn in the wrong theme; §5.20), then, in v1's registration order: `initFrames()`, `initLinks()`, `initTidy()`, `initCards()`, `initTags()`, `initOutsidePress()`, `initHistory()`, `initFilter()`, `initBoards()`, `initSheets()` (row 27B), `initIo()`, `initCleanImages()`, `initCanvas()`, `initNewCardButton()`, `initImages()`, `initEmptyNewButton()`, `initZoomControls()`, `initGlobal()`; then `setupDesktop()` (unawaited); then the initial `store.view`, `applyView()`, `syncAll()`; then the `claude.use` calls in the order `downloads`, `assets`, `db` (a missing `db` or a rejection runs `startLocal()`, otherwise `startDb(database)`), or `startLocal()` when `window.claude` is absent. Listener order matters only where two listeners share a target and event (`#viewport` `pointermove`: canvas, then `images`' `lastClient`; `window` `keydown` capture in frames vs bubble in global; the `document` capture `pointerdown`), but keeping the whole order is cheapest. The v1 lines each init stands for: frames 1516–1637, links incl. markers 1651–1845, tidy 1989–1990, cards 2163–2257, tags 2280–2383, outside press 2384, history 2460–2461, filter 2546–2565, boards 2641–2643 and 2779, io 2716 and 2744, clean-images 2743, canvas 2788–2833, `#new-card` 2836, images 2837–2859, `#empty-new` 2860, zoom 2861–2865, global 2866–2886.
 
 ### 5.20 `features/theme`
 - New since v1 (no v1 lines). The colour theme: System, Light or Dark, cycled by `#theme-btn` in the action list, which names it in `#theme-name`. `app.css` reads `<html data-theme="light|dark">`; no attribute is System, where its `prefers-color-scheme` rule follows the OS live. The choice is the viewer's, kept in localStorage `tether-theme` (`'light'` or `'dark'`; System removes the key; any other value reads as System), never in a board document. Works the same in db and local mode, and in a view-only board.
@@ -852,7 +938,7 @@ export function closeFrameMenu(): boolean; // true if it was open
 
 ### 5.23 `features/status` (`status-ui.ts`)
 - Added after v1 (docs/workflow-map.md row 4).
-  - **Status menu.** A card's number opens `#status-menu` (made on first use) with "Copy reference #n", a separator, and Focus 1, Active 2, Done 3, Dropped 4, each with a status icon (`.st-ico`) and a plain digit (`.kb`); the current one is tinted (row 11C, as on the Status mockup). On a view-only board the number copies the reference directly, as before.
+  - **Status menu.** A card's number opens `#status-menu` (made on first use) with "Copy reference #n", Duplicate (row 25A), a separator, and Focus 1, Active 2, Done 3, Dropped 4, each with a status icon (`.st-ico`) and a plain digit (`.kb`); the current one is tinted (row 11C, as on the Status mockup). On a view-only board the number copies the reference directly, as before.
   - **Keys 1–4** set the status of the selected cards. They do nothing while typing, on view-only boards, or with a modifier key.
   - **Checkbox.** It sets Done or Active.
   - **Undo and saving.** Each change is one undo step (one `scheduleSave`), and a change that alters nothing saves nothing.
@@ -899,11 +985,12 @@ export function initLanes(): void;
 
 ### 5.26 `features/lock` (`lock-ui.ts`)
 - Added after v1 (docs/workflow-map.md row 13B, `docs/proposals/board-lock.md` section 7, mockups L1–L3 and Desktop 8). The Edit/Read switch (`#mode-edit`, `#mode-read`, tooltip `#mode-tip`), the action list row `#lock-toggle` and the refusal note `#lock-note` (3 s, Switch to Edit). Both controls call `setLocked()`; `applyEditable()` paints them, the chip `#lock-chip` (CSS shows it on `.app.locked`) and the row's and footer's wording, so a lock from another tab shows too.
-- Refusals: global.ts's locked branch calls `showLockNote()` for N, F, L, I, Delete with a selection, Ctrl/Cmd+Z/Y; lock-ui itself catches double-click on `#viewport`, a press on a card, a frame or anything else on the board that moves 4 px, and typing into a field the lock made read-only. Selection, Show and the other looking keys never show it.
+- Refusals: global.ts's locked branch calls `showLockNote()` for N, D, F, L, I, Delete with a selection, Ctrl/Cmd+Z/Y; lock-ui itself catches double-click on `#viewport`, a press on a card, a frame or anything else on the board that moves 4 px, and typing into a field the lock made read-only. Selection, Show and the other looking keys never show it.
 - Dragging: that press is handed to the canvas (`grabBoard` in canvas.ts), so on a locked board a drag from anything pans, and a second finger pinches. Not from the tile peek; Shift on a frame still draws the marquee.
 ```ts
 export function initLockUI(): void;
 export function showLockNote(): void;   // only when locked, not view-only
+export function paintLockWords(): void; // the texts of src/lock/words.ts, for a board or a sheet
 export function hideLockNote(): void;
 ```
 
@@ -914,6 +1001,7 @@ Added after v1 (docs/workflow-map.md row 17A; design `docs/proposals/links-focus
 - **Redraw.** `refreshHighlights` calls `renderSidebar`, which every selection, link, status, title and sync redraw reaches. It compares what the rows show with what was drawn last and rebuilds only on a difference; during a card drag or resize it does nothing. "off screen" is worked out on a rebuild and once the view settles (`sideViewSettled`, from `applyView`), never per frame.
 - **Dot.** `.side-dot` is filled with the colour of the card's type tag (`cardType`, `--type-c`), hollow without one; `data-status` adds the Focus ring or fades a dropped card's. A done row ends in `.side-tick`.
 - **Comments (row 24C).** Comments holds what `features/comments/popover.ts` puts there: `sideComments()` names the card while the sidebar is open with Comments unfolded, `openSideComments()` is the popover's expand button. Open comments lists `openConversations`, with how many are new; after a comment is read or changed the popover calls `renderSidebar()` itself.
+- **Links to other boards (row 28C).** `.side-far` rows under "On other boards", after the card's own links and counted with them; a click follows the link, or opens the panel if the card there was deleted. `refreshCrosslinks` redraws them. `openSideLinks()` is the panel's button.
 - **Hover.** `store.sideHover` is the row under the pointer or the keyboard. With a link, `linkHighlighted` lights that link alone; `.side-hit` rings the card, or the tile it is behind.
 - **Room.** `sideWidth()` is what it covers. `freeWidth()` (`features/canvas`) is the rest, which flying, fitting, zoom buttons, `goToCard` and a new card use.
 - **State.** `tether-side`: `open` and `fold`, for every board. Below 760 px it covers the window, closes before a row flies, and is never restored open. Nothing is written into a board.
@@ -931,11 +1019,47 @@ export function endScan(): void;
 
 ### 5.29 `features/comments` (`popover.ts`, `tab.ts`, `seen.ts`, `removed.ts`)
 
-- `popover.ts`: a card's conversation. `#comments-talk` is one block of static markup outside `#cards` (so writing in it doesn't hold back remote changes) that moves between the popover `#comments` and `#side-comments-body`: `renderComments()` puts it in the sidebar whenever `sideComments()` names a card. `toggleComments(id)` (tab, C), `escapeComments()` (Esc: edit, then buttons, then close), `renderComments()` (from `refreshHighlights` and `applyEditable`; closes it when its card isn't selected any more, and rebuilds only when what it shows changed), `placeComments()` (from `applyView` and resize), `initComments()`. Private: the open card, the comment whose buttons show, and what is typed, by board and card. Every change goes through `change()`: save at once, checkpoint, and a refusal when the board would pass `MAX_BOARD_BYTES`.
+- `popover.ts`: a card's conversation. `#comments-talk` is one block of static markup outside `#cards` (so writing in it doesn't hold back remote changes) that moves between the popover `#comments` and `#side-comments-body`: `renderComments()` puts it in the sidebar whenever `sideComments()` names a card. `toggleComments(id)` (tab, C), `goToComment(cardId, id)` (a search row), `escapeComments()` (Esc: edit, then buttons, then close), `renderComments()` (from `refreshHighlights` and `applyEditable`; closes it when its card isn't selected any more, and rebuilds only when what it shows changed), `placeComments()` (from `applyView` and resize), `initComments()`. Private: the open card, the comment whose buttons show, and what is typed, by board and card. Every change goes through `change()`: save at once, checkpoint, and a refusal when the board would pass `MAX_BOARD_BYTES`.
 - `tab.ts`: `TAB_HTML`, `renderTab(el, card)` (from `updateCardEl`), `watchTab(el)` (moves the tab off the handles of a low card, `.cmt-low`).
 - `seen.ts`: `unseen(card)`, `markSeen(card)`, `forgetSeen(boardId)` on `tether-seen-v1-<board>`.
 - `noticeRemoved(before)`: after persistence applied a remote body, a toast with Undo when cards that are still there lost comments; `noticeDeleted(before)`: the same for a comment the user deleted. `initRemoved()` registers the Undo listener on the shared `#toast-undo`; showing the notice clears `store.tidyUndo`, so one click never does both.
 - Private: the last notice (board id, text, what was lost).
+
+### 5.30 `features/duplicate` (`duplicate-ui.ts`)
+- Added after v1 (docs/workflow-map.md row 25A; `docs/proposals/duplicate-and-copy-image.md`). Adds what `duplicateCards` made to the board, on top and selected, with one `scheduleSave`. Called by D (global.ts), `#duplicate` in the action list, and the number menu, whose own D copies the menu's card.
+```ts
+export function duplicate(ids: Iterable<string>): void;
+export function duplicateSelected(): void; // a toast when no card is selected
+export function initDuplicate(): void;
+```
+
+### 5.31 `features/sheets`
+- Added after v1 (docs/workflow-map.md row 27B; `docs/proposals/board-sheets.md`, mockups 1–4b). Boards grouped as the sheets of one board: `sheets.ts` (breadcrumb `#sheet-crumb` and the sheet menu), `add-menu.ts` (Add a sheet), `rows.ts` (groupings in the boards list, "Group with other boards" and its tip), `forms.ts` (`#group-form`: group, and Manage sheets), `popup.ts` (`#sheet-menu` and `#sheet-sub`, one beside the other), `dom.ts` and `icons.ts` (shared parts), `actions.ts` (every change).
+- **What writes what.** Every change to a grouping goes through `changeGroup` and writes only `groups`. `actions.ts` writes a board in three cases: a never-saved board before it is grouped, the lock of a sheet, and Delete sheet, the only one that removes cards. A board is always written or deleted before the grouping.
+- `renderBoardUI()` calls `renderSheets()`, and a change from the store reaches it through `groupHooks`. An open menu is redrawn in place and keeps its focus, but waits while a name is typed in it or beside it; an open form is not redrawn, and `applyForm` merges what changed meanwhile.
+- Without `canGroup()` the menu only switches sheets. A locked sheet can't be renamed or deleted, but can be moved, taken out and unlocked.
+- Names are set with `textContent` or `value` only.
+- Tests: e2e `sheets`; unit `groups/list`, `lock/words`.
+
+### 5.32 `features/change-file`
+- Added after v1 (docs/workflow-map.md row 29A, spec `docs/specs/change-files.md`). `screen.ts` works out the screen to show as plain data from the file and the boards as they are now; `draw.ts` turns it into elements (text only); `change-file.ts` holds the file under review, Apply, and the toast's Undo.
+- Pure parts in `src/changes/`: `change-file.ts` (parsing, `boardStamp`, the words and the report) and `diff.ts` (the preview's rows). `util/canon.ts` gives JSON with sorted keys.
+- **What writes what.** Nothing before Apply. Apply builds the screen again and, when it reads differently from the one shown, shows the new one instead. Otherwise `replaceBoard` (`features/changes`, shared with the inbox) puts the result in place as one undo step and saves it.
+- `boards.ts` drops the review whenever the panel opens or closes, and doesn't redraw the list under it. `io.ts` hands a file over once `isChangeFile` says so.
+- The toast's Undo acts only while its own toast shows and the board is as Apply left it.
+- Tests: e2e `change-files`; unit `changes/change-file`, `changes/diff`.
+
+### 5.33 `features/crosslinks`
+
+- Added after v1 (rows 28B and 28C; `docs/proposals/links-between-sheets.md` round 5). Links to cards on other boards. Nothing here writes a board: every change goes through `changeCrosslink`. A card of the open board picked in the panel gets a normal link (`addLink`).
+- `view.ts`: `linksOf(cardId)` (none while `crosslinksReady` is false), `farCard(end)` (the other card as it is now; `gone` only when `boardsConfirmed`), `boardLabel(id)`, `canLink()`.
+- `pin.ts`: `PIN_HTML`, `renderPin(el, card)` (from `updateCardEl`), `renderPins()`, and the preview `#xlinks-tip`, which hides when the view moves.
+- `panel.ts`: `#xlinks`, in the comments popover's frame and place. It and the popover close each other. `toggleCrosslinks`, `closeCrosslinks`, `escapeCrosslinks`, `renderCrosslinks` (from `refreshHighlights` and the refresh below; rebuilds only what changed), `placeCrosslinks` (from `applyView` and resize). The label's field is one element kept across redraws.
+- `openForDrag(id, line)` (`panel.ts`, row 28C): a link dragged into empty space. The panel stands at the line's end (`placeUnder`) and only searches; it owns the line and removes it when it closes or a card is picked. A card of the open board is linked from the side or image pin dragged from. If links between boards can't be read, it searches the open board alone.
+- `follow.ts`: `goToSheet(board, card)` (also used by the search), `follow(to, from)`, and "Back to" (`#xlinks-back`), which ends when another board opens.
+- `change.ts`: make, change, delete, each with its message; Undo on the shared `#toast-undo`, as in `comments/removed.ts`.
+- `crosslinks.ts`: `initCrosslinks()`; `refreshCrosslinks()` redraws pins, panel, sidebar and Back, from `crosslinkHooks`, `renderBoardUI` and `applyEditable`.
+- Shared with others: `src/store/stored-cards.ts` (`storedCards(id)`, a stored board's cleaned cards, cached by body) and `features/shell/beside-card.ts` (`placeBeside`, `placeUnder`, `keepInView`, `keyboardHeight`, also used by the comments).
 
 ## 6. Cross-cutting risks
 

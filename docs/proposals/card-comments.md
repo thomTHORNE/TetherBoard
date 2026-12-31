@@ -60,6 +60,7 @@ Edit, Below and Pill are earlier versions of K6 and aren't built.
 - **Commenting changes nothing else** about the card: not its text, status or Contributed mark.
 - **The sidebar (S)** gains two headings: Comments, under Links, and Open comments, above Focus, latest first. A click on a row flies to the card and selects it, as Focus rows do. Every heading folds on its own.
 - **The filter.** Typing "comments" or `is:comments` offers "Open comments", which rings the cards as status filters do.
+- **Search (row 24D, added 2026-12-27)** finds the text of comments, resolved conversations included: a row per comment, latest first, with the card's number, the text around the match, who wrote it, and "Resolved". Enter goes to the card and opens its conversation at that comment.
 - **Below 760 px** the comments open as a sheet from the bottom, with no expand button, and the board moves so the card stays in view. While writing, the sheet sits above the keyboard, Enter makes a new line and the button sends. The tab takes taps in a 44 px area. In the sidebar, which fills the screen, a tap on a row closes it and flies to the card.
 
 ## 3. Saved format (a format change, approved)
@@ -151,7 +152,6 @@ Rows 24B and 24C each get the design pass (`CLAUDE.md`) against their artboards,
 ## 6. Not included
 
 - Comments on image pins, frames or links.
-- Comment text in search.
 - A tooltip on the tab with the latest comment, and one button that copies a message for all waiting comments.
 - Notifying the agent. It sees a comment when it next reads the board.
 

@@ -96,6 +96,62 @@ export function noisePng(name: string, w: number, h: number): TestFile {
   return makePng(name, w, h, () => [next(), next(), next()]);
 }
 
+/** A looping two-frame GIF (blue, then red), padded with comment blocks to `size` bytes. */
+export function animatedGif(name: string, w: number, h: number, size = 0): TestFile {
+  const u16 = (n: number): number[] => [n & 255, n >> 8];
+  const frame = (colour: number): Buffer => {
+    // 3-bit codes, with a clear code before the table would need a fourth bit.
+    const codes: number[] = [];
+    for (let i = 0; i < w * h; i++) {
+      if (i % 2 === 0) codes.push(4);
+      codes.push(colour);
+    }
+    codes.push(5);
+    const bits = Buffer.alloc(Math.ceil((codes.length * 3) / 8));
+    codes.forEach((c, i) => {
+      for (let b = 0; b < 3; b++)
+        if (c & (1 << b)) bits[(i * 3 + b) >> 3]! |= 1 << ((i * 3 + b) & 7);
+    });
+    const blocks: Buffer[] = [];
+    for (let i = 0; i < bits.length; i += 255) {
+      const part = bits.subarray(i, i + 255);
+      blocks.push(Buffer.from([part.length]), part);
+    }
+    return Buffer.concat([
+      Buffer.from([0x21, 0xf9, 4, 0, ...u16(10), 0, 0]),
+      Buffer.from([0x2c, 0, 0, 0, 0, ...u16(w), ...u16(h), 0, 2]),
+      ...blocks,
+      Buffer.from([0]),
+    ]);
+  };
+  const head = Buffer.concat([
+    Buffer.from('GIF89a', 'latin1'),
+    Buffer.from([...u16(w), ...u16(h), 0x91, 0, 0]),
+    Buffer.from([0, 0, 255, 255, 0, 0, 0, 255, 0, 255, 255, 255]),
+    Buffer.from([0x21, 0xff, 11]),
+    Buffer.from('NETSCAPE2.0', 'latin1'),
+    Buffer.from([3, 1, 0, 0, 0]),
+  ]);
+  const body = Buffer.concat([frame(0), frame(1)]);
+  // One comment extension: 0x21 0xfe, blocks of up to 255 bytes, 0.
+  let pad = Math.max(0, size - head.length - body.length - 1 - 3);
+  const comment: Buffer[] = [];
+  while (pad > 0) {
+    let n = Math.min(pad - 1, 255);
+    // Never leave a single byte: a block needs its length and some data.
+    if (pad - n - 1 === 1) n--;
+    comment.push(Buffer.from([n]), Buffer.alloc(n, 0x61));
+    pad -= n + 1;
+  }
+  const buffer = Buffer.concat([
+    head,
+    ...(size ? [Buffer.from([0x21, 0xfe]), ...comment, Buffer.from([0])] : []),
+    body,
+    Buffer.from([0x3b]),
+  ]);
+  return { name, mimeType: 'image/gif', buffer };
+}
+
 // ---------------------------------------------------------------- giving files to the page
 
 /** Adds images with the toolbar's Image button and the file chooser. */

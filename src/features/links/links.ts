@@ -2,13 +2,13 @@
 // the link toolbar, label editing, the end handles and dragging out a new
 // connection (docs/architecture/modules.md section 5.6). The geometry is in
 // src/geometry/links.ts, the lineage walk in src/graph/graph.ts.
-import type { Curve, Link, LinkDir, Point, Side } from '../../schema/types';
+import type { Anchor, Curve, Link, LinkDir, Point, Side } from '../../schema/types';
 import { ensureSides, linkGeom } from '../../geometry/links';
 import { facing, nearestSide, pinAnchor, SIDES, sidePoint } from '../../geometry/sides';
 import { curve } from '../../geometry/curve';
 import { lineageLinks, sameEnds } from '../../graph/graph';
 import type { Connecting, LinkEls } from '../../store/store';
-import { canEdit, frameById, store } from '../../store/store';
+import { canEdit, cardById, frameById, store } from '../../store/store';
 import type { Route } from '../../minimize/minimize';
 import { routeLinks } from '../../minimize/minimize';
 import { droppedCardIds } from '../../status/status';
@@ -23,6 +23,7 @@ import { refreshScan } from '../scanner/scanner';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { renderSidebar } from '../sidebar/sidebar';
 import { renderComments } from '../comments/popover';
+import { openForDrag, renderCrosslinks } from '../crosslinks/panel';
 import { query } from '../../util/dom';
 import { uid } from '../../util/id';
 
@@ -465,6 +466,7 @@ export function refreshHighlights(): void {
   const { linkTools, endA, endB } = els();
   renderSidebar();
   renderComments();
+  renderCrosslinks();
   const focus = chainFocus();
   const lineage = focus ? lineageLinks(store.state.links, focus) : null;
   store.state.links.forEach((l) => {
@@ -622,11 +624,24 @@ export function endLabelEdit(commit: boolean): void {
   maybeApplyPending();
 }
 
+/** A new link's line, left standing where its drag ended in empty space. */
+export interface LooseEnd {
+  /** Where it ended, in board coordinates. */
+  at: Point;
+  /** Where on its card it starts, if there. */
+  side: Side | null;
+  pin: string | null;
+  /** Draws the line again: its card may have moved. */
+  redraw(): void;
+  remove(): void;
+}
+
 /**
  * Drags a line out from `fromId` (at `fromSide`, or facing the pointer; or
  * from its pin `fromPin`) with the pointer captured on `capEl`. Dropped on
  * another card it calls `onDrop` with that card, the side nearest the pointer
- * and the pin under it; Escape or pointercancel abandons it.
+ * and the pin under it; Escape or pointercancel abandons it. Dropped on empty
+ * board space, the line is handed to `onEmpty`, if given, which must remove it.
  */
 export function dragLine(
   e: PointerEvent,
@@ -635,6 +650,7 @@ export function dragLine(
   fromSide: Side | null | undefined,
   onDrop: (target: string, side: Side, tpin: string | null) => void,
   fromPin?: string | null,
+  onEmpty?: (line: LooseEnd) => void,
 ): void {
   e.preventDefault();
   e.stopPropagation();
@@ -653,6 +669,17 @@ export function dragLine(
       el.querySelectorAll('.anchor.hot').forEach((a) => a.classList.remove('hot'));
     }
   };
+  const startOf = (p: Point): Anchor => {
+    const ra = rectOf(fromId),
+      fr = fromPin ? pinRect(fromId, fromPin) : null;
+    return fr ? pinAnchor(fr, p.x, p.y) : sidePoint(ra, fromSide || facing(ra, p.x, p.y));
+  };
+  const draw = (geo: Curve & { pb: Point }): void => {
+    temp.setAttribute('d', geo.d);
+    dot.setAttribute('cx', String(geo.pb.x));
+    dot.setAttribute('cy', String(geo.pb.y));
+  };
+  const drawTo = (p: Point): void => draw({ ...curve(startOf(p), p, null), pb: p });
   const track = (ev: PointerEvent): void => {
     const p = toWorld(ev.clientX, ev.clientY);
     const hit = document.elementFromPoint(ev.clientX, ev.clientY);
@@ -665,10 +692,6 @@ export function dragLine(
       connectingNow().target = tid;
       if (tid) cardElOf(tid).classList.add('drop-target');
     }
-    const ra = rectOf(fromId),
-      fr = fromPin ? pinRect(fromId, fromPin) : null;
-    const pa = fr ? pinAnchor(fr, p.x, p.y) : sidePoint(ra, fromSide || facing(ra, p.x, p.y));
-    let geo: Curve & { pb: Point };
     if (tid && hit && tEl) {
       const rb = rectOf(tid),
         side = nearestSide(rb, p.x, p.y);
@@ -684,20 +707,18 @@ export function dragLine(
         .forEach((a) =>
           a.classList.toggle('hot', !tr && a instanceof HTMLElement && a.dataset.side === side),
         );
+      const pa = startOf(p);
       const pb = tr ? pinAnchor(tr, pa.x, pa.y) : sidePoint(rb, side);
-      geo = { ...curve(pa, pb, pb), pb };
+      draw({ ...curve(pa, pb, pb), pb });
     } else {
       connectingNow().side = null;
       connectingNow().pin = null;
-      geo = { ...curve(pa, { x: p.x, y: p.y }, null), pb: p };
+      drawTo(p);
     }
-    temp.setAttribute('d', geo.d);
-    dot.setAttribute('cx', String(geo.pb.x));
-    dot.setAttribute('cy', String(geo.pb.y));
   };
   track(e);
   refreshHighlights();
-  const end = (cancel: boolean): void => {
+  const end = (cancel: boolean, empty: Point | null = null): void => {
     capEl.removeEventListener('pointermove', track);
     capEl.removeEventListener('pointerup', up);
     capEl.removeEventListener('pointercancel', cancelFn);
@@ -707,16 +728,33 @@ export function dragLine(
       side = c.side,
       tpin = c.pin || null;
     clearHot();
-    temp.remove();
-    dot.remove();
+    const remove = (): void => {
+      temp.remove();
+      dot.remove();
+    };
+    const loose = !cancel && !target && empty && onEmpty && cardById(fromId);
+    if (!loose) remove();
     store.connecting = null;
     document.body.classList.remove('connecting');
     // v1-quirk: target may have been deleted during the drag (bug 43, see addLink).
     if (!cancel && target && side) onDrop(target, side, tpin);
     else refreshHighlights();
+    if (loose)
+      onEmpty({
+        at: empty,
+        side: fromSide ?? null,
+        pin: fromPin ?? null,
+        redraw: () => drawTo(empty),
+        remove,
+      });
     maybeApplyPending();
   };
-  const up = (): void => end(false);
+  const up = (ev: PointerEvent): void => {
+    // Not over the bar or a panel, and not back on the card it came from.
+    const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+    const empty = hit?.closest('#viewport') && !hit.closest('.card');
+    end(false, empty ? toWorld(ev.clientX, ev.clientY) : null);
+  };
   const cancelFn = (): void => end(true);
   const esc = (ev: KeyboardEvent): void => {
     if (ev.key === 'Escape') {
@@ -735,12 +773,18 @@ export function dragLine(
   window.addEventListener('keydown', esc, true);
 }
 
-/** Drags a new link out of a card's side anchor; dropped on another card, links the two. */
+/** Drags a new link out of a card's side anchor; dropped on another card, links the two; in empty space, searches for the card. */
 export function startConnect(e: PointerEvent, fromId: string, anchorEl: HTMLElement): void {
   const raw = anchorEl.dataset.side;
   // Every .anchor carries one of the four sides (createCardEl's markup).
   const side = SIDES.find((s) => s === raw);
-  dragLine(e, anchorEl, fromId, side, (target, targetSide, tpin) =>
-    addLink(fromId, target, side, targetSide, null, tpin),
+  dragLine(
+    e,
+    anchorEl,
+    fromId,
+    side,
+    (target, targetSide, tpin) => addLink(fromId, target, side, targetSide, null, tpin),
+    null,
+    (line) => openForDrag(fromId, line),
   );
 }

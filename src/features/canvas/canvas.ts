@@ -11,6 +11,7 @@ import { canEdit, cardById, store } from '../../store/store';
 import { renderFilter } from '../filter/filter-ui';
 import { placePop } from '../tags/tags';
 import { placeComments } from '../comments/popover';
+import { placeCrosslinks } from '../crosslinks/panel';
 import { setSelected, startMarquee } from '../selection/selection';
 import { renderLinks } from '../links/links';
 import { addCard, updateCardEl } from '../cards/cards';
@@ -82,6 +83,7 @@ export function applyView(): void {
   // Lanes are drawn in screen coordinates, so every change of view redraws them.
   renderLanes();
   placeComments();
+  placeCrosslinks();
   clearTimeout(viewSaveTimer);
   if (store.currentId) {
     // The board is fixed now, but the view is read when the timer fires.
@@ -161,6 +163,13 @@ export function flyToRects(rects: readonly Rect[]): void {
 export function toWorld(cx: number, cy: number): Point {
   const r = els().viewport.getBoundingClientRect();
   return screenToWorld(store.view, { x: r.left, y: r.top }, cx, cy);
+}
+
+/** The window's coordinates of a point on the board. */
+export function toScreenPoint(p: Point): Point {
+  const { x, y, k } = store.view;
+  const r = query('#viewport', HTMLElement).getBoundingClientRect();
+  return { x: p.x * k + x + r.left, y: p.y * k + y + r.top };
 }
 
 export function zoomAt(cx: number, cy: number, factor: number): void {
@@ -351,12 +360,15 @@ export function measuredRectOf(): RectOf {
   };
 }
 
-/** True for the empty canvas: the viewport, world, card layer, or the back link layer except a link's hit path. */
+/** True for the empty canvas: the viewport, world, card layer, the back link layer except a link's hit path, or a lane's title where it can't be edited. */
 export function isBackground(t: EventTarget | null): boolean {
   const { viewport, world, cardsLayer, backSvg } = els();
   if (t === viewport || t === world || t === cardsLayer || t === backSvg) return true;
   // v1 tested for `closest`, which only elements have.
-  return t instanceof Element && !!t.closest('#links-back') && !t.classList.contains('link-hit');
+  if (!(t instanceof Element)) return false;
+  // It takes the pointer only to show itself in full on hover.
+  if (t.classList.contains('lane-title')) return !canEdit();
+  return !!t.closest('#links-back') && !t.classList.contains('link-hit');
 }
 
 /**
@@ -442,6 +454,14 @@ export function initCanvas(): void {
       // A textarea scrolls itself, unless the wheel is a (ctrl) pinch zoom.
       const t = e.target;
       if (t instanceof Element && t.closest('textarea') && !e.ctrlKey) return;
+      // A wide table or code block scrolls sideways; anything else moves the board.
+      const wide = t instanceof Element && !e.ctrlKey && !e.metaKey && t.closest('.md-wide');
+      if (
+        wide &&
+        wide.scrollWidth > wide.clientWidth &&
+        (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))
+      )
+        return;
       e.preventDefault();
       stopFlight();
       if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0045));

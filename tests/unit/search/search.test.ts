@@ -3,7 +3,13 @@
 import { describe, expect, test } from 'vitest';
 import { clean } from '../../../src/schema/clean';
 import type { Board } from '../../../src/schema/types';
-import { MAX_ROWS, search, type Group, type SearchInput } from '../../../src/search/search';
+import {
+  MAX_ROWS,
+  search,
+  searchCards,
+  type Group,
+  type SearchInput,
+} from '../../../src/search/search';
 
 const tag = (id: string, label: string, prop = 'custom') => ({ id, prop, label, color: '#50946e' });
 const card = (id: string, num: number, title: string, more: object = {}) => ({
@@ -104,6 +110,66 @@ describe('categories', () => {
   });
 });
 
+describe('comments', () => {
+  const says = (id: string, by: 'author' | 'contributor', at: number, text: string) => ({
+    id,
+    by,
+    at,
+    text,
+  });
+  const b = clean({
+    cards: [
+      card('a', 1, 'Trial length', {
+        comments: [
+          says('k1', 'author', 10, 'Is 14 days enough?'),
+          says('k2', 'contributor', 30, 'Probably **not**.\n\nMost teams need 21 days.'),
+        ],
+      }),
+      card('b', 2, 'Refunds', {
+        comments: [says('k3', 'author', 20, 'Within 14 days')],
+        commentsResolved: true,
+      }),
+      card('c', 3, 'Rest days', {
+        image: { asset: 'a', w: 10, h: 10 },
+        marks: [{ id: 'p1', n: 1, x: 0.1, y: 0.1, note: 'days' }],
+      }),
+    ],
+  });
+
+  test('come after image notes, one row each, latest first, resolved ones too', () => {
+    const others = [{ id: 'b9', name: 'Days' }];
+    expect(shape(run('DAYS', { board: b, boards: others }))).toEqual([
+      ['Cards', ['card:c']],
+      ['Image notes', ['note:c/p1']],
+      ['Comments', ['comment:a/k2', 'comment:b/k3', 'comment:a/k1']],
+      ['Boards', ['board:b9']],
+    ]);
+  });
+
+  test('a row says the card, the text around the match, who wrote it and whether it is resolved', () => {
+    const hits = run('days', { board: b }).find((g) => g.label === 'Comments')?.hits ?? [];
+    expect(hits.map((h) => [h.label, h.sub])).toEqual([
+      ['#1 … need 21 days.', 'Contributor'],
+      ['#2 Within 14 days', 'Author · Resolved'],
+      ['#1 Is 14 days enough?', 'Author'],
+    ]);
+    hits.forEach((h) => expect(h.at && h.label.slice(...h.at)).toBe('days'));
+    expect(hits[0]).toMatchObject({ kind: 'comment', target: 'a', commentId: 'k2' });
+  });
+
+  test('a match across a line break is found, and folds after five rows', () => {
+    expect(shape(run('not**. most', { board: b }))).toEqual([['Comments', ['comment:a/k2']]]);
+    const many = clean({
+      cards: [
+        card('m', 1, 'M', {
+          comments: Array.from({ length: 7 }, (_, i) => says('s' + i, 'author', i, 'same')),
+        }),
+      ],
+    });
+    expect(run('same', { board: many })[0]).toMatchObject({ label: 'Comments', more: 2 });
+  });
+});
+
 describe('no text', () => {
   test('lists the board tags by kind, as the filter menu always did', () => {
     const b = clean({
@@ -174,5 +240,126 @@ describe('actions', () => {
     expect(shape(run('pri', { actions })).at(-1)).toEqual(['Actions', ['action:Pristine view']]);
     expect(shape(run('CARD', { actions }))).toContainEqual(['Actions', ['action:New card']]);
     expect(shape(run('', { actions })).map(([label]) => label)).not.toContain('Actions');
+  });
+});
+
+describe('sheets', () => {
+  const suntorn = clean({
+    cards: [
+      card('c3', 1, 'Price of the watch', { contributed: true }),
+      card('s2', 2, 'Other', { desc: 'The price again, and #12.' }),
+    ],
+  }).cards;
+  const sheets = {
+    open: 'Architecture',
+    others: [
+      { id: 'b3', name: 'Suntorn', cards: suntorn },
+      { id: 'b4', name: 'Links', cards: clean({ cards: [card('x', 1, 'No match')] }).cards },
+    ],
+  };
+  const inSheets = (text: string, more: Partial<SearchInput> = {}) =>
+    run(text, { sheets, ...more });
+
+  test('the open sheet names its cards; the others come after everything on it, before the boards', () => {
+    const gs = inSheets('pri');
+    expect(gs.map((g) => [g.label, g.sheet])).toEqual([
+      ['Architecture', 'open'],
+      ['Filter', undefined],
+      ['Frames', undefined],
+      ['Lanes', undefined],
+      ['Links', undefined],
+      ['Image notes', undefined],
+      ['Suntorn', 'other'],
+      ['Boards', undefined],
+    ]);
+    expect(gs[6]?.hits).toMatchObject([
+      {
+        id: 'sheet:b3/c3',
+        kind: 'card',
+        label: '#1 Price of the watch',
+        target: 'c3',
+        board: 'b3',
+        contributed: true,
+      },
+      { id: 'sheet:b3/s2', label: '#2 Other', target: 's2', board: 'b3' },
+    ]);
+  });
+
+  test('#12, #12.1 and is: stay on the open sheet', () => {
+    expect(inSheets('#12').map((g) => g.label)).toEqual(['Go to']);
+    expect(inSheets('#12.1')).toEqual([]);
+    expect(inSheets('is:').map((g) => g.label)).toEqual(['Filter']);
+    expect(inSheets('12').map((g) => g.label)).toEqual(['Go to', 'Suntorn']);
+  });
+
+  test('a sheet named like a category folds and unfolds on its own', () => {
+    const cards = clean({
+      cards: Array.from({ length: 7 }, (_, i) => card('m' + i, i + 1, 'Price ' + i)),
+    }).cards;
+    const named = { open: 'Cards', others: [{ id: 'b4', name: 'Links', cards }] };
+    const of = (all: string[]) =>
+      run('price', { sheets: named, all: new Set(all) })
+        .filter((g) => g.label === 'Links')
+        .map((g) => [g.key, g.hits.length, g.more]);
+    expect(of(['Links'])).toEqual([
+      ['Links', 1, 0],
+      ['sheet:b4', 5, 2],
+    ]);
+    expect(of(['sheet:b4'])).toEqual([
+      ['Links', 1, 0],
+      ['sheet:b4', 7, 0],
+    ]);
+  });
+
+  test('no text: only the open sheet\u2019s tags', () => {
+    expect(shape(inSheets(''))).toEqual(shape(run('')));
+  });
+});
+
+describe('cards of every board, to link to', () => {
+  const cards = (...c: unknown[]) => clean({ cards: c }).cards;
+  const boards = [
+    {
+      id: 'menu',
+      label: 'Bakery / Menu',
+      cards: cards(card('r', 7, 'Rolls'), card('j', 8, 'Jam', { desc: 'Goes with the rolls.' })),
+    },
+    { id: 'staff', label: 'Staff', cards: cards(card('x', 1, 'Rota'), card('y', 7, 'Holidays')) },
+  ];
+  const of = (text: string) =>
+    searchCards(boards, text).map((g) => [g.key, ...g.hits.map((h) => h.label)]);
+
+  test('grouped by board in the order given; boards without a match are left out', () => {
+    expect(of('ro')).toEqual([
+      ['menu', '#7 Rolls', '#8 Jam'],
+      ['staff', '#1 Rota'],
+    ]);
+    expect(of('jam')).toEqual([['menu', '#8 Jam']]);
+    expect(of('zzz')).toEqual([]);
+    expect(of('  ')).toEqual([]);
+  });
+
+  test('a number finds that card on every board', () => {
+    expect(of('#7')).toEqual([
+      ['menu', '#7 Rolls'],
+      ['staff', '#7 Holidays'],
+    ]);
+    expect(of('7')).toEqual(of('#7'));
+  });
+
+  test('a row names its board and card, and says where in the description the text is', () => {
+    const [rolls, jam] = searchCards(boards, 'rolls')[0]!.hits;
+    expect(rolls).toMatchObject({ id: 'menu/r', board: 'menu', target: 'r', sub: '' });
+    expect(jam).toMatchObject({ id: 'menu/j', board: 'menu', target: 'j' });
+    expect(jam!.sub).toContain('rolls');
+  });
+
+  test('five rows a board, then the rest when asked', () => {
+    const many = cards(...Array.from({ length: 7 }, (_, i) => card('m' + i, i + 1, 'Tray')));
+    const one = [{ id: 'b', label: 'B', cards: many }];
+    expect(searchCards(one, 'tray')).toMatchObject([{ more: 2, hits: { length: 5 } }]);
+    expect(searchCards(one, 'tray', new Set(['b']))).toMatchObject([
+      { more: 0, hits: { length: 7 } },
+    ]);
   });
 });

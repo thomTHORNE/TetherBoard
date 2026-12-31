@@ -14,6 +14,8 @@ import type {
   Card,
   FilterTag,
   Frame,
+  CrosslinkEntry,
+  GroupEntry,
   LinkGeometry,
   LocalStore,
   Pin,
@@ -29,6 +31,7 @@ import type { TidySnapshot } from '../tidy/tidy';
 import type { Lens } from '../status/status';
 import { bodyOf } from '../schema/body';
 import { compareBoards } from '../sync/sync';
+import { sheetAfter, visibleGroups } from '../groups/groups';
 
 /**
  * v1's `mode` and `db` pair. v1 kept `db` after falling back to local mode;
@@ -132,11 +135,32 @@ export interface InboxHooks {
   removed(): void;
 }
 
+/** What persistence calls when the groupings changed. The sheets feature registers itself at boot (initSheets). */
+export interface GroupHooks {
+  changed(): void;
+}
+
 export interface Store {
   multi: Set<string>;
   filterTags: FilterTag[];
   filterKeys: Set<string>;
   boards: Map<string, BoardEntry>;
+  /** Whether `boards` is the whole list: not a cached copy, and still followed. */
+  boardsConfirmed: boolean;
+  /** Groupings of boards as stored; `visibleGroups` (groups/groups.ts) says which hold. */
+  groups: Map<string, GroupEntry>;
+  /** Whether groupings are read and may be changed. */
+  groupsReady: boolean;
+  /** Settles when the last change to a grouping has been written (or failed). */
+  groupQueue: Promise<void>;
+  /** The usable links between boards, oldest first. */
+  crosslinks: Map<string, CrosslinkEntry>;
+  /** Whether links between boards are read and may be changed. */
+  crosslinksReady: boolean;
+  /** Settles when the last change to a link between boards has been written (or failed). */
+  crosslinkQueue: Promise<void>;
+  /** Ids of the groupings folded in the boards list (kept in this browser). */
+  groupFold: Set<string>;
   currentId: string | null;
   meta: BoardMeta;
   state: Board;
@@ -168,7 +192,8 @@ export interface Store {
    */
   pendingRemote: { base: BoardDoc | null; body: BoardDoc; last: unknown; writes: number } | null;
   editingTag: { cardId: string; tagId: string } | null;
-  boardEdit: { id: string; kind: 'rename' | 'delete' } | null;
+  /** What the boards list is asking about: a board, or (`group-rename`, `ungroup`) a grouping. */
+  boardEdit: { id: string; kind: 'rename' | 'delete' | 'group-rename' | 'ungroup' } | null;
   zTop: number;
   readonly cardEls: Map<string, HTMLElement>;
   readonly linkEls: Map<string, LinkEls>;
@@ -212,6 +237,14 @@ export const store: Store = {
   filterTags: [],
   filterKeys: new Set(),
   boards: new Map(),
+  boardsConfirmed: false,
+  groups: new Map(),
+  groupsReady: false,
+  groupQueue: Promise.resolve(),
+  crosslinks: new Map(),
+  crosslinksReady: false,
+  crosslinkQueue: Promise.resolve(),
+  groupFold: new Set(),
   currentId: null,
   meta: { name: 'Untitled board', createdAt: 0 },
   state: { cards: [], links: [], frames: [], seq: 0 },
@@ -280,6 +313,11 @@ export const inboxHooks: InboxHooks = {
   removed() {},
 };
 
+export const groupHooks: GroupHooks = { changed() {} };
+
+/** Lets features/persistence/crosslinks.ts ask for a redraw without importing the interface. */
+export const crosslinkHooks: GroupHooks = { changed() {} };
+
 // v1-quirk: with duplicate ids (clean() keeps them) these find the first match.
 export function cardById(id: string): Card | undefined {
   return store.state.cards.find((c) => c.id === id);
@@ -324,8 +362,41 @@ export function canEdit(): boolean {
   return !store.readOnly && !lockedNow();
 }
 
+/** The groupings as they hold, oldest first, without those that have no sheet to show. */
+export function shownGroups(): GroupEntry[] {
+  return visibleGroups(store.groups, (id) => store.boards.has(id)).filter((g) => g.sheets.length);
+}
+
+/** The grouping a board is a sheet of. */
+export function groupOf(boardId: string | null): GroupEntry | undefined {
+  return shownGroups().find((g) => g.sheets.some((s) => s.id === boardId));
+}
+
+/** The open board as a sheet: its sheet name, its board's name and whether that has other sheets; null in no grouping. */
+export function openSheet(): { name: string; board: string; others: boolean } | null {
+  const g = groupOf(store.currentId);
+  const sheet = g?.sheets.find((s) => s.id === store.currentId);
+  return g && sheet ? { name: sheet.name, board: g.name, others: g.sheets.length > 1 } : null;
+}
+
+/** Whether groupings may be changed: not view-only, and both lists are confirmed. */
+export function canGroup(): boolean {
+  return !store.readOnly && store.groupsReady && store.boardsConfirmed;
+}
+
+/** Whether links between boards may be changed: not view-only, and both lists are confirmed. The open board's lock is the interface's to check. */
+export function canCrosslink(): boolean {
+  return !store.readOnly && store.crosslinksReady && store.boardsConfirmed;
+}
+
 export function sortedBoards(): BoardEntry[] {
   return [...store.boards.values()].sort(compareBoards);
+}
+
+/** The board to open when the open one, `gone`, was deleted: another sheet of its board, else the oldest. */
+export function boardAfter(gone: string | null): BoardEntry | undefined {
+  const next = gone && sheetAfter(store.groups, (id) => store.boards.has(id), gone);
+  return (next && store.boards.get(next)) || sortedBoards()[0];
 }
 
 /** Cards on a board: the live count for the open board, else from its stored body. */

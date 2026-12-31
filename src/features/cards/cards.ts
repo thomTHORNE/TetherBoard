@@ -26,12 +26,16 @@ import { closeTagPop, openTagPop } from '../tags/tags';
 import { showToast } from '../shell/shell';
 import { closeBoardPanel } from '../boards/boards';
 import { toggleComments } from '../comments/popover';
+import { toggleCrosslinks } from '../crosslinks/panel';
+import { PIN_HTML, renderPin } from '../crosslinks/pin';
 import { TAB_HTML, renderTab, watchTab } from '../comments/tab';
 import { openStatusMenu } from '../status/status-ui';
 import { maybeApplyPending, scheduleSave } from '../persistence/persistence';
 import { query } from '../../util/dom';
+import { copyPicture } from '../images/copy-picture';
 import { copyText } from '../../util/clipboard';
 import { uid } from '../../util/id';
+import { sourceOffset } from '../../markdown/locate';
 import { parseMarkdown } from '../../markdown/markdown';
 import {
   continueList,
@@ -78,26 +82,45 @@ function els(): CardsEls {
 /**
  * The height of an element's content. The description grows to fill a card
  * taller than its content, and a grown box's scrollHeight is the box, not the
- * text, so growth is off while it is read.
+ * text, so growth is off while it is read. Titles and image notes grow in
+ * width instead: turning that off would measure them wider than they are.
  */
 function contentHeight(el: HTMLElement): number {
+  if (!el.matches('.desc, .desc-view')) return el.scrollHeight;
   el.style.flex = 'none';
   const h = el.scrollHeight;
   el.style.flex = '';
   return h;
 }
 
-/** Sizes a textarea to its content (no-op while hidden); a description also sets `.clamped` on its card past three lines. */
+/** Sizes a textarea to its content (no-op while hidden); a description also sets `.clamped` on its card (setClamped). */
 export function autosize(t: HTMLTextAreaElement): void {
   if (t.offsetParent === null) return;
   t.style.height = 'auto';
   const h = contentHeight(t);
   t.style.height = h + 'px';
-  if (t.classList.contains('desc')) {
-    const lh = parseFloat(getComputedStyle(t).lineHeight) || 20;
-    // A description is always inside its card (createCardEl).
-    (t.closest('.card') as Element).classList.toggle('clamped', h > lh * 3 + 2);
+  // A description is always inside its card (createCardEl).
+  if (t.classList.contains('desc')) setClamped(t.closest('.card') as HTMLElement, t, h);
+}
+
+/**
+ * Sets `.clamped` on the card when its description, `h` px tall, is past three
+ * lines and taller than the room the clamped card leaves it: a card resized
+ * past its text shows it all and needs no "Show more". The room is read with
+ * the card clamped and closed; a card without a saved height leaves three
+ * lines, and a description being typed is not clamped, so neither is read.
+ */
+function setClamped(el: HTMLElement, box: HTMLElement, h: number): void {
+  const lh = parseFloat(getComputedStyle(box).lineHeight) || 20;
+  let clamped = h > lh * 3 + 2;
+  if (clamped && el.style.minHeight && document.activeElement !== box) {
+    const open = el.classList.contains('desc-open');
+    el.classList.add('clamped');
+    el.classList.remove('desc-open');
+    clamped = h > box.clientHeight + 1;
+    el.classList.toggle('desc-open', open);
   }
+  el.classList.toggle('clamped', clamped);
 }
 
 /** Opens or collapses the card's description. */
@@ -114,7 +137,8 @@ export function toggleDesc(el: HTMLElement, open: boolean): void {
  * Draws the description's formatted view (only when its text changed) and
  * shows it in place of the textarea when there is text. A description being
  * edited is left alone unless `blurred` (its focusout, where focus has not
- * moved yet). Past three lines the view clamps the card, as the textarea does.
+ * moved yet). Past three lines the view clamps the card, as the textarea does
+ * (setClamped).
  */
 function renderDesc(el: HTMLElement, card: Card, blurred = false): void {
   // Every card element has both (createCardEl).
@@ -128,10 +152,7 @@ function renderDesc(el: HTMLElement, card: Card, blurred = false): void {
     view._mdSrc = card.desc;
     renderMarkdown(view, parseMarkdown(card.desc), !canEdit());
   }
-  if (md && view.offsetParent !== null) {
-    const lh = parseFloat(getComputedStyle(view).lineHeight) || 20;
-    el.classList.toggle('clamped', contentHeight(view) > lh * 3 + 2);
-  }
+  if (md && view.offsetParent !== null) setClamped(el, view, contentHeight(view));
 }
 
 /** Swaps the formatted view for the textarea and puts the caret at the end of the text. */
@@ -142,6 +163,58 @@ function editDesc(el: HTMLElement): void {
   autosize(desc);
   desc.focus();
   desc.setSelectionRange(desc.value.length, desc.value.length);
+}
+
+/** The text node and character at a point of the page, or null. */
+function textAt(x: number, y: number): { node: Node; at: number } | null {
+  // Older Safari has only the second of these.
+  if (typeof document.caretPositionFromPoint === 'function') {
+    const p = document.caretPositionFromPoint(x, y);
+    return p && { node: p.offsetNode, at: p.offset };
+  }
+  const r = document.caretRangeFromPoint(x, y);
+  return r && { node: r.startContainer, at: r.startOffset };
+}
+
+/** Where in the description's text a point of its formatted view is; the end when that can't be told. */
+function descOffsetAt(view: HTMLElement, src: string, x: number, y: number): number {
+  const hit = textAt(x, y);
+  const runs: string[] = [];
+  let run = -1;
+  const walk = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (n === hit?.node) run = runs.length;
+    runs.push(n.nodeValue ?? '');
+  }
+  return hit && run !== -1 ? sourceOffset(src, runs, run, hit.at) : src.length;
+}
+
+/**
+ * Opens the description for editing with the caret where the formatted view
+ * was clicked. The raw text can be much taller than the view (addresses, table
+ * marks), so when the caret would be off screen the board moves to bring it
+ * back under the pointer.
+ */
+function editDescAt(el: HTMLElement, view: HTMLElement, e: MouseEvent): void {
+  const desc = el.querySelector('.desc') as HTMLTextAreaElement;
+  const at = descOffsetAt(view, desc.value, e.clientX, e.clientY);
+  el.classList.add('desc-edit');
+  autosize(desc);
+  desc.focus({ preventScroll: true });
+  desc.setSelectionRange(at, at);
+  // The text up to the caret, in a copy: a textarea can't say where its caret is.
+  const probe = desc.cloneNode() as HTMLTextAreaElement;
+  probe.removeAttribute('id');
+  probe.style.height = 'auto';
+  probe.value = desc.value.slice(0, at);
+  desc.after(probe);
+  const h = contentHeight(probe);
+  probe.remove();
+  const y = desc.getBoundingClientRect().top + h * store.view.k;
+  const vr = els().viewport.getBoundingClientRect();
+  if (y > vr.top + 24 && y < vr.bottom - 24) return;
+  store.view.y += e.clientY - y;
+  applyView();
 }
 
 /** Applies a markdown editing helper's change to the description and saves it like typing. */
@@ -172,7 +245,8 @@ export function createCardEl(card: Card): HTMLElement {
     '<button class="card-del" type="button" aria-label="Delete card" title="Delete card"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg></button>' +
     '</div>' +
     '<div class="img-box" hidden><img alt=""><span class="img-msg">Image unavailable</span><div class="pins"></div>' +
-    '<button class="annot-btn" type="button">Annotate</button><span class="annot-hint">Click: point \u00b7 Drag: box \u00b7 Esc: done</span></div>' +
+    '<div class="img-btns"><button class="img-copy" type="button" title="Copy picture (Ctrl/Cmd+C)">Copy</button>' +
+    '<button class="annot-btn" type="button">Annotate</button></div><span class="annot-hint">Click: point \u00b7 Drag: box \u00b7 Esc: done</span></div>' +
     '<textarea class="desc" rows="1" placeholder="Add a description" aria-label="Card description"></textarea>' +
     '<div class="desc-view" tabindex="0" aria-label="Card description"></div>' +
     '<button class="desc-more" type="button" aria-expanded="false"><span>Show more</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button>' +
@@ -180,6 +254,7 @@ export function createCardEl(card: Card): HTMLElement {
     '<button class="notes-more" type="button"><span></span></button>' +
     '<div class="tags"></div>' +
     TAB_HTML +
+    PIN_HTML +
     '<span class="resize" title="Drag to resize, double-click to reset" aria-hidden="true"><svg viewBox="0 0 9 9"><path d="M8 2L2 8M8 5.5L5.5 8"/></svg></span>' +
     '<span class="anchor" data-side="top"></span><span class="anchor" data-side="right"></span>' +
     '<span class="anchor" data-side="bottom"></span><span class="anchor" data-side="left"></span>';
@@ -275,7 +350,6 @@ export function updateCardEl(card: Card): HTMLElement {
   (el.querySelector('.from') as HTMLElement).hidden = card.contributed !== true;
   autosize(title);
   autosize(desc);
-  renderDesc(el, card);
   el.classList.toggle('done', card.done);
   const st = cardStatus(card);
   el.classList.toggle('st-focus', st === 'focus');
@@ -296,7 +370,10 @@ export function updateCardEl(card: Card): HTMLElement {
   el.classList.toggle('multi', store.multi.has(card.id));
   renderTags(el, card);
   renderTab(el, card);
+  renderPin(el, card);
   renderImage(el, card);
+  // After the tags and the image, which take room from a clamped description.
+  renderDesc(el, card);
   el.classList.toggle('match', matchesFilter(card, store.filterKeys));
   return el;
 }
@@ -516,6 +593,7 @@ export function startResize(
     card.h = Math.round(Math.max(60, h0 + (ev.clientY - sy) / store.view.k));
     sizeCardEl(el, card);
     el.querySelectorAll('textarea').forEach(autosize);
+    renderDesc(el, card);
     renderLinks(new Set([id]));
   };
   const up = (): void => {
@@ -639,6 +717,19 @@ function onPointerDown(e: PointerEvent): void {
   startCardDrag(e, id, el);
 }
 
+/** A click on the formatted description opens it at that place; links, boxes and scrollbars keep their own clicks. */
+function onMouseDown(e: MouseEvent): void {
+  const target = e.target as Element;
+  const view = target.closest<HTMLElement>('.desc-view');
+  if (!view || !canEdit() || e.button !== 0 || target.closest('a, button')) return;
+  const wide = target.closest<HTMLElement>('.md-wide');
+  if (wide && e.clientY > wide.getBoundingClientRect().top + wide.clientHeight * store.view.k)
+    return;
+  // The view must not take focus: it is about to be hidden.
+  e.preventDefault();
+  editDescAt(view.closest('.card') as HTMLElement, view, e);
+}
+
 function onDblClick(e: MouseEvent): void {
   const target = e.target as Element;
   const ibox = target.closest('.img-box');
@@ -739,8 +830,16 @@ function onClick(e: MouseEvent): void {
     else openStatusMenu(card, numBtn);
     return;
   }
+  if (target.closest('.img-copy')) {
+    void copyPicture(card);
+    return;
+  }
   if (target.closest('.cmt-tab')) {
     toggleComments(card.id);
+    return;
+  }
+  if (target.closest('.xl-pin')) {
+    toggleCrosslinks(card.id);
     return;
   }
   if (target.closest('.desc-more')) {
@@ -820,6 +919,7 @@ function onClick(e: MouseEvent): void {
 export function initCards(): void {
   const { cardsLayer } = els();
   cardsLayer.addEventListener('pointerdown', onPointerDown);
+  cardsLayer.addEventListener('mousedown', onMouseDown);
   cardsLayer.addEventListener('dblclick', onDblClick);
   cardsLayer.addEventListener('input', onInput);
   cardsLayer.addEventListener('keydown', onKeyDown);
@@ -835,8 +935,9 @@ export function initCards(): void {
   });
   cardsLayer.addEventListener('focusin', (e) => {
     const t = e.target as Element;
-    // Focusing the formatted view (a click on it, or Tab) opens the text for editing.
-    if (t.classList.contains('desc-view')) editDesc(t.closest('.card') as HTMLElement);
+    // Tab to the formatted view opens the text for editing; a click is onMouseDown's, and
+    // a press on a table's scrollbar, which also focuses the view, only scrolls.
+    if (t.matches('.desc-view:focus-visible')) editDesc(t.closest('.card') as HTMLElement);
     if (t.classList.contains('desc')) requestAnimationFrame(() => renderLinks());
   });
   cardsLayer.addEventListener('pointerover', (e) => {

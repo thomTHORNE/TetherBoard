@@ -307,6 +307,50 @@ test.describe('title and description', () => {
     await expect(page.locator('#undo')).toBeDisabled();
   });
 
+  test('a clamped description fills a card resized taller; Show more goes once it all fits', async ({
+    tb,
+    page,
+  }) => {
+    const doc = boardDoc('Edit', 1, [
+      cardDoc('c1', 1, 100, 200, 'Long', { desc: 'a\nb\nc\nd\ne\nf\ng' }),
+    ]);
+    await bootBoard(tb, doc);
+    const card = tb.card('c1');
+    const view = card.locator('.desc-view');
+    const more = card.locator('.desc-more');
+    const viewH = (): Promise<number> => view.evaluate((v) => v.clientHeight);
+    expect(await cardSize(tb, 'c1')).toEqual({ w: 264, h: 168 });
+    expect(await viewH()).toBe(61); // three lines
+
+    // Two lines taller: the description shows two more lines and still has more.
+    await resizeCard(tb, 'c1', 0, 40);
+    expect(await cardSize(tb, 'c1')).toEqual({ w: 264, h: 208 });
+    expect(await viewH()).toBe(101);
+    await expect(card).toHaveClass(/\bclamped\b/);
+    await expect(more).toBeVisible();
+    await tb.waitForSaved();
+    await page.reload();
+    await expect(card).toBeVisible();
+    expect(await viewH()).toBe(101);
+    await expect(more).toBeVisible();
+
+    // Past the end of the text: all of it shows, and Show more has nothing to show.
+    await resizeCard(tb, 'c1', 0, 100);
+    expect(await cardSize(tb, 'c1')).toEqual({ w: 264, h: 308 });
+    await expect(card).not.toHaveClass(/\bclamped\b/);
+    await expect(more).toBeHidden();
+    await tb.waitForSaved();
+    await page.reload();
+    await expect(card).toBeVisible();
+    await expect(card).not.toHaveClass(/\bclamped\b/);
+    await expect(more).toBeHidden();
+
+    // Shorter again: the text is cut and Show more is back.
+    await resizeCard(tb, 'c1', 0, -100);
+    await expect(card).toHaveClass(/\bclamped\b/);
+    await expect(more).toBeVisible();
+  });
+
   test('the description grows as lines are typed, then clamps when left', async ({ tb, page }) => {
     await bootBoard(tb, three);
     const desc = page.locator('#desc-c2');

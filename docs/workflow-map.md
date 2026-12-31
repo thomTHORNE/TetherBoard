@@ -125,6 +125,57 @@ Design: `docs/proposals/card-comments.md`, mockups on the canvas "TetherBoard ca
 | 24A | Comments: saving format, `clean()`, `addComment` and `editComment` in the change inbox, merge, undo that leaves comments alone, board format doc, schema, Claude guide | Full | Changes the format, merging, the inbox and undo together, and Ctrl+Z can't bring back a comment a mistake drops | Agreed | [#51](https://github.com/thomTHORNE/TetherBoard/pull/51) |
 | 24B | The tab on the card and the popover: write, edit, delete, resolve, new, copy message, phone sheet, design pass | Light | Interaction and visuals only: every write goes through the functions 24A tested | Agreed | [#53](https://github.com/thomTHORNE/TetherBoard/pull/53) |
 | 24C | Comments and Open comments in the sidebar, the expand button, the filter, design pass against G1 | Light | Reads the board and calls the same functions; nothing new is saved in it | Agreed | [#55](https://github.com/thomTHORNE/TetherBoard/pull/55) |
+| 24D | Search finds the text of comments, resolved ones too, and Enter opens the conversation at that comment (agreed 2026-12-27) | Light | Only reads the board in memory: no format, saving or sync change | Agreed | [#62](https://github.com/thomTHORNE/TetherBoard/pull/62) |
+
+## Duplicate cards and copy pictures (agreed 2026-12-25)
+
+Design: `docs/proposals/duplicate-and-copy-image.md`; the user agreed its decisions D1–D6 and rows 25A–25D on 2026-12-25. Each row starts after the one before it merges.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 25A | Duplicate the selected cards: D, the number's menu, the action list; links between the copies, same frame, one undo step | Light | Only adds cards, the way New card does, and one undo removes them: no format, saving or sync change | Agreed | [#57](https://github.com/thomTHORNE/TetherBoard/pull/57) |
+| 25B | Copy an image card's picture to the clipboard: button on the picture, Ctrl/Cmd+C, the number's menu | Light | Only reads the board: nothing is saved | Agreed | [#58](https://github.com/thomTHORNE/TetherBoard/pull/58) |
+| 25C | Larger animated GIFs stay animated, up to 10 MB inside Claude, with a message above that | Light | Changes only which file is stored for a new picture: no format or sync change | Agreed | [#59](https://github.com/thomTHORNE/TetherBoard/pull/59) |
+| 25D | Paste a picture on touch screens: a "Paste picture" row opens a box to long-press | Light | Adds a card through the existing image code: no format, saving or sync change | Agreed | [#60](https://github.com/thomTHORNE/TetherBoard/pull/60) |
+
+## Card descriptions (agreed 2026-12-25)
+
+Requested by the user after opening the Stem board. Saved descriptions stay the same plain strings: only how they are drawn and edited changes.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 26A | Descriptions: fenced code blocks, tables with whole words that scroll sideways when too wide, links to files shown by their label, `####` headings and `---` rules; comments get the same | Light | Only how saved text is drawn: no format, saving or sync change | Agreed | [#61](https://github.com/thomTHORNE/TetherBoard/pull/61) |
+| 26B | Clicking a formatted description puts the caret where the click was, not at the end | Light | Interaction only: no format, saving or sync change | Agreed | [#61](https://github.com/thomTHORNE/TetherBoard/pull/61) |
+| 26C | A shortened description fills a card resized taller, line by line, and "Show more" hides once the whole description fits | Light | Only how a description is drawn in its card: the card's saved size, the format, saving and sync stay the same | Agreed | [#64](https://github.com/thomTHORNE/TetherBoard/pull/64) |
+
+## Board sheets (agreed 2026-12-28)
+
+Design: `docs/proposals/board-sheets.md`, mockups on the canvas "TetherBoard board sheets". The user approved the screens, the saving format (a new `groups` collection; board documents don't change), decisions D1–D6 and these rows on 2026-12-28. Each row starts after the one before it merges.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 27A | Board sheets: saving format (`groups`), reading, writing and sync of groupings, local storage, export and import, board format doc, schema, Claude guide | Medium | A new saved document beside the boards, and changes to loading and import; one reviewer checks that no grouping action writes a board. Not full: a mistake can lose a grouping, not cards | Agreed | [#66](https://github.com/thomTHORNE/TetherBoard/pull/66) |
+| 27B | Sheets interface: breadcrumb and sheet menu, grouped boards list, group, manage and ungroup, lock wording, design pass against 1–4b | Medium | Adds, takes out and deletes sheets; one reviewer checks that only Delete sheet can remove cards | Agreed | [#67](https://github.com/thomTHORNE/TetherBoard/pull/67) |
+| 27C | Search finds cards on the other sheets of the open board, design pass against 5 | Light | Only reads boards in memory: no format, saving or sync change | Agreed | [#69](https://github.com/thomTHORNE/TetherBoard/pull/69) |
+
+## Links between sheets (agreed 2026-12-29)
+
+Exploration: `docs/proposals/links-between-sheets.md`, mockups on the canvas "TetherBoard board sheets", pages "Links between sheets" "Links, round 2: external cards", "Links, round 3: the drawer", "Links, round 4: like comments" and "Links, round 5: the pin". The user approved the look (round 5), decisions D1–D7, the saved format (section 6) and these rows on 2026-12-29. Each row starts after the one before it merges.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 28A | Links between boards: saving format (`crosslinks`), reading, writing and sync, local storage, export and import, board format doc, schema, Claude guide | Medium | A new saved document beside the boards, and changes to loading and import, as 27A; one reviewer checks that no link action writes a board. Not full: a mistake can lose a link, not cards | Agreed | [#74](https://github.com/thomTHORNE/TetherBoard/pull/74) |
+| 28B | Pin, preview and panel: read, follow and come back, make, label, direction, delete with Undo, deleted cards; dark and phone; design pass against 33a–38a, 38c, 40 and 41 | Light | Writes only link documents, through 28A's reviewed code; no format, board saving or sync change | Agreed | [#75](https://github.com/thomTHORNE/TetherBoard/pull/75) |
+| 28C | Drag into empty space opens the panel, and the sidebar lists links to other boards; design pass against 38b and 39 | Light | Interaction and display only: a link to a card on the same board is made as today | Agreed | [#77](https://github.com/thomTHORNE/TetherBoard/pull/77) |
+
+## Change files (agreed 2026-12-29)
+
+Design: `docs/proposals/change-files.md`, mockups on the canvas "TetherBoard change files". The user agreed to both rows on 2026-12-29 (as 28A and 28B in the conversation; 28 is taken by links between sheets). The user approved the mockups the same day. 29B starts after 29A merges.
+
+| # | Feature | Workflow | Why | Status | PR |
+|---|---|---|---|---|---|
+| 29A | Import a change file into one board: preview, apply as one undo step, report for the agent, design pass against 1–3c | Full | It writes into saved boards, where a mistake can lose content; the user asked for the full workflow | Agreed | [#71](https://github.com/thomTHORNE/TetherBoard/pull/71) |
+| 29B | Export one board: for an agent (instructions, no pictures) and complete with pictures, design pass against 4 and 4b | Light | Only reads the board | Agreed | [#72](https://github.com/thomTHORNE/TetherBoard/pull/72) |
 
 ## Code cleanup (proposed 2026-12-24)
 
@@ -133,7 +184,7 @@ Findings and evidence: `docs/proposals/code-cleanup.md` (its IDs are used here).
 | # | Feature | Workflow | Why | Status | PR |
 |---|---|---|---|---|---|
 | 18A | Lost edits: bugs 67, 59, 60 and 61 | Medium | Saving: a mistake loses user data, so a reviewer checks that each new test fails without its fix | Proposed | |
-| 18B | Wrong-board Undo and interrupted lane drags: bugs 63 (with 2) and 64 | Medium | Undo writes into saved boards, and 64 changes when remote edits apply | Proposed | |
+| 18B | Wrong-board Undo and interrupted lane drags: bugs 63 (with 2) and 64; a malformed change that stops the inbox: bug 72 | Medium | Undo writes into saved boards, and 64 changes when remote edits apply | Proposed | |
 | 18C | Wait for the confirmed board before the first save: bug 62 | Full | Changes the start of sync and needs a decision on offline use | Proposed | |
 | 19 | Safety net: doctype in the build (S1), checks that can fail (S2), field round trip (S3), lint boundaries (S4), Node test environment (S5), CI (S6) | Light | Tests and tooling; only S1 touches the build, and it matches what is already published | Proposed | |
 | 20A | Redraw speed: batch measuring, frame drag, layout-count tests (P2, P3, P6) | Medium | Drawing writes frame boxes and link sides into saved boards | Proposed | |

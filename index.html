@@ -33,8 +33,9 @@
         <span id="board-name">Boards</span>
         <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 5.5l3 3 3-3"/></svg>
       </button>
+      <span class="sheet-crumb" id="sheet-crumb" hidden><span class="crumb-slash" aria-hidden="true">/</span><button class="board-btn sheet-btn" id="sheet-btn" type="button" aria-haspopup="menu" aria-expanded="false"><span id="sheet-name"></span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 5.5l3 3 3-3"/></svg></button></span>
       <span class="status" id="status" data-kind="idle">Opening boards…</span>
-      <span class="lock-chip" id="lock-chip"><svg viewBox="0 0 14 14" aria-hidden="true"><rect class="lock-body" x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></svg>Locked for everyone</span>
+      <span class="lock-chip" id="lock-chip"><svg viewBox="0 0 14 14" aria-hidden="true"><rect class="lock-body" x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></svg><span id="lock-chip-text">Locked for everyone</span></span>
     </div>
     <div class="tag-filter" id="tag-filter" role="search">
       <svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-find"/></svg>
@@ -57,6 +58,8 @@
     <button class="act" id="add-frame" type="button" disabled title="Group the selected cards in a frame (F)"><svg viewBox="0 0 14 14"><g id="i-frame"><rect x="1.5" y="1.5" width="11" height="11" rx="2"/><path d="M1.5 4.5h11"/></g></svg><span>Frame</span><kbd>F</kbd></button>
     <button class="act" id="add-lane" type="button" disabled title="Add a lane across or down the board (L)"><svg viewBox="0 0 14 14"><g id="i-lane"><path d="M1.5 7h11"/><path d="M7 7v5.5"/></g></svg><span>Lane</span><kbd>L</kbd></button>
     <button class="act" id="add-image" type="button" disabled title="Add an image (or paste it with Ctrl+V, or drop a file on the board)"><svg viewBox="0 0 14 14"><rect x="1.5" y="2.5" width="11" height="9" rx="1.5"/><circle cx="5" cy="6" r="1.1"/><path d="M12.5 9.5l-3-3-6 5"/></svg><span>Image</span><kbd>I</kbd></button>
+    <button class="act" id="paste-image" type="button" disabled hidden><svg viewBox="0 0 14 14"><rect x="2.5" y="2.5" width="9" height="10" rx="1.5"/><path d="M5 2.5V1.5h4v1M4.8 6.5h4.4M4.8 9h4.4"/></svg><span>Paste picture</span></button>
+    <button class="act" id="duplicate" type="button" disabled title="Copy the selected cards on this board (D)"><svg viewBox="0 0 14 14"><rect x="1.5" y="1.5" width="8" height="7" rx="1.5"/><path d="M12.5 5.5V11a1.5 1.5 0 0 1-1.5 1.5H4.5"/></svg><span>Duplicate</span><kbd>D</kbd></button>
     <h3>Arrange</h3>
     <button class="act" id="undo" type="button" disabled><svg viewBox="0 0 14 14"><path d="M4.5 2.5L2 5l2.5 2.5"/><path d="M2 5h6.5a3.5 3.5 0 0 1 0 7H5"/></svg><span>Undo</span><kbd>Ctrl Z</kbd></button>
     <button class="act" id="redo" type="button" disabled><svg viewBox="0 0 14 14"><path d="M9.5 2.5L12 5 9.5 7.5"/><path d="M12 5H5.5a3.5 3.5 0 0 0 0 7H9"/></svg><span>Redo</span><kbd>Ctrl ⇧ Z</kbd></button>
@@ -90,6 +93,7 @@
 
   <div id="scan-view" aria-hidden="true" hidden>
     <svg><path class="scan-lines"/><path class="scan-ticks"/><path class="scan-plus"/></svg>
+    <div class="scan-plus-on"></div>
     <div id="scan-x"><canvas></canvas></div>
     <div id="scan-y"><canvas></canvas></div>
   </div>
@@ -99,15 +103,23 @@
   </div>
 
   <div class="board-panel" id="board-panel" role="dialog" aria-label="Boards" hidden>
-    <header><h2>Boards</h2><span id="board-count"></span></header>
+    <header><h2 id="board-title">Boards</h2><span id="board-count"></span></header>
+    <form class="group-form" id="group-form" hidden></form>
+    <div id="change-review" hidden></div>
     <ul class="board-list" id="board-list"></ul>
     <form class="board-new" id="board-new">
       <input type="text" id="board-new-name" maxlength="80" placeholder="New board, e.g. a story name" autocomplete="off" aria-label="New board name">
       <button type="submit" class="mini ok">Create</button>
     </form>
+    <div class="board-io" id="io-open" hidden>
+      <span class="io-head" id="io-open-name"></span>
+      <button type="button" class="mini" id="export-agent" title="Save this board with instructions, so an AI agent can answer with a file of changes to import">Export for an agent</button>
+      <button type="button" class="mini" id="export-open" title="Save this board and its pictures to a .json file you can keep anywhere">Export with pictures</button>
+    </div>
     <div class="board-io">
+      <span class="io-head">All boards</span>
       <button type="button" class="mini" id="export-boards" title="Save every board to a .json file you can keep anywhere">Export all boards</button>
-      <label class="mini" id="import-label" title="Load boards from an exported .json file">Import file<input type="file" id="import-file" accept=".json,application/json" hidden></label>
+      <label class="mini" id="import-label" title="Load boards from an exported .json file, or an agent’s changes to one board">Import file<input type="file" id="import-file" accept=".json,application/json" hidden></label>
       <button type="button" class="mini" id="clean-images" title="Delete stored images that no board uses any more">Clean up images</button>
       <span class="io-msg" id="io-msg" role="status"></span>
     </div>
@@ -177,6 +189,18 @@
     </div>
   </section>
 
+  <section class="cmt xl" id="xlinks" role="dialog" aria-label="Other boards" tabindex="-1" hidden>
+    <div class="cmt-head"><b id="xlinks-name">Other boards</b><span id="xlinks-num"></span>
+      <button class="cmt-x" id="xlinks-expand" type="button" title="Open in the sidebar" aria-label="Open in the sidebar"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M6 3H3.5v7.5H11V8M8 2.5h3.5V6M11.5 2.5L6.5 7.5"/></svg></button>
+      <button class="cmt-x" id="xlinks-close" type="button" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 4l6 6M10 4l-6 6"/></svg></button>
+    </div>
+    <div class="xl-list" id="xlinks-list"></div>
+    <div class="xl-results" id="xlinks-results" hidden></div>
+    <div class="xl-field" id="xlinks-field"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4"/><path d="M9 9l3 3"/></svg><input type="text" id="xlinks-input" placeholder="Link to another card" aria-label="Link to another card" autocomplete="off" spellcheck="false"><button id="xlinks-link" type="button" aria-label="Link the chosen card" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 11.5v-9M3 6.5l4-4 4 4"/></svg></button></div>
+  </section>
+  <div class="xl-tip" id="xlinks-tip" role="tooltip" hidden></div>
+  <button class="xl-back" id="xlinks-back" type="button" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 3.5L5.5 7 9 10.5"/></svg><span>Back to <b></b> <small></small></span></button>
+
   <div class="lane-hint" id="lane-hint" role="status" hidden></div>
   <div class="lane-run" id="lane-run" role="status" hidden></div>
   <input type="text" class="lane-title-input" id="lane-title-input" maxlength="80" placeholder="Lane title" aria-label="Lane title" autocomplete="off" hidden>
@@ -188,8 +212,14 @@
     <button type="button" data-act="delete" class="danger" title="Delete lane (Del)" aria-label="Delete lane"><svg viewBox="0 0 14 14"><path d="M4 4l6 6M10 4l-6 6"/></svg></button>
   </div>
 
-  <div class="lock-note" id="lock-note" role="status" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><rect class="lock-body" x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></svg><span>The board is locked</span><button type="button" id="lock-note-edit">Switch to Edit</button></div>
-  <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" class="mini" id="toast-undo">Undo</button></div>
+  <div class="lock-note" id="lock-note" role="status" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><rect class="lock-body" x="2.5" y="6.5" width="9" height="6" rx="1.5"/><path d="M4.5 6.5V4.5a2.5 2.5 0 0 1 5 0v2"/></svg><span id="lock-note-text">The board is locked</span><button type="button" id="lock-note-edit">Switch to Edit</button></div>
+  <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" class="mini" id="toast-undo">Undo</button><button type="button" class="mini" id="toast-save" hidden>Save picture</button></div>
+
+  <div class="paste-pop" id="paste-pop" role="dialog" aria-label="Paste a picture" tabindex="-1" hidden>
+    <div>Press and hold the box, then tap Paste.</div>
+    <div class="paste-box" id="paste-box" contenteditable="true" role="textbox" aria-label="Paste a picture here">Paste here</div>
+    <div class="pop-actions"><button type="button" class="mini" id="paste-cancel">Cancel</button></div>
+  </div>
 
   <div class="tag-pop" id="tag-pop" role="dialog" aria-label="Edit tag" hidden>
     <div class="seg" id="tag-prop" role="radiogroup" aria-label="Property">

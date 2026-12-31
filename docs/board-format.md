@@ -13,6 +13,8 @@ Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `co
 - The app never rejects a document. It repairs it on load (`clean()`) and silently drops what it can't use. Check section 8 for what gets dropped.
 - A board with `"lock": true` is locked by the user (section 4). Change nothing on it: tell the user and wait until they switch it to Edit. Never add or remove `lock` yourself.
 - Cards can carry a conversation between the user and you (section 5, Comment). Read `comments`, and answer with the op `addComment` (section 7a). When you write a whole board, keep every comment exactly as it is.
+- Boards can be grouped as the sheets of one board, by a separate document at `groups/<id>` (section 11). The boards themselves don't change.
+- A link inside a board is in its `links`. A link between cards of **two** boards is a separate document at `crosslinks/<id>` (section 12): never put one in a board's `links`, where it is dropped.
 - Put `"contributed": true` on every card you add when you write a whole board (section 5, Card). The change inbox does it for you.
 - Keep every card's `num` unique and `seq` at least as large as the biggest `num`.
 - Keep the document well under 256 KiB.
@@ -27,7 +29,7 @@ Everything here comes from `src/schema/` (`types.ts`, `clean.ts`, `body.ts`, `co
 | Document path | `boards/<id>` |
 | Document body | a JSON object: the board (section 4) |
 | Board list | every document in the collection is one board, sorted by `createdAt` ascending, then by `name` |
-| Local fallback | outside Claude the same bodies are stored in `localStorage` key `tether-boards-v2` as `{"boards": {"<id>": <body>}}` |
+| Local fallback | outside Claude the same bodies are stored in `localStorage` key `tether-boards-v2` as `{"boards": {"<id>": <body>}}`, with groupings beside them under `groups` and links between boards under `crosslinks` |
 
 ### Ids
 
@@ -123,10 +125,13 @@ A card's `desc` is stored as plain text and shown formatted. Only this dialect i
 | `**bold**`, `*italic*` or `_italic_`, `~~strike~~` | Emphasis. A mark only counts when it is closed, starts a word and is followed by text: `2*3*4` and `snake_case` stay as typed. |
 | `` `code` `` | Code, literal inside. |
 | `[text](https://…)`, or a bare `https://…` | A link that opens in a new tab. Only `http` and `https` addresses link. |
-| `# Heading`, `## Heading`, `### Heading` | Compact card headings in three sizes. A `#` with no space after it (`#3`, `#tag`) and `####` stay as typed. |
+| `[text](Foundation.md#terms)`, `[text](../a/b.md)`, `[text](#heading)` | The text, dotted underline, with the path on hover. Not clickable: the board has no file to open. The path needs a `.`, `/` or `#` in it, and no spaces. |
+| `# Heading` to `#### Heading` | Compact card headings in four sizes. A `#` with no space after it (`#3`, `#tag`) and `#####` stay as typed. |
+| A line with only ` ``` `, the code, a line with only ` ``` ` | A code block: spacing kept, everything literal, long lines scroll sideways. A language name after the first fence is allowed and not shown. A fence that is never closed stays as typed. |
+| `---` on its own line | A divider line. |
 | `- item` (or `*`, `+`), `1. item` (or `1)`) | Bullet and numbered lists. A numbered list starts at its first number. |
 | An item indented 2+ spaces (or a tab) under another | A nested list, any depth; levels can mix bullets, numbers and checklists. |
-| `\| A \| B \|` then `\|---\|:---:\|` then rows | A table: header row, a rule line (`:---` left, `:---:` centre, `---:` right), then one row per line with a pipe. Outer pipes are optional; a backslash before a pipe makes it a literal pipe. |
+| `\| A \| B \|` then `\|---\|:---:\|` then rows | A table: header row, a rule line (`:---` left, `:---:` centre, `---:` right), then one row per line with a pipe. Outer pipes are optional; a backslash before a pipe makes it a literal pipe. A table wider than the card scrolls sideways. |
 | `- [ ] item`, `- [x] item` | A checklist. The viewer can tick a box, which rewrites that line's `[ ]` / `[x]`. |
 | `> text` | A quote. |
 | A newline / a blank line | A line break / a new paragraph. |
@@ -300,7 +305,7 @@ Prefer the change inbox (section 7a) for any board that may be open. The rest of
 
 ## 7a. Changing a board that may be open: the change inbox
 
-The recommended way to change an existing board: write a small change document; the open app applies it on top of what the user is doing. Nothing is overwritten.
+The recommended way to change an existing board: write a small change document; the open app applies it on top of what the user is doing. Nothing is overwritten. If you can't write to the db, put the same ops in a change file for the user to import (section 10a).
 
 | Field | Meaning |
 |---|---|
@@ -540,7 +545,7 @@ To add a card to this board: `seq` becomes 5, and the new card gets `"num": 5` a
 
 ## 10. Export file
 
-The Export button writes one JSON file with every board, and Import reads it. It is not the db format, but each entry in `boards` is the document body plus an `id`.
+**Export all boards** writes one JSON file with every board, and Import reads it. **Export with pictures** writes the same file with only the open board and no `groups` or `crosslinks`, so importing it adds a board of its own under the board's own name. It is not the db format, but each entry in `boards` is the document body plus an `id`.
 
 | Field | Meaning |
 |---|---|
@@ -548,6 +553,102 @@ The Export button writes one JSON file with every board, and Import reads it. It
 | `format` | `1`. |
 | `exportedAt` | ISO 8601 time. |
 | `boards` | Array of `{id, name, createdAt, cards, seq, frames, links}`. Import gives each board a new id unless the exported id is free and matches `[A-Za-z0-9_-]{1,64}`, and always sets a new `createdAt`. A name that is already taken gets ` (imported)` added. |
+| `groups` | Optional, left out when no board is grouped. The groupings (section 11), oldest first, each with its `id`, and only with sheets that are in `boards`. Import makes a new grouping of each from the boards it imported, under a new id, leaves out sheets that aren't in the file, and never changes an existing grouping. A board an existing grouping already lists stays with that one. A name another grouping has gets ` (imported)` added. An import that stops partway groups nothing. |
+| `crosslinks` | Optional, left out when there are none. The links between boards (section 12), oldest first, each with its `id`, and only with both boards in `boards`. Import makes a new link of each under a new id, joined to the boards it imported, and leaves out one whose boards weren't both imported. A link that already joins the same cards with the same direction and label isn't added again. An import that stops partway adds none. |
 | `images` | Optional map of asset id to data URL. |
 
 Import refuses files over 96 MiB and files with no boards.
+
+## 10a. Change file
+
+For an agent that can't write to the db: a JSON file the user imports with the same Import button. It changes one existing board after the user has seen a preview.
+
+```json
+{ "app": "tether-board", "kind": "changes", "v": 1, "board": "<board id>", "base": "<stamp>",
+  "at": "2026-12-29T10:00:00Z", "note": "Close the login work",
+  "ops": [{ "op": "setStatus", "id": "wk9b3d1e03", "status": "done" }] }
+```
+
+- `ops`: section 7a's, with the same rules, all or nothing; up to 500. `v` and `note` as there; `at` may be left out.
+- `board`: the id of the board's document. A sheet is a board of its own. Grouping a board or renaming a sheet doesn't change its id; `renameBoard` changes the board's own name, never a sheet's.
+- `base`: optional, copied unchanged from the export the agent worked from. If the board has changed since, the preview says so. Leave it out rather than make one up.
+- When it doesn't fit, nothing changes and the user can copy a report for the agent. Fix the op it names and send the whole file again.
+- An agent that can write to the db uses the change inbox (7a) instead.
+
+## 10b. Export for an agent
+
+**Export for an agent** writes the open board for an agent that can't write to the db. The agent answers with a change file (10a). Import refuses this file and says to import the answer.
+
+| Field | Meaning |
+|---|---|
+| `app`, `kind`, `v` | `"tether-board"`, `"for-agent"`, `1`. |
+| `exportedAt` | ISO 8601 time. |
+| `instructions` | `task`, `rules`, `board` (what the fields mean), `operations` (each of section 7a's ops with an example), and `answer`: the change file to send back, with `board` and `base` filled in and `ops` empty. |
+| `board` | `{id, name}`, then `sheet` and `sheetOf` (the sheet's name and its board's) when it is a sheet, then the document body. Image cards keep `image` without the picture. |
+
+The words are in `src/changes/agent-file.ts`. A new or changed op also needs its example there.
+
+## 11. Groupings: boards as sheets
+
+A document at `groups/<id>` (constant `GROUPS_COLLECTION`) groups boards under one name: they are the **sheets** of that board. It holds no cards. Each sheet stays a board of its own at `boards/<id>`, with its own name, lock, card numbers and size limit, so everything above applies to it unchanged. The app shows a grouping as one board with its sheets.
+
+```json
+{
+  "name": "Auburn",
+  "createdAt": 1798460000000,
+  "sheets": [
+    { "id": "3f9a1c07be", "name": "Visual" },
+    { "id": "77b0e2d41a", "name": "Architecture" }
+  ]
+}
+```
+
+| Field | Type | Meaning |
+|---|---|---|
+| `name` | string, 1–80 | The name of the grouped board. Blank becomes `Untitled board` |
+| `createdAt` | number (ms) | When it was grouped. Anything but a finite number counts as 0 |
+| `sheets` | array | The sheets, in order |
+| `sheets[].id` | string | The id of a document in `boards` |
+| `sheets[].name` | string, 1–80 | The sheet's name. The board's own `name` is separate and stays as it is. Blank becomes `Untitled sheet` |
+
+- Reading repairs and never writes: entries without a string id are dropped, and a repeated board keeps its first place. Unknown keys are dropped at the next change.
+- A sheet whose board doesn't exist is not shown, but stays stored until the grouping is next changed.
+- A board belongs to one grouping. If two list it, the older one (`createdAt`, then id) has it.
+- A grouping without sheets is deleted, not stored empty.
+- Writes are whole documents and the last writer wins. There is no change inbox for groupings: read the document just before you change it.
+- **Change groupings only when the user asks.** To find the sheets that belong with a board, look for its id in `groups`.
+- Never delete a board to ungroup it. Delete the `groups` document, or take the entry out.
+
+Schema: `docs/schema/group.schema.json`.
+
+## 12. Links between boards
+
+A document at `crosslinks/<id>` (constant `CROSSLINKS_COLLECTION`) links a card on one board to a card on another. The two boards can be sheets of one board or not related at all. Neither board holds the link or changes with it, so a card on a locked board can be linked to. The app shows such a link as a pin on both cards, and stores, exports and imports it.
+
+```json
+{
+  "a": { "board": "3f9a1c07be", "card": "c1a2b3", "num": 7, "title": "Bake the rolls" },
+  "b": { "board": "77b0e2d41a", "card": "d4e5f6", "num": 3, "title": "Breakfast" },
+  "dir": "forward",
+  "label": "needed for",
+  "createdAt": 1798550000000
+}
+```
+
+| Field | Type | Meaning |
+|---|---|---|
+| `a`, `b` | object | The two cards, on two different boards. `a` is the card the link was made from, until someone reverses it |
+| `a.board`, `a.card` | string | The id of a document in `boards`, and the id of a card on it. Required |
+| `a.num` | integer | The card's number when the link was last changed. Anything but a positive integer counts as 0, unknown |
+| `a.title` | string, 0–80 | The card's title when the link was last changed. Cut to 80 |
+| `dir` | `"forward"`, `"both"` or `"none"` | `forward` points from `a` to `b`. Anything else counts as `none` |
+| `label` | string, 1–60 | Optional. Trimmed and cut; left out when blank |
+| `createdAt` | number (ms) | When it was made. Anything but a finite number counts as 0 |
+
+- `num` and `title` are only a memory for when the card is gone. For a card that exists, read them from its board. The app refreshes them each time it writes the link.
+- Reading repairs and never writes. A document without two usable ends, or with both on one board, is ignored and stays stored. Unknown keys are dropped at the next change.
+- A link whose card, or whole board, was deleted stays. Undoing the deletion makes it whole again. Once both cards are gone, the app deletes the link the next time the user changes any link between boards, but not while undo or redo can still bring a card back.
+- Writes are whole documents and the last writer wins. The change inbox and change files don't cover these links: read the document just before you change it.
+- **Add, change or delete these links only when the user asks.** To find a card's links to other boards, look for its board and card id in `a` and in `b`.
+
+Schema: `docs/schema/crosslink.schema.json`.

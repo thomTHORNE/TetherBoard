@@ -68,6 +68,19 @@ describe('parseInline', () => {
     ]);
   });
 
+  it('a link to a file or a heading keeps its label and path; other brackets stay text', () => {
+    expect(parseInline('[Terms](Foundation.md#terms)')).toEqual([
+      { t: 'file', path: 'Foundation.md#terms', c: [text('Terms')] },
+    ]);
+    expect(parseInline('[a](../Learning/Glossary.md) [**b**](#authority)')).toEqual([
+      { t: 'file', path: '../Learning/Glossary.md', c: [text('a')] },
+      text(' '),
+      { t: 'file', path: '#authority', c: [{ t: 'b', c: [text('b')] }] },
+    ]);
+    for (const s of ['[x](later)', 'f[i](a.b)', '[x](mailto:a@b.co)', '[x](C:/a.txt)', '[x]()'])
+      expect(parseInline(s)).toEqual([text(s)]);
+  });
+
   it('bare addresses link, without the sentence punctuation after them', () => {
     expect(parseInline('See https://example.com/x.')).toEqual([
       text('See '),
@@ -155,10 +168,14 @@ describe('headings', () => {
     ]);
   });
 
-  it('a hash without a space, four or more hashes, and a bare # stay text', () => {
-    expect(parseMarkdown('#3 is next\n#tag\n#### deep\n#')).toEqual([
-      { t: 'p', lines: [[text('#3 is next')], [text('#tag')], [text('#### deep')], [text('#')]] },
+  it('a hash without a space, five or more hashes, and a bare # stay text', () => {
+    expect(parseMarkdown('#3 is next\n#tag\n##### deep\n#')).toEqual([
+      { t: 'p', lines: [[text('#3 is next')], [text('#tag')], [text('##### deep')], [text('#')]] },
     ]);
+  });
+
+  it('#### is the smallest heading', () => {
+    expect(parseMarkdown('#### Small')).toEqual([{ t: 'h', level: 4, c: [text('Small')] }]);
   });
 });
 
@@ -295,7 +312,39 @@ describe('tables', () => {
       { t: 'p', lines: [[text('Yes | No')], [text('maybe')]] },
     ]);
     expect(parseMarkdown('a | b\n---')).toEqual([
-      { t: 'p', lines: [[text('a | b')], [text('---')]] },
+      { t: 'p', lines: [[text('a | b')]] },
+      { t: 'hr' },
     ]);
+  });
+});
+
+describe('code blocks', () => {
+  it('keeps spacing, blank lines and marks as typed between the fences', () => {
+    expect(parseMarkdown('a\n```\n x  **y**\n\n# z\n- [ ] t\n```\nb')).toEqual([
+      { t: 'p', lines: [[text('a')]] },
+      { t: 'pre', v: ' x  **y**\n\n# z\n- [ ] t' },
+      { t: 'p', lines: [[text('b')]] },
+    ]);
+  });
+
+  it('takes a language name, a longer fence around a shorter one, and an indented fence', () => {
+    expect(parseMarkdown('```css\na\n```')).toEqual([{ t: 'pre', v: 'a' }]);
+    expect(parseMarkdown('````\n```\na\n```\n````')).toEqual([{ t: 'pre', v: '```\na\n```' }]);
+    expect(parseMarkdown('- a\n  ```\n  b\n    c\n  ```')[1]).toEqual({ t: 'pre', v: 'b\n  c' });
+  });
+
+  it('a fence that is never closed stays as typed', () => {
+    expect(parseMarkdown('```\na')).toEqual([{ t: 'p', lines: [[text('```')], [text('a')]] }]);
+  });
+});
+
+describe('divider lines', () => {
+  it('three or more dashes on their own line, also right under text', () => {
+    expect(parseMarkdown('a\n---\n-----')).toEqual([
+      { t: 'p', lines: [[text('a')]] },
+      { t: 'hr' },
+      { t: 'hr' },
+    ]);
+    expect(parseMarkdown('--')).toEqual([{ t: 'p', lines: [[text('--')]] }]);
   });
 });

@@ -1,3 +1,5 @@
+import { sleep } from './async';
+
 /**
  * Copies `text`, then calls `done` once with whether it worked. Tries the
  * synchronous copy command first; if that is refused, the async clipboard,
@@ -38,4 +40,22 @@ export function copyText(text: string, done: (ok: boolean) => void): void {
     () => settle(true),
     () => settle(false),
   );
+}
+
+/**
+ * Copies a picture that is still being made into a PNG; resolves whether it
+ * worked, false also when the clipboard hasn't answered 3 s after the PNG is
+ * ready. Call it inside the click or key itself: Safari refuses a write that
+ * starts later, which is why it takes a promise.
+ */
+export async function copyImage(png: Promise<Blob>): Promise<boolean> {
+  if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') return false;
+  try {
+    const written = navigator.clipboard
+      .write([new ClipboardItem({ 'image/png': png })])
+      .then(() => true);
+    return await Promise.race([written, png.then(() => sleep(3000)).then(() => false)]);
+  } catch {
+    return false;
+  }
 }

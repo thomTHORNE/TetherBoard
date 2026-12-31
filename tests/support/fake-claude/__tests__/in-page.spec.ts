@@ -20,7 +20,8 @@ test('boots in db mode against the fake, and the first save lands in the fake db
   await page.goto('');
   await expect(status(page)).toHaveText('Saved');
   expect(await fake.useCalls()).toEqual(['desktop', 'downloads', 'assets', 'db']);
-  const first = await fake.deliveries();
+  // The board list; the groupings have a listener of their own.
+  const first = (await fake.deliveries()).filter((d) => d.collection === 'boards');
   expect(first.map((d) => d.kind === 'snapshot' && d.fromCache)).toEqual([true, false]);
   expect(await fake.writes()).toEqual([]); // 'My first board' is created quietly
 
@@ -65,7 +66,8 @@ test('a terminal revoked on the listener puts the page in view-only mode', async
   const fake = await installFakeClaude(page);
   await page.goto('');
   await expect(status(page)).toHaveText('Saved');
-  expect(await fake.failListeners('revoked')).toBe(1);
+  // The board list, the groupings and the links between boards.
+  expect(await fake.failListeners('revoked')).toBe(3);
   await expect(status(page)).toHaveText('View only');
   await expect(page.locator('#new-card')).toBeDisabled();
 });

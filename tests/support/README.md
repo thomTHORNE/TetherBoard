@@ -22,7 +22,7 @@ One implementation, `fake-claude/runtime.ts`. Playwright serializes it into the 
 - Errors:
   - `failNext({op, code, ...})` fails upcoming calls on any capability. db operations take only the platform's codes (`DbErrorCode`, plus `queue_overflow`); the other capabilities take any string.
   - For db writes, a failure can hit at call time (`at: 'call'`) or at commit (`at: 'commit'`, after which the page's view rolls back). A commit failure is matched when the write commits, so it also hits a write that is already held.
-  - `failListeners(code)` sends one terminal error to every live listener.
+  - `failListeners(code)` sends one terminal error to every live listener; with a collection as third argument, only to that one's. `confirm(collection)` likewise answers only that collection's listeners.
   - `revoke()` makes `revoked` terminal: listeners end, and unconfirmed and later calls fail.
 - `assets` (upload, list, delete, served at `/_blob/<id>`), `downloads.save` (recorded) and `desktop` (`{kind: 'browser'}` or `{kind: 'app'}`, both recorded).
 - "Another viewer": `remoteSet(path, body)` and `remoteDelete(path)`. To read what the page wrote:

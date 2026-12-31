@@ -49,6 +49,7 @@ interface Els {
   lines: SVGPathElement;
   ticks: SVGPathElement;
   plus: SVGPathElement;
+  plusOn: HTMLElement;
   across: HTMLCanvasElement;
   down: HTMLCanvasElement;
   maps: Record<Axis, Heatmap>;
@@ -74,6 +75,7 @@ function els(): Els {
     lines: query('#scan-view .scan-lines', SVGPathElement),
     ticks: query('#scan-view .scan-ticks', SVGPathElement),
     plus: query('#scan-view .scan-plus', SVGPathElement),
+    plusOn: query('#scan-view .scan-plus-on', HTMLElement),
     across,
     down,
     maps: { x: heatmap(across, 'x'), y: heatmap(down, 'y') },
@@ -125,16 +127,22 @@ function setUp(): void {
   }
   scan.items = items;
   scan.bounds = bounds;
-  const { view, hint, lines, ticks, plus, across, down, maps } = els();
+  const { view, hint, lines, ticks, plus, plusOn, across, down, maps } = els();
   hint.textContent = items.length ? HINT : 'Scanner: no cards match the filter';
   const w = view.clientWidth,
     h = view.clientHeight;
   // On half pixels, so a hairline is one pixel wide.
   const x = Math.floor(w / 2) + 0.5,
     y = Math.floor(h / 2) + 0.5;
-  lines.setAttribute('d', `M0 ${y}H${w}M${x} 0V${h}`);
+  // Not under the plus, whose colour comes from what is behind it.
+  lines.setAttribute(
+    'd',
+    `M0 ${y}H${x - 12}M${x + 12} ${y}H${w}M${x} 0V${y - 12}M${x} ${y + 12}V${h}`,
+  );
   ticks.setAttribute('d', `M${x - 66} ${y}h4M${x + 62} ${y}h4M${x} ${y - 66}v4M${x} ${y + 62}v4`);
   plus.setAttribute('d', `M${x - 12} ${y}h24M${x} ${y - 12}v24`);
+  plusOn.style.left = `${x - 36}px`;
+  plusOn.style.top = `${y - 36}px`;
   const css = getComputedStyle(view);
   const colours = {
     grey: css.getPropertyValue('--scan-heat'),

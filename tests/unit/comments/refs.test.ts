@@ -34,6 +34,11 @@ describe('linkCards', () => {
     expect(line('**#14**')).toEqual([{ t: 'b', c: [c(14)] }]);
   });
 
+  it('leaves code blocks, dividers and links to files alone', () => {
+    const src = '```\n#14\n```\n---\n[#14](a.md)';
+    expect(link(src)).toEqual(parseMarkdown(src));
+  });
+
   it('works in every kind of block', () => {
     const text = [
       '# #14',
